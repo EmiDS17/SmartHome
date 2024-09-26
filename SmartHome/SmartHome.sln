@@ -1,0 +1,30 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.Users", "src\SmartHome.Users\SmartHome.Users.csproj", "{31E924CC-F00B-41A9-9712-C6D145C06000}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.Users.Test", "tests\SmartHome.Users.Test\SmartHome.Users.Test.csproj", "{1F41EC16-4E72-486D-9EEB-A79589445E70}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{31E924CC-F00B-41A9-9712-C6D145C06000}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{31E924CC-F00B-41A9-9712-C6D145C06000}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{31E924CC-F00B-41A9-9712-C6D145C06000}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{31E924CC-F00B-41A9-9712-C6D145C06000}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1F41EC16-4E72-486D-9EEB-A79589445E70}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1F41EC16-4E72-486D-9EEB-A79589445E70}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1F41EC16-4E72-486D-9EEB-A79589445E70}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1F41EC16-4E72-486D-9EEB-A79589445E70}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+	EndGlobalSection
+EndGlobal
