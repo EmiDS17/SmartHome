@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace SmartHome.BusinessLogic;
+namespace SmartHome.BusinessLogic.Users.Entities;
 
 public sealed class Role
 {
