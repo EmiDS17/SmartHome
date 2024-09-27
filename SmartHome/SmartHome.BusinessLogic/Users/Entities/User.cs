@@ -1,4 +1,4 @@
-﻿namespace SmartHome.Users;
+﻿namespace SmartHome.BusinessLogic;
 
 public sealed class User
 {
