@@ -1,4 +1,6 @@
-﻿namespace SmartHome.BusinessLogic.Users.Entities;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace SmartHome.BusinessLogic.Users.Entities;
 
 public sealed class User
 {
@@ -7,7 +9,7 @@ public sealed class User
     private string _lastName = null!;
     private string _email = null!;
     private string _password = null!;
-    public Role Role { get; init; }
+    public Role Role { get; }
     public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow;
 
     public User(string? firstName, string? lastName, string? email, string? password, Role role)
@@ -69,6 +71,11 @@ public sealed class User
         if (string.IsNullOrWhiteSpace(email?.Trim()))
         {
             throw new ArgumentNullException(nameof(email), "Email cannot be null or empty");
+        }
+
+        if (!new EmailAddressAttribute().IsValid(email))
+        {
+            throw new ArgumentException("The email is not valid");
         }
 
         return email.Trim();

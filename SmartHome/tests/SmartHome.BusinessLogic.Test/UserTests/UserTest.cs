@@ -5,6 +5,7 @@ namespace SmartHome.BusinessLogic.Test.UserTests;
 [TestClass]
 public class UserTest
 {
+    #region error cases
     [TestMethod]
     [DataRow(null)]
     [DataRow("")]
@@ -67,4 +68,5 @@ public class UserTest
         // Act
         _ = new User(firstName, lastName, email, password, role);
     }
+    #endregion
 }
