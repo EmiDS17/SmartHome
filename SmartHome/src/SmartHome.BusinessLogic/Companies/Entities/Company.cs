@@ -14,10 +14,10 @@ public sealed class Company
         Rut = rut;
     }
 
-    public string Name
+    public string? Name
     {
         get => _name;
-        set => _name = value;
+        set => _name = ValidName(value);
     }
 
     public string LogoAddress
@@ -25,4 +25,17 @@ public sealed class Company
         get => _logoAddress;
         set => _logoAddress = value;
     }
+
+    #region auxiliary validationmethods
+
+    private static string ValidName(string? name)
+    {
+        if (string.IsNullOrEmpty(name?.Trim()))
+        {
+            throw new ArgumentNullException(nameof(name), "Company name cannot be null or empty");
+        }
+
+        return name.Trim();
+    }
+    #endregion
 }
