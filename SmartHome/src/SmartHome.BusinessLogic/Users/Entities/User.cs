@@ -22,13 +22,13 @@ public sealed class User
     public string? FirstName
     {
         get => _firstName;
-        set => _firstName = ValidName(value);
+        set => _firstName = ValidFirstName(value);
     }
 
     public string? LastName
     {
         get => _lastName;
-        set => _lastName = value?.Trim() ?? throw new ArgumentNullException(nameof(value));
+        set => _lastName = ValidLastName(value);
     }
 
     public string? Email
@@ -43,13 +43,23 @@ public sealed class User
         set => _password = value ?? throw new ArgumentNullException(nameof(value));
     }
 
-    private string ValidName(string? firstName)
+    private string ValidFirstName(string? firstName)
     {
-        if (string.IsNullOrWhiteSpace(firstName))
+        if (string.IsNullOrWhiteSpace(firstName?.Trim()))
         {
             throw new ArgumentNullException(nameof(firstName));
         }
 
-        return firstName;
+        return firstName.Trim();
+    }
+
+    private string ValidLastName(string? lastName)
+    {
+        if (string.IsNullOrWhiteSpace(lastName?.Trim()))
+        {
+            throw new ArgumentNullException(nameof(lastName));
+        }
+
+        return lastName.Trim();
     }
 }
