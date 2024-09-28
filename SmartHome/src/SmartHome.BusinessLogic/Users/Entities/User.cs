@@ -3,14 +3,14 @@
 public sealed class User
 {
     public Guid Id { get; } = Guid.NewGuid();
-    private string? _firstName;
-    private string? _lastName;
-    private string? _email;
-    private string? _password;
+    private string _firstName = null!;
+    private string _lastName = null!;
+    private string _email = null!;
+    private string _password = null!;
     public Role Role { get; init; }
     public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow;
 
-    public User(string? firstName, string lastName, string email, string password, Role role)
+    public User(string? firstName, string? lastName, string? email, string? password, Role role)
     {
         FirstName = firstName;
         LastName = lastName;
@@ -28,7 +28,7 @@ public sealed class User
     public string? LastName
     {
         get => _lastName;
-        set => _lastName = value ?? throw new ArgumentNullException(nameof(value));
+        set => _lastName = value?.Trim() ?? throw new ArgumentNullException(nameof(value));
     }
 
     public string? Email

@@ -5,23 +5,23 @@ namespace SmartHome.BusinessLogic.Users.Entities;
 public sealed class Role
 {
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-    public int Id { get; }
-    private string _name;
-    private List<Permit> _permits;
+    public int? Id { get; init; } = null!;
+    private string? _name;
+    private List<Permit>? _permits;
 
     public Role(string name, List<Permit> permits)
     {
-        _name = name;
-        _permits = permits;
+        Name = name;
+        Permits = permits;
     }
 
-    public string Name
+    public string? Name
     {
         get => _name;
-        set => _name = value.Trim() ?? throw new ArgumentNullException(nameof(value));
+        set => _name = value ?? throw new ArgumentNullException(nameof(value));
     }
 
-    public List<Permit> Permits
+    public List<Permit>? Permits
     {
         get => _permits;
         private init => _permits = value ?? throw new ArgumentNullException(nameof(value));

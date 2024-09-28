@@ -15,9 +15,9 @@ public class UserTest
         var lastName = "lastname";
         var email = "email";
         var password = "password";
-        var role = new Role("role", []);
+        var role = new Role("role", [new Permit("permit")]);
 
         // Act
-        var user = new User(firstName, lastName, email, password, role);
+        _ = new User(firstName, lastName, email, password, role);
     }
 }
