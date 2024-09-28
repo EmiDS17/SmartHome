@@ -23,7 +23,7 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Run code analysis report
-        run: dotnet format --verify-no-changes --verbosity diagnostic --report ./analysis
+        run: dotnet format SmartHome/SmartHome.sln --verify-no-changes --verbosity diagnostic --report ./analysis
 
       - name: Upload code analysis report
         continue-on-error: true
