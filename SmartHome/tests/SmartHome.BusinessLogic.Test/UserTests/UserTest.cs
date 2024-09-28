@@ -85,4 +85,26 @@ public class UserTest
         _ = new User(firstName, lastName, email, password, role);
     }
     #endregion
+
+    [TestMethod]
+    public void ValidUserArgs_ShouldCreateUser()
+    {
+        // Arrange
+        var firstName = "firstname";
+        var lastName = "lastname";
+        var email = "email@email.com";
+        var password = "password";
+
+        var role = new Role("role", [new Permit("permit")]);
+
+        // Act
+        var user = new User(firstName, lastName, email, password, role);
+
+        // Assert
+        Assert.AreEqual(firstName, user.FirstName);
+        Assert.AreEqual(lastName, user.LastName);
+        Assert.AreEqual(email, user.Email);
+        Assert.AreEqual(password, user.Password);
+        Assert.AreEqual(role, user.Role);
+    }
 }
