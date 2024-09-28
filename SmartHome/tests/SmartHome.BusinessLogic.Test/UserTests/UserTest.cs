@@ -68,5 +68,21 @@ public class UserTest
         // Act
         _ = new User(firstName, lastName, email, password, role);
     }
+
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void PasswordNullOrEmpty_ShouldThrowException(string? password)
+    {
+        // Arrange
+        var firstName = "firstname";
+        var lastName = "lastname";
+        var email = "email@email.com";
+        var role = new Role("role", [new Permit("permit")]);
+
+        // Act
+        _ = new User(firstName, lastName, email, password, role);
+    }
     #endregion
 }

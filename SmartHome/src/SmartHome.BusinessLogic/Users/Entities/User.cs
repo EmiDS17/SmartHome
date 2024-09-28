@@ -42,7 +42,7 @@ public sealed class User
     public string? Password
     {
         get => _password;
-        set => _password = value ?? throw new ArgumentNullException(nameof(value));
+        set => _password = value;
     }
 
     #region Auxiliary Validation Methods
