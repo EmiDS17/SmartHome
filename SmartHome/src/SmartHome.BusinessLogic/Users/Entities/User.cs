@@ -43,7 +43,7 @@ public sealed class User
         set => _password = value ?? throw new ArgumentNullException(nameof(value));
     }
 
-    private string ValidFirstName(string? firstName)
+    private static string ValidFirstName(string? firstName)
     {
         if (string.IsNullOrWhiteSpace(firstName?.Trim()))
         {
@@ -53,7 +53,7 @@ public sealed class User
         return firstName.Trim();
     }
 
-    private string ValidLastName(string? lastName)
+    private static string ValidLastName(string? lastName)
     {
         if (string.IsNullOrWhiteSpace(lastName?.Trim()))
         {
