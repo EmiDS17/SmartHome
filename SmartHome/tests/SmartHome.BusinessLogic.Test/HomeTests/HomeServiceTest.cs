@@ -68,5 +68,22 @@ public class HomeServiceTest
         _homeService.Create(args);
     }
 
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void Create_WhenLongitudeIsNullOrEmpty_ShouldThrowException(string longitude)
+    {
+        var args = new CreateHomeArgs(
+            addressStreet: "street",
+            addressNumber: 1,
+            latitude: "17.566",
+            longitude: longitude,
+            numberOfResidents: 1,
+            members: new List<User>());
+
+        _homeService.Create(args);
+    }
+
     #endregion
 }
