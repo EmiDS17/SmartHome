@@ -34,5 +34,20 @@ public class HomeServiceTest
         _homeService.Create(args);
     }
 
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void Create_WhenAdressNumberIsLowerThan0_ShouldThrowException()
+    {
+        var args = new CreateHomeArgs(
+            addressStreet: "street",
+            addressNumber: -1,
+            latitude: null!,
+            longitude: "14.675",
+            numberOfResidents: 1,
+            members: new List<User>());
+
+        _homeService.Create(args);
+    }
+
     #endregion
 }
