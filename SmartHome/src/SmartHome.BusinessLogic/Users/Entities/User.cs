@@ -34,7 +34,7 @@ public sealed class User
     public string? Email
     {
         get => _email;
-        set => _email = value ?? throw new ArgumentNullException(nameof(value));
+        set => _email = ValidEmail(value);
     }
 
     public string? Password
@@ -43,11 +43,12 @@ public sealed class User
         set => _password = value ?? throw new ArgumentNullException(nameof(value));
     }
 
+    #region Auxiliary Validation Methods
     private static string ValidFirstName(string? firstName)
     {
         if (string.IsNullOrWhiteSpace(firstName?.Trim()))
         {
-            throw new ArgumentNullException(nameof(firstName));
+            throw new ArgumentNullException(nameof(firstName), "First name cannot be null or empty");
         }
 
         return firstName.Trim();
@@ -57,9 +58,20 @@ public sealed class User
     {
         if (string.IsNullOrWhiteSpace(lastName?.Trim()))
         {
-            throw new ArgumentNullException(nameof(lastName));
+            throw new ArgumentNullException(nameof(lastName), "Last name cannot be null or empty");
         }
 
         return lastName.Trim();
     }
+
+    private static string ValidEmail(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email?.Trim()))
+        {
+            throw new ArgumentNullException(nameof(email), "Email cannot be null or empty");
+        }
+
+        return email.Trim();
+    }
+    #endregion
 }
