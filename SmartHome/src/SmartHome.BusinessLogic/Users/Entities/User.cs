@@ -1,0 +1,94 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace SmartHome.BusinessLogic.Users.Entities;
+
+public sealed class User
+{
+    public Guid Id { get; } = Guid.NewGuid();
+    private string _firstName = null!;
+    private string _lastName = null!;
+    private string _email = null!;
+    private string _password = null!;
+    public Role Role { get; }
+    public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow;
+
+    public User(string? firstName, string? lastName, string? email, string? password, Role role)
+    {
+        FirstName = firstName;
+        LastName = lastName;
+        Email = email;
+        Password = password;
+        Role = role;
+    }
+
+    public string? FirstName
+    {
+        get => _firstName;
+        set => _firstName = ValidFirstName(value);
+    }
+
+    public string? LastName
+    {
+        get => _lastName;
+        set => _lastName = ValidLastName(value);
+    }
+
+    public string? Email
+    {
+        get => _email;
+        set => _email = ValidEmail(value);
+    }
+
+    public string? Password
+    {
+        get => _password;
+        set => _password = ValidPassword(value);
+    }
+
+    #region Auxiliary Validation Methods
+    private static string ValidFirstName(string? firstName)
+    {
+        if (string.IsNullOrWhiteSpace(firstName?.Trim()))
+        {
+            throw new ArgumentNullException(nameof(firstName), "First name cannot be null or empty");
+        }
+
+        return firstName.Trim();
+    }
+
+    private static string ValidLastName(string? lastName)
+    {
+        if (string.IsNullOrWhiteSpace(lastName?.Trim()))
+        {
+            throw new ArgumentNullException(nameof(lastName), "Last name cannot be null or empty");
+        }
+
+        return lastName.Trim();
+    }
+
+    private static string ValidEmail(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email?.Trim()))
+        {
+            throw new ArgumentNullException(nameof(email), "Email cannot be null or empty");
+        }
+
+        if (!new EmailAddressAttribute().IsValid(email))
+        {
+            throw new ArgumentException("The email is not valid");
+        }
+
+        return email.Trim();
+    }
+
+    private static string ValidPassword(string? password)
+    {
+        if (string.IsNullOrWhiteSpace(password?.Trim()))
+        {
+            throw new ArgumentNullException(nameof(password), "Password cannot be null or empty");
+        }
+
+        return password.Trim();
+    }
+    #endregion
+}

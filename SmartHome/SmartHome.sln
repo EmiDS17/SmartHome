@@ -1,0 +1,30 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.BusinessLogic.Test", "tests\SmartHome.BusinessLogic.Test\SmartHome.BusinessLogic.Test.csproj", "{08EB1DBE-0FCB-4933-AAE1-6D629F6CF73B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.BusinessLogic", "src\SmartHome.BusinessLogic\SmartHome.BusinessLogic.csproj", "{5BAF031E-8AA1-43F6-92BD-BA1DFA0EFA3C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{08EB1DBE-0FCB-4933-AAE1-6D629F6CF73B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{08EB1DBE-0FCB-4933-AAE1-6D629F6CF73B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{08EB1DBE-0FCB-4933-AAE1-6D629F6CF73B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{08EB1DBE-0FCB-4933-AAE1-6D629F6CF73B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5BAF031E-8AA1-43F6-92BD-BA1DFA0EFA3C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5BAF031E-8AA1-43F6-92BD-BA1DFA0EFA3C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5BAF031E-8AA1-43F6-92BD-BA1DFA0EFA3C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5BAF031E-8AA1-43F6-92BD-BA1DFA0EFA3C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+	EndGlobalSection
+EndGlobal
