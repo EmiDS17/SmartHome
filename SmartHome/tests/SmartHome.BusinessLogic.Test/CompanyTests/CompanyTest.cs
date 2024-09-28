@@ -36,4 +36,21 @@ public class CompanyTest
     }
 
     #endregion
+
+    [TestMethod]
+    public void ValidUserArgs_ShouldCreateCompany()
+    {
+        // Arrange
+        var name = "name";
+        var logoPath = "./logoAddress";
+        var rut = 123456789;
+
+        // Act
+        var company = new Company(name, logoPath, rut);
+
+        // Assert
+        Assert.AreEqual(name, company.Name);
+        Assert.AreEqual(logoPath, company.LogoPath);
+        Assert.AreEqual(rut, company.Rut);
+    }
 }
