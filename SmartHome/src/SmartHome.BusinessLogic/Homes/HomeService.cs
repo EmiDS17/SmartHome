@@ -7,7 +7,7 @@ public class HomeService()
 {
     public Home Create(CreateHomeArgs args)
     {
-        if (args.AddressStreet == null)
+        if (string.IsNullOrEmpty(args.AddressStreet))
         {
             throw new ArgumentNullException(nameof(args.AddressStreet));
         }
@@ -15,6 +15,11 @@ public class HomeService()
         if (args.AddressNumber < 0)
         {
             throw new ArgumentNullException(nameof(args.AddressNumber));
+        }
+
+        if (string.IsNullOrEmpty(args.Latitude))
+        {
+            throw new ArgumentNullException(nameof(args.Latitude));
         }
 
         var home = new Home(
