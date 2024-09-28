@@ -27,7 +27,6 @@ public sealed class Company
     }
 
     #region auxiliary validationmethods
-
     private static string ValidName(string? name)
     {
         if (string.IsNullOrEmpty(name?.Trim()))

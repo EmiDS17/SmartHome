@@ -6,6 +6,7 @@ namespace SmartHome.BusinessLogic.Test.CompanyTests;
 public class CompanyTest
 {
     #region error cases
+
     [TestMethod]
     [DataRow(null)]
     [DataRow("")]
@@ -19,5 +20,20 @@ public class CompanyTest
         // Act
         _ = new Company(name, logoAddress, rut);
     }
+
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void CompanyLogoAddressNullOrEmpty_ShouldThrowException(string? logoAddress)
+    {
+        // Arrange
+        var name = "name";
+        var rut = 123456789;
+
+        // Act
+        _ = new Company(name, logoAddress, rut);
+    }
+
     #endregion
 }
