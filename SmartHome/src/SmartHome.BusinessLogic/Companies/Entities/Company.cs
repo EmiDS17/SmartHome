@@ -4,13 +4,13 @@ public sealed class Company
 {
     public Guid Id { get; } = Guid.NewGuid();
     private string _name = null!;
-    private string _logoAddress = null!;
+    private string _logoPath = null!;
     public int Rut { get; set; }
 
-    public Company(string? name, string? logoAddress, int rut)
+    public Company(string? name, string? logoPath, int rut)
     {
         Name = name;
-        LogoAddress = logoAddress;
+        LogoPath = logoPath;
         Rut = rut;
     }
 
@@ -20,10 +20,10 @@ public sealed class Company
         set => _name = ValidName(value);
     }
 
-    public string LogoAddress
+    public string? LogoPath
     {
-        get => _logoAddress;
-        set => _logoAddress = value;
+        get => _logoPath;
+        set => _logoPath = ValidLogoPath(value);
     }
 
     #region auxiliary validationmethods
@@ -35,6 +35,16 @@ public sealed class Company
         }
 
         return name.Trim();
+    }
+
+    private static string ValidLogoPath(string? path)
+    {
+        if (string.IsNullOrEmpty(path?.Trim()))
+        {
+            throw new ArgumentNullException(nameof(path), "Company's logo path cannot be null or empty");
+        }
+
+        return path.Trim();
     }
     #endregion
 }
