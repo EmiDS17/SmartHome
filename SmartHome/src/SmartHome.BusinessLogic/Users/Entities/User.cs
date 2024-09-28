@@ -42,7 +42,7 @@ public sealed class User
     public string? Password
     {
         get => _password;
-        set => _password = value;
+        set => _password = ValidPassword(value);
     }
 
     #region Auxiliary Validation Methods
@@ -79,6 +79,16 @@ public sealed class User
         }
 
         return email.Trim();
+    }
+
+    private static string ValidPassword(string? password)
+    {
+        if (string.IsNullOrWhiteSpace(password?.Trim()))
+        {
+            throw new ArgumentNullException(nameof(password), "Password cannot be null or empty");
+        }
+
+        return password.Trim();
     }
     #endregion
 }
