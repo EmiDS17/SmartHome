@@ -22,6 +22,11 @@ public class HomeService()
             throw new ArgumentNullException(nameof(args.Latitude));
         }
 
+        if (string.IsNullOrEmpty(args.Longitude))
+        {
+            throw new ArgumentNullException(nameof(args.Longitude));
+        }
+
         var home = new Home(
             args.AddressStreet,
             args.AddressNumber,
