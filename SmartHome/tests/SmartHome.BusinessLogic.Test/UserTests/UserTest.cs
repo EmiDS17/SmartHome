@@ -20,4 +20,20 @@ public class UserTest
         // Act
         _ = new User(firstName, lastName, email, password, role);
     }
+
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void LastNameNullOrEmpty_ShouldThrowException(string? lastName)
+    {
+        // Arrange
+        var firstName = "firstname";
+        var email = "email";
+        var password = "password";
+        var role = new Role("role", [new Permit("permit")]);
+
+        // Act
+        _ = new User(firstName, lastName, email, password, role);
+    }
 }
