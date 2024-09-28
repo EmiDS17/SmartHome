@@ -14,4 +14,16 @@ public sealed class Role
         _name = name;
         _permits = permits;
     }
+
+    public string Name
+    {
+        get => _name;
+        set => _name = value.Trim() ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    public List<Permit> Permits
+    {
+        get => _permits;
+        private init => _permits = value ?? throw new ArgumentNullException(nameof(value));
+    }
 }

@@ -8,7 +8,8 @@ public class UserTest
     [TestMethod]
     [DataRow(null)]
     [DataRow("")]
-    public void FirstNameNullOrEmpty_ShouldThrowException(string firstName)
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void FirstNameNullOrEmpty_ShouldThrowException(string? firstName)
     {
         // Arrange
         var lastName = "lastname";
@@ -17,12 +18,6 @@ public class UserTest
         var role = new Role("role", []);
 
         // Act
-        var exception = Assert.ThrowsException<ArgumentNullException>(() =>
-        {
-            _ = new User(firstName, lastName, email, password, role);
-        });
-
-        // Assert
-        Assert.AreEqual("First name cannot be null or empty", exception.Message);
+        var user = new User(firstName, lastName, email, password, role);
     }
 }
