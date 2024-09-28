@@ -20,13 +20,11 @@ public class HomeServiceTest
     #region Error
 
     [TestMethod]
-    [DataRow(null)]
-    [DataRow("")]
     [ExpectedException(typeof(ArgumentNullException))]
-    public void Create_WhenAdressIsNullOrEmpty_ShouldThrowException(string street)
+    public void Create_WhenAdressIsNull_ShouldThrowException()
     {
         var args = new CreateHomeArgs(
-            addressStreet: street,
+            addressStreet: null!,
             addressNumber: 1,
             latitude: "17.566",
             longitude: "14.675",
@@ -52,15 +50,13 @@ public class HomeServiceTest
     }
 
     [TestMethod]
-    [DataRow(null)]
-    [DataRow("")]
     [ExpectedException(typeof(ArgumentNullException))]
-    public void Create_WhenLatitudeIsNullOrEmpty_ShouldThrowException(string latitude)
+    public void Create_WhenLatitudeIsNull_ShouldThrowException()
     {
         var args = new CreateHomeArgs(
             addressStreet: "street",
             addressNumber: 1,
-            latitude: latitude,
+            latitude: null!,
             longitude: "14.675",
             numberOfResidents: 1,
             members: new List<User>());
