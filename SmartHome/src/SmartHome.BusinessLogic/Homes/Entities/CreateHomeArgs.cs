@@ -14,7 +14,7 @@ public class CreateHomeArgs
 
     public int NumberOfResidents { get; init; }
 
-    public List<User> Members { get; set; } = null!;
+    public List<AssociatedHome> Members { get; set; } = null!;
 
     public CreateHomeArgs(
         string addressStreet,
@@ -22,7 +22,7 @@ public class CreateHomeArgs
         string latitude,
         string longitude,
         int numberOfResidents,
-        List<User> members)
+        List<AssociatedHome> members)
     {
         AddressStreet = addressStreet;
         AddressNumber = addressNumber;

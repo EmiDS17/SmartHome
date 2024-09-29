@@ -2,7 +2,6 @@ using FluentAssertions;
 using Moq;
 using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Homes.Entities;
-using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.BusinessLogic.Test.HomeTests;
 
@@ -31,7 +30,7 @@ public class HomeServiceTest
             latitude: "17.566",
             longitude: "14.675",
             numberOfResidents: 1,
-            members: new List<User>());
+            members: new List<AssociatedHome>());
 
         _homeService.Create(args);
     }
@@ -46,7 +45,7 @@ public class HomeServiceTest
             latitude: null!,
             longitude: "14.675",
             numberOfResidents: 1,
-            members: new List<User>());
+            members: new List<AssociatedHome>());
 
         _homeService.Create(args);
     }
@@ -63,7 +62,7 @@ public class HomeServiceTest
             latitude: latitude,
             longitude: "14.675",
             numberOfResidents: 1,
-            members: new List<User>());
+            members: new List<AssociatedHome>());
 
         _homeService.Create(args);
     }
@@ -80,7 +79,7 @@ public class HomeServiceTest
             latitude: "17.566",
             longitude: longitude,
             numberOfResidents: 1,
-            members: new List<User>());
+            members: new List<AssociatedHome>());
 
         _homeService.Create(args);
     }
@@ -95,7 +94,23 @@ public class HomeServiceTest
             latitude: "17.566",
             longitude: "16.245",
             numberOfResidents: 0,
-            members: new List<User>());
+            members: new List<AssociatedHome>());
+
+        _homeService.Create(args);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentNullException))]
+
+    public void Create_WhenMembersIsNull_ShouldThrowException()
+    {
+        var args = new CreateHomeArgs(
+            addressStreet: "street",
+            addressNumber: 1,
+            latitude: "17.566",
+            longitude: "16.245",
+            numberOfResidents: 1,
+            members: null!);
 
         _homeService.Create(args);
     }

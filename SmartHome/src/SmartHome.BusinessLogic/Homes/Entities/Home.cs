@@ -16,7 +16,7 @@ public sealed record class Home
 
     public int NumberOfResidents { get; init; }
 
-    public List<User> Members { get; set; } = null!;
+    public List<AssociatedHome> Members { get; set; } = null!;
 
     public Home(
         string addressStreet,
@@ -24,7 +24,7 @@ public sealed record class Home
         string latitude,
         string longitude,
         int numberOfResidents,
-        List<User> members)
+        List<AssociatedHome> members)
     {
         AddressStreet = addressStreet;
         AddressNumber = addressNumber;
