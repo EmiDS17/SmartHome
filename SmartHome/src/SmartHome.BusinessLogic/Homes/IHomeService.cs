@@ -5,4 +5,5 @@ namespace SmartHome.BusinessLogic.Homes;
 public interface IHomeService
 {
     Home Create(CreateHomeArgs args);
+    Home GetById(string homeGuid);
 }

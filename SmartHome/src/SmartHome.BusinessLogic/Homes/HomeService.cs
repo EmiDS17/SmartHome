@@ -53,4 +53,9 @@ public class HomeService(IHomeRepository homeRepository)
 
         return home;
     }
+
+    public Home GetById(string homeGuid)
+    {
+        return homeRepository.GetById(Guid.Parse(homeGuid));
+    }
 }
