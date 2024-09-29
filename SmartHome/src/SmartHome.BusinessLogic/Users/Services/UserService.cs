@@ -25,7 +25,7 @@ public sealed class UserService : IUserService
         _userRepository.AddUser(user);
     }
 
-    public void RegisterAsAdmin(string token, User user)
+    public void CreateAnAdminAccount(string token, User user)
     {
         if (_userRepository.Exists(u => u.Email == user.Email))
         {

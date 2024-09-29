@@ -70,7 +70,7 @@ public class UserServiceTest
             .Returns(new Session("token", loggedUser));
 
         // Act
-        var act = () => _userService.RegisterAsAdmin("token", userToRegister);
+        var act = () => _userService.CreateAnAdminAccount("token", userToRegister);
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -111,7 +111,7 @@ public class UserServiceTest
             .Verifiable();
 
         // Act
-        var act = () => _userService.RegisterAsAdmin("token", userToRegister);
+        var act = () => _userService.CreateAnAdminAccount("token", userToRegister);
 
         // Assert
         act.Should().NotThrow();
