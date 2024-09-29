@@ -75,6 +75,8 @@ public class UserServiceTest
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
             .WithMessage("You do not have permission to register an admin user");
+        _userRepositoryMock.VerifyAll();
+        _sessionRepositoryMock.VerifyAll();
     }
 
     #endregion
@@ -114,6 +116,8 @@ public class UserServiceTest
         // Assert
         act.Should().NotThrow();
         _userRepositoryMock.Verify(i => i.AddUser(userToRegister), Times.Once);
+        _userRepositoryMock.VerifyAll();
+        _sessionRepositoryMock.VerifyAll();
     }
 
     #endregion
