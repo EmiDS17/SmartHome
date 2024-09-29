@@ -17,14 +17,11 @@ public sealed class UserService : IUserService
 
     public void RegisterAsHomeOwner(User user)
     {
-        if (_userRepository.Exists(u => u.Email == user.Email))
-        {
-            throw new ArgumentException("A user with this email already exists");
-        }
-
+        UserAlreadyExists(user);
         _userRepository.AddUser(user);
     }
 
+    #region Admin Methods
     public void CreateAnAdminAccount(string token, User user)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateAdmin);
@@ -33,12 +30,9 @@ public sealed class UserService : IUserService
             throw new UnauthorizedAccessException("You do not have permission to register an admin user");
         }
 
-        if (_userRepository.Exists(u => u.Email == user.Email))
-        {
-            throw new ArgumentException("A user with this email already exists");
-        }
+        UserAlreadyExists(user);
 
-        user.Role.AddPermission(Permit.CreateAdmin);
+        AddAdminPermissions(user);
         _userRepository.AddUser(user);
     }
 
@@ -50,18 +44,33 @@ public sealed class UserService : IUserService
             throw new UnauthorizedAccessException("You do not have permission to register a company owner");
         }
 
-        if (_userRepository.Exists(u => u.Email == user.Email))
-        {
-            throw new ArgumentException("A user with this email already exists");
-        }
+        UserAlreadyExists(user);
 
-        user.Role.AddPermission(Permit.CreateCompanyOwner);
         _userRepository.AddUser(user);
     }
+    #endregion
+
+    #region auxiliary methods
 
     private bool LoggedUserHasPermission(string token, Permit permit)
     {
         var loggedUser = _sessionRepository.GetSessionByToken(token).User;
         return loggedUser.Role.HasPermission(permit);
     }
+
+    private void UserAlreadyExists(User user)
+    {
+        if (_userRepository.Exists(u => u.Email == user.Email))
+        {
+            throw new ArgumentException("A user with this email already exists");
+        }
+    }
+
+    private static void AddAdminPermissions(User user)
+    {
+        user.Role.AddPermission(Permit.CreateAdmin);
+        user.Role.AddPermission(Permit.CreateCompanyOwner);
+    }
+
+    #endregion
 }
