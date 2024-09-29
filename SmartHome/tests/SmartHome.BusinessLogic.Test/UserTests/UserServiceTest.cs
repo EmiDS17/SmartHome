@@ -104,6 +104,10 @@ public class UserServiceTest
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session("token", loggedUser));
 
+        _userRepositoryMock
+            .Setup(i => i.AddUser(userToRegister))
+            .Verifiable();
+
         // Act
         var act = () => _userService.RegisterAsAdmin("token", userToRegister);
 

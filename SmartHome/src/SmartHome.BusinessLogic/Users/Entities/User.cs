@@ -9,7 +9,7 @@ public sealed class User
     private string _lastName = null!;
     private string _email = null!;
     private string _password = null!;
-    public Role Role { get; }
+    public Role Role { get; private init; }
     public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow;
 
     public User(string? firstName, string? lastName, string? email, string? password, Role role)
