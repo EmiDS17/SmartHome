@@ -61,10 +61,6 @@ public class UserServiceTest
             "password",
             new Role("Admin"));
 
-        _userRepositoryMock
-            .Setup(i => i.Exists(u => u.Email == userToRegister.Email))
-            .Returns(false);
-
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session("token", loggedUser));
@@ -92,10 +88,6 @@ public class UserServiceTest
             "email@email.com",
             "password",
             new Role("CompanyOwner"));
-
-        _userRepositoryMock
-            .Setup(i => i.Exists(u => u.Email == userToRegister.Email))
-            .Returns(false);
 
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
@@ -151,6 +143,5 @@ public class UserServiceTest
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
     }
-
     #endregion
 }
