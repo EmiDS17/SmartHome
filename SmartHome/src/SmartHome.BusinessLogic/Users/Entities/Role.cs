@@ -13,7 +13,7 @@ public sealed class Role
     public Role(string name)
     {
         Name = name;
-        _permits = new List<Permit>();
+        _permits = [];
     }
 
     public string? Name
