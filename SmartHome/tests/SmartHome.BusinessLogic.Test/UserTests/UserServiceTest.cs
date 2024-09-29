@@ -23,6 +23,7 @@ public class UserServiceTest
     }
 
     #region error cases
+
     [TestMethod]
     public void RegisterAsHomeOwner_WithDuplicatedUser_ShouldThrowException()
     {
@@ -69,10 +70,12 @@ public class UserServiceTest
             .Returns(new Session("token", loggedUser));
 
         // Act
-        var act = () => _userService.RegisterAsAdmin(userToRegister);
+        var act = () => _userService.RegisterAsAdmin("token", userToRegister);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithMessage("User does not have permission to register as an admin");
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("You do not have permission to register an admin user");
     }
+
     #endregion
 }
