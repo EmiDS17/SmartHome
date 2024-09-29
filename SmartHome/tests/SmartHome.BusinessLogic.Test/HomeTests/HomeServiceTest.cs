@@ -115,4 +115,33 @@ public class HomeServiceTest
     }
 
     #endregion
+
+    #region Success
+
+    [TestMethod]
+    public void Create_WhenArgumentsAreValid_ShouldReturnHome()
+    {
+        var args = new CreateHomeArgs(
+            addressStreet: "street",
+            addressNumber: 1,
+            latitude: "17.566",
+            longitude: "16.245",
+            numberOfResidents: 1,
+            userGuid: Guid.NewGuid().ToString());
+
+        var result = _homeService.Create(args);
+
+        result.Should().NotBeNull();
+        result.AddressStreet.Should().Be(args.AddressStreet);
+        result.AddressNumber.Should().Be(args.AddressNumber);
+        result.Latitude.Should().Be(args.Latitude);
+        result.Longitude.Should().Be(args.Longitude);
+        result.NumberOfResidents.Should().Be(args.NumberOfResidents);
+        result.Members.Should().NotBeNull();
+        result.Members.Should().HaveCount(1);
+        result.Members[0].HomeId.Should().Be(result.Id);
+        result.Members[0].UserId.Should().Be(Guid.Parse(args.UserGuid));
+    }
+
+    #endregion
 }
