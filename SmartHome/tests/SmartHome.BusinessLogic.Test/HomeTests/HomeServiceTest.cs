@@ -126,34 +126,63 @@ public class HomeServiceTest
 
     #endregion
 
-        #region Success
+    #region Success
 
-        [TestMethod]
-        public void Create_WhenArgumentsAreValid_ShouldReturnHome()
-        {
-            var args = new CreateHomeArgs(
-                addressStreet: "street",
-                addressNumber: 1,
-                latitude: "17.566",
-                longitude: "16.245",
-                numberOfResidents: 1,
-                userGuid: Guid.NewGuid().ToString());
+    [TestMethod]
+    public void Create_WhenArgumentsAreValid_ShouldReturnHome()
+    {
+        var args = new CreateHomeArgs(
+            addressStreet: "street",
+            addressNumber: 1,
+            latitude: "17.566",
+            longitude: "16.245",
+            numberOfResidents: 1,
+            userGuid: Guid.NewGuid().ToString());
 
-            _homeRepository.Setup(x => x.Add(It.IsAny<Home>()));
+        _homeRepository.Setup(x => x.Add(It.IsAny<Home>()));
 
-            var result = _homeService.Create(args);
+        var result = _homeService.Create(args);
 
-            result.Should().NotBeNull();
-            result.AddressStreet.Should().Be(args.AddressStreet);
-            result.AddressNumber.Should().Be(args.AddressNumber);
-            result.Latitude.Should().Be(args.Latitude);
-            result.Longitude.Should().Be(args.Longitude);
-            result.NumberOfResidents.Should().Be(args.NumberOfResidents);
-            result.Members.Should().NotBeNull();
-            result.Members.Should().HaveCount(1);
-            result.Members[0].HomeId.Should().Be(result.Id);
-            result.Members[0].UserId.Should().Be(Guid.Parse(args.UserGuid));
-        }
-
-        #endregion
+        result.Should().NotBeNull();
+        result.AddressStreet.Should().Be(args.AddressStreet);
+        result.AddressNumber.Should().Be(args.AddressNumber);
+        result.Latitude.Should().Be(args.Latitude);
+        result.Longitude.Should().Be(args.Longitude);
+        result.NumberOfResidents.Should().Be(args.NumberOfResidents);
+        result.Members.Should().NotBeNull();
+        result.Members.Should().HaveCount(1);
+        result.Members[0].HomeId.Should().Be(result.Id);
+        result.Members[0].UserId.Should().Be(Guid.Parse(args.UserGuid));
     }
+
+    [TestMethod]
+    public void GetById_WhenHomeGuidIsValid_ShouldReturnHome()
+    {
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            new List<AssociatedHome>());
+
+        _homeRepository.Setup(x => x.GetById(Guid.Parse(homeGuid)))
+            .Returns(home);
+
+        var result = _homeService.GetById(homeGuid);
+
+        result.Should().NotBeNull();
+        result.Id.Should().Be(home.Id);
+        result.AddressStreet.Should().Be(home.AddressStreet);
+        result.AddressNumber.Should().Be(home.AddressNumber);
+        result.Latitude.Should().Be(home.Latitude);
+        result.Longitude.Should().Be(home.Longitude);
+        result.NumberOfResidents.Should().Be(home.NumberOfResidents);
+        result.Members.Should().NotBeNull();
+        result.Members.Should().HaveCount(0);
+    }
+
+    #endregion
+}
