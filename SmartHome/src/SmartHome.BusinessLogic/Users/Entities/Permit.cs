@@ -6,6 +6,7 @@ public sealed class Permit(string name)
 {
     #region constant permits
     public static readonly Permit CreateAdmin = new("CreateAdmin");
+    public static readonly Permit CreateCompanyOwner = new("CreateCompanyOwner");
     #endregion
 
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

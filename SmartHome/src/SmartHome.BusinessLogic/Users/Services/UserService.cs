@@ -49,5 +49,12 @@ public sealed class UserService : IUserService
         {
             throw new ArgumentException("A user with this email already exists");
         }
+
+        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
+        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateCompanyOwner);
+        if (!hasPermission)
+        {
+            throw new UnauthorizedAccessException("You do not have permission to register a company owner");
+        }
     }
 }
