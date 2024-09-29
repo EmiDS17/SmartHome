@@ -93,7 +93,7 @@ public class HomeServiceTest
             addressStreet: "street",
             addressNumber: 1,
             latitude: "17.566",
-            longitude: "15.142",
+            longitude: "16.245",
             numberOfResidents: 0,
             members: new List<User>());
 

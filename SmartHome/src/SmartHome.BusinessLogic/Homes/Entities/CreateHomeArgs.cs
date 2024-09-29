@@ -27,7 +27,7 @@ public class CreateHomeArgs
         AddressStreet = addressStreet;
         AddressNumber = addressNumber;
         Latitude = latitude;
-        longitude = longitude;
+        Longitude = longitude;
         NumberOfResidents = numberOfResidents;
         Members = members;
     }
