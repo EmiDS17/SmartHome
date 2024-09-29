@@ -30,7 +30,7 @@ public class UserServiceTest
         var act = () => userService.RegisterAsHomeOwner(user);
 
         // Assert
-        act.Should().Throw<Exception>().WithMessage("User already exists");
+        act.Should().Throw<ArgumentException>().WithMessage("A user with this email already exists");
         userRepositoryMock.VerifyAll();
     }
 }
