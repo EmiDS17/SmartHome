@@ -27,16 +27,15 @@ public sealed class UserService : IUserService
 
     public void CreateAnAdminAccount(string token, User user)
     {
-        if (_userRepository.Exists(u => u.Email == user.Email))
-        {
-            throw new ArgumentException("A user with this email already exists");
-        }
-
-        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
-        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateAdmin);
+        var hasPermission = LoggedUserHasPermission(token, Permit.CreateAdmin);
         if (!hasPermission)
         {
             throw new UnauthorizedAccessException("You do not have permission to register an admin user");
+        }
+
+        if (_userRepository.Exists(u => u.Email == user.Email))
+        {
+            throw new ArgumentException("A user with this email already exists");
         }
 
         user.Role.AddPermission(Permit.CreateAdmin);
@@ -45,16 +44,21 @@ public sealed class UserService : IUserService
 
     public void CreateACompanyOwnerAccount(string token, User user)
     {
-        if (_userRepository.Exists(u => u.Email == user.Email))
-        {
-            throw new ArgumentException("A user with this email already exists");
-        }
-
-        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
-        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateCompanyOwner);
+        var hasPermission = LoggedUserHasPermission(token, Permit.CreateCompanyOwner);
         if (!hasPermission)
         {
             throw new UnauthorizedAccessException("You do not have permission to register a company owner");
         }
+
+        if (_userRepository.Exists(u => u.Email == user.Email))
+        {
+            throw new ArgumentException("A user with this email already exists");
+        }
+    }
+
+    private bool LoggedUserHasPermission(string token, Permit permit)
+    {
+        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
+        return loggedUser.Role.HasPermission(permit);
     }
 }
