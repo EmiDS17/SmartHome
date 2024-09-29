@@ -42,4 +42,12 @@ public sealed class UserService : IUserService
         user.Role.AddPermission(Permit.CreateAdmin);
         _userRepository.AddUser(user);
     }
+
+    public void CreateACompanyOwnerAccount(string token, User user)
+    {
+        if (_userRepository.Exists(u => u.Email == user.Email))
+        {
+            throw new ArgumentException("A user with this email already exists");
+        }
+    }
 }

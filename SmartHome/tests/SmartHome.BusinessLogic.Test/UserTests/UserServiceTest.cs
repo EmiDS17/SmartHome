@@ -79,6 +79,38 @@ public class UserServiceTest
         _sessionRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void RegisterCompanyOwner_WithoutPermission_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("NonAdmin"));
+
+        var userToRegister = new User("Jane", "Doe",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
+
+        _userRepositoryMock
+            .Setup(i => i.Exists(u => u.Email == userToRegister.Email))
+            .Returns(false);
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        // Act
+        var act = () => _userService.CreateACompanyOwnerAccount("token", userToRegister);
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("You do not have permission to register a company owner");
+        _userRepositoryMock.VerifyAll();
+        _sessionRepositoryMock.VerifyAll();
+    }
+
     #endregion
 
     #region success cases
