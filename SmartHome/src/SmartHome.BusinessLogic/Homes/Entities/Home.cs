@@ -4,7 +4,7 @@ namespace SmartHome.BusinessLogic.Homes.Entities;
 
 public sealed record class Home
 {
-    public Guid Id { get; init; } = Guid.NewGuid();
+    public Guid Id { get; init; }
 
     public string AddressStreet { get; init; } = null!;
 
@@ -19,6 +19,7 @@ public sealed record class Home
     public List<AssociatedHome> Members { get; set; } = null!;
 
     public Home(
+        Guid id,
         string addressStreet,
         int addressNumber,
         string latitude,
@@ -26,6 +27,7 @@ public sealed record class Home
         int numberOfResidents,
         List<AssociatedHome> members)
     {
+        Id = id;
         AddressStreet = addressStreet;
         AddressNumber = addressNumber;
         Latitude = latitude;

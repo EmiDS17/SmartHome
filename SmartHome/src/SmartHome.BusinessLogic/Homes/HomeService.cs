@@ -32,23 +32,22 @@ public class HomeService()
             throw new ArgumentException(nameof(args.NumberOfResidents));
         }
 
-        if (args.Members == null)
-        {
-            throw new ArgumentNullException(nameof(args.Members));
-        }
+        var newHomeGuid = Guid.NewGuid();
 
-        if (args.Members.Count == 0)
-        {
-            throw new ArgumentException(nameof(args.Members));
-        }
+        var associatedHome = new AssociatedHome(
+            Guid.Parse(args.UserGuid),
+            newHomeGuid,
+            new List<HomePermit>(),
+            true);
 
         var home = new Home(
+            newHomeGuid,
             args.AddressStreet,
             args.AddressNumber,
             args.Latitude,
             args.Longitude,
             args.NumberOfResidents,
-            args.Members);
+            [associatedHome]);
 
         return home;
     }
