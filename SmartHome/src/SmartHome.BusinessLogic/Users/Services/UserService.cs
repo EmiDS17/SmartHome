@@ -38,8 +38,5 @@ public sealed class UserService : IUserService
         {
             throw new UnauthorizedAccessException("You do not have permission to register an admin user");
         }
-
-        user.Role.AddPermission(Permit.CreateAdmin);
-        _userRepository.AddUser(user);
     }
 }

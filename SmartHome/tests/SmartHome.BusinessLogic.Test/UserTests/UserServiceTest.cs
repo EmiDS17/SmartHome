@@ -78,4 +78,39 @@ public class UserServiceTest
     }
 
     #endregion
+
+    #region success cases
+
+    [TestMethod]
+    public void RegisterAdminUser_WithPermission_ShouldRegisterUser()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "emai@email.com",
+            "password",
+            new Role("NonAdmin"));
+        loggedUser.Role.AddPermission(Permit.CreateAdmin);
+
+        var userToRegister = new User("Jane", "Doe",
+            "email2@email.com",
+            "password",
+            new Role("Admin"));
+
+        _userRepositoryMock
+            .Setup(i => i.Exists(u => u.Email == userToRegister.Email))
+            .Returns(false);
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        // Act
+        var act = () => _userService.RegisterAsAdmin("token", userToRegister);
+
+        // Assert
+        act.Should().NotThrow();
+        _userRepositoryMock.Verify(i => i.AddUser(userToRegister), Times.Once);
+    }
+
+    #endregion
 }
