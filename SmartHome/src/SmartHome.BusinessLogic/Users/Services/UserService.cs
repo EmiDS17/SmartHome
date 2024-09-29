@@ -54,6 +54,9 @@ public sealed class UserService : IUserService
         {
             throw new ArgumentException("A user with this email already exists");
         }
+
+        user.Role.AddPermission(Permit.CreateCompanyOwner);
+        _userRepository.AddUser(user);
     }
 
     private bool LoggedUserHasPermission(string token, Permit permit)
