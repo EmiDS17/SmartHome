@@ -101,7 +101,6 @@ public class HomeServiceTest
 
     [TestMethod]
     [ExpectedException(typeof(ArgumentNullException))]
-
     public void Create_WhenMembersIsNull_ShouldThrowException()
     {
         var args = new CreateHomeArgs(
@@ -115,5 +114,20 @@ public class HomeServiceTest
         _homeService.Create(args);
     }
 
-    #endregion
-}
+    [TestMethod]
+        [ExpectedException(typeof(ArgumentException))]
+        public void Create_WhenMembersIsEmpty_ShouldThrowException()
+        {
+            var args = new CreateHomeArgs(
+                addressStreet: "street",
+                addressNumber: 1,
+                latitude: "17.566",
+                longitude: "16.245",
+                numberOfResidents: 1,
+                members: new List<AssociatedHome>());
+
+            _homeService.Create(args);
+        }
+
+        #endregion
+    }
