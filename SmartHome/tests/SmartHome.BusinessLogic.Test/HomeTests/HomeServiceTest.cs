@@ -124,6 +124,16 @@ public class HomeServiceTest
         _homeService.GetById(homeGuid);
     }
 
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void GetById_WhenHomeGuidDoesentExist_ShouldThrowException()
+    {
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(false);
+
+        _homeService.GetById(Guid.NewGuid().ToString());
+    }
+
     #endregion
 
     #region Success

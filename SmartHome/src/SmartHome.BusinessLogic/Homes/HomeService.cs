@@ -56,6 +56,11 @@ public class HomeService(IHomeRepository homeRepository)
 
     public Home GetById(string homeGuid)
     {
+        if (homeRepository.Exists(Guid.Parse(homeGuid)) == false)
+        {
+            throw new ArgumentException(nameof(homeGuid));
+        }
+
         return homeRepository.GetById(Guid.Parse(homeGuid));
     }
 }
