@@ -99,5 +99,20 @@ public class HomeServiceTest
         _homeService.Create(args);
     }
 
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void Create_WhenUserGuidIsNullOrEmpty_ShouldThrowException()
+    {
+        var args = new CreateHomeArgs(
+            addressStreet: "street",
+            addressNumber: 1,
+            latitude: "17.566",
+            longitude: "16.245",
+            numberOfResidents: 1,
+            userGuid: null!);
+
+        _homeService.Create(args);
+    }
+
     #endregion
 }
