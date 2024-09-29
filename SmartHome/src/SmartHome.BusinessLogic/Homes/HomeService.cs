@@ -32,6 +32,11 @@ public class HomeService()
             throw new ArgumentException(nameof(args.NumberOfResidents));
         }
 
+        if (args.Members == null )
+        {
+            throw new ArgumentNullException(nameof(args.Members));
+        }
+
         var home = new Home(
             args.AddressStreet,
             args.AddressNumber,
