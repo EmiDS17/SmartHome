@@ -2,20 +2,17 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SmartHome.BusinessLogic.Users.Entities;
 
-public sealed class Permit
+public sealed class Permit(string name)
 {
+    #region constant permits
+    public static readonly Permit CreateAdmin = new("CreateAdmin");
+    #endregion
+
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
-    private string _name = null!;
 
-    public Permit(string name)
+    public override string ToString()
     {
-        Name = name;
-    }
-
-    public string Name
-    {
-        get => _name;
-        set => _name = value ?? throw new ArgumentNullException(nameof(value));
+        return name;
     }
 }

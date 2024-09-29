@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Moq;
+using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Users.Services;
@@ -9,6 +10,19 @@ namespace SmartHome.BusinessLogic.Test.UserTests;
 [TestClass]
 public class UserServiceTest
 {
+    private Mock<IUserRepository> _userRepositoryMock = null!;
+    private Mock<ISessionRepository> _sessionRepositoryMock = null!;
+    private UserService _userService = null!;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        _userRepositoryMock = new Mock<IUserRepository>(MockBehavior.Strict);
+        _sessionRepositoryMock = new Mock<ISessionRepository>(MockBehavior.Strict);
+        _userService = new UserService(_userRepositoryMock.Object, _sessionRepositoryMock.Object);
+    }
+
+    #region error cases
     [TestMethod]
     public void RegisterAsHomeOwner_WithDuplicatedUser_ShouldThrowException()
     {
@@ -18,19 +32,47 @@ public class UserServiceTest
             "Doe",
             "email@email.com",
             "password",
-            new Role("HomeOwner", []));
+            new Role("HomeOwner"));
 
-        var userRepositoryMock = new Mock<IUserRepository>(MockBehavior.Strict);
-        userRepositoryMock
+        _userRepositoryMock
             .Setup(i => i.Exists(u => u.Email == user.Email))
             .Returns(true);
-        var userService = new UserService(userRepositoryMock.Object);
 
         // Act
-        var act = () => userService.RegisterAsHomeOwner(user);
+        var act = () => _userService.RegisterAsHomeOwner(user);
 
         // Assert
         act.Should().Throw<ArgumentException>().WithMessage("A user with this email already exists");
-        userRepositoryMock.VerifyAll();
+        _userRepositoryMock.VerifyAll();
     }
+
+    [TestMethod]
+    public void RegisterAdminUser_WithoutPermission_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "emai@email.com",
+            "password",
+            new Role("NonAdmin"));
+
+        var userToRegister = new User("Jane", "Doe",
+            "email2@email.com",
+            "password",
+            new Role("Admin"));
+
+        _userRepositoryMock
+            .Setup(i => i.Exists(u => u.Email == userToRegister.Email))
+            .Returns(false);
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        // Act
+        var act = () => _userService.RegisterAsAdmin(userToRegister);
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithMessage("User does not have permission to register as an admin");
+    }
+    #endregion
 }

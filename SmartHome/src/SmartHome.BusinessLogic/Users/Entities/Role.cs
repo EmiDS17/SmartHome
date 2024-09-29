@@ -6,13 +6,14 @@ public sealed class Role
 {
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int? Id { get; init; } = null!;
-    private string? _name;
-    private List<Permit>? _permits;
 
-    public Role(string name, List<Permit> permits)
+    private string? _name;
+    private readonly List<Permit> _permits;
+
+    public Role(string name)
     {
         Name = name;
-        Permits = permits;
+        _permits = new List<Permit>();
     }
 
     public string? Name
@@ -21,9 +22,13 @@ public sealed class Role
         set => _name = value ?? throw new ArgumentNullException(nameof(value));
     }
 
-    public List<Permit>? Permits
+    public bool HasPermission(Permit permit)
     {
-        get => _permits;
-        private init => _permits = value ?? throw new ArgumentNullException(nameof(value));
+        return _permits.Contains(permit);
+    }
+
+    public void AddPermission(Permit permit)
+    {
+        _permits.Add(permit);
     }
 }

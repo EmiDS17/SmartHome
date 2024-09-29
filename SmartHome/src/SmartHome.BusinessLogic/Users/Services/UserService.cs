@@ -1,3 +1,4 @@
+using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 
@@ -6,13 +7,25 @@ namespace SmartHome.BusinessLogic.Users.Services;
 public sealed class UserService : IUserService
 {
     private readonly IUserRepository _userRepository;
+    private readonly ISessionRepository _sessionRepository;
 
-    public UserService(IUserRepository userRepository)
+    public UserService(IUserRepository userRepository, ISessionRepository sessionRepository)
     {
         _userRepository = userRepository;
+        _sessionRepository = sessionRepository;
     }
 
     public void RegisterAsHomeOwner(User user)
+    {
+        if (_userRepository.Exists(u => u.Email == user.Email))
+        {
+            throw new ArgumentException("A user with this email already exists");
+        }
+
+        _userRepository.AddUser(user);
+    }
+
+    public void RegisterAsAdmin(User user)
     {
         if (_userRepository.Exists(u => u.Email == user.Email))
         {
