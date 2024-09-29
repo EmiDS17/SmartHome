@@ -8,12 +8,14 @@ namespace SmartHome.BusinessLogic.Test.HomeTests;
 [TestClass]
 public class HomeServiceTest
 {
+    private Mock<IHomeRepository> _homeRepository = null!;
     private HomeService _homeService = null!;
 
     [TestInitialize]
     public void TestInitialize()
     {
-        _homeService = new HomeService();
+        _homeRepository = new Mock<IHomeRepository>(MockBehavior.Strict);
+        _homeService = new HomeService(_homeRepository.Object);
     }
 
     #region Error
@@ -128,6 +130,8 @@ public class HomeServiceTest
             longitude: "16.245",
             numberOfResidents: 1,
             userGuid: Guid.NewGuid().ToString());
+
+        _homeRepository.Setup(x => x.Add(It.IsAny<Home>()));
 
         var result = _homeService.Create(args);
 

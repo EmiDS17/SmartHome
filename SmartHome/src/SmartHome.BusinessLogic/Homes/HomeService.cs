@@ -2,7 +2,7 @@ using SmartHome.BusinessLogic.Homes.Entities;
 
 namespace SmartHome.BusinessLogic.Homes;
 
-public class HomeService()
+public class HomeService(IHomeRepository homeRepository)
     : IHomeService
 {
     public Home Create(CreateHomeArgs args)
@@ -48,6 +48,8 @@ public class HomeService()
             args.Longitude,
             args.NumberOfResidents,
             [associatedHome]);
+
+        homeRepository.Add(home);
 
         return home;
     }
