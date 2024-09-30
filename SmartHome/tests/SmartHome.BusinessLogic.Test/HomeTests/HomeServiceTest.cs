@@ -203,6 +203,17 @@ public class HomeServiceTest
         _homeService.AddMember(Guid.NewGuid().ToString(), Guid.NewGuid().ToString());
     }
 
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void AddMember_WhenUserGuidDoesentExist_ShouldThrowException()
+    {
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _userRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(false);
+
+        _homeService.AddMember(Guid.NewGuid().ToString(), Guid.NewGuid().ToString());
+    }
     #endregion
 
     #endregion
