@@ -89,6 +89,11 @@ public class HomeService(IHomeRepository homeRepository, IUserRepository userRep
 
         var home = homeRepository.GetById(Guid.Parse(homeGuid));
 
+        if (home.Members.Count >= home.NumberOfResidents)
+        {
+            throw new Exception("Home is full");
+        }
+
         if (home.Members.Exists(x => x.UserId == Guid.Parse(userGuid)))
         {
             throw new Exception("User already associated with this home");

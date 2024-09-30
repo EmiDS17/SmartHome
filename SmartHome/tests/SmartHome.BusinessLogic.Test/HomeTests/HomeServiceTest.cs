@@ -250,6 +250,40 @@ public class HomeServiceTest
         act.Should().Throw<Exception>().WithMessage("User already associated with this home");
     }
 
+    [TestMethod]
+    public void AddMember_WhenHouseIsFull_ShouldThrowException()
+    {
+        var homeGuid = Guid.NewGuid().ToString();
+        var userGuid = Guid.NewGuid().ToString();
+
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            new List<AssociatedHome>
+            {
+                new AssociatedHome(
+                    Guid.Parse(userGuid),
+                    Guid.Parse(homeGuid),
+                    new List<HomePermit>(),
+                    true)
+            });
+
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _userRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+
+        var act = () => _homeService.AddMember(homeGuid, userGuid);
+
+        act.Should().Throw<Exception>().WithMessage("Home is full");
+    }
+
     #endregion
 
     #endregion
