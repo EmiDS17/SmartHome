@@ -7,4 +7,6 @@ public interface IHomeRepository
     void Add(Home home);
     Home GetById(Guid homeGuid);
     bool Exists(Guid homeGuid);
+
+    void Delete(Guid home);
 }

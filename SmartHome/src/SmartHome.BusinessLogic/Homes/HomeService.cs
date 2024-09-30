@@ -63,4 +63,14 @@ public class HomeService(IHomeRepository homeRepository)
 
         return homeRepository.GetById(Guid.Parse(homeGuid));
     }
+
+    public void DeleteById(string homeGuid)
+    {
+        if (homeRepository.Exists(Guid.Parse(homeGuid)) == false)
+        {
+            throw new ArgumentException(nameof(homeGuid));
+        }
+
+        homeRepository.Delete(Guid.Parse(homeGuid));
+    }
 }

@@ -20,6 +20,8 @@ public class HomeServiceTest
 
     #region Error
 
+    #region Create
+
     [TestMethod]
     [DataRow(null)]
     [DataRow("")]
@@ -116,6 +118,10 @@ public class HomeServiceTest
         _homeService.Create(args);
     }
 
+    #endregion
+
+    #region Get
+
     [TestMethod]
     [DataRow(null)]
     [ExpectedException(typeof(ArgumentNullException))]
@@ -133,6 +139,23 @@ public class HomeServiceTest
 
         _homeService.GetById(Guid.NewGuid().ToString());
     }
+
+    #endregion
+
+    #region Delete
+
+    [TestMethod]
+    [DataRow(null)]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void DeleteById_WhenHomeGuidIsNull_ShouldThrowException(string homeGuid)
+    {
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(false);
+
+        _homeService.DeleteById(homeGuid);
+    }
+
+    #endregion
 
     #endregion
 
@@ -178,6 +201,8 @@ public class HomeServiceTest
             1,
             new List<AssociatedHome>());
 
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
         _homeRepository.Setup(x => x.GetById(Guid.Parse(homeGuid)))
             .Returns(home);
 
