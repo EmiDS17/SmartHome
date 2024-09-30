@@ -155,6 +155,16 @@ public class HomeServiceTest
         _homeService.DeleteById(homeGuid);
     }
 
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void DeleteById_WhenHomeGuidDoesentExist_ShouldThrowException()
+    {
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(false);
+
+        _homeService.DeleteById(Guid.NewGuid().ToString());
+    }
+
     #endregion
 
     #endregion
