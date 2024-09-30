@@ -214,6 +214,42 @@ public class HomeServiceTest
 
         _homeService.AddMember(Guid.NewGuid().ToString(), Guid.NewGuid().ToString());
     }
+
+    [TestMethod]
+    public void AddMember_ThatIsAlreadyMember_ShouldThrowException()
+    {
+        var homeGuid = Guid.NewGuid().ToString();
+        var userGuid = Guid.NewGuid().ToString();
+
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            2,
+            new List<AssociatedHome>
+            {
+                new AssociatedHome(
+                    Guid.Parse(userGuid),
+                    Guid.Parse(homeGuid),
+                    new List<HomePermit>(),
+                    true)
+            });
+
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _userRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+        _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
+
+        var act = () => _homeService.AddMember(homeGuid, userGuid);
+
+        act.Should().Throw<Exception>().WithMessage("User already associated with this home");
+    }
+
     #endregion
 
     #endregion
@@ -288,6 +324,32 @@ public class HomeServiceTest
         _homeRepository.Setup(x => x.Delete(It.IsAny<Guid>()));
 
         _homeService.DeleteById(homeGuid);
+    }
+
+    [TestMethod]
+    public void AddMember_WhenHomeGuidAndUserGuidAreValid_ShouldAddMember()
+    {
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            new List<AssociatedHome>());
+
+        var userGuid = Guid.NewGuid().ToString();
+
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _userRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+
+        _homeService.AddMember(homeGuid, userGuid);
     }
 
     #endregion

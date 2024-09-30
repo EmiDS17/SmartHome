@@ -89,6 +89,11 @@ public class HomeService(IHomeRepository homeRepository, IUserRepository userRep
 
         var home = homeRepository.GetById(Guid.Parse(homeGuid));
 
+        if (home.Members.Exists(x => x.UserId == Guid.Parse(userGuid)))
+        {
+            throw new Exception("User already associated with this home");
+        }
+
         var associatedHome = new AssociatedHome(
             Guid.Parse(userGuid),
             home.Id,
@@ -97,6 +102,6 @@ public class HomeService(IHomeRepository homeRepository, IUserRepository userRep
 
         home.Members.Add(associatedHome);
 
-        homeRepository.Add(home);
+        homeRepository.Update(home);
     }
 }
