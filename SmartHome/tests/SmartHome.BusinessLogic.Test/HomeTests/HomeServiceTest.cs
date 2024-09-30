@@ -2,12 +2,14 @@ using FluentAssertions;
 using Moq;
 using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Homes.Entities;
+using SmartHome.BusinessLogic.Users;
 
 namespace SmartHome.BusinessLogic.Test.HomeTests;
 
 [TestClass]
 public class HomeServiceTest
 {
+    private Mock<IUserRepository> _userRepository = null!;
     private Mock<IHomeRepository> _homeRepository = null!;
     private HomeService _homeService = null!;
 
@@ -15,7 +17,8 @@ public class HomeServiceTest
     public void TestInitialize()
     {
         _homeRepository = new Mock<IHomeRepository>(MockBehavior.Strict);
-        _homeService = new HomeService(_homeRepository.Object);
+        _userRepository = new Mock<IUserRepository>(MockBehavior.Strict);
+        _homeService = new HomeService(_homeRepository.Object, _userRepository.Object);
     }
 
     #region Error
@@ -182,6 +185,11 @@ public class HomeServiceTest
     [ExpectedException(typeof(ArgumentNullException))]
     public void AddMember_WhenUserGuidIsNull_ShouldThrowException(string userGuid)
     {
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _userRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(false);
+
         _homeService.AddMember(Guid.NewGuid().ToString(), userGuid);
     }
 
