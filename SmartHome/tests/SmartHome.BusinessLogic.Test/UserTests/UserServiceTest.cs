@@ -103,6 +103,26 @@ public class UserServiceTest
         _sessionRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void GetAllAccounts_WithoutPermission_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("NonAdmin"));
+
+        _sessionRepositoryMock.Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        // Act
+        var act = () => _userService.GetAllAccounts("token");
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("You do not have permission to view all accounts");
+    }
+
     #endregion
 
     #region success cases

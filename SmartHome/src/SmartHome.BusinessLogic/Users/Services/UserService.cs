@@ -22,6 +22,7 @@ public sealed class UserService : IUserService
     }
 
     #region Admin Methods
+
     public void CreateAnAdminAccount(string token, User user)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateAdmin);
@@ -48,6 +49,11 @@ public sealed class UserService : IUserService
 
         _userRepository.AddUser(user);
     }
+
+    public void GetAllAccounts(string token)
+    {
+    }
+
     #endregion
 
     #region auxiliary methods
