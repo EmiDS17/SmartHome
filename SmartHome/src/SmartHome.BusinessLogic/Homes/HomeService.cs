@@ -73,4 +73,24 @@ public class HomeService(IHomeRepository homeRepository)
 
         homeRepository.Delete(Guid.Parse(homeGuid));
     }
+
+    public void AddMember(string homeGuid, string userGuid)
+    {
+        if (homeRepository.Exists(Guid.Parse(homeGuid)) == false)
+        {
+            throw new ArgumentException(nameof(homeGuid));
+        }
+
+        var home = homeRepository.GetById(Guid.Parse(homeGuid));
+
+        var associatedHome = new AssociatedHome(
+            Guid.Parse(userGuid),
+            home.Id,
+            new List<HomePermit>(),
+            false);
+
+        home.Members.Add(associatedHome);
+
+        homeRepository.Add(home);
+    }
 }

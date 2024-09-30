@@ -167,6 +167,18 @@ public class HomeServiceTest
 
     #endregion
 
+    #region  AddMember
+
+    [TestMethod]
+    [DataRow(null)]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void AddMember_WhenHomeGuidIsNull_ShouldThrowException(string homeGuid)
+    {
+        _homeService.AddMember(homeGuid, Guid.NewGuid().ToString());
+    }
+
+    #endregion
+
     #endregion
 
     #region Success
