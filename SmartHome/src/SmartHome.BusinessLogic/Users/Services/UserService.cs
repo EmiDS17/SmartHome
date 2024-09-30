@@ -50,13 +50,15 @@ public sealed class UserService : IUserService
         _userRepository.AddUser(user);
     }
 
-    public void GetAllAccounts(string token)
+    public List<User> GetAllAccounts(string token)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.ViewAllAccounts);
         if (!hasPermission)
         {
             throw new UnauthorizedAccessException("You do not have permission to view all accounts");
         }
+
+        return [];
     }
 
     #endregion

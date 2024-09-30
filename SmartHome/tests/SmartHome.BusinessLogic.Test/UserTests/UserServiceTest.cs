@@ -201,5 +201,31 @@ public class UserServiceTest
         _sessionRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void GetAllAccounts_WithPermission_ShouldReturnAllAccounts()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("Admin"));
+        loggedUser.Role.AddPermission(Permit.ViewAllAccounts);
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        _userRepositoryMock.Setup(i => i.GetAllUsers())
+            .Returns([loggedUser]);
+
+        // Act
+        var users = _userService.GetAllAccounts("token");
+
+        // Assert
+        users.Should().BeEquivalentTo([loggedUser]);
+        _userRepositoryMock.VerifyAll();
+        _sessionRepositoryMock.VerifyAll();
+    }
+
     #endregion
 }
