@@ -52,7 +52,7 @@ public sealed class UserService : IUserService
 
     public void GetAllAccounts(string token)
     {
-        var hasPermission = LoggedUserHasPermission(token, Permit.CreateAdmin);
+        var hasPermission = LoggedUserHasPermission(token, Permit.ViewAllAccounts);
         if (!hasPermission)
         {
             throw new UnauthorizedAccessException("You do not have permission to view all accounts");
