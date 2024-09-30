@@ -229,5 +229,17 @@ public class HomeServiceTest
         result.Members.Should().HaveCount(0);
     }
 
+    [TestMethod]
+    public void DeleteById_WhenHomeGuidIsValid_ShouldDeleteHome()
+    {
+        var homeGuid = Guid.NewGuid().ToString();
+
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _homeRepository.Setup(x => x.Delete(It.IsAny<Guid>()));
+
+        _homeService.DeleteById(homeGuid);
+    }
+
     #endregion
 }
