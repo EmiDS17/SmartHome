@@ -16,6 +16,10 @@ public class CompanyService
         _sessionRepository = sessionRepository;
     }
 
+    public void CreateCompany(string token, string name, string logoPath, int rut)
+    {
+    }
+
     public PaginatedResult<CompanyListingDto> GetPaginatedCompanies(string token, int pageNumber, int pageSize,
         string? companyName = null,
         string? ownerFullName = null)

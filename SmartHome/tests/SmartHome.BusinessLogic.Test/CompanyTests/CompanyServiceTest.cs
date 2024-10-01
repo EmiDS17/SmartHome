@@ -25,6 +25,31 @@ public class CompanyServiceTest
     #region error cases
 
     [TestMethod]
+    public void CreateCompany_WithoutPermission_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var name = "Company1";
+        var logoPath = "path";
+        var rut = 1000;
+        var loggedUser = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session("token", loggedUser));
+
+        // Act
+        var act = () => _companyService.CreateCompany(token, name, logoPath, rut);
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("You do not have permission to create a company");
+    }
+
+    [TestMethod]
     public void GetPaginatedCompanies_WithoutPermission_ShouldThrowException()
     {
         // Arrange
@@ -48,7 +73,8 @@ public class CompanyServiceTest
         var act = () => _companyService.GetPaginatedCompanies(token, pageNumber, pageSize);
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You do not have permission to view all companies");
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("You do not have permission to view all companies");
     }
 
     #endregion
