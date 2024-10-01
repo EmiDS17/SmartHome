@@ -16,6 +16,24 @@ public class CompanyService
         _sessionRepository = sessionRepository;
     }
 
+    public void CreateCompany(string token, string name, string logoPath, int rut)
+    {
+        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
+        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateCompany);
+        if (!hasPermission)
+        {
+            throw new UnauthorizedAccessException("You do not have permission to create a company");
+        }
+
+        if (loggedUser.IsIncomplete is false)
+        {
+            throw new InvalidOperationException("You already own a company");
+        }
+
+        var company = new Company(name, loggedUser, logoPath, rut);
+        _companyRepository.AddCompany(company);
+    }
+
     public PaginatedResult<CompanyListingDto> GetPaginatedCompanies(string token, int pageNumber, int pageSize,
         string? companyName = null,
         string? ownerFullName = null)

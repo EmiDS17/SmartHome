@@ -9,6 +9,7 @@ public sealed class Permit(string name)
     public static readonly Permit CreateCompanyOwner = new("CreateCompanyOwner");
     public static readonly Permit ViewAllAccounts = new("ViewAllAccounts");
     public static readonly Permit ViewAllCompanies = new("ViewAllCompanies");
+    public static readonly Permit CreateCompany = new("CreateCompany");
     #endregion
 
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

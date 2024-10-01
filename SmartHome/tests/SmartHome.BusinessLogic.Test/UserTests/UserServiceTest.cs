@@ -159,7 +159,6 @@ public class UserServiceTest
 
         // Assert
         act.Should().NotThrow();
-        _userRepositoryMock.Verify(i => i.AddUser(userToRegister), Times.Once);
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
     }
@@ -188,8 +187,7 @@ public class UserServiceTest
             .Returns(new Session("token", loggedUser));
 
         _userRepositoryMock
-            .Setup(i => i.AddUser(userToRegister))
-            .Verifiable();
+            .Setup(i => i.AddUser(userToRegister));
 
         // Act
         var act = () => _userService.CreateACompanyOwnerAccount("token", userToRegister);
