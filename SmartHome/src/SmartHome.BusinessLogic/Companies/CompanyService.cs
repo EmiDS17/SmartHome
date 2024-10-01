@@ -18,6 +18,12 @@ public class CompanyService
 
     public void CreateCompany(string token, string name, string logoPath, int rut)
     {
+        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
+        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateCompany);
+        if (!hasPermission)
+        {
+            throw new UnauthorizedAccessException("You do not have permission to create a company");
+        }
     }
 
     public PaginatedResult<CompanyListingDto> GetPaginatedCompanies(string token, int pageNumber, int pageSize,
