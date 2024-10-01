@@ -47,6 +47,7 @@ public class CompanyServiceTest
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
             .WithMessage("You do not have permission to create a company");
+        _sessionRepositoryMock.VerifyAll();
     }
 
     [TestMethod]
@@ -65,16 +66,13 @@ public class CompanyServiceTest
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
-        _companyRepositoryMock
-            .Setup(i => i.GetAllCompanies())
-            .Returns([]);
-
         // Act
         var act = () => _companyService.GetPaginatedCompanies(token, pageNumber, pageSize);
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
             .WithMessage("You do not have permission to view all companies");
+        _sessionRepositoryMock.VerifyAll();
     }
 
     #endregion
