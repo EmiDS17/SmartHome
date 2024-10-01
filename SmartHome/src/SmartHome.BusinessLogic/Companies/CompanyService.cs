@@ -24,6 +24,11 @@ public class CompanyService
         {
             throw new UnauthorizedAccessException("You do not have permission to create a company");
         }
+
+        if (loggedUser.IsIncomplete != null && !loggedUser.IsIncomplete.Value)
+        {
+            throw new UnauthorizedAccessException("You already own a company");
+        }
     }
 
     public PaginatedResult<CompanyListingDto> GetPaginatedCompanies(string token, int pageNumber, int pageSize,
