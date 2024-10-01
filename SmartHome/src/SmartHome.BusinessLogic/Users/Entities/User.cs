@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using SmartHome.BusinessLogic.Companies.Entities;
 
 namespace SmartHome.BusinessLogic.Users.Entities;
 
@@ -11,6 +12,8 @@ public sealed class User
     private string _password = null!;
     public Role Role { get; private init; }
     public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow;
+    public Company? OwnedCompany { get; set; } = null;
+    public bool? IsIncomplete = null;
 
     public User(string? firstName, string? lastName, string? email, string? password, Role role)
     {
@@ -33,6 +36,8 @@ public sealed class User
         set => _lastName = ValidLastName(value);
     }
 
+    public string FullName => $"{FirstName} {LastName}";
+
     public string? Email
     {
         get => _email;
@@ -46,6 +51,7 @@ public sealed class User
     }
 
     #region Auxiliary Validation Methods
+
     private static string ValidFirstName(string? firstName)
     {
         if (string.IsNullOrWhiteSpace(firstName?.Trim()))
@@ -90,5 +96,6 @@ public sealed class User
 
         return password.Trim();
     }
+
     #endregion
 }

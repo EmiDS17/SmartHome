@@ -31,4 +31,9 @@ public sealed class Role
     {
         _permits.Add(permit);
     }
+
+    public override string ToString()
+    {
+        return Name!;
+    }
 }

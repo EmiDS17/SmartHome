@@ -61,10 +61,6 @@ public class UserServiceTest
             "password",
             new Role("Admin"));
 
-        _userRepositoryMock
-            .Setup(i => i.Exists(u => u.Email == userToRegister.Email))
-            .Returns(false);
-
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session("token", loggedUser));
@@ -77,6 +73,54 @@ public class UserServiceTest
             .WithMessage("You do not have permission to register an admin user");
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void RegisterCompanyOwner_WithoutPermission_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("NonAdmin"));
+
+        var userToRegister = new User("Jane", "Doe",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        // Act
+        var act = () => _userService.CreateACompanyOwnerAccount("token", userToRegister);
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("You do not have permission to register a company owner");
+        _userRepositoryMock.VerifyAll();
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void GetAllAccounts_WithoutPermission_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("NonAdmin"));
+
+        _sessionRepositoryMock.Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        // Act
+        var act = () => _userService.GetPaginatedAccounts("token", 1, 10);
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("You do not have permission to view all accounts");
     }
 
     #endregion
@@ -116,6 +160,75 @@ public class UserServiceTest
         // Assert
         act.Should().NotThrow();
         _userRepositoryMock.Verify(i => i.AddUser(userToRegister), Times.Once);
+        _userRepositoryMock.VerifyAll();
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void RegisterCompanyOwner_WithPermission_ShouldRegisterUser()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("Admin"));
+        loggedUser.Role.AddPermission(Permit.CreateCompanyOwner);
+
+        var userToRegister = new User("Jane", "Doe",
+            "email2@email.com",
+            "password",
+            new Role("CompanyOwner"));
+
+        _userRepositoryMock
+            .Setup(i => i.Exists(u => u.Email == userToRegister.Email))
+            .Returns(false);
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        _userRepositoryMock
+            .Setup(i => i.AddUser(userToRegister))
+            .Verifiable();
+
+        // Act
+        var act = () => _userService.CreateACompanyOwnerAccount("token", userToRegister);
+
+        // Assert
+        act.Should().NotThrow();
+        _userRepositoryMock.Verify(i => i.AddUser(userToRegister), Times.Once);
+        _userRepositoryMock.VerifyAll();
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void GetPaginatedAccounts_WithPermission_ShouldReturnPaginatedAccounts()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("Admin"));
+        loggedUser.Role.AddPermission(Permit.ViewAllAccounts);
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        _userRepositoryMock.Setup(i => i.GetAllUsers())
+            .Returns([loggedUser]);
+
+        // Act
+        var result = _userService.GetPaginatedAccounts("token", 1, 10, "Admin", "John Doe");
+
+        // Assert
+        result.Records.Should().HaveCount(1);
+        result.Records[0].FullName.Should().Be("John Doe");
+        result.Records[0].Role.Should().Be("Admin");
+        result.Records[0].CreatedOn.Should().Be(loggedUser.CreatedOn.ToString("yyyy-MM-dd"));
+        result.TotalRecords.Should().Be(1);
+        result.PageNumber.Should().Be(1);
+        result.PageSize.Should().Be(10);
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
     }

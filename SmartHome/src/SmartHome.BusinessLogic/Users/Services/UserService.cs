@@ -1,6 +1,7 @@
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
+using SmartHome.BusinessLogic.Utility;
 
 namespace SmartHome.BusinessLogic.Users.Services;
 
@@ -17,29 +18,96 @@ public sealed class UserService : IUserService
 
     public void RegisterAsHomeOwner(User user)
     {
-        if (_userRepository.Exists(u => u.Email == user.Email))
-        {
-            throw new ArgumentException("A user with this email already exists");
-        }
-
+        UserAlreadyExists(user);
         _userRepository.AddUser(user);
     }
 
+    #region Admin Methods
+
     public void CreateAnAdminAccount(string token, User user)
     {
-        if (_userRepository.Exists(u => u.Email == user.Email))
-        {
-            throw new ArgumentException("A user with this email already exists");
-        }
-
-        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
-        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateAdmin);
+        var hasPermission = LoggedUserHasPermission(token, Permit.CreateAdmin);
         if (!hasPermission)
         {
             throw new UnauthorizedAccessException("You do not have permission to register an admin user");
         }
 
-        user.Role.AddPermission(Permit.CreateAdmin);
+        UserAlreadyExists(user);
+
+        AddAdminPermissions(user);
         _userRepository.AddUser(user);
     }
+
+    public void CreateACompanyOwnerAccount(string token, User user)
+    {
+        var hasPermission = LoggedUserHasPermission(token, Permit.CreateCompanyOwner);
+        if (!hasPermission)
+        {
+            throw new UnauthorizedAccessException("You do not have permission to register a company owner");
+        }
+
+        UserAlreadyExists(user);
+        user.IsIncomplete = true;
+
+        _userRepository.AddUser(user);
+    }
+
+    public PaginatedResult<UserListingDto> GetPaginatedAccounts(string token, int pageNumber, int pageSize,
+        string? role = null,
+        string? fullName = null)
+    {
+        var accounts = GetAllAccounts(token);
+        var paginatedAccounts = accounts
+            .Where(u => role == null || u.Role.ToString().Equals(role))
+            .Where(u => fullName == null || u.FullName.Equals(fullName))
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(u => new UserListingDto(u))
+            .ToList();
+
+        return new PaginatedResult<UserListingDto>
+        {
+            Records = paginatedAccounts,
+            TotalRecords = paginatedAccounts.Count,
+            PageNumber = pageNumber,
+            PageSize = pageSize
+        };
+    }
+
+    #endregion
+
+    #region auxiliary methods
+
+    private bool LoggedUserHasPermission(string token, Permit permit)
+    {
+        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
+        return loggedUser.Role.HasPermission(permit);
+    }
+
+    private void UserAlreadyExists(User user)
+    {
+        if (_userRepository.Exists(u => u.Email == user.Email))
+        {
+            throw new ArgumentException("A user with this email already exists");
+        }
+    }
+
+    private static void AddAdminPermissions(User user)
+    {
+        user.Role.AddPermission(Permit.CreateAdmin);
+        user.Role.AddPermission(Permit.CreateCompanyOwner);
+    }
+
+    private List<User> GetAllAccounts(string token)
+    {
+        var hasPermission = LoggedUserHasPermission(token, Permit.ViewAllAccounts);
+        if (!hasPermission)
+        {
+            throw new UnauthorizedAccessException("You do not have permission to view all accounts");
+        }
+
+        return _userRepository.GetAllUsers();
+    }
+
+    #endregion
 }
