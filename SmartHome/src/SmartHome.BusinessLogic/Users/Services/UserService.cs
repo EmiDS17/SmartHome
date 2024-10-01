@@ -58,7 +58,7 @@ public sealed class UserService : IUserService
             throw new UnauthorizedAccessException("You do not have permission to view all accounts");
         }
 
-        return [];
+        return _userRepository.GetAllUsers();
     }
 
     #endregion
