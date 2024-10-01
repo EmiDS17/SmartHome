@@ -73,7 +73,7 @@ public class CompanyServiceTest
         var act = () => _companyService.CreateCompany(token, name, logoPath, rut);
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<InvalidOperationException>()
             .WithMessage("You already own a company");
         _sessionRepositoryMock.VerifyAll();
     }

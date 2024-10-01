@@ -27,7 +27,7 @@ public class CompanyService
 
         if (loggedUser.IsIncomplete != null && !loggedUser.IsIncomplete.Value)
         {
-            throw new UnauthorizedAccessException("You already own a company");
+            throw new InvalidOperationException("You already own a company");
         }
     }
 
