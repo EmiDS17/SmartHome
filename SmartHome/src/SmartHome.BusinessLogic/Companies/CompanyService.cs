@@ -29,6 +29,9 @@ public class CompanyService
         {
             throw new InvalidOperationException("You already own a company");
         }
+
+        var company = new Company(name, loggedUser, logoPath, rut);
+        _companyRepository.AddCompany(company);
     }
 
     public PaginatedResult<CompanyListingDto> GetPaginatedCompanies(string token, int pageNumber, int pageSize,
