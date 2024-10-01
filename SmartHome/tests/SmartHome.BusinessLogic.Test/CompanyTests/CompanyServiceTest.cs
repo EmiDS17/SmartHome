@@ -51,6 +51,34 @@ public class CompanyServiceTest
     }
 
     [TestMethod]
+    public void CreateCompany_WithNonIncompleteAccount_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var name = "Company1";
+        var logoPath = "path";
+        var rut = 1000;
+        var loggedUser = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
+        loggedUser.Role.AddPermission(Permit.CreateCompany);
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session("token", loggedUser));
+
+        // Act
+        var act = () => _companyService.CreateCompany(token, name, logoPath, rut);
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("You already own a company");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
     public void GetPaginatedCompanies_WithoutPermission_ShouldThrowException()
     {
         // Arrange
