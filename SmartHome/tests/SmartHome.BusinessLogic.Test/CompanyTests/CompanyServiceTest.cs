@@ -18,7 +18,7 @@ public class CompanyServiceTest
     {
         _companyRepositoryMock = new Mock<ICompanyRepository>(MockBehavior.Strict);
         _sessionRepositoryMock = new Mock<ISessionRepository>(MockBehavior.Strict);
-        _companyService = new CompanyService(_companyRepositoryMock.Object);
+        _companyService = new CompanyService(_companyRepositoryMock.Object, _sessionRepositoryMock.Object);
     }
 
     #region error cases
