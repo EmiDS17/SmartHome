@@ -57,10 +57,16 @@ public sealed class UserService : IUserService
         var accounts = GetAllAccounts(token);
         return new PaginatedResult<UserListingDto>
         {
-            Records = [],
-            TotalRecords = 0,
-            PageNumber = 0,
-            PageSize = 0
+            Records = accounts
+                .Where(u => role == null || u.Role.Name == role)
+                .Where(u => fullName == null || u.FullName.Contains(fullName))
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .Select(u => new UserListingDto(u))
+                .ToList(),
+            TotalRecords = GetAllAccounts(token).Count,
+            PageNumber = pageNumber,
+            PageSize = pageSize
         };
     }
 
