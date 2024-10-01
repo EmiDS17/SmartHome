@@ -25,7 +25,7 @@ public class CompanyService
             throw new UnauthorizedAccessException("You do not have permission to create a company");
         }
 
-        if (loggedUser.IsIncomplete != null && !loggedUser.IsIncomplete.Value)
+        if (loggedUser.IsIncomplete is false)
         {
             throw new InvalidOperationException("You already own a company");
         }
