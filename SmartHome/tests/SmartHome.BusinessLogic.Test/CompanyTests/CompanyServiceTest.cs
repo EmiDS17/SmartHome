@@ -108,6 +108,35 @@ public class CompanyServiceTest
     #region success cases
 
     [TestMethod]
+    public void CreateCompany_WithPermission_And_IncompleteAccount_ShouldCreateCompany()
+    {
+        // Arrange
+        var token = "token";
+        var name = "Company1";
+        var logoPath = "path";
+        var rut = 1000;
+        var loggedUser = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
+        loggedUser.Role.AddPermission(Permit.CreateCompany);
+        loggedUser.IsIncomplete = true;
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _companyRepositoryMock.Setup(i => i.AddCompany(It.IsAny<Company>()));
+
+        // Act
+        _companyService.CreateCompany(token, name, logoPath, rut);
+
+        // Assert
+        _sessionRepositoryMock.VerifyAll();
+        _companyRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
     public void GetPaginatedCompanies_WithPermission_ShouldReturnPaginatedCompanies()
     {
         // Arrange
