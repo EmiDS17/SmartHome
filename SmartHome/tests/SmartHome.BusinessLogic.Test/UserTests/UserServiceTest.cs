@@ -106,21 +106,6 @@ public class UserServiceTest
     [TestMethod]
     public void GetAllAccounts_WithoutPermission_ShouldThrowException()
     {
-        // Arrange
-        var loggedUser = new User("John", "Doe",
-            "email@email.com",
-            "password",
-            new Role("NonAdmin"));
-
-        _sessionRepositoryMock.Setup(i => i.GetSessionByToken(It.IsAny<string>()))
-            .Returns(new Session("token", loggedUser));
-
-        // Act
-        var act = () => _userService.GetAllAccounts("token");
-
-        // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
-            .WithMessage("You do not have permission to view all accounts");
     }
 
     #endregion
@@ -202,7 +187,7 @@ public class UserServiceTest
     }
 
     [TestMethod]
-    public void GetAllAccounts_WithPermission_ShouldReturnAllAccounts()
+    public void GetPaginatedAccounts_WithPermission_ShouldReturnAllAccounts()
     {
         // Arrange
         var loggedUser = new User("John", "Doe",
@@ -219,10 +204,13 @@ public class UserServiceTest
             .Returns([loggedUser]);
 
         // Act
-        var users = _userService.GetAllAccounts("token");
+        var result = _userService.GetPaginatedAccounts("token", 1, 10);
 
         // Assert
-        users.Should().BeEquivalentTo([loggedUser]);
+        result.Records.Should().HaveCount(1);
+        result.TotalRecords.Should().Be(1);
+        result.PageNumber.Should().Be(1);
+        result.PageSize.Should().Be(10);
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
     }

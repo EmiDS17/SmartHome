@@ -33,6 +33,8 @@ public sealed class User
         set => _lastName = ValidLastName(value);
     }
 
+    public string FullName => $"{FirstName} {LastName}";
+
     public string? Email
     {
         get => _email;
@@ -46,6 +48,7 @@ public sealed class User
     }
 
     #region Auxiliary Validation Methods
+
     private static string ValidFirstName(string? firstName)
     {
         if (string.IsNullOrWhiteSpace(firstName?.Trim()))
@@ -90,5 +93,6 @@ public sealed class User
 
         return password.Trim();
     }
+
     #endregion
 }

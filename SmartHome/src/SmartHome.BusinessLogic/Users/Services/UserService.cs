@@ -1,6 +1,7 @@
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
+using SmartHome.BusinessLogic.Utility;
 
 namespace SmartHome.BusinessLogic.Users.Services;
 
@@ -50,15 +51,17 @@ public sealed class UserService : IUserService
         _userRepository.AddUser(user);
     }
 
-    public List<User> GetAllAccounts(string token)
+    public PaginatedResult<UserListingDto> GetPaginatedAccounts(string token, int pageNumber, int pageSize, string? role = null,
+        string? fullName = null)
     {
-        var hasPermission = LoggedUserHasPermission(token, Permit.ViewAllAccounts);
-        if (!hasPermission)
+        var accounts = GetAllAccounts(token);
+        return new PaginatedResult<UserListingDto>
         {
-            throw new UnauthorizedAccessException("You do not have permission to view all accounts");
-        }
-
-        return _userRepository.GetAllUsers();
+            Records = [],
+            TotalRecords = 0,
+            PageNumber = 0,
+            PageSize = 0
+        };
     }
 
     #endregion
@@ -83,6 +86,17 @@ public sealed class UserService : IUserService
     {
         user.Role.AddPermission(Permit.CreateAdmin);
         user.Role.AddPermission(Permit.CreateCompanyOwner);
+    }
+
+    private List<User> GetAllAccounts(string token)
+    {
+        var hasPermission = LoggedUserHasPermission(token, Permit.ViewAllAccounts);
+        if (!hasPermission)
+        {
+            throw new UnauthorizedAccessException("You do not have permission to view all accounts");
+        }
+
+        return _userRepository.GetAllUsers();
     }
 
     #endregion
