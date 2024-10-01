@@ -27,9 +27,14 @@ public class CompanyService
         }
 
         var companies = _companyRepository.GetAllCompanies();
+        var paginatedCompanies = companies
+            .Where(c => companyName == null || c.Name!.Equals(companyName))
+            .Where(c => ownerFullName == null || c.Owner.FullName.Equals(ownerFullName))
+            .Select(c => new CompanyListingDto(c))
+            .ToList();
         return new PaginatedResult<CompanyListingDto>
         {
-            Records = [], PageNumber = pageNumber, PageSize = pageSize, TotalRecords = companies.Count
+            Records = paginatedCompanies, PageNumber = pageNumber, PageSize = pageSize, TotalRecords = paginatedCompanies.Count
         };
     }
 }
