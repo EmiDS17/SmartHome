@@ -58,8 +58,8 @@ public sealed class UserService : IUserService
         return new PaginatedResult<UserListingDto>
         {
             Records = accounts
-                .Where(u => role == null || u.Role.Name == role)
-                .Where(u => fullName == null || u.FullName.Contains(fullName))
+                .Where(u => role == null || u.Role.ToString().Equals(role))
+                .Where(u => fullName == null || u.FullName.Equals(fullName))
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .Select(u => new UserListingDto(u))

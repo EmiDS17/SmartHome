@@ -219,7 +219,7 @@ public class UserServiceTest
             .Returns([loggedUser]);
 
         // Act
-        var result = _userService.GetPaginatedAccounts("token", 1, 10);
+        var result = _userService.GetPaginatedAccounts("token", 1, 10, "Admin", "John Doe");
 
         // Assert
         result.Records.Should().HaveCount(1);

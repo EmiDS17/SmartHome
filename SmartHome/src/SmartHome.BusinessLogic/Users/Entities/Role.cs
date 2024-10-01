@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace SmartHome.BusinessLogic.Users.Entities;
 
-public sealed class Role : IEquatable<Role>
+public sealed class Role
 {
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int? Id { get; init; } = null!;
@@ -31,11 +31,6 @@ public sealed class Role : IEquatable<Role>
     public void AddPermission(Permit permit)
     {
         _permits.Add(permit);
-    }
-
-    public bool Equals(Role? other)
-    {
-        return other is not null && string.Equals(other.Name, Name);
     }
 
     public override string ToString()
