@@ -48,7 +48,7 @@ public class CompanyServiceTest
         var act = () => _companyService.GetPaginatedCompanies(token, pageNumber, pageSize);
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You do not have permission to view companies");
+        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You do not have permission to view all companies");
     }
 
     #endregion

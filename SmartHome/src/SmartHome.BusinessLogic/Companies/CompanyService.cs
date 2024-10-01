@@ -1,3 +1,4 @@
+using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Utility;
@@ -19,22 +20,40 @@ public class CompanyService
         string? companyName = null,
         string? ownerFullName = null)
     {
-        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
-        var hasPermission = loggedUser.Role.HasPermission(Permit.ViewAllCompanies);
-        if (!hasPermission)
-        {
-            throw new UnauthorizedAccessException("You do not have permission to view companies");
-        }
-
-        var companies = _companyRepository.GetAllCompanies();
+        var companies = GetAllCompanies(token);
         var paginatedCompanies = companies
             .Where(c => companyName == null || c.Name!.Equals(companyName))
             .Where(c => ownerFullName == null || c.Owner.FullName.Equals(ownerFullName))
             .Select(c => new CompanyListingDto(c))
             .ToList();
+
         return new PaginatedResult<CompanyListingDto>
         {
-            Records = paginatedCompanies, PageNumber = pageNumber, PageSize = pageSize, TotalRecords = paginatedCompanies.Count
+            Records = paginatedCompanies,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalRecords = paginatedCompanies.Count
         };
     }
+
+    #region auxiliary methods
+
+    private bool LoggedUserHasPermission(string token, Permit permit)
+    {
+        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
+        return loggedUser.Role.HasPermission(permit);
+    }
+
+    private List<Company> GetAllCompanies(string token)
+    {
+        var hasPermission = LoggedUserHasPermission(token, Permit.ViewAllCompanies);
+        if (!hasPermission)
+        {
+            throw new UnauthorizedAccessException("You do not have permission to view all companies");
+        }
+
+        return _companyRepository.GetAllCompanies();
+    }
+
+    #endregion
 }
