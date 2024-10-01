@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.BusinessLogic.Tes
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.BusinessLogic", "src\SmartHome.BusinessLogic\SmartHome.BusinessLogic.csproj", "{5BAF031E-8AA1-43F6-92BD-BA1DFA0EFA3C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Persistence", "Persistence\Persistence.csproj", "{26BB03AB-8AE4-4965-AFFD-CA3EA5A5F5C1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,6 +26,10 @@ Global
 		{5BAF031E-8AA1-43F6-92BD-BA1DFA0EFA3C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5BAF031E-8AA1-43F6-92BD-BA1DFA0EFA3C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5BAF031E-8AA1-43F6-92BD-BA1DFA0EFA3C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{26BB03AB-8AE4-4965-AFFD-CA3EA5A5F5C1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{26BB03AB-8AE4-4965-AFFD-CA3EA5A5F5C1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{26BB03AB-8AE4-4965-AFFD-CA3EA5A5F5C1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{26BB03AB-8AE4-4965-AFFD-CA3EA5A5F5C1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 	EndGlobalSection
