@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using SmartHome.BusinessLogic.Companies.Entities;
 
 namespace SmartHome.BusinessLogic.Users.Entities;
 
@@ -11,6 +12,8 @@ public sealed class User
     private string _password = null!;
     public Role Role { get; private init; }
     public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow;
+    public Company? OwnedCompany { get; set; } = null;
+    public bool? IsIncomplete = null;
 
     public User(string? firstName, string? lastName, string? email, string? password, Role role)
     {

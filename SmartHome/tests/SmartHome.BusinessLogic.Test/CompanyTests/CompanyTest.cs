@@ -1,4 +1,5 @@
 using SmartHome.BusinessLogic.Companies.Entities;
+using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.BusinessLogic.Test.CompanyTests;
 
@@ -16,9 +17,13 @@ public class CompanyTest
         // Arrange
         var logoAddress = "./logoAddress";
         var rut = 123456789;
+        var user = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
 
         // Act
-        _ = new Company(name, logoAddress, rut);
+        _ = new Company(name, user, logoAddress, rut);
     }
 
     [TestMethod]
@@ -30,9 +35,13 @@ public class CompanyTest
         // Arrange
         var name = "name";
         var rut = 123456789;
+        var user = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
 
         // Act
-        _ = new Company(name, logoAddress, rut);
+        _ = new Company(name, user, logoAddress, rut);
     }
 
     #endregion
@@ -44,9 +53,13 @@ public class CompanyTest
         var name = "name";
         var logoPath = "./logoAddress";
         var rut = 123456789;
+        var user = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
 
         // Act
-        var company = new Company(name, logoPath, rut);
+        var company = new Company(name, user, logoPath, rut);
 
         // Assert
         Assert.AreEqual(name, company.Name);

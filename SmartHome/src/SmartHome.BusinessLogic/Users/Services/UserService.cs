@@ -47,6 +47,7 @@ public sealed class UserService : IUserService
         }
 
         UserAlreadyExists(user);
+        user.IsIncomplete = true;
 
         _userRepository.AddUser(user);
     }
