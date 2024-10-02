@@ -1,0 +1,61 @@
+using FluentAssertions;
+using Moq;
+using SmartHome.BusinessLogic.Companies.Entities;
+using SmartHome.BusinessLogic.Devices;
+using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Users.Entities;
+
+namespace SmartHome.BusinessLogic.Test.DeviceTests;
+
+[TestClass]
+public class DeviceServiceTest
+{
+    private Mock<IDeviceRepository> _deviceRepository = null!;
+    private Mock<ISessionRepository> _sessionRepository = null!;
+    private DeviceService _deviceService = null!;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        _deviceRepository = new Mock<IDeviceRepository>(MockBehavior.Strict);
+        _sessionRepository = new Mock<ISessionRepository>(MockBehavior.Strict);
+        _deviceService = new DeviceService(_deviceRepository.Object, _sessionRepository.Object);
+    }
+
+    #region error cases
+
+    [TestMethod]
+    public void RegisterCamera_WithoutPermission_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var deviceName = "name";
+        var model = "model";
+        var description = "description";
+        List<string> photos = ["./photo1", "./photo2"];
+        var supportsMotionDetection = true;
+        var supportsPersonDetection = true;
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+        var company = new Company("name", loggedUser,
+            "./logoAddress", 123456789);
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () =>
+        {
+            _deviceService.RegisterCamera(token, deviceName, model, description,
+                photos, supportsMotionDetection, supportsPersonDetection);
+        };
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("You do not have permission to register a camera");
+    }
+
+    #endregion
+}
