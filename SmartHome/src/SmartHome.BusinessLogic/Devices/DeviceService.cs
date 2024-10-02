@@ -1,4 +1,5 @@
 using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.BusinessLogic.Devices;
 
@@ -16,5 +17,11 @@ public class DeviceService
     public void RegisterCamera(string token, string name, string model, string description, List<string> photos,
         bool supportsMotionDetection, bool supportsPersonDetection)
     {
+        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
+        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateCamera);
+        if (!hasPermission)
+        {
+            throw new UnauthorizedAccessException("You do not have permission to register a camera");
+        }
     }
 }
