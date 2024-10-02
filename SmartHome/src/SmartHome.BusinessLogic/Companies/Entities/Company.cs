@@ -8,7 +8,7 @@ public sealed class Company
     public Guid Id { get; } = Guid.NewGuid();
     private string _name = null!;
     private string _logoPath = null!;
-    private List<Device> _devices = [];
+    private readonly List<Device> _devices = [];
     public int Rut { get; set; }
 
     public User Owner { get; set; }
@@ -39,7 +39,7 @@ public sealed class Company
         _devices.Add(device);
     }
 
-    #region auxiliary validationmethods
+    #region auxiliary validation methods
 
     private static string ValidName(string? name)
     {
