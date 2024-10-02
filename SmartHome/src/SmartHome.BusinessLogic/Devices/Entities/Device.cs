@@ -56,7 +56,7 @@ public abstract class Device
     public Company? Company
     {
         get => _company;
-        init => _company = value;
+        init => _company = ValidCompany(value);
     }
 
     #region auxiliary validation methods
@@ -89,6 +89,16 @@ public abstract class Device
         }
 
         return description.Trim();
+    }
+
+    private static Company ValidCompany(Company? company)
+    {
+        if (company is null)
+        {
+            throw new ArgumentNullException(nameof(company), "Device company cannot be null");
+        }
+
+        return company;
     }
 
     #endregion
