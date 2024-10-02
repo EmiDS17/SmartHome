@@ -23,5 +23,10 @@ public class DeviceService
         {
             throw new UnauthorizedAccessException("You do not have permission to register a camera");
         }
+
+        if (loggedUser.IsIncomplete is true)
+        {
+            throw new InvalidOperationException("You need to complete your account in order to register a camera");
+        }
     }
 }
