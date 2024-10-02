@@ -23,10 +23,10 @@ public abstract class Device
         Company = company;
     }
 
-    public string Name
+    public string? Name
     {
         get => _name;
-        init => _name = value;
+        init => _name = ValidName(value);
     }
 
     public string Model
@@ -56,6 +56,20 @@ public abstract class Device
     public Company Company
     {
         get => _company;
-        init => _company = value ?? throw new ArgumentNullException(nameof(value));
+        init => _company = value;
     }
+
+    #region auxiliary validation methods
+
+    private static string ValidName(string? name)
+    {
+        if (string.IsNullOrEmpty(name?.Trim()))
+        {
+            throw new ArgumentNullException(nameof(name), "Device name cannot be null or empty");
+        }
+
+        return name.Trim();
+    }
+
+    #endregion
 }
