@@ -1,0 +1,61 @@
+using SmartHome.BusinessLogic.Companies.Entities;
+
+namespace SmartHome.BusinessLogic.Devices.Entities;
+
+public abstract class Device
+{
+    public Guid Id { get; } = Guid.NewGuid();
+    private string _name = null!;
+    private string _model = null!;
+    private string _description = null!;
+    private List<string> _photos = [];
+    private DeviceType _type = null!;
+    private Company _company = null!;
+
+    protected Device(string? name, string? model, string? description, List<string> photos, DeviceType type,
+        Company company)
+    {
+        Name = name;
+        Model = model;
+        Description = description;
+        Photos = photos;
+        Type = type;
+        Company = company;
+    }
+
+    public string Name
+    {
+        get => _name;
+        init => _name = value;
+    }
+
+    public string Model
+    {
+        get => _model;
+        init => _model = value;
+    }
+
+    public string Description
+    {
+        get => _description;
+        init => _description = value;
+    }
+
+    public List<string> Photos
+    {
+        get => _photos;
+        init => _photos = value;
+    }
+
+    public DeviceType Type
+    {
+        get => _type;
+        init => _type = value;
+    }
+
+    public Company Company
+    {
+        get => _company;
+        init => _company = value ?? throw new ArgumentNullException(nameof(value));
+    }
+}
