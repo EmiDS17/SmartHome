@@ -96,4 +96,34 @@ public class DeviceTest
     }
 
     #endregion
+
+    [TestMethod]
+    public void ValidDeviceArgs_ShouldCreateCamera()
+    {
+        // Arrange
+        var name = "name";
+        var model = "model";
+        var description = "description";
+        var photos = new List<string>();
+        var companyOwner = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+        var company = new Company("name", companyOwner,
+            "./logoAddress", 123456789);
+        var supportsMotionDetection = true;
+        var supportsPersonDetection = true;
+
+        // Act
+        var camera = new Camera(name, model, description, photos,
+            company, supportsMotionDetection, supportsPersonDetection);
+
+        // Assert
+        Assert.AreEqual(name, camera.Name);
+        Assert.AreEqual(model, camera.Model);
+        Assert.AreEqual(description, camera.Description);
+        Assert.AreEqual(photos, camera.Photos);
+        Assert.AreEqual(company, camera.Company);
+        Assert.AreEqual(supportsMotionDetection, camera.SupportsMotionDetection);
+        Assert.AreEqual(supportsPersonDetection, camera.SupportsPersonDetection);
+    }
 }
