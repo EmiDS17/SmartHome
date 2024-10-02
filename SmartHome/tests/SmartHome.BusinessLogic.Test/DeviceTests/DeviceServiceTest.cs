@@ -138,6 +138,14 @@ public class DeviceServiceTest
 
         // Assert
         act.Should().NotThrow();
+        loggedUser.OwnedCompany.Devices.Should().HaveCount(1);
+        loggedUser.OwnedCompany.Devices[0].Name.Should().Be(deviceName);
+        loggedUser.OwnedCompany.Devices[0].Model.Should().Be(model);
+        loggedUser.OwnedCompany.Devices[0].Description.Should().Be(description);
+        loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(photos);
+        var camera = (Camera)loggedUser.OwnedCompany.Devices[0];
+        camera.SupportsMotionDetection.Should().Be(supportsMotionDetection);
+        camera.SupportsPersonDetection.Should().Be(supportsPersonDetection);
         _deviceRepository.VerifyAll();
         _sessionRepository.VerifyAll();
         _companyRepository.VerifyAll();
