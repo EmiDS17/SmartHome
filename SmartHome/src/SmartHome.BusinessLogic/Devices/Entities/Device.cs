@@ -29,10 +29,10 @@ public abstract class Device
         init => _name = ValidName(value);
     }
 
-    public string Model
+    public string? Model
     {
         get => _model;
-        init => _model = value;
+        init => _model = ValidModel(value);
     }
 
     public string Description
@@ -69,6 +69,16 @@ public abstract class Device
         }
 
         return name.Trim();
+    }
+
+    private static string ValidModel(string? model)
+    {
+        if (string.IsNullOrEmpty(model?.Trim()))
+        {
+            throw new ArgumentNullException(nameof(model), "Device model cannot be null or empty");
+        }
+
+        return model.Trim();
     }
 
     #endregion
