@@ -35,10 +35,10 @@ public abstract class Device
         init => _model = ValidModel(value);
     }
 
-    public string Description
+    public string? Description
     {
         get => _description;
-        init => _description = value;
+        init => _description = ValidDescription(value);
     }
 
     public List<string> Photos
@@ -79,6 +79,16 @@ public abstract class Device
         }
 
         return model.Trim();
+    }
+
+    private static string ValidDescription(string? description)
+    {
+        if (string.IsNullOrEmpty(description?.Trim()))
+        {
+            throw new ArgumentNullException(nameof(description), "Device description cannot be null or empty");
+        }
+
+        return description.Trim();
     }
 
     #endregion
