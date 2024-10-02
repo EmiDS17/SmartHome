@@ -55,5 +55,28 @@ public class DeviceTest
             company, supportsMotionDetection, supportsPersonDetection);
     }
 
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void DeviceDescriptionNullOrEmpty_ShouldThrowException(string? description)
+    {
+        // Arrange
+        var name = "name";
+        var model = "model";
+        var photos = new List<string>();
+        var companyOwner = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+        var company = new Company("name", companyOwner,
+            "./logoAddress", 123456789);
+        var supportsMotionDetection = true;
+        var supportsPersonDetection = true;
+
+        // Act
+        _ = new Camera(name, model, description, photos,
+            company, supportsMotionDetection, supportsPersonDetection);
+    }
+
     #endregion
 }
