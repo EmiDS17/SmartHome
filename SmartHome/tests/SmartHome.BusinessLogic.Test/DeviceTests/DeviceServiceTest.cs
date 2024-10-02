@@ -40,6 +40,8 @@ public class DeviceServiceTest
             new Role("CompanyOwner"));
         var company = new Company("name", loggedUser,
             "./logoAddress", 123456789);
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
 
         _sessionRepository
             .Setup(i => i.GetSessionByToken(token))
@@ -55,6 +57,39 @@ public class DeviceServiceTest
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
             .WithMessage("You do not have permission to register a camera");
+    }
+
+    [TestMethod]
+    public void RegisterCamera_WithIncompleteAccount_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var deviceName = "name";
+        var model = "model";
+        var description = "description";
+        List<string> photos = ["./photo1", "./photo2"];
+        var supportsMotionDetection = true;
+        var supportsPersonDetection = true;
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+        loggedUser.Role.AddPermission(Permit.CreateCamera);
+        loggedUser.IsIncomplete = true;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () =>
+        {
+            _deviceService.RegisterCamera(token, deviceName, model, description,
+                photos, supportsMotionDetection, supportsPersonDetection);
+        };
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("You need to complete your account in order to register a camera");
     }
 
     #endregion
