@@ -10,6 +10,7 @@ public sealed class Permit(string name)
     public static readonly Permit ViewAllAccounts = new("ViewAllAccounts");
     public static readonly Permit ViewAllCompanies = new("ViewAllCompanies");
     public static readonly Permit CreateCompany = new("CreateCompany");
+    public static readonly Permit CreateCamera = new("CreateCamera");
     #endregion
 
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
