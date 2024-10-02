@@ -8,8 +8,8 @@ public class Camera : Device
     public bool SupportsPersonDetection { get; set; }
 
     public Camera(string? name, string? model, string? description, List<string> photos,
-        Company company, bool supportsMotionDetection, bool supportsPersonDetection)
-        : base(name, model, description, photos, DeviceType.Camera, company)
+        Company? company, bool supportsMotionDetection, bool supportsPersonDetection)
+        : base(name, model, description, DeviceType.Camera, company, photos)
     {
         SupportsMotionDetection = supportsMotionDetection;
         SupportsPersonDetection = supportsPersonDetection;

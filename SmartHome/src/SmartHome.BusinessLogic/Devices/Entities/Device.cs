@@ -12,15 +12,15 @@ public abstract class Device
     private DeviceType _type = null!;
     private Company _company = null!;
 
-    protected Device(string? name, string? model, string? description, List<string> photos, DeviceType type,
-        Company company)
+    protected Device(string? name, string? model, string? description, DeviceType type,
+        Company? company, List<string>? photos = null)
     {
         Name = name;
         Model = model;
         Description = description;
-        Photos = photos;
         Type = type;
         Company = company;
+        Photos = photos;
     }
 
     public string? Name
@@ -41,10 +41,10 @@ public abstract class Device
         init => _description = ValidDescription(value);
     }
 
-    public List<string> Photos
+    public List<string>? Photos
     {
         get => _photos;
-        init => _photos = value;
+        init => _photos = value ?? [];
     }
 
     public DeviceType Type
@@ -53,7 +53,7 @@ public abstract class Device
         init => _type = value;
     }
 
-    public Company Company
+    public Company? Company
     {
         get => _company;
         init => _company = value;
