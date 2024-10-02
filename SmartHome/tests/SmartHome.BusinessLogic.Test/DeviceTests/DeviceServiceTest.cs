@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Moq;
+using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Devices.Entities;
@@ -13,6 +14,7 @@ public class DeviceServiceTest
 {
     private Mock<IDeviceRepository> _deviceRepository = null!;
     private Mock<ISessionRepository> _sessionRepository = null!;
+    private Mock<ICompanyRepository> _companyRepository = null!;
     private DeviceService _deviceService = null!;
 
     [TestInitialize]
@@ -20,7 +22,9 @@ public class DeviceServiceTest
     {
         _deviceRepository = new Mock<IDeviceRepository>(MockBehavior.Strict);
         _sessionRepository = new Mock<ISessionRepository>(MockBehavior.Strict);
-        _deviceService = new DeviceService(_deviceRepository.Object, _sessionRepository.Object);
+        _companyRepository = new Mock<ICompanyRepository>(MockBehavior.Strict);
+        _deviceService =
+            new DeviceService(_deviceRepository.Object, _sessionRepository.Object, _companyRepository.Object);
     }
 
     #region error cases
@@ -125,6 +129,9 @@ public class DeviceServiceTest
         _deviceRepository
             .Setup(i => i.AddCamera(It.IsAny<Camera>()));
 
+        _companyRepository
+            .Setup(i => i.UpdateCompany(It.IsAny<Company>()));
+
         // Act
         var act = () => _deviceService.RegisterCamera(token, deviceName, model, description,
             photos, supportsMotionDetection, supportsPersonDetection);
@@ -133,5 +140,6 @@ public class DeviceServiceTest
         act.Should().NotThrow();
         _deviceRepository.VerifyAll();
         _sessionRepository.VerifyAll();
+        _companyRepository.VerifyAll();
     }
 }

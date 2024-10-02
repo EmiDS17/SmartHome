@@ -1,3 +1,5 @@
+using SmartHome.BusinessLogic.Companies;
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 
@@ -7,11 +9,13 @@ public class DeviceService
 {
     private readonly IDeviceRepository _deviceRepository;
     private readonly ISessionRepository _sessionRepository;
+    private readonly ICompanyRepository _companyRepository;
 
-    public DeviceService(IDeviceRepository deviceRepository, ISessionRepository sessionRepository)
+    public DeviceService(IDeviceRepository deviceRepository, ISessionRepository sessionRepository, ICompanyRepository companyRepository)
     {
         _deviceRepository = deviceRepository;
         _sessionRepository = sessionRepository;
+        _companyRepository = companyRepository;
     }
 
     public void RegisterCamera(string token, string name, string model, string description, List<string> photos,
@@ -28,5 +32,12 @@ public class DeviceService
         {
             throw new InvalidOperationException("You need to complete your account in order to register a camera");
         }
+
+        var camera = new Camera(name, model, description, photos, loggedUser.OwnedCompany,
+            supportsMotionDetection, supportsPersonDetection);
+        loggedUser.OwnedCompany?.AddDevice(camera);
+
+        _deviceRepository.AddCamera(camera);
+        _companyRepository.UpdateCompany(loggedUser.OwnedCompany);
     }
 }
