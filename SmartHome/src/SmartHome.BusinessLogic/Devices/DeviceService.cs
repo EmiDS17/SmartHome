@@ -38,6 +38,6 @@ public class DeviceService
         loggedUser.OwnedCompany?.AddDevice(camera);
 
         _deviceRepository.AddCamera(camera);
-        _companyRepository.UpdateCompany(loggedUser.OwnedCompany);
+        _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 }

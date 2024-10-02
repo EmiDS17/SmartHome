@@ -6,5 +6,5 @@ public interface ICompanyRepository
 {
     public void AddCompany(Company company);
     public List<Company> GetAllCompanies();
-    void UpdateCompany(Company? loggedUserOwnedCompany);
+    void UpdateCompany(Company company);
 }
