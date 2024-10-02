@@ -129,9 +129,10 @@ public class CompanyServiceTest
         _companyRepositoryMock.Setup(i => i.AddCompany(It.IsAny<Company>()));
 
         // Act
-        _companyService.CreateCompany(token, name, logoPath, rut);
+        var act = () => _companyService.CreateCompany(token, name, logoPath, rut);
 
         // Assert
+        act.Should().NotThrow();
         _sessionRepositoryMock.VerifyAll();
         _companyRepositoryMock.VerifyAll();
     }
