@@ -139,6 +139,12 @@ public class CompanyServiceTest
 
         // Assert
         act.Should().NotThrow();
+        loggedUser.OwnedCompany.Should().NotBeNull();
+        loggedUser.IsIncomplete.Should().BeFalse();
+        loggedUser.OwnedCompany!.Name.Should().Be(name);
+        loggedUser.OwnedCompany!.LogoPath.Should().Be(logoPath);
+        loggedUser.OwnedCompany!.Rut.Should().Be(rut);
+        loggedUser.OwnedCompany!.Owner.Should().Be(loggedUser);
         _sessionRepositoryMock.VerifyAll();
         _companyRepositoryMock.VerifyAll();
         _userRepositoryMock.VerifyAll();
