@@ -1,6 +1,7 @@
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility;
 
 namespace SmartHome.BusinessLogic.Companies;
@@ -9,11 +10,14 @@ public class CompanyService
 {
     private readonly ICompanyRepository _companyRepository;
     private readonly ISessionRepository _sessionRepository;
+    private readonly IUserRepository _userRepository;
 
-    public CompanyService(ICompanyRepository companyRepository, ISessionRepository sessionRepository)
+    public CompanyService(ICompanyRepository companyRepository, ISessionRepository sessionRepository,
+        IUserRepository userRepository)
     {
         _companyRepository = companyRepository;
         _sessionRepository = sessionRepository;
+        _userRepository = userRepository;
     }
 
     public void CreateCompany(string token, string name, string logoPath, int rut)
@@ -31,7 +35,11 @@ public class CompanyService
         }
 
         var company = new Company(name, loggedUser, logoPath, rut);
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
+
         _companyRepository.AddCompany(company);
+        _userRepository.UpdateUser(loggedUser);
     }
 
     public PaginatedResult<CompanyListingDto> GetPaginatedCompanies(string token, int pageNumber, int pageSize,

@@ -11,7 +11,8 @@ public sealed class Permit
     public static readonly Permit ViewAllAccounts = new("ViewAllAccounts");
     public static readonly Permit ViewAllCompanies = new("ViewAllCompanies");
     public static readonly Permit CreateCompany = new("CreateCompany");
-
+    public static readonly Permit CreateCamera = new("CreateCamera");
+  
     #endregion
 
     private string _name = null!;

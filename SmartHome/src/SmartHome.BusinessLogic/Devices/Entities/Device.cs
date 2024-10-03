@@ -1,0 +1,105 @@
+using SmartHome.BusinessLogic.Companies.Entities;
+
+namespace SmartHome.BusinessLogic.Devices.Entities;
+
+public abstract class Device
+{
+    public Guid Id { get; } = Guid.NewGuid();
+    private string _name = null!;
+    private string _model = null!;
+    private string _description = null!;
+    private List<string> _photos = [];
+    private DeviceType _type = null!;
+    private Company _company = null!;
+
+    protected Device(string? name, string? model, string? description, DeviceType type,
+        Company? company, List<string>? photos = null)
+    {
+        Name = name;
+        Model = model;
+        Description = description;
+        Type = type;
+        Company = company;
+        Photos = photos;
+    }
+
+    public string? Name
+    {
+        get => _name;
+        init => _name = ValidName(value);
+    }
+
+    public string? Model
+    {
+        get => _model;
+        init => _model = ValidModel(value);
+    }
+
+    public string? Description
+    {
+        get => _description;
+        init => _description = ValidDescription(value);
+    }
+
+    public List<string>? Photos
+    {
+        get => _photos;
+        init => _photos = value ?? [];
+    }
+
+    public DeviceType Type
+    {
+        get => _type;
+        init => _type = value;
+    }
+
+    public Company? Company
+    {
+        get => _company;
+        init => _company = ValidCompany(value);
+    }
+
+    #region auxiliary validation methods
+
+    private static string ValidName(string? name)
+    {
+        if (string.IsNullOrEmpty(name?.Trim()))
+        {
+            throw new ArgumentNullException(nameof(name), "Device name cannot be null or empty");
+        }
+
+        return name.Trim();
+    }
+
+    private static string ValidModel(string? model)
+    {
+        if (string.IsNullOrEmpty(model?.Trim()))
+        {
+            throw new ArgumentNullException(nameof(model), "Device model cannot be null or empty");
+        }
+
+        return model.Trim();
+    }
+
+    private static string ValidDescription(string? description)
+    {
+        if (string.IsNullOrEmpty(description?.Trim()))
+        {
+            throw new ArgumentNullException(nameof(description), "Device description cannot be null or empty");
+        }
+
+        return description.Trim();
+    }
+
+    private static Company ValidCompany(Company? company)
+    {
+        if (company is null)
+        {
+            throw new ArgumentNullException(nameof(company), "Device company cannot be null");
+        }
+
+        return company;
+    }
+
+    #endregion
+}

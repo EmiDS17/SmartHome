@@ -4,6 +4,7 @@ using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Users.Repositories;
 
 namespace SmartHome.BusinessLogic.Test.CompanyTests;
 
@@ -12,6 +13,7 @@ public class CompanyServiceTest
 {
     private Mock<ICompanyRepository> _companyRepositoryMock = null!;
     private Mock<ISessionRepository> _sessionRepositoryMock = null!;
+    private Mock<IUserRepository> _userRepositoryMock = null!;
     private CompanyService _companyService = null!;
 
     [TestInitialize]
@@ -19,7 +21,9 @@ public class CompanyServiceTest
     {
         _companyRepositoryMock = new Mock<ICompanyRepository>(MockBehavior.Strict);
         _sessionRepositoryMock = new Mock<ISessionRepository>(MockBehavior.Strict);
-        _companyService = new CompanyService(_companyRepositoryMock.Object, _sessionRepositoryMock.Object);
+        _userRepositoryMock = new Mock<IUserRepository>(MockBehavior.Strict);
+        _companyService = new CompanyService(_companyRepositoryMock.Object, _sessionRepositoryMock.Object,
+            _userRepositoryMock.Object);
     }
 
     #region error cases
@@ -128,12 +132,22 @@ public class CompanyServiceTest
 
         _companyRepositoryMock.Setup(i => i.AddCompany(It.IsAny<Company>()));
 
+        _userRepositoryMock.Setup(i => i.UpdateUser(It.IsAny<User>()));
+
         // Act
-        _companyService.CreateCompany(token, name, logoPath, rut);
+        var act = () => _companyService.CreateCompany(token, name, logoPath, rut);
 
         // Assert
+        act.Should().NotThrow();
+        loggedUser.OwnedCompany.Should().NotBeNull();
+        loggedUser.IsIncomplete.Should().BeFalse();
+        loggedUser.OwnedCompany!.Name.Should().Be(name);
+        loggedUser.OwnedCompany!.LogoPath.Should().Be(logoPath);
+        loggedUser.OwnedCompany!.Rut.Should().Be(rut);
+        loggedUser.OwnedCompany!.Owner.Should().Be(loggedUser);
         _sessionRepositoryMock.VerifyAll();
         _companyRepositoryMock.VerifyAll();
+        _userRepositoryMock.VerifyAll();
     }
 
     [TestMethod]
