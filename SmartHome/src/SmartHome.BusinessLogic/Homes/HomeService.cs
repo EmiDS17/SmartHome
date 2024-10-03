@@ -130,6 +130,17 @@ public class HomeService :
 
     public void AddDevice(string homeGuid, string deviceGuid)
     {
-        return;
+        var home = homeRepository.GetById(Guid.Parse(homeGuid));
+
+        var device = deviceRepository.GetById(Guid.Parse(deviceGuid));
+
+        var associatedDevice = new AssociatedDevice(
+            device.Id,
+            home.Id
+        );
+
+        home.AssociatedDevices.Add(associatedDevice);
+
+        homeRepository.Update(home);
     }
 }
