@@ -1,0 +1,390 @@
+using System.Linq.Expressions;
+using FluentAssertions;
+using Moq;
+using SmartHome.BusinessLogic.Homes;
+using SmartHome.BusinessLogic.Homes.Entities;
+using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Users.Repositories;
+
+namespace SmartHome.BusinessLogic.Test.HomeTests;
+
+[TestClass]
+public class HomeServiceTest
+{
+    private Mock<IUserRepository> _userRepository = null!;
+    private Mock<IHomeRepository> _homeRepository = null!;
+    private HomeService _homeService = null!;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        _homeRepository = new Mock<IHomeRepository>(MockBehavior.Strict);
+        _userRepository = new Mock<IUserRepository>(MockBehavior.Strict);
+        _homeService = new HomeService(_homeRepository.Object, _userRepository.Object);
+    }
+
+    #region Error
+
+    #region Create
+
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void Create_WhenAdressIsNullOrEmpty_ShouldThrowException(string street)
+    {
+        var args = new CreateHomeArgs(
+            addressStreet: street,
+            addressNumber: 1,
+            latitude: "17.566",
+            longitude: "14.675",
+            numberOfResidents: 1,
+            userGuid: Guid.NewGuid().ToString());
+
+        _homeService.Create(args);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void Create_WhenAdressNumberIsLowerThan0_ShouldThrowException()
+    {
+        var args = new CreateHomeArgs(
+            addressStreet: "street",
+            addressNumber: -1,
+            latitude: null!,
+            longitude: "14.675",
+            numberOfResidents: 1,
+            userGuid: Guid.NewGuid().ToString());
+
+        _homeService.Create(args);
+    }
+
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void Create_WhenLatitudeIsNullOrEmpty_ShouldThrowException(string latitude)
+    {
+        var args = new CreateHomeArgs(
+            addressStreet: "street",
+            addressNumber: 1,
+            latitude: latitude,
+            longitude: "14.675",
+            numberOfResidents: 1,
+            userGuid: Guid.NewGuid().ToString());
+
+        _homeService.Create(args);
+    }
+
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void Create_WhenLongitudeIsNullOrEmpty_ShouldThrowException(string longitude)
+    {
+        var args = new CreateHomeArgs(
+            addressStreet: "street",
+            addressNumber: 1,
+            latitude: "17.566",
+            longitude: longitude,
+            numberOfResidents: 1,
+            userGuid: Guid.NewGuid().ToString());
+
+        _homeService.Create(args);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Create_WhenNumberOfResidentsIsEqualOrLowerThan0_ShouldThrowException()
+    {
+        var args = new CreateHomeArgs(
+            addressStreet: "street",
+            addressNumber: 1,
+            latitude: "17.566",
+            longitude: "16.245",
+            numberOfResidents: 0,
+            userGuid: Guid.NewGuid().ToString());
+
+        _homeService.Create(args);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void Create_WhenUserGuidIsNullOrEmpty_ShouldThrowException()
+    {
+        var args = new CreateHomeArgs(
+            addressStreet: "street",
+            addressNumber: 1,
+            latitude: "17.566",
+            longitude: "16.245",
+            numberOfResidents: 1,
+            userGuid: null!);
+
+        _homeService.Create(args);
+    }
+
+    #endregion
+
+    #region Get
+
+    [TestMethod]
+    [DataRow(null)]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void GetById_WhenHomeGuidIsNull_ShouldThrowException(string homeGuid)
+    {
+        _homeService.GetById(homeGuid);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void GetById_WhenHomeGuidDoesentExist_ShouldThrowException()
+    {
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(false);
+
+        _homeService.GetById(Guid.NewGuid().ToString());
+    }
+
+    #endregion
+
+    #region Delete
+
+    [TestMethod]
+    [DataRow(null)]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void DeleteById_WhenHomeGuidIsNull_ShouldThrowException(string homeGuid)
+    {
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(false);
+
+        _homeService.DeleteById(homeGuid);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void DeleteById_WhenHomeGuidDoesentExist_ShouldThrowException()
+    {
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(false);
+
+        _homeService.DeleteById(Guid.NewGuid().ToString());
+    }
+
+    #endregion
+
+    #region AddMember
+
+    [TestMethod]
+    [DataRow(null)]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void AddMember_WhenHomeGuidIsNull_ShouldThrowException(string homeGuid)
+    {
+        _homeService.AddMember(homeGuid, Guid.NewGuid().ToString());
+    }
+
+    [TestMethod]
+    [DataRow(null)]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void AddMember_WhenUserGuidIsNull_ShouldThrowException(string userGuid)
+    {
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _userRepository.Setup(x => x.Exists(y => y.Id == Guid.Parse(userGuid)))
+            .Returns(true);
+
+        _homeService.AddMember(Guid.NewGuid().ToString(), userGuid);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void AddMember_WhenHomeGuidDoesentExist_ShouldThrowException()
+    {
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(false);
+
+        _homeService.AddMember(Guid.NewGuid().ToString(), Guid.NewGuid().ToString());
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void AddMember_WhenUserGuidDoesentExist_ShouldThrowException()
+    {
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(false);
+
+        _homeService.AddMember(Guid.NewGuid().ToString(), Guid.NewGuid().ToString());
+    }
+
+    [TestMethod]
+    public void AddMember_ThatIsAlreadyMember_ShouldThrowException()
+    {
+        var homeGuid = Guid.NewGuid().ToString();
+        var userGuid = Guid.NewGuid().ToString();
+
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            2,
+            [
+                new(
+                    Guid.Parse(userGuid),
+                    Guid.Parse(homeGuid),
+                    [],
+                    true)
+            ]);
+
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(true);
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+        _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
+
+        var act = () => _homeService.AddMember(homeGuid, userGuid);
+
+        act.Should().Throw<Exception>().WithMessage("User already associated with this home");
+    }
+
+    [TestMethod]
+    public void AddMember_WhenHouseIsFull_ShouldThrowException()
+    {
+        var homeGuid = Guid.NewGuid().ToString();
+        var userGuid = Guid.NewGuid().ToString();
+
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new(
+                    Guid.Parse(userGuid),
+                    Guid.Parse(homeGuid),
+                    [],
+                    true)
+            ]);
+
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(true);
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+
+        var act = () => _homeService.AddMember(homeGuid, userGuid);
+
+        act.Should().Throw<Exception>().WithMessage("Home is full");
+    }
+
+    #endregion
+
+    #endregion
+
+    #region Success
+
+    [TestMethod]
+    public void Create_WhenArgumentsAreValid_ShouldReturnHome()
+    {
+        var args = new CreateHomeArgs(
+            addressStreet: "street",
+            addressNumber: 1,
+            latitude: "17.566",
+            longitude: "16.245",
+            numberOfResidents: 1,
+            userGuid: Guid.NewGuid().ToString());
+
+        _homeRepository.Setup(x => x.Add(It.IsAny<Home>()));
+
+        var result = _homeService.Create(args);
+
+        result.Should().NotBeNull();
+        result.AddressStreet.Should().Be(args.AddressStreet);
+        result.AddressNumber.Should().Be(args.AddressNumber);
+        result.Latitude.Should().Be(args.Latitude);
+        result.Longitude.Should().Be(args.Longitude);
+        result.NumberOfResidents.Should().Be(args.NumberOfResidents);
+        result.Members.Should().NotBeNull();
+        result.Members.Should().HaveCount(1);
+        result.Members[0].HomeId.Should().Be(result.Id);
+        result.Members[0].UserId.Should().Be(Guid.Parse(args.UserGuid));
+    }
+
+    [TestMethod]
+    public void GetById_WhenHomeGuidIsValid_ShouldReturnHome()
+    {
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            []);
+
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _homeRepository.Setup(x => x.GetById(Guid.Parse(homeGuid)))
+            .Returns(home);
+
+        var result = _homeService.GetById(homeGuid);
+
+        result.Should().NotBeNull();
+        result.Id.Should().Be(home.Id);
+        result.AddressStreet.Should().Be(home.AddressStreet);
+        result.AddressNumber.Should().Be(home.AddressNumber);
+        result.Latitude.Should().Be(home.Latitude);
+        result.Longitude.Should().Be(home.Longitude);
+        result.NumberOfResidents.Should().Be(home.NumberOfResidents);
+        result.Members.Should().NotBeNull();
+        result.Members.Should().HaveCount(0);
+    }
+
+    [TestMethod]
+    public void DeleteById_WhenHomeGuidIsValid_ShouldDeleteHome()
+    {
+        var homeGuid = Guid.NewGuid().ToString();
+
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _homeRepository.Setup(x => x.Delete(It.IsAny<Guid>()));
+
+        _homeService.DeleteById(homeGuid);
+    }
+
+    [TestMethod]
+    public void AddMember_WhenHomeGuidAndUserGuidAreValid_ShouldAddMember()
+    {
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            []);
+
+        var userGuid = Guid.NewGuid().ToString();
+
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(true);
+        _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+
+        _homeService.AddMember(homeGuid, userGuid);
+    }
+
+    #endregion
+}
