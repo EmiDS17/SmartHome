@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.BusinessLogic.Companies.Entities;
@@ -8,12 +9,18 @@ public sealed class Company
     private string _name = null!;
     private string _logoPath = null!;
     public int Rut { get; set; }
-    public User Owner { get; set; }
+    public User? Owner { get; set; }
+    public Guid OwnerId { get; set; }
+
+    public Company()
+    {
+    }
 
     public Company(string? name, User user, string? logoPath, int rut)
     {
         Name = name;
         Owner = user;
+        OwnerId = user.Id;
         LogoPath = logoPath;
         Rut = rut;
     }

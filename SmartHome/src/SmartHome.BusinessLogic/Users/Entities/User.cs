@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Companies.Entities;
 
 namespace SmartHome.BusinessLogic.Users.Entities;
@@ -10,10 +11,14 @@ public sealed class User
     private string _lastName = null!;
     private string _email = null!;
     private string _password = null!;
-    public Role Role { get; private init; }
+    public Role? Role { get; private init; }
     public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow;
     public Company? OwnedCompany { get; set; } = null;
     public bool? IsIncomplete = null;
+
+    public User()
+    {
+    }
 
     public User(string? firstName, string? lastName, string? email, string? password, Role role)
     {

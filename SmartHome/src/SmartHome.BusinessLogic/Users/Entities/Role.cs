@@ -16,6 +16,8 @@ public sealed class Role
         _permits = [];
     }
 
+    public List<Permit> Permits => _permits;
+
     public string? Name
     {
         get => _name;
