@@ -1,5 +1,3 @@
-using SmartHome.BusinessLogic.Users.Entities;
-
 namespace SmartHome.BusinessLogic.Homes.Entities;
 
 public class AssociatedHome

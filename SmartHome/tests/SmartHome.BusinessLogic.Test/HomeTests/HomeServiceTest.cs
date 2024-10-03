@@ -1,9 +1,7 @@
 using FluentAssertions;
-using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using Moq;
 using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Homes.Entities;
-using SmartHome.BusinessLogic.Users;
 using SmartHome.BusinessLogic.Users.Repositories;
 
 namespace SmartHome.BusinessLogic.Test.HomeTests;
@@ -232,7 +230,7 @@ public class HomeServiceTest
             2,
             new List<AssociatedHome>
             {
-                new AssociatedHome(
+                new (
                     Guid.Parse(userGuid),
                     Guid.Parse(homeGuid),
                     new List<HomePermit>(),
@@ -267,7 +265,7 @@ public class HomeServiceTest
             1,
             new List<AssociatedHome>
             {
-                new AssociatedHome(
+                new (
                     Guid.Parse(userGuid),
                     Guid.Parse(homeGuid),
                     new List<HomePermit>(),

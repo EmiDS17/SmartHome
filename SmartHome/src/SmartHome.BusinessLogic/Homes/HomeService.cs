@@ -1,5 +1,4 @@
 using SmartHome.BusinessLogic.Homes.Entities;
-using SmartHome.BusinessLogic.Users;
 using SmartHome.BusinessLogic.Users.Repositories;
 
 namespace SmartHome.BusinessLogic.Homes;
