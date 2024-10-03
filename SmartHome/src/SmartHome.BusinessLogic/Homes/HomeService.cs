@@ -1,11 +1,28 @@
+using SmartHome.BusinessLogic.Devices;
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes.Entities;
+using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Repositories;
 
 namespace SmartHome.BusinessLogic.Homes;
 
-public class HomeService(IHomeRepository homeRepository, IUserRepository userRepository)
-    : IHomeService
+public class HomeService :
+    IHomeService
 {
+    private readonly IHomeRepository homeRepository;
+    private readonly IUserRepository userRepository;
+    private readonly IDeviceRepository deviceRepository;
+
+    public HomeService(
+        IHomeRepository homeRepository,
+        IUserRepository userRepository,
+        IDeviceRepository deviceRepository)
+    {
+        this.homeRepository = homeRepository;
+        this.userRepository = userRepository;
+        this.deviceRepository = deviceRepository;
+    }
+
     public Home Create(CreateHomeArgs args)
     {
         if (string.IsNullOrEmpty(args.AddressStreet))
@@ -109,5 +126,10 @@ public class HomeService(IHomeRepository homeRepository, IUserRepository userRep
         home.Members.Add(associatedHome);
 
         homeRepository.Update(home);
+    }
+
+    public void AddDevice(string homeGuid, string deviceGuid)
+    {
+        return;
     }
 }

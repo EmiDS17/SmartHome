@@ -1,8 +1,12 @@
 using System.Linq.Expressions;
 using FluentAssertions;
 using Moq;
+using SmartHome.BusinessLogic.Companies.Entities;
+using SmartHome.BusinessLogic.Devices;
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Homes.Entities;
+using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 
@@ -13,6 +17,7 @@ public class HomeServiceTest
 {
     private Mock<IUserRepository> _userRepository = null!;
     private Mock<IHomeRepository> _homeRepository = null!;
+    private Mock<IDeviceRepository> _deviceRepository = null!;
     private HomeService _homeService = null!;
 
     [TestInitialize]
@@ -20,7 +25,9 @@ public class HomeServiceTest
     {
         _homeRepository = new Mock<IHomeRepository>(MockBehavior.Strict);
         _userRepository = new Mock<IUserRepository>(MockBehavior.Strict);
-        _homeService = new HomeService(_homeRepository.Object, _userRepository.Object);
+        _deviceRepository = new Mock<IDeviceRepository>(MockBehavior.Strict);
+        _homeService = new HomeService(_homeRepository.Object, _userRepository.Object,
+            _deviceRepository.Object);
     }
 
     #region Error
@@ -384,6 +391,47 @@ public class HomeServiceTest
             .Returns(home);
 
         _homeService.AddMember(homeGuid, userGuid);
+    }
+
+    [TestMethod]
+    public void AddDevice_WhenDeviceDataIsValid_ShouldAddDevice()
+    {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var userGuid = user.Id;
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new AssociatedHome(
+                    userGuid,
+                    Guid.Parse(homeGuid),
+                    [
+                        new HomePermit(1, "AddDevice")
+                    ],
+                    true)
+            ]);
+
+        var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+            "path", 1000);
+
+        var device = new Camera("Camera", "C320", "Camera360", [], company, true, true);
+
+        var deviceGuid = Guid.NewGuid().ToString();
+
+        _deviceRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(device);
+        _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+
+        _homeService.AddDevice(homeGuid, deviceGuid);
+        _homeRepository.VerifyAll();
+        _deviceRepository.VerifyAll();
+        _userRepository.VerifyAll();
     }
 
     #endregion
