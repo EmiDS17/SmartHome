@@ -15,7 +15,7 @@ public sealed class Permit()
 
     #endregion
 
-    private string _name = null!;
+    private readonly string _name = null!;
 
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
