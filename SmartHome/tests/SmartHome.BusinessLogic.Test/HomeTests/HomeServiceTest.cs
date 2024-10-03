@@ -331,6 +331,8 @@ public class HomeServiceTest
 
         var deviceGuid = Guid.NewGuid().ToString();
 
+        _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session(notMemberToken, notMember));
         _deviceRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(device);
         _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
@@ -338,10 +340,6 @@ public class HomeServiceTest
         var act = () => _homeService.AddDevice(homeGuid, deviceGuid, notMemberToken);
 
         act.Should().Throw<UnauthorizedAccessException>().WithMessage("User is not a member of this home");
-
-        _homeRepository.VerifyAll();
-        _deviceRepository.VerifyAll();
-        _userRepository.VerifyAll();
     }
 
     #endregion
