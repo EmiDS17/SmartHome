@@ -170,7 +170,6 @@ public class DeviceServiceTest
     public void RegisterCamera_WithPermissionAndCompleteAccount_ShouldRegisterCamera()
     {
         // Arrange
-        // Arrange
         var token = "token";
         var deviceName = "name";
         var model = "model";
@@ -211,6 +210,50 @@ public class DeviceServiceTest
         var camera = (Camera)loggedUser.OwnedCompany.Devices[0];
         camera.SupportsMotionDetection.Should().Be(supportsMotionDetection);
         camera.SupportsPersonDetection.Should().Be(supportsPersonDetection);
+        _deviceRepository.VerifyAll();
+        _sessionRepository.VerifyAll();
+        _companyRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void RegisterSensor_WithPermissionAndCompleteAccount_ShouldRegisterSensor()
+    {
+        // Arrange
+        var token = "token";
+        var deviceName = "name";
+        var model = "model";
+        var description = "description";
+        List<string> photos = ["./photo1", "./photo2"];
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+        var company = new Company("name", loggedUser,
+            "./logoAddress", 123456789);
+        loggedUser.Role.AddPermission(Permit.CreateSensor);
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _deviceRepository
+            .Setup(i => i.AddDevice(It.IsAny<Sensor>()));
+
+        _companyRepository
+            .Setup(i => i.UpdateCompany(It.IsAny<Company>()));
+
+        // Act
+        var act = () => _deviceService.RegisterSensor(token, deviceName, model, description,
+            photos);
+
+        // Assert
+        act.Should().NotThrow();
+        loggedUser.OwnedCompany.Devices.Should().HaveCount(1);
+        loggedUser.OwnedCompany.Devices[0].Name.Should().Be(deviceName);
+        loggedUser.OwnedCompany.Devices[0].Model.Should().Be(model);
+        loggedUser.OwnedCompany.Devices[0].Description.Should().Be(description);
+        loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(photos);
         _deviceRepository.VerifyAll();
         _sessionRepository.VerifyAll();
         _companyRepository.VerifyAll();
