@@ -240,7 +240,7 @@ public class HomeServiceTest
 
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
-        _userRepository.Setup(x => x.Exists(y => y.Id == Guid.Parse(userGuid)))
+        _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns(true);
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
             .Returns(home);
@@ -274,7 +274,7 @@ public class HomeServiceTest
 
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
-        _userRepository.Setup(x => x.Exists(y => y.Id == Guid.Parse(userGuid)))
+        _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns(true);
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
             .Returns(home);
@@ -377,7 +377,7 @@ public class HomeServiceTest
 
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
-        _userRepository.Setup(x => x.Exists(y => y.Id == Guid.Parse(userGuid)))
+        _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns(true);
         _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
