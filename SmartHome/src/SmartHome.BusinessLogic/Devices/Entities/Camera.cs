@@ -7,6 +7,10 @@ public class Camera : Device
     public bool SupportsMotionDetection { get; set; }
     public bool SupportsPersonDetection { get; set; }
 
+    public Camera()
+    {
+    }
+
     public Camera(string? name, string? model, string? description, List<string> photos,
         Company? company, bool supportsMotionDetection, bool supportsPersonDetection)
         : base(name, model, description, DeviceType.Camera, company, photos)
