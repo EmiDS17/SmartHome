@@ -1,0 +1,198 @@
+using FluentAssertions;
+using Moq;
+using SmartHome.BusinessLogic.Companies;
+using SmartHome.BusinessLogic.Companies.Entities;
+using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Users.Repositories;
+
+namespace SmartHome.BusinessLogic.Test.CompanyTests;
+
+[TestClass]
+public class CompanyServiceTest
+{
+    private Mock<ICompanyRepository> _companyRepositoryMock = null!;
+    private Mock<ISessionRepository> _sessionRepositoryMock = null!;
+    private Mock<IUserRepository> _userRepositoryMock = null!;
+    private CompanyService _companyService = null!;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        _companyRepositoryMock = new Mock<ICompanyRepository>(MockBehavior.Strict);
+        _sessionRepositoryMock = new Mock<ISessionRepository>(MockBehavior.Strict);
+        _userRepositoryMock = new Mock<IUserRepository>(MockBehavior.Strict);
+        _companyService = new CompanyService(_companyRepositoryMock.Object, _sessionRepositoryMock.Object,
+            _userRepositoryMock.Object);
+    }
+
+    #region error cases
+
+    [TestMethod]
+    public void CreateCompany_WithoutPermission_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var name = "Company1";
+        var logoPath = "path";
+        var rut = 1000;
+        var loggedUser = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session("token", loggedUser));
+
+        // Act
+        var act = () => _companyService.CreateCompany(token, name, logoPath, rut);
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("You do not have permission to create a company");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void CreateCompany_WithNonIncompleteAccount_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var name = "Company1";
+        var logoPath = "path";
+        var rut = 1000;
+        var loggedUser = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
+        loggedUser.Role.AddPermission(Permit.CreateCompany);
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session("token", loggedUser));
+
+        // Act
+        var act = () => _companyService.CreateCompany(token, name, logoPath, rut);
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("You already own a company");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void GetPaginatedCompanies_WithoutPermission_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var pageNumber = 1;
+        var pageSize = 10;
+        var loggedUser = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("NonAdmin"));
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _companyService.GetPaginatedCompanies(token, pageNumber, pageSize);
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("You do not have permission to view all companies");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    #endregion
+
+    #region success cases
+
+    [TestMethod]
+    public void CreateCompany_WithPermission_And_IncompleteAccount_ShouldCreateCompany()
+    {
+        // Arrange
+        var token = "token";
+        var name = "Company1";
+        var logoPath = "path";
+        var rut = 1000;
+        var loggedUser = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
+        loggedUser.Role.AddPermission(Permit.CreateCompany);
+        loggedUser.IsIncomplete = true;
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _companyRepositoryMock.Setup(i => i.AddCompany(It.IsAny<Company>()));
+
+        _userRepositoryMock.Setup(i => i.UpdateUser(It.IsAny<User>()));
+
+        // Act
+        var act = () => _companyService.CreateCompany(token, name, logoPath, rut);
+
+        // Assert
+        act.Should().NotThrow();
+        loggedUser.OwnedCompany.Should().NotBeNull();
+        loggedUser.IsIncomplete.Should().BeFalse();
+        loggedUser.OwnedCompany!.Name.Should().Be(name);
+        loggedUser.OwnedCompany!.LogoPath.Should().Be(logoPath);
+        loggedUser.OwnedCompany!.Rut.Should().Be(rut);
+        loggedUser.OwnedCompany!.Owner.Should().Be(loggedUser);
+        _sessionRepositoryMock.VerifyAll();
+        _companyRepositoryMock.VerifyAll();
+        _userRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void GetPaginatedCompanies_WithPermission_ShouldReturnPaginatedCompanies()
+    {
+        // Arrange
+        var token = "token";
+        var pageNumber = 1;
+        var pageSize = 10;
+        var loggedUser = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("Admin"));
+        loggedUser.Role.AddPermission(Permit.ViewAllCompanies);
+
+        var companyOwner = new User("Jane", "Doe",
+            "email2@email.com",
+            "password",
+            new Role("CompanyOwner"));
+
+        var company = new Company("Company1", companyOwner, "path", 1000);
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _companyRepositoryMock.Setup(i => i.GetAllCompanies())
+            .Returns([company]);
+
+        // Act
+        var result =
+            _companyService.GetPaginatedCompanies(token, pageNumber, pageSize, company.Name, company.Owner.FullName);
+
+        // Assert
+        result.Records.Should().HaveCount(1);
+        result.TotalRecords.Should().Be(1);
+        result.PageNumber.Should().Be(pageNumber);
+        result.PageSize.Should().Be(pageSize);
+        result.Records[0].CompanyName.Should().Be(company.Name);
+        result.Records[0].OwnerFullName.Should().Be(company.Owner.FullName);
+        result.Records[0].OwnerEmail.Should().Be(company.Owner.Email);
+        result.Records[0].Rut.Should().Be(company.Rut);
+        _sessionRepositoryMock.VerifyAll();
+        _companyRepositoryMock.VerifyAll();
+    }
+
+    #endregion
+}
