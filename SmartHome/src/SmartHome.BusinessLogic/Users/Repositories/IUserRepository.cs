@@ -1,0 +1,13 @@
+using System.Linq.Expressions;
+using SmartHome.BusinessLogic.Users.Entities;
+
+namespace SmartHome.BusinessLogic.Users.Repositories;
+
+public interface IUserRepository
+{
+    public void AddUser(User user);
+    public bool Exists(Expression<Func<User, bool>> predicate);
+    void UpdateUser(User user);
+
+    public List<User> GetAllUsers();
+}

@@ -6,6 +6,7 @@ namespace SmartHome.BusinessLogic.Test.UserTests;
 public class UserTest
 {
     #region error cases
+
     [TestMethod]
     [DataRow(null)]
     [DataRow("")]
@@ -16,7 +17,7 @@ public class UserTest
         var lastName = "lastname";
         var email = "email";
         var password = "password";
-        var role = new Role("role", [new Permit("permit")]);
+        var role = new Role("role");
 
         // Act
         _ = new User(firstName, lastName, email, password, role);
@@ -32,7 +33,7 @@ public class UserTest
         var firstName = "firstname";
         var email = "email";
         var password = "password";
-        var role = new Role("role", [new Permit("permit")]);
+        var role = new Role("role");
 
         // Act
         _ = new User(firstName, lastName, email, password, role);
@@ -48,7 +49,7 @@ public class UserTest
         var firstName = "firstname";
         var lastName = "lastname";
         var password = "password";
-        var role = new Role("role", [new Permit("permit")]);
+        var role = new Role("role");
 
         // Act
         _ = new User(firstName, lastName, email, password, role);
@@ -63,7 +64,7 @@ public class UserTest
         var lastName = "lastname";
         var email = "email";
         var password = "password";
-        var role = new Role("role", [new Permit("permit")]);
+        var role = new Role("role");
 
         // Act
         _ = new User(firstName, lastName, email, password, role);
@@ -79,11 +80,12 @@ public class UserTest
         var firstName = "firstname";
         var lastName = "lastname";
         var email = "email@email.com";
-        var role = new Role("role", [new Permit("permit")]);
+        var role = new Role("role");
 
         // Act
         _ = new User(firstName, lastName, email, password, role);
     }
+
     #endregion
 
     [TestMethod]
@@ -95,7 +97,7 @@ public class UserTest
         var email = "email@email.com";
         var password = "password";
 
-        var role = new Role("role", [new Permit("permit")]);
+        var role = new Role("role");
 
         // Act
         var user = new User(firstName, lastName, email, password, role);
