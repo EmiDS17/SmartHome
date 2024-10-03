@@ -3,7 +3,7 @@ using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.BusinessLogic.Companies.Entities;
 
-public sealed class Company
+public sealed class Company()
 {
     public Guid Id { get; } = Guid.NewGuid();
     private string _name = null!;
@@ -11,13 +11,17 @@ public sealed class Company
     private readonly List<Device> _devices = [];
     public int Rut { get; set; }
 
-    public User Owner { get; set; }
     public IReadOnlyList<Device> Devices => _devices;
 
+    public User? Owner { get; set; }
+    public Guid OwnerId { get; set; }
+
     public Company(string? name, User user, string? logoPath, int rut)
+        : this()
     {
         Name = name;
         Owner = user;
+        OwnerId = user.Id;
         LogoPath = logoPath;
         Rut = rut;
     }
@@ -39,7 +43,7 @@ public sealed class Company
         _devices.Add(device);
     }
 
-    #region auxiliary validation methods
+    #region auxiliary validationmethods
 
     private static string ValidName(string? name)
     {
@@ -60,6 +64,5 @@ public sealed class Company
 
         return path.Trim();
     }
-
     #endregion
 }
