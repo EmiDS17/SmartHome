@@ -232,7 +232,7 @@ public class HomeServiceTest
                 new(
                     Guid.Parse(userGuid),
                     Guid.Parse(homeGuid),
-                    new List<HomePermit>(),
+                    [],
                     true)
             ]);
 
@@ -266,7 +266,7 @@ public class HomeServiceTest
                 new(
                     Guid.Parse(userGuid),
                     Guid.Parse(homeGuid),
-                    new List<HomePermit>(),
+                    [],
                     true)
             ]);
 
