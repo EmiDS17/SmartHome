@@ -446,6 +446,48 @@ public class HomeServiceTest
         act.Should().Throw<ArgumentException>().WithMessage("This house does not exist");
     }
 
+    [TestMethod]
+    public void AddDevice_WhenUserIsNotLogged_ShouldThrowException()
+    {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var userGuid = user.Id;
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new AssociatedHome(
+                    userGuid,
+                    Guid.Parse(homeGuid),
+                    [
+                        new HomePermit(1, "AddDevice")
+                    ],
+                    true)
+            ]);
+        var userToken = Guid.NewGuid().ToString();
+
+        var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+            "path", 1000);
+
+        var device = new Camera("Camera", "C320", "Camera360", [], company, true, true);
+
+        var deviceGuid = Guid.NewGuid().ToString();
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
+            .Returns(() => null!);
+        _deviceRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(device);
+        _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+        var act = () => _homeService.AddDevice(homeGuid, deviceGuid, userToken);
+
+        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You are not logged or your token have expired");
+    }
+
     #endregion
 
     #endregion
