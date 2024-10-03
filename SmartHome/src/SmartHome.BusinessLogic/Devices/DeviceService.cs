@@ -11,7 +11,8 @@ public class DeviceService
     private readonly ISessionRepository _sessionRepository;
     private readonly ICompanyRepository _companyRepository;
 
-    public DeviceService(IDeviceRepository deviceRepository, ISessionRepository sessionRepository, ICompanyRepository companyRepository)
+    public DeviceService(IDeviceRepository deviceRepository, ISessionRepository sessionRepository,
+        ICompanyRepository companyRepository)
     {
         _deviceRepository = deviceRepository;
         _sessionRepository = sessionRepository;
@@ -37,7 +38,11 @@ public class DeviceService
             supportsMotionDetection, supportsPersonDetection);
         loggedUser.OwnedCompany?.AddDevice(camera);
 
-        _deviceRepository.AddCamera(camera);
+        _deviceRepository.AddDevice(camera);
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
+    }
+
+    public void RegisterSensor(string token, string name, string model, string description, List<string> photos)
+    {
     }
 }
