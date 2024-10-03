@@ -1,3 +1,4 @@
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.BusinessLogic.Companies.Entities;
@@ -7,7 +8,11 @@ public sealed class Company()
     public Guid Id { get; } = Guid.NewGuid();
     private string _name = null!;
     private string _logoPath = null!;
+    private readonly List<Device> _devices = [];
     public int Rut { get; set; }
+
+    public IReadOnlyList<Device> Devices => _devices;
+
     public User? Owner { get; set; }
     public Guid OwnerId { get; set; }
 
@@ -33,6 +38,11 @@ public sealed class Company()
         set => _logoPath = ValidLogoPath(value);
     }
 
+    public void AddDevice(Device device)
+    {
+        _devices.Add(device);
+    }
+
     #region auxiliary validationmethods
 
     private static string ValidName(string? name)
@@ -54,6 +64,5 @@ public sealed class Company()
 
         return path.Trim();
     }
-
     #endregion
 }
