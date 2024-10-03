@@ -380,7 +380,7 @@ public class HomeServiceTest
             .Returns(home);
         var act = () => _homeService.AddDevice(homeGuid, deviceGuid, userToken);
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You Does Not Have Permission To Add Device");
+        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You Does Not Have Permission To Add Devices");
     }
 
     #endregion
