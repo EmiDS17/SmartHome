@@ -132,6 +132,38 @@ public class DeviceServiceTest
         _sessionRepository.VerifyAll();
     }
 
+    [TestMethod]
+    public void RegisterSensor_WithIncompleteAccount_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var deviceName = "name";
+        var model = "model";
+        var description = "description";
+        List<string> photos = ["./photo1", "./photo2"];
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+        loggedUser.Role.AddPermission(Permit.CreateSensor);
+        loggedUser.IsIncomplete = true;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () =>
+        {
+            _deviceService.RegisterSensor(token, deviceName, model, description,
+                photos);
+        };
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("You need to complete your account in order to register a sensor");
+        _sessionRepository.VerifyAll();
+    }
+
     #endregion
 
     [TestMethod]
