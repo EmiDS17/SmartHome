@@ -133,7 +133,7 @@ public class HomeService :
 
     public void AddDevice(string homeGuid, string deviceGuid, string token)
     {
-        var user = sessionRepository.GetSessionByToken(token).User;
+        var session = sessionRepository.GetSessionByToken(token);
 
         var device = deviceRepository.GetById(Guid.Parse(deviceGuid));
 
@@ -142,7 +142,14 @@ public class HomeService :
         {
             throw new ArgumentException("This house does not exist");
         }
-        else if (!home.Members.Exists(x => x.UserId == user.Id))
+        else if (session == null!)
+        {
+            throw new UnauthorizedAccessException("You are not logged in or your token have expired");
+        }
+
+        var user = session.User;
+
+        if (!home.Members.Exists(x => x.UserId == user.Id))
         {
             throw new UnauthorizedAccessException("User is not a member of this home");
         }

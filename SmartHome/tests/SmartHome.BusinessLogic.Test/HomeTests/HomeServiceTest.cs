@@ -485,7 +485,7 @@ public class HomeServiceTest
             .Returns(home);
         var act = () => _homeService.AddDevice(homeGuid, deviceGuid, userToken);
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You are not logged or your token have expired");
+        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You are not logged in or your token have expired");
     }
 
     #endregion
