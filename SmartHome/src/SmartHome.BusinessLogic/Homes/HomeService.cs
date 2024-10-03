@@ -147,6 +147,10 @@ public class HomeService :
         {
             throw new UnauthorizedAccessException("You Does Not Have Permission To Add Devices");
         }
+        else if (device == null!)
+        {
+            throw new ArgumentException("Device does not exist");
+        }
 
         var associatedDevice = new AssociatedDevice(
             device.Id,
