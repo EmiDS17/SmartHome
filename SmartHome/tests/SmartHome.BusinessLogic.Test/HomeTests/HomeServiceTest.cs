@@ -1,7 +1,9 @@
+using System.Linq.Expressions;
 using FluentAssertions;
 using Moq;
 using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Homes.Entities;
+using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 
 namespace SmartHome.BusinessLogic.Test.HomeTests;
@@ -209,8 +211,8 @@ public class HomeServiceTest
     {
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
-        _userRepository.Setup(x => x.Exists(y => y.Id == Guid.NewGuid())).
-            Returns(false);
+        _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(false);
 
         _homeService.AddMember(Guid.NewGuid().ToString(), Guid.NewGuid().ToString());
     }

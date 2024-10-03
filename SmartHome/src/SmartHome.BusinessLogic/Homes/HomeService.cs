@@ -82,7 +82,8 @@ public class HomeService(IHomeRepository homeRepository, IUserRepository userRep
             throw new ArgumentException(nameof(homeGuid));
         }
 
-        if (userRepository.Exists(x => x.Id == Guid.Parse(userGuid)) == false)
+        var parsedUserGuid = Guid.Parse(userGuid);
+        if (!userRepository.Exists(x => x.Id == parsedUserGuid))
         {
             throw new ArgumentException(nameof(userGuid));
         }
