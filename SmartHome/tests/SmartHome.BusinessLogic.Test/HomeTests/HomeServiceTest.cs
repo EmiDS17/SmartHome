@@ -1,8 +1,10 @@
 using FluentAssertions;
+using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using Moq;
 using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Users;
+using SmartHome.BusinessLogic.Users.Repositories;
 
 namespace SmartHome.BusinessLogic.Test.HomeTests;
 
@@ -187,8 +189,8 @@ public class HomeServiceTest
     {
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
-        _userRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
-            .Returns(false);
+        _userRepository.Setup(x => x.Exists(y => y.Id == Guid.Parse(userGuid)))
+            .Returns(true);
 
         _homeService.AddMember(Guid.NewGuid().ToString(), userGuid);
     }
@@ -209,8 +211,8 @@ public class HomeServiceTest
     {
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
-        _userRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
-            .Returns(false);
+        _userRepository.Setup(x => x.Exists(y => y.Id == Guid.NewGuid())).
+            Returns(false);
 
         _homeService.AddMember(Guid.NewGuid().ToString(), Guid.NewGuid().ToString());
     }
@@ -239,7 +241,7 @@ public class HomeServiceTest
 
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
-        _userRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+        _userRepository.Setup(x => x.Exists(y => y.Id == Guid.Parse(userGuid)))
             .Returns(true);
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
             .Returns(home);
@@ -274,7 +276,7 @@ public class HomeServiceTest
 
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
-        _userRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+        _userRepository.Setup(x => x.Exists(y => y.Id == Guid.Parse(userGuid)))
             .Returns(true);
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
             .Returns(home);
@@ -377,7 +379,7 @@ public class HomeServiceTest
 
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
-        _userRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+        _userRepository.Setup(x => x.Exists(y => y.Id == Guid.Parse(userGuid)))
             .Returns(true);
         _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))

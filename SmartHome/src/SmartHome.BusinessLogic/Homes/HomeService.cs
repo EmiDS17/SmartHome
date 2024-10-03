@@ -1,5 +1,6 @@
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Users;
+using SmartHome.BusinessLogic.Users.Repositories;
 
 namespace SmartHome.BusinessLogic.Homes;
 
@@ -82,7 +83,7 @@ public class HomeService(IHomeRepository homeRepository, IUserRepository userRep
             throw new ArgumentException(nameof(homeGuid));
         }
 
-        if (userRepository.Exists(Guid.Parse(userGuid)) == false)
+        if (userRepository.Exists(x => x.Id == Guid.Parse(userGuid)) == false)
         {
             throw new ArgumentException(nameof(userGuid));
         }
