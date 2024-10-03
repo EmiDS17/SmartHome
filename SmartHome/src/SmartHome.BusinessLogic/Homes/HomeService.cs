@@ -38,7 +38,7 @@ public class HomeService(IHomeRepository homeRepository, IUserRepository userRep
         var associatedHome = new AssociatedHome(
             Guid.Parse(args.UserGuid),
             newHomeGuid,
-            new List<HomePermit>(),
+            [],
             true);
 
         var home = new Home(
@@ -102,7 +102,7 @@ public class HomeService(IHomeRepository homeRepository, IUserRepository userRep
         var associatedHome = new AssociatedHome(
             Guid.Parse(userGuid),
             home.Id,
-            new List<HomePermit>(),
+            [],
             false);
 
         home.Members.Add(associatedHome);

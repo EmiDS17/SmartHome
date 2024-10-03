@@ -228,14 +228,13 @@ public class HomeServiceTest
             "17.566",
             "16.245",
             2,
-            new List<AssociatedHome>
-            {
-                new (
+            [
+                new(
                     Guid.Parse(userGuid),
                     Guid.Parse(homeGuid),
                     new List<HomePermit>(),
                     true)
-            });
+            ]);
 
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
@@ -263,14 +262,13 @@ public class HomeServiceTest
             "17.566",
             "16.245",
             1,
-            new List<AssociatedHome>
-            {
-                new (
+            [
+                new(
                     Guid.Parse(userGuid),
                     Guid.Parse(homeGuid),
                     new List<HomePermit>(),
                     true)
-            });
+            ]);
 
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
@@ -328,7 +326,7 @@ public class HomeServiceTest
             "17.566",
             "16.245",
             1,
-            new List<AssociatedHome>());
+            []);
 
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
@@ -371,7 +369,7 @@ public class HomeServiceTest
             "17.566",
             "16.245",
             1,
-            new List<AssociatedHome>());
+            []);
 
         var userGuid = Guid.NewGuid().ToString();
 
