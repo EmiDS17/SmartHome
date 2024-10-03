@@ -12,15 +12,18 @@ public class HomeService :
     private readonly IHomeRepository homeRepository;
     private readonly IUserRepository userRepository;
     private readonly IDeviceRepository deviceRepository;
+    private readonly ISessionRepository sessionRepository;
 
     public HomeService(
         IHomeRepository homeRepository,
         IUserRepository userRepository,
-        IDeviceRepository deviceRepository)
+        IDeviceRepository deviceRepository,
+        ISessionRepository sessionRepository)
     {
         this.homeRepository = homeRepository;
         this.userRepository = userRepository;
         this.deviceRepository = deviceRepository;
+        this.sessionRepository = sessionRepository;
     }
 
     public Home Create(CreateHomeArgs args)
@@ -128,11 +131,11 @@ public class HomeService :
         homeRepository.Update(home);
     }
 
-    public void AddDevice(string homeGuid, string deviceGuid)
+    public void AddDevice(string homeGuid, string deviceGuid,string token)
     {
-        var home = homeRepository.GetById(Guid.Parse(homeGuid));
-
         var device = deviceRepository.GetById(Guid.Parse(deviceGuid));
+
+        var home = homeRepository.GetById(Guid.Parse(homeGuid));
 
         var associatedDevice = new AssociatedDevice(
             device.Id,
