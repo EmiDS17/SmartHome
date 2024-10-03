@@ -1,9 +1,8 @@
-using System.ComponentModel.DataAnnotations;
 using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.BusinessLogic.Companies.Entities;
 
-public sealed class Company
+public sealed class Company()
 {
     public Guid Id { get; } = Guid.NewGuid();
     private string _name = null!;
@@ -12,11 +11,8 @@ public sealed class Company
     public User? Owner { get; set; }
     public Guid OwnerId { get; set; }
 
-    public Company()
-    {
-    }
-
     public Company(string? name, User user, string? logoPath, int rut)
+        : this()
     {
         Name = name;
         Owner = user;
@@ -38,6 +34,7 @@ public sealed class Company
     }
 
     #region auxiliary validationmethods
+
     private static string ValidName(string? name)
     {
         if (string.IsNullOrEmpty(name?.Trim()))
@@ -57,5 +54,6 @@ public sealed class Company
 
         return path.Trim();
     }
+
     #endregion
 }

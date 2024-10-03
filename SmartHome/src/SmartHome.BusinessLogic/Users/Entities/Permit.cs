@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SmartHome.BusinessLogic.Users.Entities;
 
-public sealed class Permit
+public sealed class Permit()
 {
     #region constant permits
 
@@ -19,11 +19,8 @@ public sealed class Permit
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 
-    public Permit()
-    {
-    }
-
     public Permit(string name)
+        : this()
     {
         _name = name;
     }

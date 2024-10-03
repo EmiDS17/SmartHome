@@ -4,7 +4,7 @@ using SmartHome.BusinessLogic.Companies.Entities;
 
 namespace SmartHome.BusinessLogic.Users.Entities;
 
-public sealed class User
+public sealed class User()
 {
     public Guid Id { get; } = Guid.NewGuid();
     private string _firstName = null!;
@@ -16,11 +16,8 @@ public sealed class User
     public Company? OwnedCompany { get; set; } = null;
     public bool? IsIncomplete = null;
 
-    public User()
-    {
-    }
-
     public User(string? firstName, string? lastName, string? email, string? password, Role role)
+        : this()
     {
         FirstName = firstName;
         LastName = lastName;
