@@ -138,8 +138,11 @@ public class HomeService :
         var device = deviceRepository.GetById(Guid.Parse(deviceGuid));
 
         var home = homeRepository.GetById(Guid.Parse(homeGuid));
-
-        if (!home.Members.Exists(x => x.UserId == user.Id))
+        if (home == null!)
+        {
+            throw new ArgumentException("This house does not exist");
+        }
+        else if (!home.Members.Exists(x => x.UserId == user.Id))
         {
             throw new UnauthorizedAccessException("User is not a member of this home");
         }
