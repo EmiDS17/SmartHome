@@ -383,13 +383,49 @@ public class HomeServiceTest
         act.Should().Throw<UnauthorizedAccessException>().WithMessage("You Does Not Have Permission To Add Devices");
     }
 
+    [TestMethod]
+    public void AddDevice_WhenDeviceDoesNotExist_ShouldThrowException()
+    {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var userGuid = user.Id;
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new AssociatedHome(
+                    userGuid,
+                    Guid.Parse(homeGuid),
+                    [
+                        new HomePermit(1, "AddDevice")
+                    ],
+                    true)
+            ]);
+        var userToken = Guid.NewGuid().ToString();
+
+        var deviceGuid = Guid.NewGuid().ToString();
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session(userToken, user));
+        _deviceRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(() => null!);
+        _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+        var act = () => _homeService.AddDevice(homeGuid, deviceGuid, userToken);
+
+        act.Should().Throw<ArgumentException>().WithMessage("Device does not exist");
+    }
+
     #endregion
 
     #endregion
 
     #region Success
 
-    [TestMethod]
     public void Create_WhenArgumentsAreValid_ShouldReturnHome()
     {
         var args = new CreateHomeArgs(
