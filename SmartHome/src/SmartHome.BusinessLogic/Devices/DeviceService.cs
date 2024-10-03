@@ -11,7 +11,8 @@ public class DeviceService
     private readonly ISessionRepository _sessionRepository;
     private readonly ICompanyRepository _companyRepository;
 
-    public DeviceService(IDeviceRepository deviceRepository, ISessionRepository sessionRepository, ICompanyRepository companyRepository)
+    public DeviceService(IDeviceRepository deviceRepository, ISessionRepository sessionRepository,
+        ICompanyRepository companyRepository)
     {
         _deviceRepository = deviceRepository;
         _sessionRepository = sessionRepository;
@@ -37,7 +38,28 @@ public class DeviceService
             supportsMotionDetection, supportsPersonDetection);
         loggedUser.OwnedCompany?.AddDevice(camera);
 
-        _deviceRepository.AddCamera(camera);
+        _deviceRepository.AddDevice(camera);
+        _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
+    }
+
+    public void RegisterSensor(string token, string name, string model, string description, List<string> photos)
+    {
+        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
+        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateSensor);
+        if (!hasPermission)
+        {
+            throw new UnauthorizedAccessException("You do not have permission to register a sensor");
+        }
+
+        if (loggedUser.IsIncomplete is true)
+        {
+            throw new InvalidOperationException("You need to complete your account in order to register a sensor");
+        }
+
+        var sensor = new Sensor(name, model, description, loggedUser.OwnedCompany!, photos);
+        loggedUser.OwnedCompany?.AddDevice(sensor);
+
+        _deviceRepository.AddDevice(sensor);
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 }
