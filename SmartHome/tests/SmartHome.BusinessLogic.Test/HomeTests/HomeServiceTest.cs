@@ -494,6 +494,7 @@ public class HomeServiceTest
 
     #region Success
 
+    [TestMethod]
     public void Create_WhenArgumentsAreValid_ShouldReturnHome()
     {
         var args = new CreateHomeArgs(
