@@ -56,10 +56,25 @@ public sealed class UserService : IUserService
         string? role = null,
         string? fullName = null)
     {
-        var accounts = GetAllAccounts(token);
+        var accounts = GetAllAccounts(token).AsQueryable();
+
+        if (!string.IsNullOrEmpty(role))
+        {
+            accounts = accounts
+                .Where(u => u.Role!.ToString().Equals(role));
+        }
+
+        if (!string.IsNullOrEmpty(fullName))
+        {
+            accounts = accounts
+                .Where(u => u.FullName.Equals(fullName));
+        }
+
+        var totalRecords = accounts.Count();
+
+        var totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
+
         var paginatedAccounts = accounts
-            .Where(u => role == null || u.Role.ToString().Equals(role))
-            .Where(u => fullName == null || u.FullName.Equals(fullName))
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .Select(u => new UserListingDto(u))
@@ -70,7 +85,8 @@ public sealed class UserService : IUserService
             Records = paginatedAccounts,
             TotalRecords = paginatedAccounts.Count,
             PageNumber = pageNumber,
-            PageSize = pageSize
+            PageSize = pageSize,
+            TotalPages = totalPages
         };
     }
 
