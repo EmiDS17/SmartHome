@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations.Schema;
-
 namespace SmartHome.BusinessLogic.Users.Entities;
 
 public sealed class Permit()
@@ -12,13 +10,12 @@ public sealed class Permit()
     public static readonly Permit ViewAllCompanies = new("ViewAllCompanies");
     public static readonly Permit CreateCompany = new("CreateCompany");
     public static readonly Permit CreateCamera = new("CreateCamera");
+    public static readonly Permit CreateSensor = new("CreateSensor");
 
     #endregion
 
     private readonly string _name = null!;
-
-    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-    public int Id { get; init; }
+    public Guid Id { get; init; }
 
     public Permit(string name)
         : this()

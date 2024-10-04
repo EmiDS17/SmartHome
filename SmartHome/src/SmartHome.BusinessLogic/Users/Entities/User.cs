@@ -11,6 +11,7 @@ public sealed class User()
     private string _email = null!;
     private string _password = null!;
     public Role? Role { get; private init; }
+    public Guid RoleId { get; private init; }
     public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow;
     public Company? OwnedCompany { get; set; } = null;
     public bool? IsIncomplete = null;
@@ -23,6 +24,7 @@ public sealed class User()
         Email = email;
         Password = password;
         Role = role;
+        RoleId = role.Id;
     }
 
     public string? FirstName

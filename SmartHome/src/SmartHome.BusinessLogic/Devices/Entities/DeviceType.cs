@@ -4,7 +4,8 @@ public class DeviceType
 {
     #region seeded types
 
-    public static DeviceType Camera = new DeviceType("Camera");
+    public static readonly DeviceType Camera = new DeviceType("Camera");
+    public static readonly DeviceType Sensor = new DeviceType("Sensor");
 
     #endregion
 

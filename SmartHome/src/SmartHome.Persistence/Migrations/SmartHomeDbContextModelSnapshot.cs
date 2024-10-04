@@ -48,16 +48,71 @@ namespace SmartHome.Persistence.Migrations
                     b.ToTable("Companies");
                 });
 
+            modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.Device", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DeviceType")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("Model")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Photos")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("TypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("TypeId");
+
+                    b.ToTable("Devices");
+
+                    b.HasDiscriminator<string>("DeviceType").HasValue("Device");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.DeviceType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DeviceTypes");
+                });
+
             modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.Permit", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("uniqueidentifier");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("RoleId")
-                        .HasColumnType("int");
+                    b.Property<Guid?>("RoleId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -68,11 +123,9 @@ namespace SmartHome.Persistence.Migrations
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.Role", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
@@ -100,14 +153,34 @@ namespace SmartHome.Persistence.Migrations
                     b.Property<string>("Password")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("RoleId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
                     b.HasIndex("RoleId");
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.Camera", b =>
+                {
+                    b.HasBaseType("SmartHome.BusinessLogic.Devices.Entities.Device");
+
+                    b.Property<bool>("SupportsMotionDetection")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SupportsPersonDetection")
+                        .HasColumnType("bit");
+
+                    b.HasDiscriminator().HasValue("Camera");
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.Sensor", b =>
+                {
+                    b.HasBaseType("SmartHome.BusinessLogic.Devices.Entities.Device");
+
+                    b.HasDiscriminator().HasValue("Sensor");
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Companies.Entities.Company", b =>
@@ -121,6 +194,25 @@ namespace SmartHome.Persistence.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.Device", b =>
+                {
+                    b.HasOne("SmartHome.BusinessLogic.Companies.Entities.Company", "Company")
+                        .WithMany("Devices")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SmartHome.BusinessLogic.Devices.Entities.DeviceType", "Type")
+                        .WithMany()
+                        .HasForeignKey("TypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+
+                    b.Navigation("Type");
+                });
+
             modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.Permit", b =>
                 {
                     b.HasOne("SmartHome.BusinessLogic.Users.Entities.Role", null)
@@ -132,9 +224,16 @@ namespace SmartHome.Persistence.Migrations
                 {
                     b.HasOne("SmartHome.BusinessLogic.Users.Entities.Role", "Role")
                         .WithMany()
-                        .HasForeignKey("RoleId");
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Companies.Entities.Company", b =>
+                {
+                    b.Navigation("Devices");
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.Role", b =>

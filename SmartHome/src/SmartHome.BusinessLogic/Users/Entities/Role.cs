@@ -1,11 +1,8 @@
-using System.ComponentModel.DataAnnotations.Schema;
-
 namespace SmartHome.BusinessLogic.Users.Entities;
 
 public sealed class Role
 {
-    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-    public int? Id { get; init; } = null!;
+    public Guid Id { get; } = Guid.NewGuid();
 
     private string? _name;
     private readonly List<Permit> _permits;
