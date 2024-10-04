@@ -46,10 +46,28 @@ public class CompanyService
         string? companyName = null,
         string? ownerFullName = null)
     {
-        var companies = GetAllCompanies(token);
+        var companies = GetAllCompanies(token).AsQueryable();
+
+        if (!string.IsNullOrEmpty(companyName))
+        {
+            companies = companies
+                .Where(c => c.Name != null && c.Name.Contains(companyName, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrEmpty(ownerFullName))
+        {
+            companies = companies
+                .Where(c => c.Owner != null &&
+                            c.Owner.FullName.Contains(ownerFullName, StringComparison.OrdinalIgnoreCase));
+        }
+
+        var totalRecords = companies.Count();
+
+        var totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
+
         var paginatedCompanies = companies
-            .Where(c => companyName == null || c.Name!.Equals(companyName))
-            .Where(c => ownerFullName == null || c.Owner.FullName.Equals(ownerFullName))
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
             .Select(c => new CompanyListingDto(c))
             .ToList();
 
@@ -58,7 +76,8 @@ public class CompanyService
             Records = paginatedCompanies,
             PageNumber = pageNumber,
             PageSize = pageSize,
-            TotalRecords = paginatedCompanies.Count
+            TotalRecords = paginatedCompanies.Count,
+            TotalPages = totalPages
         };
     }
 
