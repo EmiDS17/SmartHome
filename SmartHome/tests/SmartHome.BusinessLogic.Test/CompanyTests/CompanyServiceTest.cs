@@ -186,6 +186,7 @@ public class CompanyServiceTest
         result.TotalRecords.Should().Be(1);
         result.PageNumber.Should().Be(pageNumber);
         result.PageSize.Should().Be(pageSize);
+        result.TotalPages.Should().Be(1);
         result.Records[0].CompanyName.Should().Be(company.Name);
         result.Records[0].OwnerFullName.Should().Be(company.Owner.FullName);
         result.Records[0].OwnerEmail.Should().Be(company.Owner.Email);

@@ -56,10 +56,17 @@ public sealed class UserService : IUserService
         string? role = null,
         string? fullName = null)
     {
-        var accounts = GetAllAccounts(token);
+        var accounts = GetAllAccounts(token).AsQueryable();
+
+        accounts = FilterByRole(role, accounts);
+
+        accounts = FilterByFullName(fullName, accounts);
+
+        var totalRecords = accounts.Count();
+
+        var totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
+
         var paginatedAccounts = accounts
-            .Where(u => role == null || u.Role.ToString().Equals(role))
-            .Where(u => fullName == null || u.FullName.Equals(fullName))
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .Select(u => new UserListingDto(u))
@@ -70,7 +77,8 @@ public sealed class UserService : IUserService
             Records = paginatedAccounts,
             TotalRecords = paginatedAccounts.Count,
             PageNumber = pageNumber,
-            PageSize = pageSize
+            PageSize = pageSize,
+            TotalPages = totalPages
         };
     }
 
@@ -107,6 +115,28 @@ public sealed class UserService : IUserService
         }
 
         return _userRepository.GetAllUsers();
+    }
+
+    private static IQueryable<User> FilterByFullName(string? fullName, IQueryable<User> accounts)
+    {
+        if (!string.IsNullOrEmpty(fullName))
+        {
+            accounts = accounts
+                .Where(u => u.FullName.Equals(fullName));
+        }
+
+        return accounts;
+    }
+
+    private static IQueryable<User> FilterByRole(string? role, IQueryable<User> accounts)
+    {
+        if (!string.IsNullOrEmpty(role))
+        {
+            accounts = accounts
+                .Where(u => u.Role!.ToString().Equals(role));
+        }
+
+        return accounts;
     }
 
     #endregion
