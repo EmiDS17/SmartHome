@@ -48,18 +48,9 @@ public class CompanyService
     {
         var companies = GetAllCompanies(token).AsQueryable();
 
-        if (!string.IsNullOrEmpty(companyName))
-        {
-            companies = companies
-                .Where(c => c.Name != null && c.Name.Contains(companyName, StringComparison.OrdinalIgnoreCase));
-        }
+        companies = FilterByCompanyName(companyName, companies);
 
-        if (!string.IsNullOrEmpty(ownerFullName))
-        {
-            companies = companies
-                .Where(c => c.Owner != null &&
-                            c.Owner.FullName.Contains(ownerFullName, StringComparison.OrdinalIgnoreCase));
-        }
+        companies = FilterByCompanyOwner(ownerFullName, companies);
 
         var totalRecords = companies.Count();
 
@@ -100,5 +91,27 @@ public class CompanyService
         return _companyRepository.GetAllCompanies();
     }
 
+    private static IQueryable<Company> FilterByCompanyOwner(string? ownerFullName, IQueryable<Company> companies)
+    {
+        if (!string.IsNullOrEmpty(ownerFullName))
+        {
+            companies = companies
+                .Where(c => c.Owner != null &&
+                            c.Owner.FullName.Contains(ownerFullName, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return companies;
+    }
+
+    private static IQueryable<Company> FilterByCompanyName(string? companyName, IQueryable<Company> companies)
+    {
+        if (!string.IsNullOrEmpty(companyName))
+        {
+            companies = companies
+                .Where(c => c.Name != null && c.Name.Contains(companyName, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return companies;
+    }
     #endregion
 }
