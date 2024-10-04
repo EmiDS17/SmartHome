@@ -58,17 +58,9 @@ public sealed class UserService : IUserService
     {
         var accounts = GetAllAccounts(token).AsQueryable();
 
-        if (!string.IsNullOrEmpty(role))
-        {
-            accounts = accounts
-                .Where(u => u.Role!.ToString().Equals(role));
-        }
+        accounts = FilterByRole(role, accounts);
 
-        if (!string.IsNullOrEmpty(fullName))
-        {
-            accounts = accounts
-                .Where(u => u.FullName.Equals(fullName));
-        }
+        accounts = FilterByFullName(fullName, accounts);
 
         var totalRecords = accounts.Count();
 
@@ -123,6 +115,28 @@ public sealed class UserService : IUserService
         }
 
         return _userRepository.GetAllUsers();
+    }
+
+    private static IQueryable<User> FilterByFullName(string? fullName, IQueryable<User> accounts)
+    {
+        if (!string.IsNullOrEmpty(fullName))
+        {
+            accounts = accounts
+                .Where(u => u.FullName.Equals(fullName));
+        }
+
+        return accounts;
+    }
+
+    private static IQueryable<User> FilterByRole(string? role, IQueryable<User> accounts)
+    {
+        if (!string.IsNullOrEmpty(role))
+        {
+            accounts = accounts
+                .Where(u => u.Role!.ToString().Equals(role));
+        }
+
+        return accounts;
     }
 
     #endregion
