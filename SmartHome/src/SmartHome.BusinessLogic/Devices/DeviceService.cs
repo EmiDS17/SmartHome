@@ -37,7 +37,7 @@ public class DeviceService
             supportsMotionDetection, supportsPersonDetection);
         loggedUser.OwnedCompany?.AddDevice(camera);
 
-        _deviceRepository.AddCamera(camera);
+        _deviceRepository.AddDevice(camera);
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 }

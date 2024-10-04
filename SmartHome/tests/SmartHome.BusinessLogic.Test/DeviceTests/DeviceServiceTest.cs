@@ -127,7 +127,7 @@ public class DeviceServiceTest
             .Returns(new Session(token, loggedUser));
 
         _deviceRepository
-            .Setup(i => i.AddCamera(It.IsAny<Camera>()));
+            .Setup(i => i.AddDevice(It.IsAny<Camera>()));
 
         _companyRepository
             .Setup(i => i.UpdateCompany(It.IsAny<Company>()));
