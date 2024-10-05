@@ -2,6 +2,7 @@ using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 
 namespace SmartHome.BusinessLogic.Homes;
@@ -169,5 +170,10 @@ public class HomeService :
         home.AssociatedDevices.Add(associatedDevice);
 
         homeRepository.Update(home);
+    }
+
+    public List<User> GetMembers(string homeGuid,string token)
+    {
+        return [];
     }
 }
