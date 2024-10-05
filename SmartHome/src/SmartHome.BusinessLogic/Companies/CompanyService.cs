@@ -22,13 +22,8 @@ public class CompanyService
 
     public void CreateCompany(string token, string name, string logoPath, int rut)
     {
-        var session = _sessionRepository.GetSessionByToken(token);
-        if (session is null)
-        {
-            throw new UnauthorizedAccessException("Invalid session or token.");
-        }
+        var loggedUser = GetUserFromSession(token);
 
-        var loggedUser = session.User;
         var hasPermission = loggedUser.Role!.HasPermission(Permit.CreateCompany);
         if (!hasPermission)
         {
@@ -46,6 +41,17 @@ public class CompanyService
 
         _companyRepository.AddCompany(company);
         _userRepository.UpdateUser(loggedUser);
+    }
+
+    private User GetUserFromSession(string token)
+    {
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session is null)
+        {
+            throw new UnauthorizedAccessException("Invalid session or token.");
+        }
+
+        return session.User;
     }
 
     public PaginatedResult<CompanyListingDto> GetPaginatedCompanies(string token, int pageNumber, int pageSize,
