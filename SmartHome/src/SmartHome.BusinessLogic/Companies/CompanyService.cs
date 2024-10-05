@@ -43,17 +43,6 @@ public class CompanyService
         _userRepository.UpdateUser(loggedUser);
     }
 
-    private User GetUserFromSession(string token)
-    {
-        var session = _sessionRepository.GetSessionByToken(token);
-        if (session is null)
-        {
-            throw new UnauthorizedAccessException("Invalid session or token.");
-        }
-
-        return session.User;
-    }
-
     public PaginatedResult<CompanyListingDto> GetPaginatedCompanies(string token, int pageNumber, int pageSize,
         string? companyName = null,
         string? ownerFullName = null)
@@ -75,6 +64,17 @@ public class CompanyService
     }
 
     #region auxiliary methods
+
+    private User GetUserFromSession(string token)
+    {
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session is null)
+        {
+            throw new UnauthorizedAccessException("Invalid session or token.");
+        }
+
+        return session.User;
+    }
 
     private bool LoggedUserHasPermission(string token, Permit permit)
     {
