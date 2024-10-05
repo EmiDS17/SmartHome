@@ -115,6 +115,26 @@ public class DeviceTest
             company, true, true);
     }
 
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void DeviceModel_LongerThan50Chars_ShouldThrowException()
+    {
+        // Arrange
+        var name = "name";
+        var model = new string('a', 51);
+        var description = "description";
+        var photos = new List<string>();
+        var companyOwner = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+        var company = new Company("name", companyOwner,
+            "./logoAddress", 123456789);
+
+        // Act
+        _ = new Camera(name, model, description, photos,
+            company, true, true);
+    }
+
     #endregion
 
     [TestMethod]
