@@ -10,8 +10,7 @@ public abstract class Device()
     private string _model = null!;
     private string _description = null!;
     private List<string> _photos = [];
-
-    private DeviceType _type = null!;
+    public DeviceType Type { get; init; } = null!;
     public Guid TypeId { get; set; }
 
     private Company _company = null!;
@@ -45,6 +44,7 @@ public abstract class Device()
         init => _model = ValidModel(value);
     }
 
+    [MaxLength(500)]
     public string? Description
     {
         get => _description;
@@ -55,12 +55,6 @@ public abstract class Device()
     {
         get => _photos;
         init => _photos = value ?? [];
-    }
-
-    public DeviceType Type
-    {
-        get => _type;
-        init => _type = value;
     }
 
     public Company? Company
@@ -106,6 +100,11 @@ public abstract class Device()
         if (string.IsNullOrEmpty(description?.Trim()))
         {
             throw new ArgumentNullException(nameof(description), "Device description cannot be null or empty");
+        }
+
+        if (description.Trim().Length > 500)
+        {
+            throw new ArgumentException("Device description cannot be longer than 500 characters", nameof(description));
         }
 
         return description.Trim();

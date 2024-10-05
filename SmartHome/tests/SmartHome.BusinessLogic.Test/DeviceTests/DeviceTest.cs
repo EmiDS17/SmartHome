@@ -142,7 +142,7 @@ public class DeviceTest
         // Arrange
         var name = "name";
         var model = "model";
-        var description = new string('a', 500);
+        var description = new string('a', 501);
         var photos = new List<string>();
         var companyOwner = new User("John", "Doe",
             "email@email.com", "password",
