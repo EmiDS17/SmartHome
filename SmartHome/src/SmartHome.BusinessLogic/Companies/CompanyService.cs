@@ -22,8 +22,14 @@ public class CompanyService
 
     public void CreateCompany(string token, string name, string logoPath, int rut)
     {
-        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
-        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateCompany);
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session is null)
+        {
+            throw new UnauthorizedAccessException("Invalid session or token.");
+        }
+
+        var loggedUser = session.User;
+        var hasPermission = loggedUser.Role!.HasPermission(Permit.CreateCompany);
         if (!hasPermission)
         {
             throw new UnauthorizedAccessException("You do not have permission to create a company");

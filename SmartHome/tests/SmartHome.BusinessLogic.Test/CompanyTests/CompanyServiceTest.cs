@@ -125,7 +125,7 @@ public class CompanyServiceTest
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
-            .WithMessage("Session not found");
+            .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
     }
 
