@@ -172,8 +172,18 @@ public class HomeService :
         homeRepository.Update(home);
     }
 
-    public List<User> GetMembers(string homeGuid,string token)
+    public List<User> GetMembers(string homeGuid, string token)
     {
-        return [];
+        var home = homeRepository.GetById(Guid.Parse(homeGuid));
+
+        var members = new List<User>();
+
+        foreach (var member in home.Members)
+        {
+            var user = userRepository.GetById(member.UserId);
+            members.Add(user);
+        }
+
+        return members;
     }
 }
