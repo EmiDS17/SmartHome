@@ -188,11 +188,6 @@ public class HomeService :
 
         var home = homeRepository.GetById(Guid.Parse(homeGuid));
 
-        if (!home.Members.Exists(x => x.UserId == loggedUser.Id))
-        {
-            throw new UnauthorizedAccessException("You are not a member of this home");
-        }
-
         if (!home.Members.Exists(x => x.UserId == loggedUser.Id && x.IsOwner))
         {
             throw new UnauthorizedAccessException("You dont have permission to do this");
