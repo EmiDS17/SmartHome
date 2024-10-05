@@ -44,6 +44,24 @@ public class CompanyTest
         _ = new Company(name, user, logoAddress, rut);
     }
 
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void CompanyName_WithMoreThan100Characters_ShouldThrowException()
+    {
+        // Arrange
+        var name = new string('a', 101);
+        var logoAddress = "./logoAddress";
+        var rut = 123456789;
+        var user = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
+        user.Role.AddPermission(Permit.CreateCompany);
+
+        // Act
+        _ = new Company(name, user, logoAddress, rut);
+    }
+
     #endregion
 
     [TestMethod]
