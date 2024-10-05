@@ -491,6 +491,28 @@ public class HomeServiceTest
 
     #endregion
 
+    #region GetMembers
+
+    [TestMethod]
+    public void GetMembers_WhenHomeGuidIsInvalid_ShouldThrowException()
+    {
+        var token = Guid.NewGuid().ToString();
+        var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+
+        var homeGuid = Guid.NewGuid().ToString();
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, user1));
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(false);
+
+        var act = () => _homeService.GetMembers(homeGuid, token);
+
+        act.Should().Throw<ArgumentException>().WithMessage("Home does not exist");
+    }
+
+    #endregion
+
     #endregion
 
     #region Success
@@ -673,7 +695,7 @@ public class HomeServiceTest
         _userRepository.Setup(x => x.GetById(user1Guid)).Returns(user1);
         _userRepository.Setup(x => x.GetById(user2Guid)).Returns(user2);
 
-        var result = _homeService.GetMembers(homeGuid,token);
+        var result = _homeService.GetMembers(homeGuid, token);
 
         result.Should().NotBeNull();
         result.Should().HaveCount(2);
