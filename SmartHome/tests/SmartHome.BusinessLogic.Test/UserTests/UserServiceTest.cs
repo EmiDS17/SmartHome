@@ -123,6 +123,23 @@ public class UserServiceTest
             .WithMessage("You do not have permission to view all accounts");
     }
 
+    [TestMethod]
+    public void RegisterAdmin_WithSessionNotFound_ShouldThrowException()
+    {
+        // Arrange
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns((Session?)null);
+
+        // Act
+        var act = () => _userService.CreateAnAdminAccount("token", new User());
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("Invalid session or token.");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
     #endregion
 
     #region success cases
