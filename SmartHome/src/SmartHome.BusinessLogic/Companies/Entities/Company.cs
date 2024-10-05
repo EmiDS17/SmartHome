@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
 
@@ -26,6 +27,7 @@ public sealed class Company()
         Rut = rut;
     }
 
+    [MaxLength(100)]
     public string? Name
     {
         get => _name;
@@ -50,6 +52,11 @@ public sealed class Company()
         if (string.IsNullOrEmpty(name?.Trim()))
         {
             throw new ArgumentNullException(nameof(name), "Company name cannot be null or empty");
+        }
+
+        if (name.Trim().Length > 100)
+        {
+            throw new ArgumentException("Company name cannot be longer than 100 characters", nameof(name));
         }
 
         return name.Trim();
