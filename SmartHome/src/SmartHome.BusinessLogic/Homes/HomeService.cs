@@ -174,6 +174,11 @@ public class HomeService :
 
     public List<User> GetMembers(string homeGuid, string token)
     {
+        if (!homeRepository.Exists(Guid.Parse(homeGuid)))
+        {
+            throw new ArgumentException("Home does not exist");
+        }
+
         var home = homeRepository.GetById(Guid.Parse(homeGuid));
 
         var members = new List<User>();
