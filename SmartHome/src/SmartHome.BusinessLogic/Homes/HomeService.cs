@@ -198,6 +198,19 @@ public class HomeService :
 
     public List<DeviceItemDto> GetDevices(string homeGuid, string token)
     {
-        return [];
+        var loggedUser = sessionRepository.GetSessionByToken(token)?.User;
+
+        var home = homeRepository.GetById(Guid.Parse(homeGuid));
+
+        var devices = new List<DeviceItemDto>();
+
+        foreach (var device in home.AssociatedDevices)
+        {
+            var deviceEntity = deviceRepository.GetById(device.DeviceId);
+            devices.Add(new DeviceItemDto(deviceEntity.Name!, deviceEntity.Model!, deviceEntity.Photos![0],
+                device.IsConnected));
+        }
+
+        return devices;
     }
 }

@@ -825,7 +825,7 @@ public class HomeServiceTest
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
             "path", 1000);
 
-        var device = new Camera("Camera", "C320", "Camera360", [], company, true, true);
+        var device = new Camera("Camera", "C320", "Camera360", ["photo1"], company, true, true);
         home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id));
 
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
