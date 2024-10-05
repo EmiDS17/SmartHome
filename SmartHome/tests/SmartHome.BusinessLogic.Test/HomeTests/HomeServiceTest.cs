@@ -511,6 +511,22 @@ public class HomeServiceTest
         act.Should().Throw<ArgumentException>().WithMessage("Home does not exist");
     }
 
+    [TestMethod]
+    public void GetMembers_WhenUserIsNotLogged_ShouldThrowException()
+    {
+        var token = Guid.NewGuid().ToString();
+        var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+
+        var homeGuid = Guid.NewGuid().ToString();
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(() => null!);
+        var act = () => _homeService.GetMembers(homeGuid, token);
+
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("You are not logged in or your token have expired");
+    }
+
     #endregion
 
     #endregion
