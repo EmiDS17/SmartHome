@@ -164,6 +164,44 @@ public class DeviceServiceTest
         _sessionRepository.VerifyAll();
     }
 
+    [TestMethod]
+    public void RegisterCamera_WithSessionNotFound_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns((Session?)null);
+
+        // Act
+        var act = () => _deviceService.RegisterCamera(token, "deviceName", "model", "description",
+            [], true, true);
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("Invalid session or token.");
+    }
+
+    [TestMethod]
+    public void RegisterSensor_WithSessionNotFound_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns((Session?)null);
+
+        // Act
+        var act = () => _deviceService.RegisterSensor(token, "deviceName", "model", "description",
+            []);
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("Invalid session or token.");
+    }
+
     #endregion
 
     [TestMethod]

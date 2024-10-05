@@ -13,7 +13,7 @@ public sealed class Company()
 
     public IReadOnlyList<Device> Devices => _devices;
 
-    public User? Owner { get; set; }
+    public User Owner { get; set; } = null!;
     public Guid OwnerId { get; set; }
 
     public Company(string? name, User user, string? logoPath, int rut)

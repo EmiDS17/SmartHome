@@ -107,6 +107,49 @@ public class CompanyServiceTest
         _sessionRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void CreateCompany_WithSessionNotFound_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var name = "Company1";
+        var logoPath = "path";
+        var rut = 1000;
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns((Session?)null);
+
+        // Act
+        var act = () => _companyService.CreateCompany(token, name, logoPath, rut);
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("Invalid session or token.");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void GetPaginatedCompanies_WithSessionNotFound_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var pageNumber = 1;
+        var pageSize = 10;
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns((Session?)null);
+
+        // Act
+        var act = () => _companyService.GetPaginatedCompanies(token, pageNumber, pageSize);
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("Invalid session or token.");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
     #endregion
 
     #region success cases
@@ -186,6 +229,7 @@ public class CompanyServiceTest
         result.TotalRecords.Should().Be(1);
         result.PageNumber.Should().Be(pageNumber);
         result.PageSize.Should().Be(pageSize);
+        result.TotalPages.Should().Be(1);
         result.Records[0].CompanyName.Should().Be(company.Name);
         result.Records[0].OwnerFullName.Should().Be(company.Owner.FullName);
         result.Records[0].OwnerEmail.Should().Be(company.Owner.Email);

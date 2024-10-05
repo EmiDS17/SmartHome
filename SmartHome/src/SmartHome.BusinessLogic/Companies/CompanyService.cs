@@ -22,7 +22,8 @@ public class CompanyService
 
     public void CreateCompany(string token, string name, string logoPath, int rut)
     {
-        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
+        var loggedUser = GetUserFromSession(token);
+
         var hasPermission = loggedUser.Role.HasPermission(Permit.CreateCompany);
         if (!hasPermission)
         {
@@ -46,10 +47,19 @@ public class CompanyService
         string? companyName = null,
         string? ownerFullName = null)
     {
-        var companies = GetAllCompanies(token);
+        var companies = GetAllCompanies(token).AsQueryable();
+
+        companies = FilterByCompanyName(companyName, companies);
+
+        companies = FilterByCompanyOwner(ownerFullName, companies);
+
+        var totalRecords = companies.Count();
+
+        var totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
+
         var paginatedCompanies = companies
-            .Where(c => companyName == null || c.Name!.Equals(companyName))
-            .Where(c => ownerFullName == null || c.Owner.FullName.Equals(ownerFullName))
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
             .Select(c => new CompanyListingDto(c))
             .ToList();
 
@@ -58,15 +68,27 @@ public class CompanyService
             Records = paginatedCompanies,
             PageNumber = pageNumber,
             PageSize = pageSize,
-            TotalRecords = paginatedCompanies.Count
+            TotalRecords = paginatedCompanies.Count,
+            TotalPages = totalPages
         };
     }
 
     #region auxiliary methods
 
+    private User GetUserFromSession(string token)
+    {
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session is null)
+        {
+            throw new UnauthorizedAccessException("Invalid session or token.");
+        }
+
+        return session.User;
+    }
+
     private bool LoggedUserHasPermission(string token, Permit permit)
     {
-        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
+        var loggedUser = GetUserFromSession(token);
         return loggedUser.Role.HasPermission(permit);
     }
 
@@ -81,5 +103,27 @@ public class CompanyService
         return _companyRepository.GetAllCompanies();
     }
 
+    private static IQueryable<Company> FilterByCompanyOwner(string? ownerFullName, IQueryable<Company> companies)
+    {
+        if (!string.IsNullOrEmpty(ownerFullName))
+        {
+            companies = companies
+                .Where(c => c.Owner != null &&
+                            c.Owner.FullName.Contains(ownerFullName, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return companies;
+    }
+
+    private static IQueryable<Company> FilterByCompanyName(string? companyName, IQueryable<Company> companies)
+    {
+        if (!string.IsNullOrEmpty(companyName))
+        {
+            companies = companies
+                .Where(c => c.Name != null && c.Name.Contains(companyName, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return companies;
+    }
     #endregion
 }
