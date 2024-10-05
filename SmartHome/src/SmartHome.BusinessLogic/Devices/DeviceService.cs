@@ -22,14 +22,8 @@ public class DeviceService
     public void RegisterCamera(string token, string name, string model, string description, List<string> photos,
         bool supportsMotionDetection, bool supportsPersonDetection)
     {
-        var session = _sessionRepository.GetSessionByToken(token);
-        if (session is null)
-        {
-            throw new UnauthorizedAccessException("Invalid session or token.");
-        }
-
-        var loggedUser = session.User;
-        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateCamera);
+        var loggedUser = GetUserFromSession(token);
+        var hasPermission = UserHasPermission(token, Permit.CreateCamera);
         if (!hasPermission)
         {
             throw new UnauthorizedAccessException("You do not have permission to register a camera");
@@ -68,4 +62,25 @@ public class DeviceService
         _deviceRepository.AddDevice(sensor);
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
+
+    #region auxiliary validation methods
+
+    private User GetUserFromSession(string token)
+    {
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session is null)
+        {
+            throw new UnauthorizedAccessException("Invalid session or token.");
+        }
+
+        return session.User;
+    }
+
+    private bool UserHasPermission(string token, Permit permit)
+    {
+        var loggedUser = GetUserFromSession(token);
+        return loggedUser.Role.HasPermission(permit);
+    }
+
+    #endregion
 }
