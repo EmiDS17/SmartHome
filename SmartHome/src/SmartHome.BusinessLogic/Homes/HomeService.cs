@@ -179,16 +179,15 @@ public class HomeService :
             throw new ArgumentException("Home does not exist");
         }
 
-        var home = homeRepository.GetById(Guid.Parse(homeGuid));
+        var loggedUser = sessionRepository.GetSessionByToken(token)?.User;
 
-        var members = new List<User>();
-
-        foreach (var member in home.Members)
+        if (loggedUser == null)
         {
-            var user = userRepository.GetById(member.UserId);
-            members.Add(user);
+            throw new UnauthorizedAccessException("You are not logged in or your token have expired");
         }
 
-        return members;
+        var home = homeRepository.GetById(Guid.Parse(homeGuid));
+
+        return home.Members.Select(member => userRepository.GetById(member.UserId)).ToList();
     }
 }

@@ -519,6 +519,7 @@ public class HomeServiceTest
 
         var homeGuid = Guid.NewGuid().ToString();
 
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>())).Returns(true);
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
             .Returns(() => null!);
         var act = () => _homeService.GetMembers(homeGuid, token);
