@@ -69,7 +69,13 @@ public sealed class Company()
             throw new ArgumentNullException(nameof(path), "Company's logo path cannot be null or empty");
         }
 
+        if (path.Trim().Length > 75)
+        {
+            throw new ArgumentException("Company's logo path cannot be longer than 75 characters", nameof(path));
+        }
+
         return path.Trim();
     }
+
     #endregion
 }
