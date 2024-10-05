@@ -22,7 +22,13 @@ public class DeviceService
     public void RegisterCamera(string token, string name, string model, string description, List<string> photos,
         bool supportsMotionDetection, bool supportsPersonDetection)
     {
-        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session is null)
+        {
+            throw new UnauthorizedAccessException("Invalid session or token.");
+        }
+
+        var loggedUser = session.User;
         var hasPermission = loggedUser.Role.HasPermission(Permit.CreateCamera);
         if (!hasPermission)
         {
