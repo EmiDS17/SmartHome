@@ -95,6 +95,26 @@ public class DeviceTest
             null, supportsMotionDetection, supportsPersonDetection);
     }
 
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void DeviceName_LongerThan50Chars_ShouldThrowException()
+    {
+        // Arrange
+        var name = new string('a', 51);
+        var model = "model";
+        var description = "description";
+        var photos = new List<string>();
+        var companyOwner = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+        var company = new Company("name", companyOwner,
+            "./logoAddress", 123456789);
+
+        // Act
+        _ = new Camera(name, model, description, photos,
+            company, true, true);
+    }
+
     #endregion
 
     [TestMethod]

@@ -27,13 +27,14 @@ public sealed class Company()
         Rut = rut;
     }
 
-    [MaxLength(100)]
+    [MaxLength(50)]
     public string? Name
     {
         get => _name;
         set => _name = ValidName(value);
     }
 
+    [MaxLength(75)]
     public string? LogoPath
     {
         get => _logoPath;
