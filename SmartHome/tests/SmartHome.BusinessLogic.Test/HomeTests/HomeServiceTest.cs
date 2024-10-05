@@ -800,5 +800,48 @@ public class HomeServiceTest
         result[1].Id.Should().Be(user2Guid);
     }
 
+    [TestMethod]
+    public void GetDevices_WhenDataIsValid_ShouldReturnDevices()
+    {
+        var token = Guid.NewGuid().ToString();
+        var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        var user1Guid = user1.Id;
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new(
+                    user1Guid,
+                    Guid.Parse(homeGuid),
+                    [],
+                    true),
+            ]);
+
+        var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+            "path", 1000);
+
+        var device = new Camera("Camera", "C320", "Camera360", [], company, true, true);
+        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id));
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, user1));
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+        _deviceRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(device);
+
+        var result = _homeService.GetDevices(homeGuid, token);
+
+        result.Should().NotBeNull();
+        result.Should().HaveCount(1);
+        result[0].Name.Should().Be(device.Name);
+    }
+
     #endregion
 }

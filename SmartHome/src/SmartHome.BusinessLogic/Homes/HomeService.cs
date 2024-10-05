@@ -195,4 +195,9 @@ public class HomeService :
 
         return home.Members.Select(member => userRepository.GetById(member.UserId)).ToList();
     }
+
+    public List<DeviceItemDto> GetDevices(string homeGuid, string token)
+    {
+        return [];
+    }
 }
