@@ -36,6 +36,6 @@ public sealed record class Home
         Longitude = longitude;
         NumberOfResidents = numberOfResidents;
         Members = members;
-        AssociatedDevices = new List<AssociatedDevice>();
+        AssociatedDevices = [];
     }
 }
