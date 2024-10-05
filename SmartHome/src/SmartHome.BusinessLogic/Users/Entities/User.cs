@@ -27,6 +27,7 @@ public sealed class User()
         RoleId = role.Id;
     }
 
+    [MaxLength(50)]
     public string? FirstName
     {
         get => _firstName;
@@ -60,6 +61,11 @@ public sealed class User()
         if (string.IsNullOrWhiteSpace(firstName?.Trim()))
         {
             throw new ArgumentNullException(nameof(firstName), "First name cannot be null or empty");
+        }
+
+        if (firstName.Trim().Length > 50)
+        {
+            throw new ArgumentException("First name cannot be longer than 50 characters", nameof(firstName));
         }
 
         return firstName.Trim();
