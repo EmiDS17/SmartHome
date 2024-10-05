@@ -80,7 +80,13 @@ public sealed class UserService : IUserService
 
     private bool LoggedUserHasPermission(string token, Permit permit)
     {
-        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session is null)
+        {
+            throw new UnauthorizedAccessException("Invalid session or token.");
+        }
+
+        var loggedUser = session.User;
         return loggedUser.Role.HasPermission(permit);
     }
 
