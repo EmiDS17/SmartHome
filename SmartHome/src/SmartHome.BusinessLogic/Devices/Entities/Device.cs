@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using SmartHome.BusinessLogic.Companies.Entities;
 
 namespace SmartHome.BusinessLogic.Devices.Entities;
@@ -30,6 +31,7 @@ public abstract class Device()
         Photos = photos;
     }
 
+    [MaxLength(50)]
     public string? Name
     {
         get => _name;
@@ -73,6 +75,11 @@ public abstract class Device()
         if (string.IsNullOrEmpty(name?.Trim()))
         {
             throw new ArgumentNullException(nameof(name), "Device name cannot be null or empty");
+        }
+
+        if (name.Trim().Length > 50)
+        {
+            throw new ArgumentException("Device name cannot be longer than 50 characters", nameof(name));
         }
 
         return name.Trim();
