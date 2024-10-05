@@ -193,6 +193,11 @@ public class HomeService :
             throw new UnauthorizedAccessException("You are not a member of this home");
         }
 
+        if (!home.Members.Exists(x => x.UserId == loggedUser.Id && x.IsOwner))
+        {
+            throw new UnauthorizedAccessException("You dont have permission to do this");
+        }
+
         return home.Members.Select(member => userRepository.GetById(member.UserId)).ToList();
     }
 }
