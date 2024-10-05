@@ -38,6 +38,7 @@ public abstract class Device()
         init => _name = ValidName(value);
     }
 
+    [MaxLength(50)]
     public string? Model
     {
         get => _model;
@@ -90,6 +91,11 @@ public abstract class Device()
         if (string.IsNullOrEmpty(model?.Trim()))
         {
             throw new ArgumentNullException(nameof(model), "Device model cannot be null or empty");
+        }
+
+        if (model.Trim().Length > 50)
+        {
+            throw new ArgumentException("Device model cannot be longer than 50 characters", nameof(model));
         }
 
         return model.Trim();
