@@ -528,6 +528,43 @@ public class HomeServiceTest
             .WithMessage("You are not logged in or your token have expired");
     }
 
+    [TestMethod]
+    public void GetMembers_WhenUserIsNotAMember_ShouldThrowException()
+    {
+        var token = Guid.NewGuid().ToString();
+        var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
+        var user1Guid = user1.Id;
+        var user2Guid = user2.Id;
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            3,
+            [
+                new(
+                    user1Guid,
+                    Guid.Parse(homeGuid),
+                    [],
+                    true)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, user2));
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+        _userRepository.Setup(x => x.GetById(user1Guid)).Returns(user1);
+
+        var act = () => _homeService.GetMembers(homeGuid, token);
+
+        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You are not a member of this home");
+    }
+
     #endregion
 
     #endregion
