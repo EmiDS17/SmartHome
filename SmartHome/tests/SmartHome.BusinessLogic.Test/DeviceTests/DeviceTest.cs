@@ -7,6 +7,19 @@ namespace SmartHome.BusinessLogic.Test.DeviceTests;
 [TestClass]
 public class DeviceTest
 {
+    private User _companyOwner = null!;
+    private Company _company = null!;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        _companyOwner = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+        _company = new Company("name", _companyOwner,
+            "./logoAddress", 123456789);
+    }
+
     #region error cases
 
     [TestMethod]
@@ -18,18 +31,10 @@ public class DeviceTest
         // Arrange
         var model = "model";
         var description = "description";
-        var photos = new List<string>();
-        var companyOwner = new User("John", "Doe",
-            "email@email.com", "password",
-            new Role("CompanyOwner"));
-        var company = new Company("name", companyOwner,
-            "./logoAddress", 123456789);
-        var supportsMotionDetection = true;
-        var supportsPersonDetection = true;
 
         // Act
-        _ = new Camera(name, model, description, photos,
-            company, supportsMotionDetection, supportsPersonDetection);
+        _ = new Camera(name, model, description, [],
+            _company, true, true);
     }
 
     [TestMethod]
@@ -41,18 +46,10 @@ public class DeviceTest
         // Arrange
         var name = "name";
         var description = "description";
-        var photos = new List<string>();
-        var companyOwner = new User("John", "Doe",
-            "email@email.com", "password",
-            new Role("CompanyOwner"));
-        var company = new Company("name", companyOwner,
-            "./logoAddress", 123456789);
-        var supportsMotionDetection = true;
-        var supportsPersonDetection = true;
 
         // Act
-        _ = new Camera(name, model, description, photos,
-            company, supportsMotionDetection, supportsPersonDetection);
+        _ = new Camera(name, model, description, [],
+            _company, true, true);
     }
 
     [TestMethod]
@@ -64,18 +61,10 @@ public class DeviceTest
         // Arrange
         var name = "name";
         var model = "model";
-        var photos = new List<string>();
-        var companyOwner = new User("John", "Doe",
-            "email@email.com", "password",
-            new Role("CompanyOwner"));
-        var company = new Company("name", companyOwner,
-            "./logoAddress", 123456789);
-        var supportsMotionDetection = true;
-        var supportsPersonDetection = true;
 
         // Act
-        _ = new Camera(name, model, description, photos,
-            company, supportsMotionDetection, supportsPersonDetection);
+        _ = new Camera(name, model, description, [],
+            _company, true, true);
     }
 
     [TestMethod]
@@ -86,13 +75,10 @@ public class DeviceTest
         var name = "name";
         var model = "model";
         var description = "description";
-        var photos = new List<string>();
-        var supportsMotionDetection = true;
-        var supportsPersonDetection = true;
 
         // Act
-        _ = new Camera(name, model, description, photos,
-            null, supportsMotionDetection, supportsPersonDetection);
+        _ = new Camera(name, model, description, [],
+            null, true, true);
     }
 
     [TestMethod]
@@ -103,16 +89,10 @@ public class DeviceTest
         var name = new string('a', 51);
         var model = "model";
         var description = "description";
-        var photos = new List<string>();
-        var companyOwner = new User("John", "Doe",
-            "email@email.com", "password",
-            new Role("CompanyOwner"));
-        var company = new Company("name", companyOwner,
-            "./logoAddress", 123456789);
 
         // Act
-        _ = new Camera(name, model, description, photos,
-            company, true, true);
+        _ = new Camera(name, model, description, [],
+            _company, true, true);
     }
 
     [TestMethod]
@@ -123,16 +103,10 @@ public class DeviceTest
         var name = "name";
         var model = new string('a', 51);
         var description = "description";
-        var photos = new List<string>();
-        var companyOwner = new User("John", "Doe",
-            "email@email.com", "password",
-            new Role("CompanyOwner"));
-        var company = new Company("name", companyOwner,
-            "./logoAddress", 123456789);
 
         // Act
-        _ = new Camera(name, model, description, photos,
-            company, true, true);
+        _ = new Camera(name, model, description, [],
+            _company, true, true);
     }
 
     [TestMethod]
@@ -143,16 +117,10 @@ public class DeviceTest
         var name = "name";
         var model = "model";
         var description = new string('a', 501);
-        var photos = new List<string>();
-        var companyOwner = new User("John", "Doe",
-            "email@email.com", "password",
-            new Role("CompanyOwner"));
-        var company = new Company("name", companyOwner,
-            "./logoAddress", 123456789);
 
         // Act
-        _ = new Camera(name, model, description, photos,
-            company, true, true);
+        _ = new Camera(name, model, description, [],
+            _company, true, true);
     }
 
     #endregion
@@ -165,24 +133,19 @@ public class DeviceTest
         var model = "model";
         var description = "description";
         var photos = new List<string>();
-        var companyOwner = new User("John", "Doe",
-            "email@email.com", "password",
-            new Role("CompanyOwner"));
-        var company = new Company("name", companyOwner,
-            "./logoAddress", 123456789);
         var supportsMotionDetection = true;
         var supportsPersonDetection = true;
 
         // Act
         var camera = new Camera(name, model, description, photos,
-            company, supportsMotionDetection, supportsPersonDetection);
+            _company, supportsMotionDetection, supportsPersonDetection);
 
         // Assert
         Assert.AreEqual(name, camera.Name);
         Assert.AreEqual(model, camera.Model);
         Assert.AreEqual(description, camera.Description);
         Assert.AreEqual(photos, camera.Photos);
-        Assert.AreEqual(company, camera.Company);
+        Assert.AreEqual(_company, camera.Company);
         Assert.AreEqual(supportsMotionDetection, camera.SupportsMotionDetection);
         Assert.AreEqual(supportsPersonDetection, camera.SupportsPersonDetection);
     }
