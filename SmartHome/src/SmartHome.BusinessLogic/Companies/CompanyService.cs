@@ -24,7 +24,7 @@ public class CompanyService
     {
         var loggedUser = GetUserFromSession(token);
 
-        var hasPermission = loggedUser.Role!.HasPermission(Permit.CreateCompany);
+        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateCompany);
         if (!hasPermission)
         {
             throw new UnauthorizedAccessException("You do not have permission to create a company");
@@ -78,7 +78,7 @@ public class CompanyService
 
     private bool LoggedUserHasPermission(string token, Permit permit)
     {
-        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
+        var loggedUser = GetUserFromSession(token);
         return loggedUser.Role.HasPermission(permit);
     }
 
