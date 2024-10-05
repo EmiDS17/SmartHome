@@ -1,11 +1,31 @@
+using SmartHome.BusinessLogic.Devices;
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes.Entities;
+using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Repositories;
 
 namespace SmartHome.BusinessLogic.Homes;
 
-public class HomeService(IHomeRepository homeRepository, IUserRepository userRepository)
-    : IHomeService
+public class HomeService :
+    IHomeService
 {
+    private readonly IHomeRepository homeRepository;
+    private readonly IUserRepository userRepository;
+    private readonly IDeviceRepository deviceRepository;
+    private readonly ISessionRepository sessionRepository;
+
+    public HomeService(
+        IHomeRepository homeRepository,
+        IUserRepository userRepository,
+        IDeviceRepository deviceRepository,
+        ISessionRepository sessionRepository)
+    {
+        this.homeRepository = homeRepository;
+        this.userRepository = userRepository;
+        this.deviceRepository = deviceRepository;
+        this.sessionRepository = sessionRepository;
+    }
+
     public Home Create(CreateHomeArgs args)
     {
         if (string.IsNullOrEmpty(args.AddressStreet))
@@ -107,6 +127,46 @@ public class HomeService(IHomeRepository homeRepository, IUserRepository userRep
             false);
 
         home.Members.Add(associatedHome);
+
+        homeRepository.Update(home);
+    }
+
+    public void AddDevice(string homeGuid, string deviceGuid, string token)
+    {
+        var session = sessionRepository.GetSessionByToken(token);
+
+        var device = deviceRepository.GetById(Guid.Parse(deviceGuid));
+
+        var home = homeRepository.GetById(Guid.Parse(homeGuid));
+        if (home == null!)
+        {
+            throw new ArgumentException("This house does not exist");
+        }
+        else if (session == null!)
+        {
+            throw new UnauthorizedAccessException("You are not logged in or your token have expired");
+        }
+
+        var user = session.User;
+
+        if (!home.Members.Exists(x => x.UserId == user.Id))
+        {
+            throw new UnauthorizedAccessException("User is not a member of this home");
+        }
+        else if (!home.Members.Exists(x => x.UserId == user.Id && x.Permits.Exists(x => x.Id == 1)))
+        {
+            throw new UnauthorizedAccessException("You Does Not Have Permission To Add Devices");
+        }
+        else if (device == null!)
+        {
+            throw new ArgumentException("Device does not exist");
+        }
+
+        var associatedDevice = new AssociatedDevice(
+            device.Id,
+            home.Id);
+
+        home.AssociatedDevices.Add(associatedDevice);
 
         homeRepository.Update(home);
     }

@@ -1,3 +1,5 @@
+using SmartHome.BusinessLogic.Devices.Entities;
+
 namespace SmartHome.BusinessLogic.Homes.Entities;
 
 public sealed record class Home
@@ -16,6 +18,8 @@ public sealed record class Home
 
     public List<AssociatedHome> Members { get; set; } = null!;
 
+    public List<AssociatedDevice> AssociatedDevices { get; set; } = null!;
+
     public Home(
         Guid id,
         string addressStreet,
@@ -32,6 +36,6 @@ public sealed record class Home
         Longitude = longitude;
         NumberOfResidents = numberOfResidents;
         Members = members;
+        AssociatedDevices = [];
     }
-
 }

@@ -4,5 +4,6 @@ namespace SmartHome.BusinessLogic.Devices;
 
 public interface IDeviceRepository
 {
-    public void AddDevice(Device device);
+    public Device GetById(Guid id);
+    public void AddDevice(Device camera);
 }
