@@ -164,8 +164,7 @@ public class HomeService :
 
         var associatedDevice = new AssociatedDevice(
             device.Id,
-            home.Id
-        );
+            home.Id);
 
         home.AssociatedDevices.Add(associatedDevice);
 
