@@ -6,6 +6,21 @@ namespace SmartHome.BusinessLogic.Test.CompanyTests;
 [TestClass]
 public class CompanyTest
 {
+    private User _user = null!;
+    private int _rut;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        _user = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
+        _user.Role.AddPermission(Permit.CreateCompany);
+
+        _rut = 123456789;
+    }
+
     #region error cases
 
     [TestMethod]
@@ -16,14 +31,9 @@ public class CompanyTest
     {
         // Arrange
         var logoAddress = "./logoAddress";
-        var rut = 123456789;
-        var user = new User("John", "Doe",
-            "email@email.com",
-            "password",
-            new Role("CompanyOwner"));
 
         // Act
-        _ = new Company(name, user, logoAddress, rut);
+        _ = new Company(name, _user, logoAddress, _rut);
     }
 
     [TestMethod]
@@ -34,14 +44,9 @@ public class CompanyTest
     {
         // Arrange
         var name = "name";
-        var rut = 123456789;
-        var user = new User("John", "Doe",
-            "email@email.com",
-            "password",
-            new Role("CompanyOwner"));
 
         // Act
-        _ = new Company(name, user, logoAddress, rut);
+        _ = new Company(name, _user, logoAddress, _rut);
     }
 
     [TestMethod]
@@ -51,15 +56,9 @@ public class CompanyTest
         // Arrange
         var name = new string('a', 51);
         var logoAddress = "./logoAddress";
-        var rut = 123456789;
-        var user = new User("John", "Doe",
-            "email@email.com",
-            "password",
-            new Role("CompanyOwner"));
-        user.Role.AddPermission(Permit.CreateCompany);
 
         // Act
-        _ = new Company(name, user, logoAddress, rut);
+        _ = new Company(name, _user, logoAddress, _rut);
     }
 
     [TestMethod]
@@ -69,15 +68,9 @@ public class CompanyTest
         // Arrange
         var name = "name";
         var logoAddress = new string('a', 76);
-        var rut = 123456789;
-        var user = new User("John", "Doe",
-            "email@email.com",
-            "password",
-            new Role("CompanyOwner"));
-        user.Role.AddPermission(Permit.CreateCompany);
 
         // Act
-        _ = new Company(name, user, logoAddress, rut);
+        _ = new Company(name, _user, logoAddress, _rut);
     }
 
     #endregion
@@ -88,18 +81,13 @@ public class CompanyTest
         // Arrange
         var name = "name";
         var logoPath = "./logoAddress";
-        var rut = 123456789;
-        var user = new User("John", "Doe",
-            "email@email.com",
-            "password",
-            new Role("CompanyOwner"));
 
         // Act
-        var company = new Company(name, user, logoPath, rut);
+        var company = new Company(name, _user, logoPath, _rut);
 
         // Assert
         Assert.AreEqual(name, company.Name);
         Assert.AreEqual(logoPath, company.LogoPath);
-        Assert.AreEqual(rut, company.Rut);
+        Assert.AreEqual(_rut, company.Rut);
     }
 }
