@@ -22,7 +22,8 @@ public class CompanyService
 
     public void CreateCompany(string token, string name, string logoPath, int rut)
     {
-        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
+        var loggedUser = GetUserFromSession(token);
+
         var hasPermission = loggedUser.Role.HasPermission(Permit.CreateCompany);
         if (!hasPermission)
         {
@@ -74,9 +75,20 @@ public class CompanyService
 
     #region auxiliary methods
 
+    private User GetUserFromSession(string token)
+    {
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session is null)
+        {
+            throw new UnauthorizedAccessException("Invalid session or token.");
+        }
+
+        return session.User;
+    }
+
     private bool LoggedUserHasPermission(string token, Permit permit)
     {
-        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
+        var loggedUser = GetUserFromSession(token);
         return loggedUser.Role.HasPermission(permit);
     }
 
