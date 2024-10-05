@@ -54,9 +54,9 @@ public sealed class Company()
             throw new ArgumentNullException(nameof(name), "Company name cannot be null or empty");
         }
 
-        if (name.Trim().Length > 100)
+        if (name.Trim().Length > 50)
         {
-            throw new ArgumentException("Company name cannot be longer than 100 characters", nameof(name));
+            throw new ArgumentException("Company name cannot be longer than 50 characters", nameof(name));
         }
 
         return name.Trim();

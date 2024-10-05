@@ -46,10 +46,10 @@ public class CompanyTest
 
     [TestMethod]
     [ExpectedException(typeof(ArgumentException))]
-    public void CompanyName_WithMoreThan100Characters_ShouldThrowException()
+    public void CompanyName_WithMoreThan50Characters_ShouldThrowException()
     {
         // Arrange
-        var name = new string('a', 101);
+        var name = new string('a', 51);
         var logoAddress = "./logoAddress";
         var rut = 123456789;
         var user = new User("John", "Doe",
@@ -61,7 +61,6 @@ public class CompanyTest
         // Act
         _ = new Company(name, user, logoAddress, rut);
     }
-
     #endregion
 
     [TestMethod]
