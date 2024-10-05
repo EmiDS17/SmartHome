@@ -278,6 +278,7 @@ public class UserServiceTest
         result.TotalRecords.Should().Be(1);
         result.PageNumber.Should().Be(1);
         result.PageSize.Should().Be(10);
+        result.TotalPages.Should().Be(1);
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
     }
