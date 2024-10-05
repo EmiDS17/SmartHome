@@ -44,7 +44,7 @@ public class DeviceService
 
     public void RegisterSensor(string token, string name, string model, string description, List<string> photos)
     {
-        var loggedUser = _sessionRepository.GetSessionByToken(token).User;
+        var loggedUser = GetUserFromSession(token);
         var hasPermission = loggedUser.Role.HasPermission(Permit.CreateSensor);
         if (!hasPermission)
         {
