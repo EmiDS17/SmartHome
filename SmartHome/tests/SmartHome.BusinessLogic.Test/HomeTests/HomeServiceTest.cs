@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using System.Security.Authentication;
 using FluentAssertions;
 using Moq;
 using SmartHome.BusinessLogic.Companies.Entities;
@@ -794,14 +795,14 @@ public class HomeServiceTest
             ]);
 
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
-            .Returns(new Session(token, user1));
+            .Returns(() => null!);
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(home);
 
         var act = () => _homeService.SendNotifications(homeGuid, token, user2Guid.ToString());
 
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<AuthenticationException>()
             .WithMessage("You are not logged in or your token have expired");
     }
 

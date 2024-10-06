@@ -1,3 +1,4 @@
+using System.Security.Authentication;
 using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes.Entities;
@@ -239,6 +240,13 @@ public class HomeService :
         if (!homeRepository.Exists(Guid.Parse(homeGuid)))
         {
             throw new ArgumentException("Home does not exist");
+        }
+
+        var owner = sessionRepository.GetSessionByToken(token)?.User;
+
+        if (owner == null)
+        {
+            throw new AuthenticationException("You are not logged in or your token have expired");
         }
 
         var home = homeRepository.GetById(Guid.Parse(homeGuid));
