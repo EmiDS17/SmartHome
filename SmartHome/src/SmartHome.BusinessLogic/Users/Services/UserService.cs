@@ -50,7 +50,7 @@ public sealed class UserService : IUserService
 
     #region Admin Methods
 
-    public void CreateAnAdminAccount(string token, CreateUserArgs userArgs)
+    public void CreateAdminAccount(string token, CreateUserArgs userArgs)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateAdmin);
         if (!hasPermission)
@@ -65,7 +65,7 @@ public sealed class UserService : IUserService
         _userRepository.AddUser(newUser);
     }
 
-    public void CreateACompanyOwnerAccount(string token, CreateUserArgs userArgs)
+    public void CreateCompanyOwnerAccount(string token, CreateUserArgs userArgs)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateCompanyOwner);
         if (!hasPermission)

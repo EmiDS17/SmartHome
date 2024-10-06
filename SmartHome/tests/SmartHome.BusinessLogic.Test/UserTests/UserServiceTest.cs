@@ -65,7 +65,7 @@ public class UserServiceTest
             .Returns(new Session("token", loggedUser));
 
         // Act
-        var act = () => _userService.CreateAnAdminAccount("token", userToRegister);
+        var act = () => _userService.CreateAdminAccount("token", userToRegister);
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -91,7 +91,7 @@ public class UserServiceTest
             .Returns(new Session("token", loggedUser));
 
         // Act
-        var act = () => _userService.CreateACompanyOwnerAccount("token", userToRegister);
+        var act = () => _userService.CreateCompanyOwnerAccount("token", userToRegister);
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -129,7 +129,7 @@ public class UserServiceTest
             .Returns((Session?)null);
 
         // Act
-        var act = () => _userService.CreateAnAdminAccount("token", new CreateUserArgs(" ", " ", " ", " "));
+        var act = () => _userService.CreateAdminAccount("token", new CreateUserArgs(" ", " ", " ", " "));
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -146,7 +146,7 @@ public class UserServiceTest
             .Returns((Session?)null);
 
         // Act
-        var act = () => _userService.CreateACompanyOwnerAccount("token", new CreateUserArgs(" ", " ", " ", " "));
+        var act = () => _userService.CreateCompanyOwnerAccount("token", new CreateUserArgs(" ", " ", " ", " "));
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -222,7 +222,7 @@ public class UserServiceTest
             .Verifiable();
 
         // Act
-        var act = () => _userService.CreateAnAdminAccount("token", userToRegister);
+        var act = () => _userService.CreateAdminAccount("token", userToRegister);
 
         // Assert
         act.Should().NotThrow();
@@ -260,7 +260,7 @@ public class UserServiceTest
             .Setup(i => i.AddUser(It.IsAny<User>())).Verifiable();
 
         // Act
-        var act = () => _userService.CreateACompanyOwnerAccount("token", userToRegister);
+        var act = () => _userService.CreateCompanyOwnerAccount("token", userToRegister);
 
         // Assert
         act.Should().NotThrow();
