@@ -78,10 +78,10 @@ public class DeviceService
         return session.User;
     }
 
-    private bool UserHasPermission(string token, Permit permit)
+    private bool UserHasPermission(string token, Guid permitId)
     {
         var loggedUser = GetUserFromSession(token);
-        return loggedUser.Role.HasPermission(permit);
+        return loggedUser.Role.HasPermission(permitId);
     }
 
     #endregion
