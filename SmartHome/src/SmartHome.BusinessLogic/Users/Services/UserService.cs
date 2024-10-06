@@ -126,8 +126,8 @@ public sealed class UserService : IUserService
 
     private static void AddAdminPermissions(User user)
     {
-        user.Role.AddPermission(Permit.CreateAdmin);
-        user.Role.AddPermission(Permit.CreateCompanyOwner);
+        user.Role.AddPermission(new Permit { Id = Permit.CreateAdmin, Name = "CreateAdmin" });
+        user.Role.AddPermission(new Permit { Id = Permit.CreateCompanyOwner, Name = "CreateCompanyOwner" });
     }
 
     private List<User> GetAllAccounts(string token)
