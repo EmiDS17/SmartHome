@@ -81,23 +81,21 @@ public sealed class UserService : IUserService
         _userRepository.AddUser(newUser);
     }
 
-    public PaginatedResult<UserListingDto> GetPaginatedAccounts(string token, int pageNumber, int pageSize,
-        string? role = null,
-        string? fullName = null)
+    public PaginatedResult<UserListingDto> GetPaginatedAccounts(string token, PaginatedAccountsArgs args)
     {
         var accounts = GetAllAccounts(token).AsQueryable();
 
-        accounts = FilterByRole(role, accounts);
+        accounts = FilterByRole(args.Role, accounts);
 
-        accounts = FilterByFullName(fullName, accounts);
+        accounts = FilterByFullName(args.FullName, accounts);
 
         var totalRecords = accounts.Count();
 
-        var totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
+        var totalPages = (int)Math.Ceiling((double)totalRecords / args.PageSize);
 
         var paginatedAccounts = accounts
-            .Skip((pageNumber - 1) * pageSize)
-            .Take(pageSize)
+            .Skip((args.PageNumber - 1) * args.PageSize)
+            .Take(args.PageSize)
             .Select(u => new UserListingDto(u))
             .ToList();
 
@@ -105,8 +103,8 @@ public sealed class UserService : IUserService
         {
             Records = paginatedAccounts,
             TotalRecords = paginatedAccounts.Count,
-            PageNumber = pageNumber,
-            PageSize = pageSize,
+            PageNumber = args.PageNumber,
+            PageSize = args.PageSize,
             TotalPages = totalPages
         };
     }

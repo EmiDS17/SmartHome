@@ -109,11 +109,13 @@ public class UserServiceTest
             "password",
             new Role("NonAdmin"));
 
+        var paginatedArgs = new PaginatedAccountsArgs(1, 10);
+
         _sessionRepositoryMock.Setup(i => i.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session("token", loggedUser));
 
         // Act
-        var act = () => _userService.GetPaginatedAccounts("token", 1, 10);
+        var act = () => _userService.GetPaginatedAccounts("token", paginatedArgs);
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -158,12 +160,14 @@ public class UserServiceTest
     public void GetPaginatedAccounts_WithSessionNotFound_ShouldThrowException()
     {
         // Arrange
+        var paginatedArgs = new PaginatedAccountsArgs(1, 10);
+
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
             .Returns((Session?)null);
 
         // Act
-        var act = () => _userService.GetPaginatedAccounts("token", 1, 10);
+        var act = () => _userService.GetPaginatedAccounts("token", paginatedArgs);
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -278,6 +282,8 @@ public class UserServiceTest
             new Role("Admin"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllAccounts, Name = "ViewAllAccounts" });
 
+        var paginatedArgs = new PaginatedAccountsArgs(1, 10, "Admin", "John Doe");
+
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session("token", loggedUser));
@@ -286,7 +292,7 @@ public class UserServiceTest
             .Returns([loggedUser]);
 
         // Act
-        var result = _userService.GetPaginatedAccounts("token", 1, 10, "Admin", "John Doe");
+        var result = _userService.GetPaginatedAccounts("token", paginatedArgs);
 
         // Assert
         result.Records.Should().HaveCount(1);
