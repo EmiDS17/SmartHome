@@ -110,6 +110,21 @@ namespace SmartHome.Persistence.Migrations
                     b.ToTable("DeviceTypes");
                 });
 
+            modelBuilder.Entity("SmartHome.BusinessLogic.Sessions.Session", b =>
+                {
+                    b.Property<string>("Token")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Token");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Sessions");
+                });
+
             modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.Permit", b =>
                 {
                     b.Property<Guid>("Id")
@@ -220,6 +235,17 @@ namespace SmartHome.Persistence.Migrations
                     b.Navigation("Company");
 
                     b.Navigation("Type");
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Sessions.Session", b =>
+                {
+                    b.HasOne("SmartHome.BusinessLogic.Users.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.Permit", b =>

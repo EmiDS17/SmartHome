@@ -22,6 +22,24 @@ public sealed class UserService : IUserService
         _userRepository.AddUser(user);
     }
 
+    public string LogInAsHomeOwner(string email, string password)
+    {
+        var user = _userRepository
+            .GetUserBy(u => u.Email == email
+                            && u.Password == password);
+
+        if (user is null)
+        {
+            throw new UnauthorizedAccessException("Invalid email or password");
+        }
+
+        var token = Guid.NewGuid().ToString();
+        var session = new Session(token, user);
+        _sessionRepository.AddSession(session);
+
+        return token;
+    }
+
     #region Admin Methods
 
     public void CreateAnAdminAccount(string token, User user)

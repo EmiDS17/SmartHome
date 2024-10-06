@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using FluentAssertions;
 using Moq;
 using SmartHome.BusinessLogic.Sessions;
@@ -174,6 +175,23 @@ public class UserServiceTest
         _sessionRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void LogInAsHomeOwner_WithInvalidCredentials_ShouldThrowException()
+    {
+        // Arrange
+        _userRepositoryMock
+            .Setup(i => i.GetUserBy(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns((User?)null);
+
+        // Act
+        var act = () => _userService.LogInAsHomeOwner("email", "password");
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("Invalid email or password");
+        _userRepositoryMock.VerifyAll();
+    }
+
     #endregion
 
     #region success cases
@@ -279,6 +297,33 @@ public class UserServiceTest
         result.PageNumber.Should().Be(1);
         result.PageSize.Should().Be(10);
         result.TotalPages.Should().Be(1);
+        _userRepositoryMock.VerifyAll();
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void LogInAsHomeOwner_WithValidCredentials_ShouldCreateSessionAndReturnToken()
+    {
+        // Arrange
+        var user = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("HomeOwner"));
+
+        _userRepositoryMock
+            .Setup(i => i.GetUserBy(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(user);
+
+        _sessionRepositoryMock
+            .Setup(i => i.AddSession(It.IsAny<Session>())).Verifiable();
+
+        // Act
+        var result = _userService.LogInAsHomeOwner("email", "password");
+
+        // Assert
+        result.Should().NotBeNullOrEmpty();
+        Guid.TryParse(result, out _).Should().BeTrue();
+        Guid.Parse(result).Should().NotBeEmpty();
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
     }
