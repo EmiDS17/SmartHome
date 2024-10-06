@@ -8,15 +8,24 @@ namespace SmartHome.Persistence;
 
 public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(options)
 {
-    public DbSet<Permit> Permits { get; set; }
-    public DbSet<Role> Roles { get; set; }
-    public DbSet<User> Users { get; set; }
-    public DbSet<Company> Companies { get; set; }
-    public DbSet<DeviceType> DeviceTypes { get; set; }
-    public DbSet<Device> Devices { get; set; }
-    public DbSet<Session> Sessions { get; set; }
+    public DbSet<Permit> Permits { get; init; }
+    public DbSet<Role> Roles { get; init; }
+    public DbSet<User> Users { get; init; }
+    public DbSet<Company> Companies { get; init; }
+    public DbSet<DeviceType> DeviceTypes { get; init; }
+    public DbSet<Device> Devices { get; init; }
+    public DbSet<Session> Sessions { get; init; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        PrimaryKeyConfigs(modelBuilder);
+
+        NavigationConfigs(modelBuilder);
+
+        RoleAndPermitSeedData(modelBuilder);
+    }
+
+    private static void PrimaryKeyConfigs(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Company>().HasKey(c => c.Id);
         modelBuilder.Entity<User>().HasKey(u => u.Id);
@@ -26,7 +35,10 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
         modelBuilder.Entity<Permit>().HasKey(p => p.Id);
         modelBuilder.Entity<Session>().HasKey(s => s.Token);
         modelBuilder.Entity<RolePermit>().HasKey(rp => new { rp.RoleId, rp.PermitId });
+    }
 
+    private static void NavigationConfigs(ModelBuilder modelBuilder)
+    {
         modelBuilder.Entity<RolePermit>()
             .HasOne(rp => rp.Role)
             .WithMany(r => r.RolePermits)
@@ -66,8 +78,10 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
             .HasOne(s => s.User)
             .WithMany()
             .HasForeignKey(s => s.UserId);
+    }
 
-        // Seed Data
+    private static void RoleAndPermitSeedData(ModelBuilder modelBuilder)
+    {
         modelBuilder.Entity<Permit>().HasData(
             new Permit { Id = Guid.Parse("67e2bf41-d441-4e3b-a792-16fb83222cb6"), Name = "CreateAdmin" },
             new Permit { Id = Guid.Parse("e6cc0816-f1db-4840-80bc-9fd861813084"), Name = "CreateCompanyOwner" },
