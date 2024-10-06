@@ -200,6 +200,11 @@ public class HomeService :
     {
         var loggedUser = sessionRepository.GetSessionByToken(token)?.User;
 
+        if (loggedUser == null)
+        {
+            throw new UnauthorizedAccessException("You are not logged in or your token have expired");
+        }
+
         var home = homeRepository.GetById(Guid.Parse(homeGuid));
 
         var devices = new List<DeviceItemDto>();
