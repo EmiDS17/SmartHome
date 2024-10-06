@@ -236,6 +236,11 @@ public class HomeService :
 
     public void SendNotifications(string homeGuid, object token, string userGuid)
     {
+        if (!homeRepository.Exists(Guid.Parse(homeGuid)))
+        {
+            throw new ArgumentException("Home does not exist");
+        }
+
         var home = homeRepository.GetById(Guid.Parse(homeGuid));
 
         var user = home.Members.FirstOrDefault(x => x.UserId == Guid.Parse(userGuid));
