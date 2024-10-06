@@ -1,8 +1,8 @@
-using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Users.DTOs;
 
 namespace SmartHome.BusinessLogic.Users.Services;
 
 public interface IUserService
 {
-    public void RegisterAsHomeOwner(User user);
+    public void RegisterAsHomeOwner(CreateUserArgs userArgs);
 }

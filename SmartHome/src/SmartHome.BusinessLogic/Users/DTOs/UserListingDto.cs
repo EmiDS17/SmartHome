@@ -1,6 +1,6 @@
 using SmartHome.BusinessLogic.Users.Entities;
 
-namespace SmartHome.BusinessLogic.Users;
+namespace SmartHome.BusinessLogic.Users.DTOs;
 
 public sealed record UserListingDto
 {
