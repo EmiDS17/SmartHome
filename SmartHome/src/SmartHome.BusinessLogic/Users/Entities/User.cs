@@ -34,6 +34,7 @@ public sealed class User()
         set => _firstName = ValidFirstName(value);
     }
 
+    [MaxLength(50)]
     public string? LastName
     {
         get => _lastName;
@@ -76,6 +77,11 @@ public sealed class User()
         if (string.IsNullOrWhiteSpace(lastName?.Trim()))
         {
             throw new ArgumentNullException(nameof(lastName), "Last name cannot be null or empty");
+        }
+
+        if (lastName.Trim().Length > 50)
+        {
+            throw new ArgumentException("Last name cannot be longer than 50 characters", nameof(lastName));
         }
 
         return lastName.Trim();
