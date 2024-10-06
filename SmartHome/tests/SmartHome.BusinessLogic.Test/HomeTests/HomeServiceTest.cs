@@ -742,6 +742,30 @@ public class HomeServiceTest
 
     #endregion
 
+    #region SendNotification
+
+    [TestMethod]
+    public void SendNotifications_WhenHomeGuidIsInvalid_ShouldThrowException()
+    {
+        var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        var user1Guid = user1.Id;
+        var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
+        var user2Guid = user2.Id;
+        var token = Guid.NewGuid().ToString();
+        var homeGuid = Guid.NewGuid().ToString();
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+                .Returns(new Session(token, user2));
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(false);
+
+        var act = () => _homeService.SendNotifications(homeGuid, token, user2Guid.ToString());
+
+        act.Should().Throw<ArgumentException>().WithMessage("Home does not exist");
+    }
+
+    #endregion
+
     #endregion
 
     #region Success
