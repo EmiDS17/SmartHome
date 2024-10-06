@@ -15,7 +15,7 @@ public sealed record Permit()
     #endregion
 
     public string Name { get; init; } = null!;
-    public Guid Id { get; init; }
+    public Guid Id { get; init; } = Guid.NewGuid();
 
     public Permit(string name)
         : this()

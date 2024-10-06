@@ -204,7 +204,7 @@ public class UserServiceTest
             "emai@email.com",
             "password",
             new Role("NonAdmin"));
-        loggedUser.Role.AddPermission(Permit.CreateAdmin);
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateAdmin, Name = "CreateAdmin" });
 
         var userToRegister = new User("Jane", "Doe",
             "email2@email.com",
@@ -240,7 +240,7 @@ public class UserServiceTest
             "email@email.com",
             "password",
             new Role("Admin"));
-        loggedUser.Role.AddPermission(Permit.CreateCompanyOwner);
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompanyOwner, Name = "CreateCompanyOwner" });
 
         var userToRegister = new User("Jane", "Doe",
             "email2@email.com",
@@ -276,7 +276,7 @@ public class UserServiceTest
             "email@email.com",
             "password",
             new Role("Admin"));
-        loggedUser.Role.AddPermission(Permit.ViewAllAccounts);
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllAccounts, Name = "ViewAllAccounts" });
 
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))

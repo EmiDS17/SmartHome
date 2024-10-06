@@ -66,7 +66,7 @@ public class CompanyServiceTest
             "email@email.com",
             "password",
             new Role("CompanyOwner"));
-        loggedUser.Role.AddPermission(Permit.CreateCompany);
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
 
         _sessionRepositoryMock
@@ -166,7 +166,7 @@ public class CompanyServiceTest
             "email@email.com",
             "password",
             new Role("CompanyOwner"));
-        loggedUser.Role.AddPermission(Permit.CreateCompany);
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = true;
 
         _sessionRepositoryMock
@@ -204,7 +204,7 @@ public class CompanyServiceTest
             "email@email.com",
             "password",
             new Role("Admin"));
-        loggedUser.Role.AddPermission(Permit.ViewAllCompanies);
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
 
         var companyOwner = new User("Jane", "Doe",
             "email2@email.com",
