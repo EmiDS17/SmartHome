@@ -3,13 +3,13 @@ using SmartHome.BusinessLogic.Companies.Entities;
 
 namespace SmartHome.BusinessLogic.Users.Entities;
 
-public sealed class User()
+public sealed record User()
 {
     public Guid Id { get; } = Guid.NewGuid();
-    private string _firstName = null!;
-    private string _lastName = null!;
-    private string _email = null!;
-    private string _password = null!;
+    private readonly string _firstName = null!;
+    private readonly string _lastName = null!;
+    private readonly string _email = null!;
+    private readonly string _password = null!;
     public Role Role { get; private init; } = null!;
     public Guid RoleId { get; private init; }
     public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow;
@@ -31,14 +31,14 @@ public sealed class User()
     public string? FirstName
     {
         get => _firstName;
-        set => _firstName = ValidFirstName(value);
+        init => _firstName = ValidFirstName(value);
     }
 
     [MaxLength(50)]
     public string? LastName
     {
         get => _lastName;
-        set => _lastName = ValidLastName(value);
+        init => _lastName = ValidLastName(value);
     }
 
     public string FullName => $"{FirstName} {LastName}";
@@ -47,14 +47,14 @@ public sealed class User()
     public string? Email
     {
         get => _email;
-        set => _email = ValidEmail(value);
+        init => _email = ValidEmail(value);
     }
 
     [MaxLength(50)]
     public string? Password
     {
         get => _password;
-        set => _password = ValidPassword(value);
+        init => _password = ValidPassword(value);
     }
 
     #region Auxiliary Validation Methods
