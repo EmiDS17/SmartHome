@@ -131,14 +131,50 @@ namespace SmartHome.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid?>("RoleId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RoleId");
-
                     b.ToTable("Permits");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("67e2bf41-d441-4e3b-a792-16fb83222cb6"),
+                            Name = "CreateAdmin"
+                        },
+                        new
+                        {
+                            Id = new Guid("e6cc0816-f1db-4840-80bc-9fd861813084"),
+                            Name = "CreateCompanyOwner"
+                        },
+                        new
+                        {
+                            Id = new Guid("898f5dab-c255-46ef-8779-765e87e3b409"),
+                            Name = "ViewAllAccounts"
+                        },
+                        new
+                        {
+                            Id = new Guid("a115b085-47dd-417c-b622-ac65cf852348"),
+                            Name = "ViewAllCompanies"
+                        },
+                        new
+                        {
+                            Id = new Guid("b08e0347-1085-4e10-a4a6-c5c2618dc0ce"),
+                            Name = "CreateCompany"
+                        },
+                        new
+                        {
+                            Id = new Guid("bed646c9-53d9-4141-84a5-046edb70c11c"),
+                            Name = "CreateCamera"
+                        },
+                        new
+                        {
+                            Id = new Guid("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b"),
+                            Name = "CreateSensor"
+                        });
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.Role", b =>
@@ -153,6 +189,75 @@ namespace SmartHome.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Roles");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("9fff7cf5-ae76-4e2a-ade2-6c864937decf"),
+                            Name = "Admin"
+                        },
+                        new
+                        {
+                            Id = new Guid("05f7d0ea-6983-43e5-868f-2d210cc6830b"),
+                            Name = "CompanyOwner"
+                        },
+                        new
+                        {
+                            Id = new Guid("c0fb97d8-e445-42df-8add-16fd240e8b53"),
+                            Name = "HomeOwner"
+                        });
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.RolePermit", b =>
+                {
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PermitId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("RoleId", "PermitId");
+
+                    b.HasIndex("PermitId");
+
+                    b.ToTable("RolePermit");
+
+                    b.HasData(
+                        new
+                        {
+                            RoleId = new Guid("9fff7cf5-ae76-4e2a-ade2-6c864937decf"),
+                            PermitId = new Guid("67e2bf41-d441-4e3b-a792-16fb83222cb6")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("9fff7cf5-ae76-4e2a-ade2-6c864937decf"),
+                            PermitId = new Guid("e6cc0816-f1db-4840-80bc-9fd861813084")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("9fff7cf5-ae76-4e2a-ade2-6c864937decf"),
+                            PermitId = new Guid("898f5dab-c255-46ef-8779-765e87e3b409")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("9fff7cf5-ae76-4e2a-ade2-6c864937decf"),
+                            PermitId = new Guid("a115b085-47dd-417c-b622-ac65cf852348")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("05f7d0ea-6983-43e5-868f-2d210cc6830b"),
+                            PermitId = new Guid("b08e0347-1085-4e10-a4a6-c5c2618dc0ce")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("05f7d0ea-6983-43e5-868f-2d210cc6830b"),
+                            PermitId = new Guid("bed646c9-53d9-4141-84a5-046edb70c11c")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("05f7d0ea-6983-43e5-868f-2d210cc6830b"),
+                            PermitId = new Guid("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b")
+                        });
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.User", b =>
@@ -248,11 +353,23 @@ namespace SmartHome.Persistence.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.Permit", b =>
+            modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.RolePermit", b =>
                 {
-                    b.HasOne("SmartHome.BusinessLogic.Users.Entities.Role", null)
-                        .WithMany("Permits")
-                        .HasForeignKey("RoleId");
+                    b.HasOne("SmartHome.BusinessLogic.Users.Entities.Permit", "Permit")
+                        .WithMany()
+                        .HasForeignKey("PermitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SmartHome.BusinessLogic.Users.Entities.Role", "Role")
+                        .WithMany("RolePermits")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Permit");
+
+                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.User", b =>
@@ -273,7 +390,7 @@ namespace SmartHome.Persistence.Migrations
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.Role", b =>
                 {
-                    b.Navigation("Permits");
+                    b.Navigation("RolePermits");
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.User", b =>
