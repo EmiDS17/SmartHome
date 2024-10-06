@@ -270,6 +270,7 @@ public class UserServiceTest
         act.Should().NotThrow();
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
+        _roleRepositoryMock.VerifyAll();
     }
 
     [TestMethod]

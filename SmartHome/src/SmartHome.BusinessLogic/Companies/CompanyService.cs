@@ -44,31 +44,29 @@ public class CompanyService
         _userRepository.UpdateUser(loggedUser);
     }
 
-    public PaginatedResult<CompanyListingDto> GetPaginatedCompanies(string token, int pageNumber, int pageSize,
-        string? companyName = null,
-        string? ownerFullName = null)
+    public PaginatedResult<CompanyListingDto> GetPaginatedCompanies(string token, PaginatedCompaniesArgs args)
     {
         var companies = GetAllCompanies(token).AsQueryable();
 
-        companies = FilterByCompanyName(companyName, companies);
+        companies = FilterByCompanyName(args.CompanyName, companies);
 
-        companies = FilterByCompanyOwner(ownerFullName, companies);
+        companies = FilterByCompanyOwner(args.OwnerFullName, companies);
 
         var totalRecords = companies.Count();
 
-        var totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
+        var totalPages = (int)Math.Ceiling((double)totalRecords / args.PageSize);
 
         var paginatedCompanies = companies
-            .Skip((pageNumber - 1) * pageSize)
-            .Take(pageSize)
+            .Skip((args.PageNumber - 1) * args.PageSize)
+            .Take(args.PageSize)
             .Select(c => new CompanyListingDto(c))
             .ToList();
 
         return new PaginatedResult<CompanyListingDto>
         {
             Records = paginatedCompanies,
-            PageNumber = pageNumber,
-            PageSize = pageSize,
+            PageNumber = args.PageNumber,
+            PageSize = args.PageSize,
             TotalRecords = paginatedCompanies.Count,
             TotalPages = totalPages
         };
