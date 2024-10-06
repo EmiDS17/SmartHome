@@ -217,6 +217,11 @@ public class HomeService :
             throw new UnauthorizedAccessException("You are not a member of this home");
         }
 
+        if (!home.Members.Exists(x => x.UserId == loggedUser.Id && (x.Permits.Exists(y => y.Id == 2) || x.IsOwner)))
+        {
+            throw new UnauthorizedAccessException("You dont have permission to do this");
+        }
+
         var devices = new List<DeviceItemDto>();
 
         foreach (var device in home.AssociatedDevices)
