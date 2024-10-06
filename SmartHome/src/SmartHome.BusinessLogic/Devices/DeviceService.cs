@@ -39,6 +39,7 @@ public class DeviceService
         loggedUser.OwnedCompany?.AddDevice(camera);
 
         _deviceRepository.AddDevice(camera);
+
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
@@ -60,6 +61,7 @@ public class DeviceService
         loggedUser.OwnedCompany?.AddDevice(sensor);
 
         _deviceRepository.AddDevice(sensor);
+
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
