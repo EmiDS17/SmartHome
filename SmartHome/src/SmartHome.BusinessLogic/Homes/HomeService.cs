@@ -253,6 +253,11 @@ public class HomeService :
 
         var user = home.Members.FirstOrDefault(x => x.UserId == Guid.Parse(userGuid));
 
+        if (user == null)
+        {
+            throw new ArgumentException("The user you are trying to send a notification does not exist");
+        }
+
         user.Permits.Add(new HomePermit(0, "ReceiveNotifications"));
     }
 }

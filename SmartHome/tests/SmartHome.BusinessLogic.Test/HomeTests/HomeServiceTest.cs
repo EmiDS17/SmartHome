@@ -843,7 +843,7 @@ public class HomeServiceTest
 
         var act = () => _homeService.SendNotifications(homeGuid, token, Guid.NewGuid().ToString());
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("The user you are trying to give permission is not a member");
+        act.Should().Throw<ArgumentException>().WithMessage("The user you are trying to send a notification does not exist");
     }
 
     #endregion
