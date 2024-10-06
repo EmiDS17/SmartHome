@@ -104,7 +104,7 @@ public sealed class UserService : IUserService
 
     #region auxiliary methods
 
-    private bool LoggedUserHasPermission(string token, Permit permit)
+    private bool LoggedUserHasPermission(string token, Guid permitId)
     {
         var session = _sessionRepository.GetSessionByToken(token);
         if (session is null)
@@ -113,7 +113,7 @@ public sealed class UserService : IUserService
         }
 
         var loggedUser = session.User;
-        return loggedUser.Role.HasPermission(permit);
+        return loggedUser.Role.HasPermission(permitId);
     }
 
     private void UserAlreadyExists(User user)
@@ -157,7 +157,7 @@ public sealed class UserService : IUserService
         if (!string.IsNullOrEmpty(role))
         {
             accounts = accounts
-                .Where(u => u.Role!.ToString().Equals(role));
+                .Where(u => u.Role.ToString().Equals(role));
         }
 
         return accounts;

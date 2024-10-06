@@ -19,9 +19,9 @@ public sealed record Role
         init => _name = value ?? throw new ArgumentNullException(nameof(value));
     }
 
-    public bool HasPermission(Permit permit)
+    public bool HasPermission(Guid permitId)
     {
-        return Permits.Contains(permit);
+        return Permits.Any(p => p.Id == permitId);
     }
 
     public void AddPermission(Permit permit)
