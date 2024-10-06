@@ -262,10 +262,9 @@ public class HomeServiceTest
 
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session(token, owner));
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(home);
 
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
-            .Returns(true);
-        _userRepository.Setup(x => x.Exists(y => y.Id == Guid.Parse(userGuid)))
             .Returns(true);
 
         _homeService.AddMember(home.Id.ToString(), token, userGuid);
@@ -280,9 +279,7 @@ public class HomeServiceTest
 
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session(token, owner));
-
-        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
-            .Returns(false);
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(() => null!);
 
         _homeService.AddMember(Guid.NewGuid().ToString(), token, Guid.NewGuid().ToString());
     }
@@ -311,11 +308,8 @@ public class HomeServiceTest
 
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session(token, owner));
-
-        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
-            .Returns(true);
-        _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
-            .Returns(false);
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(home);
+        _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(() => null!);
 
         _homeService.AddMember(home.Id.ToString(), token, Guid.NewGuid().ToString());
     }
@@ -345,15 +339,14 @@ public class HomeServiceTest
             .Returns(new Session(token, owner));
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
-        _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
-            .Returns(true);
+        _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(owner);
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
             .Returns(home);
         _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
 
         var act = () => _homeService.AddMember(home.Id.ToString(), token, ownerGuid);
 
-        act.Should().Throw<Exception>().WithMessage("User already associated with this home");
+        act.Should().Throw<Exception>().WithMessage("User its already a member of this home");
     }
 
     [TestMethod]
@@ -381,8 +374,7 @@ public class HomeServiceTest
             .Returns(new Session(token, owner));
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
-        _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
-            .Returns(true);
+        _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(owner);
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
             .Returns(home);
 
@@ -414,9 +406,8 @@ public class HomeServiceTest
 
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
             .Returns(() => null!);
+        _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(() => null!);
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
-            .Returns(true);
-        _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns(true);
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
             .Returns(home);
@@ -432,6 +423,7 @@ public class HomeServiceTest
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var ownerGuid = owner.Id.ToString();
         var token = Guid.NewGuid().ToString();
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var home = new Home(
             Guid.NewGuid(),
             "street",
@@ -451,11 +443,9 @@ public class HomeServiceTest
             .Returns(new Session(token, owner));
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
-        _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
-            .Returns(true);
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
             .Returns(home);
-
+        _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user);
         var act = () => _homeService.AddMember(home.Id.ToString(), token, Guid.NewGuid().ToString());
 
         act.Should().Throw<UnauthorizedAccessException>().WithMessage("You must be the owner to do this");
@@ -506,7 +496,7 @@ public class HomeServiceTest
             .Returns(home);
         var act = () => _homeService.AddDevice(homeGuid, deviceGuid, notMemberToken);
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("User is not a member of this home");
+        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You are not a member of this home");
     }
 
     [TestMethod]
@@ -609,7 +599,7 @@ public class HomeServiceTest
             .Returns(() => null!);
         var act = () => _homeService.AddDevice(homeGuid, deviceGuid, userToken);
 
-        act.Should().Throw<ArgumentException>().WithMessage("This house does not exist");
+        act.Should().Throw<ArgumentException>().WithMessage("The home does not exist");
     }
 
     [TestMethod]
@@ -651,7 +641,7 @@ public class HomeServiceTest
             .Returns(home);
         var act = () => _homeService.AddDevice(homeGuid, deviceGuid, userToken);
 
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<AuthenticationException>()
             .WithMessage("You are not logged in or your token have expired");
     }
 
@@ -669,27 +659,40 @@ public class HomeServiceTest
 
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
             .Returns(new Session(token, user1));
-        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
-            .Returns(false);
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(() => null!);
 
         var act = () => _homeService.GetMembers(homeGuid, token);
 
-        act.Should().Throw<ArgumentException>().WithMessage("Home does not exist");
+        act.Should().Throw<ArgumentException>().WithMessage("The home does not exist");
     }
 
     [TestMethod]
     public void GetMembers_WhenUserIsNotLogged_ShouldThrowException()
     {
         var token = Guid.NewGuid().ToString();
-
         var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new(
+                    Guid.NewGuid(),
+                    Guid.Parse(homeGuid),
+                    [],
+                    true)
+            ]);
 
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>())).Returns(true);
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
             .Returns(() => null!);
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(home);
         var act = () => _homeService.GetMembers(homeGuid, token);
 
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<AuthenticationException>()
             .WithMessage("You are not logged in or your token have expired");
     }
 
@@ -726,7 +729,7 @@ public class HomeServiceTest
 
         var act = () => _homeService.GetMembers(homeGuid, token);
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You dont have permission to do this");
+        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You must be the owner to do this");
     }
 
     [TestMethod]
@@ -769,7 +772,7 @@ public class HomeServiceTest
 
         var act = () => _homeService.GetMembers(homeGuid, token);
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You dont have permission to do this");
+        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You must be the owner to do this");
     }
 
     #endregion
@@ -807,7 +810,7 @@ public class HomeServiceTest
 
         var act = () => _homeService.GetDevices(homeGuid, token);
 
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<AuthenticationException>()
             .WithMessage("You are not logged in or your token have expired");
     }
 
@@ -821,12 +824,11 @@ public class HomeServiceTest
 
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
             .Returns(new Session(token, user1));
-        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
-            .Returns(false);
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(() => null!);
 
         var act = () => _homeService.GetDevices(homeGuid, token);
 
-        act.Should().Throw<ArgumentException>().WithMessage("Home does not exist");
+        act.Should().Throw<ArgumentException>().WithMessage("The home does not exist");
     }
 
     [TestMethod]
@@ -917,18 +919,30 @@ public class HomeServiceTest
     {
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
-        var user2Guid = user2.Id;
         var token = Guid.NewGuid().ToString();
         var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            3,
+            [
+                new(
+                    user1.Id,
+                    Guid.Parse(homeGuid),
+                    [],
+                    true)
+            ]);
 
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
-            .Returns(new Session(token, user2));
-        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
-            .Returns(false);
+            .Returns(new Session(token, user1));
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(() => null!);
 
-        var act = () => _homeService.SendNotifications(homeGuid, token, user2Guid.ToString());
+        var act = () => _homeService.SendNotifications(homeGuid, token, user2.Id.ToString());
 
-        act.Should().Throw<ArgumentException>().WithMessage("Home does not exist");
+        act.Should().Throw<ArgumentException>().WithMessage("The home does not exist");
     }
 
     [TestMethod]
@@ -994,11 +1008,6 @@ public class HomeServiceTest
                     Guid.Parse(homeGuid),
                     [],
                     true),
-                new(
-                    user2Guid,
-                    Guid.Parse(homeGuid),
-                    [],
-                    false)
             ]);
 
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
@@ -1006,11 +1015,12 @@ public class HomeServiceTest
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(home);
+        _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(() => null!);
 
         var act = () => _homeService.SendNotifications(homeGuid, token, Guid.NewGuid().ToString());
 
         act.Should().Throw<ArgumentException>()
-            .WithMessage("The user you are trying to send a notification does not exist");
+            .WithMessage("The user is not registered");
     }
 
     [TestMethod]
@@ -1050,7 +1060,7 @@ public class HomeServiceTest
 
         var act = () => _homeService.SendNotifications(homeGuid, token, user2Guid.ToString());
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You must own this home to do this");
+        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You must be the owner to do this");
     }
 
     #endregion
@@ -1138,6 +1148,7 @@ public class HomeServiceTest
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var ownerGuid = owner.Id.ToString();
         var token = Guid.NewGuid().ToString();
+        var user = new User("Manuel", "Silva", "email@b", "password", new Role("HomeOwner"));
         var home = new Home(
             Guid.NewGuid(),
             "street",
@@ -1157,8 +1168,7 @@ public class HomeServiceTest
 
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
-        _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
-            .Returns(true);
+        _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user);
         _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
             .Returns(home);
@@ -1326,6 +1336,7 @@ public class HomeServiceTest
             .Returns(true);
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
             .Returns(home);
+        _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user2);
 
         _homeService.SendNotifications(homeGuid, token, user2Guid.ToString());
 

@@ -30,36 +30,13 @@ public class HomeService :
 
     public Home Create(CreateHomeArgs args, string token)
     {
-        if (string.IsNullOrEmpty(args.AddressStreet))
-        {
-            throw new ArgumentNullException(nameof(args.AddressStreet));
-        }
+        IsValidAdressStreet(args.AddressStreet);
+        IsValidAdressNumber(args.AddressNumber.ToString());
+        IsValidLatitude(args.Latitude);
+        IsValidLongitude(args.Longitude);
+        IsValidNumberOfResidents(args.NumberOfResidents);
 
-        if (args.AddressNumber < 0)
-        {
-            throw new ArgumentNullException(nameof(args.AddressNumber));
-        }
-
-        if (string.IsNullOrEmpty(args.Latitude))
-        {
-            throw new ArgumentNullException(nameof(args.Latitude));
-        }
-
-        if (string.IsNullOrEmpty(args.Longitude))
-        {
-            throw new ArgumentNullException(nameof(args.Longitude));
-        }
-
-        if (args.NumberOfResidents <= 0)
-        {
-            throw new ArgumentException(nameof(args.NumberOfResidents));
-        }
-
-        var session = sessionRepository.GetSessionByToken(token);
-        if (session == null)
-        {
-            throw new AuthenticationException("You are not logged in or your token have expired");
-        }
+        var session = GetUserByToken(token);
 
         var newHomeGuid = Guid.NewGuid();
 
@@ -107,57 +84,22 @@ public class HomeService :
         bool addDevices = false,
         bool listDevices = false)
     {
-        var owner = sessionRepository.GetSessionByToken(token)?.User;
+        var owner = GetUserByToken(token);
 
-        if (owner == null)
+        var home = IsHomeValid(homeGuid);
+
+        var user = IsUserValid(userGuid);
+
+        IsFull(home);
+
+        if (ItsAMember(home, user))
         {
-            throw new AuthenticationException("You are not logged in or your token have expired");
+            throw new Exception("User its already a member of this home");
         }
 
-        if (homeRepository.Exists(Guid.Parse(homeGuid)) == false)
-        {
-            throw new ArgumentException(nameof(homeGuid));
-        }
+        ItsTheOwner(home, owner);
 
-        var parsedUserGuid = Guid.Parse(userGuid);
-        if (!userRepository.Exists(x => x.Id == parsedUserGuid))
-        {
-            throw new ArgumentException(nameof(userGuid));
-        }
-
-        var home = homeRepository.GetById(Guid.Parse(homeGuid));
-
-        if (home.Members.Count >= home.NumberOfResidents)
-        {
-            throw new Exception("Home is full");
-        }
-
-        if (home.Members.Exists(x => x.UserId == Guid.Parse(userGuid)))
-        {
-            throw new Exception("User already associated with this home");
-        }
-
-        if (!home.Members.Exists(x => x.UserId == owner.Id && x.IsOwner))
-        {
-            throw new UnauthorizedAccessException("You must be the owner to do this");
-        }
-
-        var permits = new List<HomePermit>();
-
-        if (notifications)
-        {
-            permits.Add(new HomePermit(0, "ReceiveNotifications"));
-        }
-
-        if (addDevices)
-        {
-            permits.Add(new HomePermit(1, "AddDevices"));
-        }
-
-        if (listDevices)
-        {
-            permits.Add(new HomePermit(2, "ListDevices"));
-        }
+        var permits = CreatePermits(notifications, addDevices, listDevices);
 
         var associatedHome = new AssociatedHome(
             Guid.Parse(userGuid),
@@ -172,31 +114,21 @@ public class HomeService :
 
     public void AddDevice(string homeGuid, string deviceGuid, string token)
     {
-        var session = sessionRepository.GetSessionByToken(token);
-
         var device = deviceRepository.GetById(Guid.Parse(deviceGuid));
+        var home = IsHomeValid(homeGuid);
+        var user = GetUserByToken(token);
 
-        var home = homeRepository.GetById(Guid.Parse(homeGuid));
-        if (home == null!)
+        if (!ItsAMember(home, user))
         {
-            throw new ArgumentException("This house does not exist");
-        }
-        else if (session == null!)
-        {
-            throw new UnauthorizedAccessException("You are not logged in or your token have expired");
+            throw new UnauthorizedAccessException("You are not a member of this home");
         }
 
-        var user = session.User;
+        if (!home.Members.Exists(x => x.UserId == user.Id && x.Permits.Exists(y => y.Id == 1)))
+        {
+            throw new UnauthorizedAccessException("You does not have permission to add devices");
+        }
 
-        if (!home.Members.Exists(x => x.UserId == user.Id))
-        {
-            throw new UnauthorizedAccessException("User is not a member of this home");
-        }
-        else if (!home.Members.Exists(x => x.UserId == user.Id && x.Permits.Exists(y => y.Id == 1)))
-        {
-            throw new UnauthorizedAccessException("You Does Not Have Permission To Add Devices");
-        }
-        else if (device == null!)
+        if (device == null!)
         {
             throw new ArgumentException("Device does not exist");
         }
@@ -212,24 +144,11 @@ public class HomeService :
 
     public List<MemberInfoDto> GetMembers(string homeGuid, string token)
     {
-        if (!homeRepository.Exists(Guid.Parse(homeGuid)))
-        {
-            throw new ArgumentException("Home does not exist");
-        }
+        var home = IsHomeValid(homeGuid);
 
-        var loggedUser = sessionRepository.GetSessionByToken(token)?.User;
+        var loggedUser = GetUserByToken(token);
 
-        if (loggedUser == null)
-        {
-            throw new UnauthorizedAccessException("You are not logged in or your token have expired");
-        }
-
-        var home = homeRepository.GetById(Guid.Parse(homeGuid));
-
-        if (!home.Members.Exists(x => x.UserId == loggedUser.Id && x.IsOwner))
-        {
-            throw new UnauthorizedAccessException("You dont have permission to do this");
-        }
+        ItsTheOwner(home, loggedUser);
 
         var result = new List<MemberInfoDto>();
 
@@ -245,21 +164,11 @@ public class HomeService :
 
     public List<DeviceItemDto> GetDevices(string homeGuid, string token)
     {
-        var loggedUser = sessionRepository.GetSessionByToken(token)?.User;
+        var loggedUser = GetUserByToken(token);
 
-        if (loggedUser == null)
-        {
-            throw new UnauthorizedAccessException("You are not logged in or your token have expired");
-        }
+        var home = IsHomeValid(homeGuid);
 
-        if (!homeRepository.Exists(Guid.Parse(homeGuid)))
-        {
-            throw new ArgumentException("Home does not exist");
-        }
-
-        var home = homeRepository.GetById(Guid.Parse(homeGuid));
-
-        if (!home.Members.Exists(x => x.UserId == loggedUser.Id))
+        if (!ItsAMember(home, loggedUser))
         {
             throw new UnauthorizedAccessException("You are not a member of this home");
         }
@@ -283,32 +192,167 @@ public class HomeService :
 
     public void SendNotifications(string homeGuid, string token, string userGuid)
     {
-        if (!homeRepository.Exists(Guid.Parse(homeGuid)))
+        var home = IsHomeValid(homeGuid);
+
+        var owner = GetUserByToken(token);
+
+        ItsTheOwner(home, owner);
+
+        var user = home.Members.FirstOrDefault(x => x.UserId == Guid.Parse(userGuid));
+
+        if (!ItsAMember(home, IsUserValid(userGuid)))
         {
-            throw new ArgumentException("Home does not exist");
+            throw new Exception("You are not a member of this home");
         }
 
-        var owner = sessionRepository.GetSessionByToken(token)?.User;
+        user.Permits.Add(new HomePermit(0, "ReceiveNotifications"));
+    }
 
-        if (owner == null)
+    private User GetUserByToken(string token)
+    {
+        var user = sessionRepository.GetSessionByToken(token);
+
+        if (user == null)
         {
             throw new AuthenticationException("You are not logged in or your token have expired");
         }
 
-        var home = homeRepository.GetById(Guid.Parse(homeGuid));
+        return user.User;
+    }
 
-        if (!home.Members.Exists(x => x.UserId == owner.Id && x.IsOwner))
-        {
-            throw new UnauthorizedAccessException("You must own this home to do this");
-        }
-
-        var user = home.Members.FirstOrDefault(x => x.UserId == Guid.Parse(userGuid));
+    private User IsUserValid(string userGuid)
+    {
+        var user = userRepository.GetById(Guid.Parse(userGuid));
 
         if (user == null)
         {
-            throw new ArgumentException("The user you are trying to send a notification does not exist");
+            throw new ArgumentException("The user is not registered");
         }
 
-        user.Permits.Add(new HomePermit(0, "ReceiveNotifications"));
+        return user;
+    }
+
+    private Home IsHomeValid(string homeGuid)
+    {
+        var home = homeRepository.GetById(Guid.Parse(homeGuid));
+
+        if (home == null)
+        {
+            throw new ArgumentException("The home does not exist");
+        }
+
+        return home;
+    }
+
+    private bool IsFull(Home home)
+    {
+        if (home.Members.Count >= home.NumberOfResidents)
+        {
+            throw new Exception("Home is full");
+        }
+
+        return false;
+    }
+
+    private bool ItsAMember(Home home, User user)
+    {
+        if (!home.Members.Exists(x => x.UserId == user.Id))
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool ItsTheOwner(Home home, User user)
+    {
+        if (!home.Members.Exists(x => x.UserId == user.Id && x.IsOwner))
+        {
+            throw new UnauthorizedAccessException("You must be the owner to do this");
+        }
+
+        return true;
+    }
+
+    private List<HomePermit> CreatePermits(bool notifications, bool addDevices, bool listDevices)
+    {
+        var permits = new List<HomePermit>();
+
+        if (notifications)
+        {
+            permits.Add(new HomePermit(0, "ReceiveNotifications"));
+        }
+
+        if (addDevices)
+        {
+            permits.Add(new HomePermit(1, "AddDevices"));
+        }
+
+        if (listDevices)
+        {
+            permits.Add(new HomePermit(2, "ListDevices"));
+        }
+
+        return permits;
+    }
+
+    private void IsValidAdressStreet(string addressStreet)
+    {
+        if (string.IsNullOrWhiteSpace(addressStreet))
+        {
+            throw new ArgumentNullException("The adress street is null or empty");
+        }
+
+        if (addressStreet.Length > 30)
+        {
+            throw new ArgumentException("The adress street is too long");
+        }
+    }
+
+    private void IsValidAdressNumber(string addressNumber)
+    {
+        if (string.IsNullOrWhiteSpace(addressNumber))
+        {
+            throw new ArgumentNullException("The adress number is null or empty");
+        }
+
+        if (addressNumber.Length > 6)
+        {
+            throw new ArgumentException("The adress number is too long");
+        }
+    }
+
+    private void IsValidLatitude(string latitude)
+    {
+        if (string.IsNullOrWhiteSpace(latitude))
+        {
+            throw new ArgumentNullException("The latitude is null or empty");
+        }
+
+        if (latitude.Length > 20)
+        {
+            throw new ArgumentException("The latitude is too long");
+        }
+    }
+
+    private void IsValidLongitude(string longitude)
+    {
+        if (string.IsNullOrWhiteSpace(longitude))
+        {
+            throw new ArgumentNullException("The longitude is null or empty");
+        }
+
+        if (longitude.Length > 20)
+        {
+            throw new ArgumentException("The longitude is too long");
+        }
+    }
+
+    private void IsValidNumberOfResidents(int numberOfResidents)
+    {
+        if (numberOfResidents <= 0)
+        {
+            throw new ArgumentException("The number of residents must be greater than 0");
+        }
     }
 }
