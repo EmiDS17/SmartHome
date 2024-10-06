@@ -79,7 +79,7 @@ public class DeviceServiceTest
         var loggedUser = new User("John", "Doe",
             "email@email.com", "password",
             new Role("CompanyOwner"));
-        loggedUser.Role.AddPermission(Permit.CreateCamera);
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCamera, Name = "CreateCamera" });
         loggedUser.IsIncomplete = true;
 
         _sessionRepository
@@ -144,7 +144,7 @@ public class DeviceServiceTest
         var loggedUser = new User("John", "Doe",
             "email@email.com", "password",
             new Role("CompanyOwner"));
-        loggedUser.Role.AddPermission(Permit.CreateSensor);
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateSensor" });
         loggedUser.IsIncomplete = true;
 
         _sessionRepository
@@ -220,7 +220,7 @@ public class DeviceServiceTest
             new Role("CompanyOwner"));
         var company = new Company("name", loggedUser,
             "./logoAddress", 123456789);
-        loggedUser.Role.AddPermission(Permit.CreateCamera);
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCamera, Name = "CreateCamera" });
         loggedUser.OwnedCompany = company;
         loggedUser.IsIncomplete = false;
 
@@ -267,7 +267,7 @@ public class DeviceServiceTest
             new Role("CompanyOwner"));
         var company = new Company("name", loggedUser,
             "./logoAddress", 123456789);
-        loggedUser.Role.AddPermission(Permit.CreateSensor);
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateSensor" });
         loggedUser.OwnedCompany = company;
         loggedUser.IsIncomplete = false;
 

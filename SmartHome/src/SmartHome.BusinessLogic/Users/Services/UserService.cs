@@ -22,6 +22,24 @@ public sealed class UserService : IUserService
         _userRepository.AddUser(user);
     }
 
+    public string LogInAsHomeOwner(string email, string password)
+    {
+        var user = _userRepository
+            .GetUserBy(u => u.Email == email
+                            && u.Password == password);
+
+        if (user is null)
+        {
+            throw new UnauthorizedAccessException("Invalid email or password");
+        }
+
+        var token = Guid.NewGuid().ToString();
+        var session = new Session(token, user);
+        _sessionRepository.AddSession(session);
+
+        return token;
+    }
+
     #region Admin Methods
 
     public void CreateAnAdminAccount(string token, User user)
@@ -86,7 +104,7 @@ public sealed class UserService : IUserService
 
     #region auxiliary methods
 
-    private bool LoggedUserHasPermission(string token, Permit permit)
+    private bool LoggedUserHasPermission(string token, Guid permitId)
     {
         var session = _sessionRepository.GetSessionByToken(token);
         if (session is null)
@@ -95,7 +113,7 @@ public sealed class UserService : IUserService
         }
 
         var loggedUser = session.User;
-        return loggedUser.Role.HasPermission(permit);
+        return loggedUser.Role.HasPermission(permitId);
     }
 
     private void UserAlreadyExists(User user)
@@ -108,8 +126,8 @@ public sealed class UserService : IUserService
 
     private static void AddAdminPermissions(User user)
     {
-        user.Role.AddPermission(Permit.CreateAdmin);
-        user.Role.AddPermission(Permit.CreateCompanyOwner);
+        user.Role.AddPermission(new Permit { Id = Permit.CreateAdmin, Name = "CreateAdmin" });
+        user.Role.AddPermission(new Permit { Id = Permit.CreateCompanyOwner, Name = "CreateCompanyOwner" });
     }
 
     private List<User> GetAllAccounts(string token)
@@ -139,7 +157,7 @@ public sealed class UserService : IUserService
         if (!string.IsNullOrEmpty(role))
         {
             accounts = accounts
-                .Where(u => u.Role!.ToString().Equals(role));
+                .Where(u => u.Role.ToString().Equals(role));
         }
 
         return accounts;

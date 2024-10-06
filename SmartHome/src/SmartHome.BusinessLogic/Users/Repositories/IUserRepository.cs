@@ -7,6 +7,7 @@ public interface IUserRepository
 {
     public void AddUser(User user);
     public bool Exists(Expression<Func<User, bool>> predicate);
+    public User? GetUserBy(Expression<Func<User, bool>> predicate);
     void UpdateUser(User user);
     public List<User> GetAllUsers();
 

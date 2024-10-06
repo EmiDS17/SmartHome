@@ -2,10 +2,10 @@ using SmartHome.BusinessLogic.Companies.Entities;
 
 namespace SmartHome.BusinessLogic.Devices.Entities;
 
-public class Camera : Device
+public record Camera : Device
 {
-    public bool SupportsMotionDetection { get; set; }
-    public bool SupportsPersonDetection { get; set; }
+    public bool SupportsMotionDetection { get; init; }
+    public bool SupportsPersonDetection { get; init; }
 
     public Camera()
     {
