@@ -1,34 +1,32 @@
 namespace SmartHome.BusinessLogic.Users.Entities;
 
-public sealed class Role
+public sealed record Role
 {
     public Guid Id { get; } = Guid.NewGuid();
+    public List<Permit> Permits { get; }
 
-    private string? _name;
-    private readonly List<Permit> _permits;
+    private readonly string? _name;
 
     public Role(string name)
     {
         Name = name;
-        _permits = [];
+        Permits = [];
     }
-
-    public List<Permit> Permits => _permits;
 
     public string? Name
     {
         get => _name;
-        set => _name = value ?? throw new ArgumentNullException(nameof(value));
+        init => _name = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     public bool HasPermission(Permit permit)
     {
-        return _permits.Contains(permit);
+        return Permits.Contains(permit);
     }
 
     public void AddPermission(Permit permit)
     {
-        _permits.Add(permit);
+        Permits.Add(permit);
     }
 
     public override string ToString()
