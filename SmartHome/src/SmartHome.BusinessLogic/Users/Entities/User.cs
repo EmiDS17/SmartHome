@@ -43,6 +43,7 @@ public sealed class User()
 
     public string FullName => $"{FirstName} {LastName}";
 
+    [MaxLength(50)]
     public string? Email
     {
         get => _email;
@@ -97,6 +98,11 @@ public sealed class User()
         if (!new EmailAddressAttribute().IsValid(email))
         {
             throw new ArgumentException("The email is not valid");
+        }
+
+        if (email.Trim().Length > 50)
+        {
+            throw new ArgumentException("Email cannot be longer than 50 characters", nameof(email));
         }
 
         return email.Trim();
