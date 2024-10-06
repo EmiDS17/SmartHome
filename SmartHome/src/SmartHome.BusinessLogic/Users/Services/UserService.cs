@@ -135,14 +135,6 @@ public sealed class UserService : IUserService
         }
     }
 
-    private void UserAlreadyExists(User user)
-    {
-        if (_userRepository.Exists(u => u.Email == user.Email))
-        {
-            throw new ArgumentException("A user with this email already exists");
-        }
-    }
-
     private List<User> GetAllAccounts(string token)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.ViewAllAccounts);
