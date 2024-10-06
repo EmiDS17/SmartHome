@@ -643,7 +643,26 @@ public class HomeServiceTest
 
         var act = () => _homeService.GetDevices(homeGuid, token);
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You are not logged in or your token have expired");
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("You are not logged in or your token have expired");
+    }
+
+    [TestMethod]
+    public void GetDevices_WhenHomeGuidIsInvalid_ShouldThrowException()
+    {
+        var token = Guid.NewGuid().ToString();
+        var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+
+        var homeGuid = Guid.NewGuid().ToString();
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, user1));
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(false);
+
+        var act = () => _homeService.GetDevices(homeGuid, token);
+
+        act.Should().Throw<ArgumentException>().WithMessage("Home does not exist");
     }
 
     #endregion
