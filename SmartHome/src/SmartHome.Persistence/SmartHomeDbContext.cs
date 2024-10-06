@@ -25,10 +25,17 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
         modelBuilder.Entity<Role>().HasKey(r => r.Id);
         modelBuilder.Entity<Permit>().HasKey(p => p.Id);
         modelBuilder.Entity<Session>().HasKey(s => s.Token);
+        modelBuilder.Entity<RolePermit>().HasKey(rp => new { rp.RoleId, rp.PermitId });
 
-        modelBuilder.Entity<Role>()
-            .HasMany(r => r.Permits)
-            .WithOne();
+        modelBuilder.Entity<RolePermit>()
+            .HasOne(rp => rp.Role)
+            .WithMany(r => r.RolePermits)
+            .HasForeignKey(rp => rp.RoleId);
+
+        modelBuilder.Entity<RolePermit>()
+            .HasOne(rp => rp.Permit)
+            .WithMany()
+            .HasForeignKey(rp => rp.PermitId);
 
         modelBuilder.Entity<User>()
             .HasOne(u => u.Role)
