@@ -4,18 +4,18 @@ using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.BusinessLogic.Companies.Entities;
 
-public sealed class Company()
+public sealed record Company()
 {
     public Guid Id { get; } = Guid.NewGuid();
-    private string _name = null!;
-    private string _logoPath = null!;
+    private readonly string _name = null!;
+    private readonly string _logoPath = null!;
     private readonly List<Device> _devices = [];
-    public int Rut { get; set; }
+    public int Rut { get; init; }
 
     public IReadOnlyList<Device> Devices => _devices;
 
-    public User Owner { get; set; } = null!;
-    public Guid OwnerId { get; set; }
+    public User Owner { get; init; } = null!;
+    public Guid OwnerId { get; init; }
 
     public Company(string? name, User user, string? logoPath, int rut)
         : this()
@@ -31,14 +31,14 @@ public sealed class Company()
     public string? Name
     {
         get => _name;
-        set => _name = ValidName(value);
+        init => _name = ValidName(value);
     }
 
     [MaxLength(75)]
     public string? LogoPath
     {
         get => _logoPath;
-        set => _logoPath = ValidLogoPath(value);
+        init => _logoPath = ValidLogoPath(value);
     }
 
     public void AddDevice(Device device)
