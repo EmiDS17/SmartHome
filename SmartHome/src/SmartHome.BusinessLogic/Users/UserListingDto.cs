@@ -2,7 +2,7 @@ using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.BusinessLogic.Users;
 
-public sealed class UserListingDto
+public sealed record UserListingDto
 {
     public string? FirstName { get; init; }
     public string? LastName { get; init; }

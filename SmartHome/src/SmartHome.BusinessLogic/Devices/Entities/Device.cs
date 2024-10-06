@@ -1,20 +1,20 @@
+using System.ComponentModel.DataAnnotations;
 using SmartHome.BusinessLogic.Companies.Entities;
 
 namespace SmartHome.BusinessLogic.Devices.Entities;
 
-public abstract class Device()
+public abstract record Device()
 {
     public Guid Id { get; } = Guid.NewGuid();
-    private string _name = null!;
-    private string _model = null!;
-    private string _description = null!;
-    private List<string> _photos = [];
+    private readonly string _name = null!;
+    private readonly string _model = null!;
+    private readonly string _description = null!;
+    private readonly List<string> _photos = [];
+    public DeviceType Type { get; init; } = null!;
+    public Guid TypeId { get; init; }
 
-    private DeviceType _type = null!;
-    public Guid TypeId { get; set; }
-
-    private Company _company = null!;
-    public Guid CompanyId { get; set; }
+    private readonly Company _company = null!;
+    public Guid CompanyId { get; init; }
 
     protected Device(string? name, string? model, string? description, DeviceType type,
         Company? company, List<string>? photos = null)
@@ -30,18 +30,21 @@ public abstract class Device()
         Photos = photos;
     }
 
+    [MaxLength(50)]
     public string? Name
     {
         get => _name;
         init => _name = ValidName(value);
     }
 
+    [MaxLength(50)]
     public string? Model
     {
         get => _model;
         init => _model = ValidModel(value);
     }
 
+    [MaxLength(500)]
     public string? Description
     {
         get => _description;
@@ -52,12 +55,6 @@ public abstract class Device()
     {
         get => _photos;
         init => _photos = value ?? [];
-    }
-
-    public DeviceType Type
-    {
-        get => _type;
-        init => _type = value;
     }
 
     public Company? Company
@@ -75,6 +72,11 @@ public abstract class Device()
             throw new ArgumentNullException(nameof(name), "Device name cannot be null or empty");
         }
 
+        if (name.Trim().Length > 50)
+        {
+            throw new ArgumentException("Device name cannot be longer than 50 characters", nameof(name));
+        }
+
         return name.Trim();
     }
 
@@ -85,6 +87,11 @@ public abstract class Device()
             throw new ArgumentNullException(nameof(model), "Device model cannot be null or empty");
         }
 
+        if (model.Trim().Length > 50)
+        {
+            throw new ArgumentException("Device model cannot be longer than 50 characters", nameof(model));
+        }
+
         return model.Trim();
     }
 
@@ -93,6 +100,11 @@ public abstract class Device()
         if (string.IsNullOrEmpty(description?.Trim()))
         {
             throw new ArgumentNullException(nameof(description), "Device description cannot be null or empty");
+        }
+
+        if (description.Trim().Length > 500)
+        {
+            throw new ArgumentException("Device description cannot be longer than 500 characters", nameof(description));
         }
 
         return description.Trim();

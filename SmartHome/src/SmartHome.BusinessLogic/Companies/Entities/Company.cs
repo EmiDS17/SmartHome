@@ -1,20 +1,21 @@
+using System.ComponentModel.DataAnnotations;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.BusinessLogic.Companies.Entities;
 
-public sealed class Company()
+public sealed record Company()
 {
     public Guid Id { get; } = Guid.NewGuid();
-    private string _name = null!;
-    private string _logoPath = null!;
+    private readonly string _name = null!;
+    private readonly string _logoPath = null!;
     private readonly List<Device> _devices = [];
-    public int Rut { get; set; }
+    public int Rut { get; init; }
 
     public IReadOnlyList<Device> Devices => _devices;
 
-    public User Owner { get; set; } = null!;
-    public Guid OwnerId { get; set; }
+    public User Owner { get; init; } = null!;
+    public Guid OwnerId { get; init; }
 
     public Company(string? name, User user, string? logoPath, int rut)
         : this()
@@ -26,16 +27,18 @@ public sealed class Company()
         Rut = rut;
     }
 
+    [MaxLength(50)]
     public string? Name
     {
         get => _name;
-        set => _name = ValidName(value);
+        init => _name = ValidName(value);
     }
 
+    [MaxLength(75)]
     public string? LogoPath
     {
         get => _logoPath;
-        set => _logoPath = ValidLogoPath(value);
+        init => _logoPath = ValidLogoPath(value);
     }
 
     public void AddDevice(Device device)
@@ -52,6 +55,11 @@ public sealed class Company()
             throw new ArgumentNullException(nameof(name), "Company name cannot be null or empty");
         }
 
+        if (name.Trim().Length > 50)
+        {
+            throw new ArgumentException("Company name cannot be longer than 50 characters", nameof(name));
+        }
+
         return name.Trim();
     }
 
@@ -62,7 +70,13 @@ public sealed class Company()
             throw new ArgumentNullException(nameof(path), "Company's logo path cannot be null or empty");
         }
 
+        if (path.Trim().Length > 75)
+        {
+            throw new ArgumentException("Company's logo path cannot be longer than 75 characters", nameof(path));
+        }
+
         return path.Trim();
     }
+
     #endregion
 }

@@ -1,6 +1,6 @@
 namespace SmartHome.BusinessLogic.Devices.Entities;
 
-public class DeviceType
+public record DeviceType
 {
     #region seeded types
 

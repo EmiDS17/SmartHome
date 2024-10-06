@@ -1,6 +1,6 @@
 namespace SmartHome.BusinessLogic.Users.Entities;
 
-public sealed class Permit()
+public sealed record Permit()
 {
     #region constant permits
 
