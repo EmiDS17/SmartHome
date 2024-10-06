@@ -14,17 +14,17 @@ public sealed record Permit()
 
     #endregion
 
-    private readonly string _name = null!;
+    public string Name { get; init; } = null!;
     public Guid Id { get; init; }
 
     public Permit(string name)
         : this()
     {
-        _name = name;
+        Name = name;
     }
 
     public override string ToString()
     {
-        return _name;
+        return Name;
     }
 }

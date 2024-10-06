@@ -59,5 +59,15 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
             .HasOne(s => s.User)
             .WithMany()
             .HasForeignKey(s => s.UserId);
+
+        // Seed Data
+        modelBuilder.Entity<Permit>().HasData(
+            new Permit { Id = Guid.Parse("67e2bf41-d441-4e3b-a792-16fb83222cb6"), Name = "CreateAdmin" },
+            new Permit { Id = Guid.Parse("e6cc0816-f1db-4840-80bc-9fd861813084"), Name = "CreateCompanyOwner" },
+            new Permit { Id = Guid.Parse("898f5dab-c255-46ef-8779-765e87e3b409"), Name = "ViewAllAccounts" },
+            new Permit { Id = Guid.Parse("a115b085-47dd-417c-b622-ac65cf852348"), Name = "ViewAllCompanies" },
+            new Permit { Id = Guid.Parse("b08e0347-1085-4e10-a4a6-c5c2618dc0ce"), Name = "CreateCompany" },
+            new Permit { Id = Guid.Parse("bed646c9-53d9-4141-84a5-046edb70c11c"), Name = "CreateCamera" },
+            new Permit { Id = Guid.Parse("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b"), Name = "CreateSensor" });
     }
 }
