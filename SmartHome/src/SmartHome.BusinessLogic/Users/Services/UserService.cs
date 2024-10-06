@@ -10,17 +10,18 @@ public sealed class UserService : IUserService
 {
     private readonly IUserRepository _userRepository;
     private readonly ISessionRepository _sessionRepository;
+    private readonly IRoleRepository _roleRepository;
 
-    public UserService(IUserRepository userRepository, ISessionRepository sessionRepository)
+    public UserService(IUserRepository userRepository, ISessionRepository sessionRepository,
+        IRoleRepository roleRepository)
     {
         _userRepository = userRepository;
         _sessionRepository = sessionRepository;
+        _roleRepository = roleRepository;
     }
 
-    public void RegisterAsHomeOwner(User user)
+    public void RegisterAsHomeOwner(CreateUserArgs userArgs)
     {
-        UserAlreadyExists(user);
-        _userRepository.AddUser(user);
     }
 
     public string LogInAsHomeOwner(string email, string password)
@@ -118,6 +119,14 @@ public sealed class UserService : IUserService
 
         var loggedUser = session.User;
         return loggedUser.Role.HasPermission(permitId);
+    }
+
+    private void UserAlreadyExists(CreateUserArgs userArgs)
+    {
+        if (_userRepository.Exists(u => u.Email == userArgs.Email))
+        {
+            throw new ArgumentException("A user with this email already exists");
+        }
     }
 
     private void UserAlreadyExists(User user)
