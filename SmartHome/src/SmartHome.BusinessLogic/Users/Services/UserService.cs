@@ -33,7 +33,11 @@ public sealed class UserService : IUserService
             throw new UnauthorizedAccessException("Invalid email or password");
         }
 
-        return string.Empty;
+        var token = Guid.NewGuid().ToString();
+        var session = new Session(token, user);
+        _sessionRepository.AddSession(session);
+
+        return token;
     }
 
     #region Admin Methods

@@ -322,6 +322,8 @@ public class UserServiceTest
 
         // Assert
         result.Should().NotBeNullOrEmpty();
+        Guid.TryParse(result, out _).Should().BeTrue();
+        Guid.Parse(result).Should().NotBeEmpty();
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
     }
