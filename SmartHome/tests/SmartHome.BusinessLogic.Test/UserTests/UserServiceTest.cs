@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using FluentAssertions;
 using Moq;
 using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Users.Services;
@@ -13,6 +14,7 @@ public class UserServiceTest
 {
     private Mock<IUserRepository> _userRepositoryMock = null!;
     private Mock<ISessionRepository> _sessionRepositoryMock = null!;
+    private Mock<IRoleRepository> _roleRepositoryMock = null!;
     private UserService _userService = null!;
 
     [TestInitialize]
@@ -20,7 +22,9 @@ public class UserServiceTest
     {
         _userRepositoryMock = new Mock<IUserRepository>(MockBehavior.Strict);
         _sessionRepositoryMock = new Mock<ISessionRepository>(MockBehavior.Strict);
-        _userService = new UserService(_userRepositoryMock.Object, _sessionRepositoryMock.Object);
+        _roleRepositoryMock = new Mock<IRoleRepository>(MockBehavior.Strict);
+        _userService = new UserService(_userRepositoryMock.Object, _sessionRepositoryMock.Object,
+            _roleRepositoryMock.Object);
     }
 
     #region error cases
@@ -29,19 +33,15 @@ public class UserServiceTest
     public void RegisterAsHomeOwner_WithDuplicatedUser_ShouldThrowException()
     {
         // Arrange
-        var user = new User(
-            "John",
-            "Doe",
-            "email@email.com",
-            "password",
-            new Role("HomeOwner"));
+        var userArgs = new CreateUserArgs("John", "Doe",
+            "email@email.com", "password");
 
         _userRepositoryMock
-            .Setup(i => i.Exists(u => u.Email == user.Email))
+            .Setup(i => i.Exists(u => u.Email == userArgs.Email))
             .Returns(true);
 
         // Act
-        var act = () => _userService.RegisterAsHomeOwner(user);
+        var act = () => _userService.RegisterAsHomeOwner(userArgs);
 
         // Assert
         act.Should().Throw<ArgumentException>().WithMessage("A user with this email already exists");
@@ -57,17 +57,15 @@ public class UserServiceTest
             "password",
             new Role("NonAdmin"));
 
-        var userToRegister = new User("Jane", "Doe",
-            "email2@email.com",
-            "password",
-            new Role("Admin"));
+        var userToRegister = new CreateUserArgs("Jane", "Doe",
+            "email2@email.com", "password");
 
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session("token", loggedUser));
 
         // Act
-        var act = () => _userService.CreateAnAdminAccount("token", userToRegister);
+        var act = () => _userService.CreateAdminAccount("token", userToRegister);
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -85,17 +83,15 @@ public class UserServiceTest
             "password",
             new Role("NonAdmin"));
 
-        var userToRegister = new User("Jane", "Doe",
-            "email@email.com",
-            "password",
-            new Role("CompanyOwner"));
+        var userToRegister = new CreateUserArgs("Jane", "Doe",
+            "email@email.com", "password");
 
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session("token", loggedUser));
 
         // Act
-        var act = () => _userService.CreateACompanyOwnerAccount("token", userToRegister);
+        var act = () => _userService.CreateCompanyOwnerAccount("token", userToRegister);
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -113,11 +109,13 @@ public class UserServiceTest
             "password",
             new Role("NonAdmin"));
 
+        var paginatedArgs = new PaginatedAccountsArgs(1, 10);
+
         _sessionRepositoryMock.Setup(i => i.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session("token", loggedUser));
 
         // Act
-        var act = () => _userService.GetPaginatedAccounts("token", 1, 10);
+        var act = () => _userService.GetPaginatedAccounts("token", paginatedArgs);
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -133,7 +131,7 @@ public class UserServiceTest
             .Returns((Session?)null);
 
         // Act
-        var act = () => _userService.CreateAnAdminAccount("token", new User());
+        var act = () => _userService.CreateAdminAccount("token", new CreateUserArgs(" ", " ", " ", " "));
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -150,7 +148,7 @@ public class UserServiceTest
             .Returns((Session?)null);
 
         // Act
-        var act = () => _userService.CreateACompanyOwnerAccount("token", new User());
+        var act = () => _userService.CreateCompanyOwnerAccount("token", new CreateUserArgs(" ", " ", " ", " "));
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -162,12 +160,14 @@ public class UserServiceTest
     public void GetPaginatedAccounts_WithSessionNotFound_ShouldThrowException()
     {
         // Arrange
+        var paginatedArgs = new PaginatedAccountsArgs(1, 10);
+
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
             .Returns((Session?)null);
 
         // Act
-        var act = () => _userService.GetPaginatedAccounts("token", 1, 10);
+        var act = () => _userService.GetPaginatedAccounts("token", paginatedArgs);
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -206,10 +206,8 @@ public class UserServiceTest
             new Role("NonAdmin"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateAdmin, Name = "CreateAdmin" });
 
-        var userToRegister = new User("Jane", "Doe",
-            "email2@email.com",
-            "password",
-            new Role("Admin"));
+        var userToRegister = new CreateUserArgs("Jane", "Doe",
+            "email2@email.com", "password");
 
         _userRepositoryMock
             .Setup(i => i.Exists(u => u.Email == userToRegister.Email))
@@ -219,17 +217,22 @@ public class UserServiceTest
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session("token", loggedUser));
 
+        _roleRepositoryMock
+            .Setup(i => i.GetRoleById(Role.Admin))
+            .Returns(new Role("Admin") { Id = Role.Admin });
+
         _userRepositoryMock
-            .Setup(i => i.AddUser(userToRegister))
+            .Setup(i => i.AddUser(It.IsAny<User>()))
             .Verifiable();
 
         // Act
-        var act = () => _userService.CreateAnAdminAccount("token", userToRegister);
+        var act = () => _userService.CreateAdminAccount("token", userToRegister);
 
         // Assert
         act.Should().NotThrow();
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
+        _roleRepositoryMock.VerifyAll();
     }
 
     [TestMethod]
@@ -242,10 +245,8 @@ public class UserServiceTest
             new Role("Admin"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompanyOwner, Name = "CreateCompanyOwner" });
 
-        var userToRegister = new User("Jane", "Doe",
-            "email2@email.com",
-            "password",
-            new Role("CompanyOwner"));
+        var userToRegister = new CreateUserArgs("Jane", "Doe",
+            "email2@email.com", "password");
 
         _userRepositoryMock
             .Setup(i => i.Exists(u => u.Email == userToRegister.Email))
@@ -255,15 +256,18 @@ public class UserServiceTest
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session("token", loggedUser));
 
+        _roleRepositoryMock
+            .Setup(i => i.GetRoleById(Role.CompanyOwner))
+            .Returns(new Role("CompanyOwner") { Id = Role.CompanyOwner });
+
         _userRepositoryMock
-            .Setup(i => i.AddUser(userToRegister));
+            .Setup(i => i.AddUser(It.IsAny<User>())).Verifiable();
 
         // Act
-        var act = () => _userService.CreateACompanyOwnerAccount("token", userToRegister);
+        var act = () => _userService.CreateCompanyOwnerAccount("token", userToRegister);
 
         // Assert
         act.Should().NotThrow();
-        _userRepositoryMock.Verify(i => i.AddUser(userToRegister), Times.Once);
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
     }
@@ -278,6 +282,8 @@ public class UserServiceTest
             new Role("Admin"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllAccounts, Name = "ViewAllAccounts" });
 
+        var paginatedArgs = new PaginatedAccountsArgs(1, 10, "Admin", "John Doe");
+
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session("token", loggedUser));
@@ -286,7 +292,7 @@ public class UserServiceTest
             .Returns([loggedUser]);
 
         // Act
-        var result = _userService.GetPaginatedAccounts("token", 1, 10, "Admin", "John Doe");
+        var result = _userService.GetPaginatedAccounts("token", paginatedArgs);
 
         // Assert
         result.Records.Should().HaveCount(1);

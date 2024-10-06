@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using SmartHome.BusinessLogic.Companies.Entities;
+using SmartHome.BusinessLogic.Users.DTOs;
 
 namespace SmartHome.BusinessLogic.Users.Entities;
 
@@ -10,8 +11,8 @@ public sealed record User()
     private readonly string _lastName = null!;
     private readonly string _email = null!;
     private readonly string _password = null!;
-    public Role Role { get; private init; } = null!;
-    public Guid RoleId { get; private init; }
+    public Role Role { get; init; } = null!;
+    public Guid RoleId { get; init; }
     public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow;
     public Company? OwnedCompany { get; set; }
     public bool? IsIncomplete = null;
@@ -23,6 +24,17 @@ public sealed record User()
         LastName = lastName;
         Email = email;
         Password = password;
+        Role = role;
+        RoleId = role.Id;
+    }
+
+    public User(CreateUserArgs userArgs, Role role)
+        : this()
+    {
+        FirstName = userArgs.FirstName;
+        LastName = userArgs.LastName;
+        Email = userArgs.Email;
+        Password = userArgs.Password;
         Role = role;
         RoleId = role.Id;
     }
