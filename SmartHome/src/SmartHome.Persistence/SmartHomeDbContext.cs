@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices.Entities;
+using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.Persistence;
@@ -13,6 +14,7 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
     public DbSet<Company> Companies { get; set; }
     public DbSet<DeviceType> DeviceTypes { get; set; }
     public DbSet<Device> Devices { get; set; }
+    public DbSet<Session> Sessions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -22,6 +24,7 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
         modelBuilder.Entity<DeviceType>().HasKey(dt => dt.Id);
         modelBuilder.Entity<Role>().HasKey(r => r.Id);
         modelBuilder.Entity<Permit>().HasKey(p => p.Id);
+        modelBuilder.Entity<Session>().HasKey(s => s.Token);
 
         modelBuilder.Entity<Role>()
             .HasMany(r => r.Permits)
@@ -51,5 +54,10 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
             .HasDiscriminator<string>("DeviceType")
             .HasValue<Camera>("Camera")
             .HasValue<Sensor>("Sensor");
+
+        modelBuilder.Entity<Session>()
+            .HasOne(s => s.User)
+            .WithMany()
+            .HasForeignKey(s => s.UserId);
     }
 }
