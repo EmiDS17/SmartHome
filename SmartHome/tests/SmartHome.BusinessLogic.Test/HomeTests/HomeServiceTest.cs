@@ -610,6 +610,44 @@ public class HomeServiceTest
 
     #endregion
 
+    #region GetDevices
+
+    [TestMethod]
+    public void GetDevices_WhenUserIsNotLogged_ShouldThrowException()
+    {
+        var token = Guid.NewGuid().ToString();
+        var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        var user1Guid = user1.Id;
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new(
+                    user1Guid,
+                    Guid.Parse(homeGuid),
+                    [],
+                    true),
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(() => null!);
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+
+        var act = () => _homeService.GetDevices(homeGuid, token);
+
+        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You are not logged in or your token have expired");
+    }
+
+    #endregion
+
     #endregion
 
     #region Success
