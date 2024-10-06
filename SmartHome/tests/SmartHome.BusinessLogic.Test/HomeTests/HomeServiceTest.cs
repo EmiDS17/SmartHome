@@ -699,7 +699,7 @@ public class HomeServiceTest
 
         var act = () => _homeService.GetDevices(homeGuid, token);
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You dont have permission to do this");
+        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You are not a member of this home");
     }
 
     #endregion

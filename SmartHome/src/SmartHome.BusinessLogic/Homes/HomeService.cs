@@ -212,6 +212,11 @@ public class HomeService :
 
         var home = homeRepository.GetById(Guid.Parse(homeGuid));
 
+        if (!home.Members.Exists(x => x.UserId == loggedUser.Id))
+        {
+            throw new UnauthorizedAccessException("You are not a member of this home");
+        }
+
         var devices = new List<DeviceItemDto>();
 
         foreach (var device in home.AssociatedDevices)
