@@ -3,18 +3,18 @@ using SmartHome.BusinessLogic.Companies.Entities;
 
 namespace SmartHome.BusinessLogic.Devices.Entities;
 
-public abstract class Device()
+public abstract record Device()
 {
     public Guid Id { get; } = Guid.NewGuid();
-    private string _name = null!;
-    private string _model = null!;
-    private string _description = null!;
-    private List<string> _photos = [];
+    private readonly string _name = null!;
+    private readonly string _model = null!;
+    private readonly string _description = null!;
+    private readonly List<string> _photos = [];
     public DeviceType Type { get; init; } = null!;
-    public Guid TypeId { get; set; }
+    public Guid TypeId { get; init; }
 
-    private Company _company = null!;
-    public Guid CompanyId { get; set; }
+    private readonly Company _company = null!;
+    public Guid CompanyId { get; init; }
 
     protected Device(string? name, string? model, string? description, DeviceType type,
         Company? company, List<string>? photos = null)

@@ -2,7 +2,7 @@ using SmartHome.BusinessLogic.Companies.Entities;
 
 namespace SmartHome.BusinessLogic.Devices.Entities;
 
-public class Sensor : Device
+public record Sensor : Device
 {
     public Sensor()
     {
