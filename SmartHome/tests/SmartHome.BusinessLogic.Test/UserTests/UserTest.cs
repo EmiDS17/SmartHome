@@ -116,6 +116,21 @@ public class UserTest
         _ = new User(firstName, lastName, email, password, role);
     }
 
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Email_LongerThan50Chars_ShouldThrowException()
+    {
+        // Arrange
+        var firstName = "firstname";
+        var lastName = "lastname";
+        var email = new string('a', 51) + "@email.com";
+        var password = "password";
+        var role = new Role("role");
+
+        // Act
+        _ = new User(firstName, lastName, email, password, role);
+    }
+
     #endregion
 
     [TestMethod]
