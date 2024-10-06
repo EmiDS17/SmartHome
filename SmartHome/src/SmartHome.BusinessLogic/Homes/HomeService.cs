@@ -154,7 +154,7 @@ public class HomeService :
         {
             throw new UnauthorizedAccessException("User is not a member of this home");
         }
-        else if (!home.Members.Exists(x => x.UserId == user.Id && x.Permits.Exists(x => x.Id == 1)))
+        else if (!home.Members.Exists(x => x.UserId == user.Id && x.Permits.Exists(y => y.Id == 1)))
         {
             throw new UnauthorizedAccessException("You Does Not Have Permission To Add Devices");
         }

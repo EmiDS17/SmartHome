@@ -320,7 +320,6 @@ public class HomeServiceTest
                     ],
                     true)
             ]);
-        var userToken = Guid.NewGuid().ToString();
 
         var notMemberToken = Guid.NewGuid().ToString();
 
@@ -424,7 +423,6 @@ public class HomeServiceTest
     public void AddDevice_WhenHomeDoesNotExist_ShouldThrowException()
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
-        var userGuid = user.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var userToken = Guid.NewGuid().ToString();
 
@@ -515,7 +513,6 @@ public class HomeServiceTest
     public void GetMembers_WhenUserIsNotLogged_ShouldThrowException()
     {
         var token = Guid.NewGuid().ToString();
-        var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
 
         var homeGuid = Guid.NewGuid().ToString();
 
@@ -535,7 +532,6 @@ public class HomeServiceTest
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
         var user1Guid = user1.Id;
-        var user2Guid = user2.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
             Guid.Parse(homeGuid),
@@ -672,7 +668,6 @@ public class HomeServiceTest
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
         var user1Guid = user1.Id;
-        var user2Guid = user2.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
             Guid.Parse(homeGuid),
