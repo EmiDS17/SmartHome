@@ -24,6 +24,15 @@ public sealed class UserService : IUserService
 
     public string LogInAsHomeOwner(string email, string password)
     {
+        var user = _userRepository
+            .GetUserBy(u => u.Email == email
+                            && u.Password == password);
+
+        if (user is null)
+        {
+            throw new UnauthorizedAccessException("Invalid email or password");
+        }
+
         return string.Empty;
     }
 

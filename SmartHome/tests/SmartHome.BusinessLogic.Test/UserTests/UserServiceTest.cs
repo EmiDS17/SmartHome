@@ -189,6 +189,7 @@ public class UserServiceTest
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
             .WithMessage("Invalid email or password");
+        _userRepositoryMock.VerifyAll();
     }
 
     #endregion
