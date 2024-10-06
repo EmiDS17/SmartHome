@@ -50,6 +50,7 @@ public sealed class User()
         set => _email = ValidEmail(value);
     }
 
+    [MaxLength(50)]
     public string? Password
     {
         get => _password;
@@ -113,6 +114,11 @@ public sealed class User()
         if (string.IsNullOrWhiteSpace(password?.Trim()))
         {
             throw new ArgumentNullException(nameof(password), "Password cannot be null or empty");
+        }
+
+        if (password.Trim().Length > 50)
+        {
+            throw new ArgumentException("Password cannot be longer than 50 characters", nameof(password));
         }
 
         return password.Trim();
