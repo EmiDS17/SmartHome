@@ -1,3 +1,4 @@
+using SmartHome.BusinessLogic.Companies.DTOs;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
@@ -20,7 +21,7 @@ public class CompanyService
         _userRepository = userRepository;
     }
 
-    public void CreateCompany(string token, string name, string logoPath, int rut)
+    public void CreateCompany(string token, CreateCompanyArgs args)
     {
         var loggedUser = GetUserFromSession(token);
 
@@ -35,7 +36,7 @@ public class CompanyService
             throw new InvalidOperationException("You already own a company");
         }
 
-        var company = new Company(name, loggedUser, logoPath, rut);
+        var company = new Company(args.CompanyName, loggedUser, args.LogoPath, args.Rut);
         loggedUser.OwnedCompany = company;
         loggedUser.IsIncomplete = false;
 
@@ -43,31 +44,29 @@ public class CompanyService
         _userRepository.UpdateUser(loggedUser);
     }
 
-    public PaginatedResult<CompanyListingDto> GetPaginatedCompanies(string token, int pageNumber, int pageSize,
-        string? companyName = null,
-        string? ownerFullName = null)
+    public PaginatedResult<CompanyListingDto> GetPaginatedCompanies(string token, PaginatedCompaniesArgs args)
     {
         var companies = GetAllCompanies(token).AsQueryable();
 
-        companies = FilterByCompanyName(companyName, companies);
+        companies = FilterByCompanyName(args.CompanyName, companies);
 
-        companies = FilterByCompanyOwner(ownerFullName, companies);
+        companies = FilterByCompanyOwner(args.OwnerFullName, companies);
 
         var totalRecords = companies.Count();
 
-        var totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
+        var totalPages = (int)Math.Ceiling((double)totalRecords / args.PageSize);
 
         var paginatedCompanies = companies
-            .Skip((pageNumber - 1) * pageSize)
-            .Take(pageSize)
+            .Skip((args.PageNumber - 1) * args.PageSize)
+            .Take(args.PageSize)
             .Select(c => new CompanyListingDto(c))
             .ToList();
 
         return new PaginatedResult<CompanyListingDto>
         {
             Records = paginatedCompanies,
-            PageNumber = pageNumber,
-            PageSize = pageSize,
+            PageNumber = args.PageNumber,
+            PageSize = args.PageSize,
             TotalRecords = paginatedCompanies.Count,
             TotalPages = totalPages
         };
@@ -108,8 +107,7 @@ public class CompanyService
         if (!string.IsNullOrEmpty(ownerFullName))
         {
             companies = companies
-                .Where(c => c.Owner != null &&
-                            c.Owner.FullName.Contains(ownerFullName, StringComparison.OrdinalIgnoreCase));
+                .Where(c => c.Owner.FullName.Contains(ownerFullName, StringComparison.OrdinalIgnoreCase));
         }
 
         return companies;
