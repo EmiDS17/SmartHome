@@ -1,11 +1,11 @@
 namespace SmartHome.BusinessLogic.Users.DTOs;
 
-public class CreateUserArgs
+public record CreateUserArgs
 {
-    public string FirstName { get; init; }
-    public string LastName { get; init; }
-    public string Email { get; init; }
-    public string Password { get; init; }
+    public string FirstName { get; }
+    public string LastName { get; }
+    public string Email { get; }
+    public string Password { get; }
 
     public CreateUserArgs(string firstName, string lastName, string email, string password)
     {
