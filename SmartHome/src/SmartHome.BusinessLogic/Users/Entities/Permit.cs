@@ -2,7 +2,7 @@ namespace SmartHome.BusinessLogic.Users.Entities;
 
 public sealed record Permit()
 {
-    #region constant permits
+    #region seeded permits
 
     public static readonly Guid CreateAdmin = Guid.Parse("67e2bf41-d441-4e3b-a792-16fb83222cb6");
     public static readonly Guid CreateCompanyOwner = Guid.Parse("e6cc0816-f1db-4840-80bc-9fd861813084");

@@ -2,6 +2,14 @@ namespace SmartHome.BusinessLogic.Users.Entities;
 
 public sealed record Role
 {
+    #region seeded roles
+
+    public static readonly Guid Admin = Guid.Parse("9fff7cf5-ae76-4e2a-ade2-6c864937decf");
+    public static readonly Guid CompanyOwner = Guid.Parse("05f7d0ea-6983-43e5-868f-2d210cc6830b");
+    public static readonly Guid HomeOwner = Guid.Parse("c0fb97d8-e445-42df-8add-16fd240e8b53");
+
+    #endregion
+
     public Guid Id { get; init; } = Guid.NewGuid();
     public List<RolePermit> RolePermits { get; init; }
 
