@@ -301,5 +301,30 @@ public class UserServiceTest
         _sessionRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void LogInAsHomeOwner_WithValidCredentials_ShouldCreateSessionAndReturnToken()
+    {
+        // Arrange
+        var user = new User("John", "Doe",
+            "email@email.com",
+            "password",
+            new Role("HomeOwner"));
+
+        _userRepositoryMock
+            .Setup(i => i.GetUserBy(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(user);
+
+        _sessionRepositoryMock
+            .Setup(i => i.AddSession(It.IsAny<Session>())).Verifiable();
+
+        // Act
+        var result = _userService.LogInAsHomeOwner("email", "password");
+
+        // Assert
+        result.Should().NotBeNullOrEmpty();
+        _userRepositoryMock.VerifyAll();
+        _sessionRepositoryMock.VerifyAll();
+    }
+
     #endregion
 }
