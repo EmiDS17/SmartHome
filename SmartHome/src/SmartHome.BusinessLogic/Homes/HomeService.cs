@@ -205,6 +205,11 @@ public class HomeService :
             throw new UnauthorizedAccessException("You are not logged in or your token have expired");
         }
 
+        if (!homeRepository.Exists(Guid.Parse(homeGuid)))
+        {
+            throw new ArgumentException("Home does not exist");
+        }
+
         var home = homeRepository.GetById(Guid.Parse(homeGuid));
 
         var devices = new List<DeviceItemDto>();
