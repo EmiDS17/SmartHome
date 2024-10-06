@@ -975,5 +975,38 @@ public class HomeServiceTest
         result[0].Name.Should().Be(device.Name);
     }
 
+    [TestMethod]
+    public void SendNotifications_WhenDataIsValid_ShouldSendNotifications()
+    {
+        var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        var user1Guid = user1.Id;
+        var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
+        var user2Guid = user2.Id;
+        var token = Guid.NewGuid().ToString();
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new(user1Guid, Guid.Parse(homeGuid), [], true),
+                new(user2Guid, Guid.Parse(homeGuid), [], false)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session(token, user1));
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+
+        _homeService.SendNotifications(homeGuid, token, user2Guid.ToString());
+
+        home.Members[1].Permits.Exists(x => x.Id == 2).Should().BeTrue();
+    }
+
     #endregion
 }

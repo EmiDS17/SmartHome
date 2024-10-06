@@ -233,4 +233,9 @@ public class HomeService :
 
         return devices;
     }
+
+    public void SendNotifications(string homeGuid, object token, string userGuid)
+    {
+        throw new NotImplementedException();
+    }
 }
