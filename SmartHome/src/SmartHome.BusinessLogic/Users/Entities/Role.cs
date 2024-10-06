@@ -2,7 +2,7 @@ namespace SmartHome.BusinessLogic.Users.Entities;
 
 public sealed record Role
 {
-    public Guid Id { get; } = Guid.NewGuid();
+    public Guid Id { get; init; } = Guid.NewGuid();
     public List<Permit> Permits { get; }
 
     private readonly string? _name;

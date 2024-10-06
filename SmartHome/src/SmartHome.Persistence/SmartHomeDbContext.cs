@@ -69,5 +69,10 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
             new Permit { Id = Guid.Parse("b08e0347-1085-4e10-a4a6-c5c2618dc0ce"), Name = "CreateCompany" },
             new Permit { Id = Guid.Parse("bed646c9-53d9-4141-84a5-046edb70c11c"), Name = "CreateCamera" },
             new Permit { Id = Guid.Parse("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b"), Name = "CreateSensor" });
+
+        modelBuilder.Entity<Role>().HasData(
+            new Role("Admin") { Id = Guid.Parse("9fff7cf5-ae76-4e2a-ade2-6c864937decf") },
+            new Role("CompanyOwner") { Id = Guid.Parse("05f7d0ea-6983-43e5-868f-2d210cc6830b") },
+            new Role("HomeOwner") { Id = Guid.Parse("c0fb97d8-e445-42df-8add-16fd240e8b53") });
     }
 }
