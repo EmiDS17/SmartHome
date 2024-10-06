@@ -703,7 +703,7 @@ public class HomeServiceTest
     }
 
     [TestMethod]
-    public void GetDevices_WhenUserIsNotTheOwner_ShouldThrowException()
+    public void GetDevices_WhenUserIsNotTheOwnerAndDontHavePermission_ShouldThrowException()
     {
         var token = Guid.NewGuid().ToString();
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
