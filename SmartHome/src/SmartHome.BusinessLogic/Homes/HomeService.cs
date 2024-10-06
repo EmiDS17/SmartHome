@@ -1,7 +1,9 @@
+using System.Security.Authentication;
 using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 
 namespace SmartHome.BusinessLogic.Homes;
@@ -153,7 +155,7 @@ public class HomeService :
         {
             throw new UnauthorizedAccessException("User is not a member of this home");
         }
-        else if (!home.Members.Exists(x => x.UserId == user.Id && x.Permits.Exists(x => x.Id == 1)))
+        else if (!home.Members.Exists(x => x.UserId == user.Id && x.Permits.Exists(y => y.Id == 1)))
         {
             throw new UnauthorizedAccessException("You Does Not Have Permission To Add Devices");
         }
@@ -169,5 +171,98 @@ public class HomeService :
         home.AssociatedDevices.Add(associatedDevice);
 
         homeRepository.Update(home);
+    }
+
+    public List<User> GetMembers(string homeGuid, string token)
+    {
+        if (!homeRepository.Exists(Guid.Parse(homeGuid)))
+        {
+            throw new ArgumentException("Home does not exist");
+        }
+
+        var loggedUser = sessionRepository.GetSessionByToken(token)?.User;
+
+        if (loggedUser == null)
+        {
+            throw new UnauthorizedAccessException("You are not logged in or your token have expired");
+        }
+
+        var home = homeRepository.GetById(Guid.Parse(homeGuid));
+
+        if (!home.Members.Exists(x => x.UserId == loggedUser.Id && x.IsOwner))
+        {
+            throw new UnauthorizedAccessException("You dont have permission to do this");
+        }
+
+        return home.Members.Select(member => userRepository.GetById(member.UserId)).ToList();
+    }
+
+    public List<DeviceItemDto> GetDevices(string homeGuid, string token)
+    {
+        var loggedUser = sessionRepository.GetSessionByToken(token)?.User;
+
+        if (loggedUser == null)
+        {
+            throw new UnauthorizedAccessException("You are not logged in or your token have expired");
+        }
+
+        if (!homeRepository.Exists(Guid.Parse(homeGuid)))
+        {
+            throw new ArgumentException("Home does not exist");
+        }
+
+        var home = homeRepository.GetById(Guid.Parse(homeGuid));
+
+        if (!home.Members.Exists(x => x.UserId == loggedUser.Id))
+        {
+            throw new UnauthorizedAccessException("You are not a member of this home");
+        }
+
+        if (!home.Members.Exists(x => x.UserId == loggedUser.Id && (x.Permits.Exists(y => y.Id == 2) || x.IsOwner)))
+        {
+            throw new UnauthorizedAccessException("You dont have permission to do this");
+        }
+
+        var devices = new List<DeviceItemDto>();
+
+        foreach (var device in home.AssociatedDevices)
+        {
+            var deviceEntity = deviceRepository.GetById(device.DeviceId);
+            devices.Add(new DeviceItemDto(deviceEntity.Name!, deviceEntity.Model!, deviceEntity.Photos![0],
+                device.IsConnected));
+        }
+
+        return devices;
+    }
+
+    public void SendNotifications(string homeGuid, string token, string userGuid)
+    {
+        if (!homeRepository.Exists(Guid.Parse(homeGuid)))
+        {
+            throw new ArgumentException("Home does not exist");
+        }
+
+        var owner = sessionRepository.GetSessionByToken(token)?.User;
+
+        if (owner == null)
+        {
+            throw new AuthenticationException("You are not logged in or your token have expired");
+        }
+
+        var home = homeRepository.GetById(Guid.Parse(homeGuid));
+
+        if (!home.Members.Exists(x => x.UserId == owner.Id && x.IsOwner))
+        {
+            throw new UnauthorizedAccessException("You must own this home to do this");
+        }
+
+        var user = home.Members.FirstOrDefault(x => x.UserId == Guid.Parse(userGuid));
+
+        if (user == null)
+        {
+            throw new ArgumentException("The user you are trying to send a notification does not exist");
+        }
+
+        user.Permits.Add(new HomePermit(0, "ReceiveNotifications"));
     }
 }

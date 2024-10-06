@@ -10,4 +10,6 @@ public interface IUserRepository
     public User? GetUserBy(Expression<Func<User, bool>> predicate);
     void UpdateUser(User user);
     public List<User> GetAllUsers();
+
+    public User GetById(Guid id);
 }
