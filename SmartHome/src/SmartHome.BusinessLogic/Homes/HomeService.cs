@@ -236,6 +236,10 @@ public class HomeService :
 
     public void SendNotifications(string homeGuid, object token, string userGuid)
     {
-        throw new NotImplementedException();
+        var home = homeRepository.GetById(Guid.Parse(homeGuid));
+
+        var user = home.Members.FirstOrDefault(x => x.UserId == Guid.Parse(userGuid));
+
+        user.Permits.Add(new HomePermit(0, "ReceiveNotifications"));
     }
 }

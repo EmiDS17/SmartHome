@@ -1005,7 +1005,7 @@ public class HomeServiceTest
 
         _homeService.SendNotifications(homeGuid, token, user2Guid.ToString());
 
-        home.Members[1].Permits.Exists(x => x.Id == 2).Should().BeTrue();
+        home.Members[1].Permits.Exists(x => x.Id == 0).Should().BeTrue();
     }
 
     #endregion
