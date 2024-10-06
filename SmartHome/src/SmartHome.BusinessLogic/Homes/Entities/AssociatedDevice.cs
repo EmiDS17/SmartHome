@@ -2,15 +2,15 @@ namespace SmartHome.BusinessLogic.Devices.Entities;
 
 public class AssociatedDevice
 {
-    private Guid UserId { get; init; }
-    private Guid HomeId { get; init; }
-    private Guid HardwareId { get; init; }
-    private bool IsConnected { get; set; }
+    public Guid HomeId { get; init; }
+    public Guid DeviceId { get; init; }
+    public Guid HardwareId { get; init; }
+    public bool IsConnected { get; set; }
 
-    public AssociatedDevice(Guid userId, Guid homeId)
+    public AssociatedDevice(Guid deviceId, Guid homeId)
     {
-        UserId = userId;
         HomeId = homeId;
+        DeviceId = deviceId;
         HardwareId = Guid.NewGuid();
         IsConnected = false;
     }
