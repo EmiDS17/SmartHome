@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using FluentAssertions;
 using Moq;
 using SmartHome.BusinessLogic.Sessions;
@@ -172,6 +173,22 @@ public class UserServiceTest
         act.Should().Throw<UnauthorizedAccessException>()
             .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void LogInAsHomeOwner_WithInvalidCredentials_ShouldThrowException()
+    {
+        // Arrange
+        _userRepositoryMock
+            .Setup(i => i.GetUserBy(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns((User?)null);
+
+        // Act
+        var act = () => _userService.LogInAsHomeOwner("email", "password");
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("Invalid email or password");
     }
 
     #endregion

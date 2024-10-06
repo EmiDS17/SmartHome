@@ -22,6 +22,11 @@ public sealed class UserService : IUserService
         _userRepository.AddUser(user);
     }
 
+    public string LogInAsHomeOwner(string email, string password)
+    {
+        return string.Empty;
+    }
+
     #region Admin Methods
 
     public void CreateAnAdminAccount(string token, User user)

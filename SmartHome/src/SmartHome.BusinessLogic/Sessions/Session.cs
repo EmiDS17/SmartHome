@@ -4,7 +4,7 @@ namespace SmartHome.BusinessLogic.Sessions;
 
 public record Session
 {
-    public string Token { get; set; }
+    public string Token { get; init; } = Guid.NewGuid().ToString();
     public User User { get; init; }
     public DateTimeOffset Expiration { get; set; } = DateTimeOffset.UtcNow.AddHours(1);
 
