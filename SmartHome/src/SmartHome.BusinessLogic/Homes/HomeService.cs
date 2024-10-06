@@ -103,8 +103,17 @@ public class HomeService :
         homeRepository.Delete(Guid.Parse(homeGuid));
     }
 
-    public void AddMember(string homeGuid, string userGuid)
+    public void AddMember(string homeGuid, string token, string userGuid, bool notifications = false,
+        bool addDevices = false,
+        bool listDevices = false)
     {
+        var owner = sessionRepository.GetSessionByToken(token)?.User;
+
+        if (owner == null)
+        {
+            throw new AuthenticationException("You are not logged in or your token have expired");
+        }
+
         if (homeRepository.Exists(Guid.Parse(homeGuid)) == false)
         {
             throw new ArgumentException(nameof(homeGuid));
@@ -128,10 +137,32 @@ public class HomeService :
             throw new Exception("User already associated with this home");
         }
 
+        if (!home.Members.Exists(x => x.UserId == owner.Id && x.IsOwner))
+        {
+            throw new UnauthorizedAccessException("You must be the owner to do this");
+        }
+
+        var permits = new List<HomePermit>();
+
+        if (notifications)
+        {
+            permits.Add(new HomePermit(0, "ReceiveNotifications"));
+        }
+
+        if (addDevices)
+        {
+            permits.Add(new HomePermit(1, "AddDevices"));
+        }
+
+        if (listDevices)
+        {
+            permits.Add(new HomePermit(2, "ListDevices"));
+        }
+
         var associatedHome = new AssociatedHome(
             Guid.Parse(userGuid),
             home.Id,
-            [],
+            permits,
             false);
 
         home.Members.Add(associatedHome);
@@ -179,7 +210,7 @@ public class HomeService :
         homeRepository.Update(home);
     }
 
-    public List<User> GetMembers(string homeGuid, string token)
+    public List<MemberInfoDto> GetMembers(string homeGuid, string token)
     {
         if (!homeRepository.Exists(Guid.Parse(homeGuid)))
         {
@@ -200,7 +231,16 @@ public class HomeService :
             throw new UnauthorizedAccessException("You dont have permission to do this");
         }
 
-        return home.Members.Select(member => userRepository.GetById(member.UserId)).ToList();
+        var result = new List<MemberInfoDto>();
+
+        foreach (var member in home.Members)
+        {
+            var user = userRepository.GetById(member.UserId);
+            var permits = member.Permits;
+            result.Add(new MemberInfoDto(user, permits));
+        }
+
+        return result;
     }
 
     public List<DeviceItemDto> GetDevices(string homeGuid, string token)

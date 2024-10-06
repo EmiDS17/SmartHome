@@ -43,7 +43,7 @@ public class HomeServiceTest
     [ExpectedException(typeof(ArgumentNullException))]
     public void Create_WhenAdressIsNullOrEmpty_ShouldThrowException(string street)
     {
-        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: street,
@@ -63,7 +63,7 @@ public class HomeServiceTest
     [ExpectedException(typeof(ArgumentNullException))]
     public void Create_WhenAdressNumberIsLowerThan0_ShouldThrowException()
     {
-        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
@@ -83,7 +83,7 @@ public class HomeServiceTest
     [ExpectedException(typeof(ArgumentNullException))]
     public void Create_WhenLatitudeIsNullOrEmpty_ShouldThrowException(string latitude)
     {
-        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
@@ -103,7 +103,7 @@ public class HomeServiceTest
     [ExpectedException(typeof(ArgumentNullException))]
     public void Create_WhenLongitudeIsNullOrEmpty_ShouldThrowException(string longitude)
     {
-        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
@@ -121,7 +121,7 @@ public class HomeServiceTest
     [ExpectedException(typeof(ArgumentException))]
     public void Create_WhenNumberOfResidentsIsEqualOrLowerThan0_ShouldThrowException()
     {
-        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
@@ -139,7 +139,7 @@ public class HomeServiceTest
     [ExpectedException(typeof(ArgumentNullException))]
     public void Create_WhenUserGuidIsNullOrEmpty_ShouldThrowException()
     {
-        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
@@ -156,7 +156,7 @@ public class HomeServiceTest
     [TestMethod]
     public void Create_WhenUserIsNotLogged_ShouldThrowException()
     {
-        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
@@ -227,7 +227,14 @@ public class HomeServiceTest
     [ExpectedException(typeof(ArgumentNullException))]
     public void AddMember_WhenHomeGuidIsNull_ShouldThrowException(string homeGuid)
     {
-        _homeService.AddMember(homeGuid, Guid.NewGuid().ToString());
+        var owner = new User("Carlos", "Silva", "email@a", "password", new Role("Home Owner"));
+        var ownerGuid = owner.Id.ToString();
+        var token = Guid.NewGuid().ToString();
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session(token, owner));
+
+        _homeService.AddMember(homeGuid, token, Guid.NewGuid().ToString(), false, false, false);
     }
 
     [TestMethod]
@@ -235,44 +242,92 @@ public class HomeServiceTest
     [ExpectedException(typeof(ArgumentNullException))]
     public void AddMember_WhenUserGuidIsNull_ShouldThrowException(string userGuid)
     {
+        var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var ownerGuid = owner.Id.ToString();
+        var token = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.NewGuid(),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new(
+                    Guid.Parse(ownerGuid),
+                    Guid.NewGuid(),
+                    [],
+                    true)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session(token, owner));
+
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
         _userRepository.Setup(x => x.Exists(y => y.Id == Guid.Parse(userGuid)))
             .Returns(true);
 
-        _homeService.AddMember(Guid.NewGuid().ToString(), userGuid);
+        _homeService.AddMember(home.Id.ToString(), token, userGuid);
     }
 
     [TestMethod]
     [ExpectedException(typeof(ArgumentException))]
     public void AddMember_WhenHomeGuidDoesentExist_ShouldThrowException()
     {
+        var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var token = Guid.NewGuid().ToString();
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session(token, owner));
+
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(false);
 
-        _homeService.AddMember(Guid.NewGuid().ToString(), Guid.NewGuid().ToString());
+        _homeService.AddMember(Guid.NewGuid().ToString(), token, Guid.NewGuid().ToString());
     }
 
     [TestMethod]
     [ExpectedException(typeof(ArgumentException))]
     public void AddMember_WhenUserGuidDoesentExist_ShouldThrowException()
     {
+        var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var ownerGuid = owner.Id.ToString();
+        var token = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.NewGuid(),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new(
+                    Guid.Parse(ownerGuid),
+                    Guid.NewGuid(),
+                    [],
+                    true)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session(token, owner));
+
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
         _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns(false);
 
-        _homeService.AddMember(Guid.NewGuid().ToString(), Guid.NewGuid().ToString());
+        _homeService.AddMember(home.Id.ToString(), token, Guid.NewGuid().ToString());
     }
 
     [TestMethod]
     public void AddMember_ThatIsAlreadyMember_ShouldThrowException()
     {
-        var homeGuid = Guid.NewGuid().ToString();
-        var userGuid = Guid.NewGuid().ToString();
-
+        var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var ownerGuid = owner.Id.ToString();
+        var token = Guid.NewGuid().ToString();
         var home = new Home(
-            Guid.Parse(homeGuid),
+            Guid.NewGuid(),
             "street",
             1,
             "17.566",
@@ -280,12 +335,14 @@ public class HomeServiceTest
             2,
             [
                 new(
-                    Guid.Parse(userGuid),
-                    Guid.Parse(homeGuid),
+                    Guid.Parse(ownerGuid),
+                    Guid.NewGuid(),
                     [],
                     true)
             ]);
 
+        _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session(token, owner));
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
         _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
@@ -294,7 +351,7 @@ public class HomeServiceTest
             .Returns(home);
         _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
 
-        var act = () => _homeService.AddMember(homeGuid, userGuid);
+        var act = () => _homeService.AddMember(home.Id.ToString(), token, ownerGuid);
 
         act.Should().Throw<Exception>().WithMessage("User already associated with this home");
     }
@@ -302,11 +359,11 @@ public class HomeServiceTest
     [TestMethod]
     public void AddMember_WhenHouseIsFull_ShouldThrowException()
     {
-        var homeGuid = Guid.NewGuid().ToString();
-        var userGuid = Guid.NewGuid().ToString();
-
+        var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var ownerGuid = owner.Id.ToString();
+        var token = Guid.NewGuid().ToString();
         var home = new Home(
-            Guid.Parse(homeGuid),
+            Guid.NewGuid(),
             "street",
             1,
             "17.566",
@@ -314,12 +371,14 @@ public class HomeServiceTest
             1,
             [
                 new(
-                    Guid.Parse(userGuid),
-                    Guid.Parse(homeGuid),
+                    Guid.Parse(ownerGuid),
+                    Guid.NewGuid(),
                     [],
                     true)
             ]);
 
+        _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session(token, owner));
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
         _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
@@ -327,9 +386,79 @@ public class HomeServiceTest
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
             .Returns(home);
 
-        var act = () => _homeService.AddMember(homeGuid, userGuid);
+        var act = () => _homeService.AddMember(home.Id.ToString(), token, Guid.NewGuid().ToString());
 
         act.Should().Throw<Exception>().WithMessage("Home is full");
+    }
+
+    [TestMethod]
+    public void AddMember_WhenUserIsNotLogged_ShouldThrowException()
+    {
+        var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var ownerGuid = owner.Id.ToString();
+        var token = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.NewGuid(),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new(
+                    Guid.Parse(ownerGuid),
+                    Guid.NewGuid(),
+                    [],
+                    true)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
+            .Returns(() => null!);
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(true);
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+
+        var act = () => _homeService.AddMember(home.Id.ToString(), token, Guid.NewGuid().ToString());
+
+        act.Should().Throw<AuthenticationException>().WithMessage("You are not logged in or your token have expired");
+    }
+
+    [TestMethod]
+    public void AddMember_WhenUserIsNotTheOwner_ShouldThrowException()
+    {
+        var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var ownerGuid = owner.Id.ToString();
+        var token = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.NewGuid(),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            2,
+            [
+                new(
+                    Guid.Parse(ownerGuid),
+                    Guid.NewGuid(),
+                    [],
+                    false)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session(token, owner));
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _userRepository.Setup(x => x.Exists(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(true);
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+
+        var act = () => _homeService.AddMember(home.Id.ToString(), token, Guid.NewGuid().ToString());
+
+        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You must be the owner to do this");
     }
 
     #endregion
@@ -339,8 +468,8 @@ public class HomeServiceTest
     [TestMethod]
     public void AddDevice_WhenUserIsNotAMember_ShouldThrowException()
     {
-        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
-        var notMember = new User("Manuel", "Silva", "email@b", "password", new Role("User"));
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var notMember = new User("Manuel", "Silva", "email@b", "password", new Role("HomeOwner"));
         var userGuid = user.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
@@ -383,7 +512,7 @@ public class HomeServiceTest
     [TestMethod]
     public void AddDevice_WhenUserDoesNotHavePermission_ShouldThrowException()
     {
-        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var userGuid = user.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
@@ -424,7 +553,7 @@ public class HomeServiceTest
     [TestMethod]
     public void AddDevice_WhenDeviceDoesNotExist_ShouldThrowException()
     {
-        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var userGuid = user.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
@@ -461,7 +590,7 @@ public class HomeServiceTest
     [TestMethod]
     public void AddDevice_WhenHomeDoesNotExist_ShouldThrowException()
     {
-        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var homeGuid = Guid.NewGuid().ToString();
         var userToken = Guid.NewGuid().ToString();
 
@@ -486,7 +615,7 @@ public class HomeServiceTest
     [TestMethod]
     public void AddDevice_WhenUserIsNotLogged_ShouldThrowException()
     {
-        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var userGuid = user.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
@@ -933,7 +1062,7 @@ public class HomeServiceTest
     [TestMethod]
     public void Create_WhenArgumentsAreValid_ShouldReturnHome()
     {
-        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
@@ -1006,17 +1135,25 @@ public class HomeServiceTest
     [TestMethod]
     public void AddMember_WhenHomeGuidAndUserGuidAreValid_ShouldAddMember()
     {
-        var homeGuid = Guid.NewGuid().ToString();
+        var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var ownerGuid = owner.Id.ToString();
+        var token = Guid.NewGuid().ToString();
         var home = new Home(
-            Guid.Parse(homeGuid),
+            Guid.NewGuid(),
             "street",
             1,
             "17.566",
             "16.245",
-            1,
-            []);
-
-        var userGuid = Guid.NewGuid().ToString();
+            2,
+            [
+                new(
+                    Guid.Parse(ownerGuid),
+                    Guid.NewGuid(),
+                    [],
+                    true)
+            ]);
+        _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session(token, owner));
 
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
@@ -1026,13 +1163,13 @@ public class HomeServiceTest
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
             .Returns(home);
 
-        _homeService.AddMember(homeGuid, userGuid);
+        _homeService.AddMember(home.Id.ToString(), token, Guid.NewGuid().ToString());
     }
 
     [TestMethod]
     public void AddDevice_WhenDeviceDataIsValid_ShouldAddDevice()
     {
-        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var userGuid = user.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
@@ -1115,8 +1252,8 @@ public class HomeServiceTest
 
         result.Should().NotBeNull();
         result.Should().HaveCount(2);
-        result[0].Id.Should().Be(user1Guid);
-        result[1].Id.Should().Be(user2Guid);
+        result[0].Name.Should().Be(user1.FirstName);
+        result[1].Name.Should().Be(user2.FirstName);
     }
 
     [TestMethod]
