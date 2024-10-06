@@ -86,15 +86,15 @@ public class CompanyService
         return session.User;
     }
 
-    private bool LoggedUserHasPermission(string token, Permit permit)
+    private bool UserHasPermission(string token, Guid permitId)
     {
         var loggedUser = GetUserFromSession(token);
-        return loggedUser.Role.HasPermission(permit);
+        return loggedUser.Role.HasPermission(permitId);
     }
 
     private List<Company> GetAllCompanies(string token)
     {
-        var hasPermission = LoggedUserHasPermission(token, Permit.ViewAllCompanies);
+        var hasPermission = UserHasPermission(token, Permit.ViewAllCompanies);
         if (!hasPermission)
         {
             throw new UnauthorizedAccessException("You do not have permission to view all companies");

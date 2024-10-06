@@ -16,7 +16,7 @@ public class CompanyTest
             "email@email.com",
             "password",
             new Role("CompanyOwner"));
-        _user.Role.AddPermission(Permit.CreateCompany);
+        _user.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
 
         _rut = 123456789;
     }
