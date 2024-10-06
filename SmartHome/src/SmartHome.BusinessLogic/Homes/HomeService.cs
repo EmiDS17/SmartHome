@@ -251,6 +251,11 @@ public class HomeService :
 
         var home = homeRepository.GetById(Guid.Parse(homeGuid));
 
+        if (!home.Members.Exists(x => x.UserId == owner.Id && x.IsOwner == true))
+        {
+            throw new UnauthorizedAccessException("You must own this home to do this");
+        }
+
         var user = home.Members.FirstOrDefault(x => x.UserId == Guid.Parse(userGuid));
 
         if (user == null)

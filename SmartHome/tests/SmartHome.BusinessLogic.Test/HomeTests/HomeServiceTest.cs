@@ -877,7 +877,7 @@ public class HomeServiceTest
             ]);
 
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
-            .Returns(new Session(token, user1));
+            .Returns(new Session(token, user2));
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(home);
