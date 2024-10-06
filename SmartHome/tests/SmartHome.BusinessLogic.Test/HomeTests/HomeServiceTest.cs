@@ -749,7 +749,6 @@ public class HomeServiceTest
     public void SendNotifications_WhenHomeGuidIsInvalid_ShouldThrowException()
     {
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
-        var user1Guid = user1.Id;
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
         var user2Guid = user2.Id;
         var token = Guid.NewGuid().ToString();
