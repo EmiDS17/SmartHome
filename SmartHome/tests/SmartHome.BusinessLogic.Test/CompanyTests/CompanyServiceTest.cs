@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Moq;
 using SmartHome.BusinessLogic.Companies;
+using SmartHome.BusinessLogic.Companies.DTOs;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
@@ -33,9 +34,7 @@ public class CompanyServiceTest
     {
         // Arrange
         var token = "token";
-        var name = "Company1";
-        var logoPath = "path";
-        var rut = 1000;
+        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000);
         var loggedUser = new User("John", "Doe",
             "email@email.com",
             "password",
@@ -46,7 +45,7 @@ public class CompanyServiceTest
             .Returns(new Session("token", loggedUser));
 
         // Act
-        var act = () => _companyService.CreateCompany(token, name, logoPath, rut);
+        var act = () => _companyService.CreateCompany(token, companyArgs);
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -59,9 +58,7 @@ public class CompanyServiceTest
     {
         // Arrange
         var token = "token";
-        var name = "Company1";
-        var logoPath = "path";
-        var rut = 1000;
+        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000);
         var loggedUser = new User("John", "Doe",
             "email@email.com",
             "password",
@@ -74,7 +71,7 @@ public class CompanyServiceTest
             .Returns(new Session("token", loggedUser));
 
         // Act
-        var act = () => _companyService.CreateCompany(token, name, logoPath, rut);
+        var act = () => _companyService.CreateCompany(token, companyArgs);
 
         // Assert
         act.Should().Throw<InvalidOperationException>()
@@ -112,16 +109,14 @@ public class CompanyServiceTest
     {
         // Arrange
         var token = "token";
-        var name = "Company1";
-        var logoPath = "path";
-        var rut = 1000;
+        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000);
 
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(token))
             .Returns((Session?)null);
 
         // Act
-        var act = () => _companyService.CreateCompany(token, name, logoPath, rut);
+        var act = () => _companyService.CreateCompany(token, companyArgs);
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -159,9 +154,7 @@ public class CompanyServiceTest
     {
         // Arrange
         var token = "token";
-        var name = "Company1";
-        var logoPath = "path";
-        var rut = 1000;
+        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000);
         var loggedUser = new User("John", "Doe",
             "email@email.com",
             "password",
@@ -178,15 +171,15 @@ public class CompanyServiceTest
         _userRepositoryMock.Setup(i => i.UpdateUser(It.IsAny<User>()));
 
         // Act
-        var act = () => _companyService.CreateCompany(token, name, logoPath, rut);
+        var act = () => _companyService.CreateCompany(token, companyArgs);
 
         // Assert
         act.Should().NotThrow();
         loggedUser.OwnedCompany.Should().NotBeNull();
         loggedUser.IsIncomplete.Should().BeFalse();
-        loggedUser.OwnedCompany!.Name.Should().Be(name);
-        loggedUser.OwnedCompany!.LogoPath.Should().Be(logoPath);
-        loggedUser.OwnedCompany!.Rut.Should().Be(rut);
+        loggedUser.OwnedCompany!.Name.Should().Be(companyArgs.CompanyName);
+        loggedUser.OwnedCompany!.LogoPath.Should().Be(companyArgs.LogoPath);
+        loggedUser.OwnedCompany!.Rut.Should().Be(companyArgs.Rut);
         loggedUser.OwnedCompany!.Owner.Should().Be(loggedUser);
         _sessionRepositoryMock.VerifyAll();
         _companyRepositoryMock.VerifyAll();

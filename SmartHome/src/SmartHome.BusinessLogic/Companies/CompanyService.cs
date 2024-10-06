@@ -21,7 +21,7 @@ public class CompanyService
         _userRepository = userRepository;
     }
 
-    public void CreateCompany(string token, string name, string logoPath, int rut)
+    public void CreateCompany(string token, CreateCompanyArgs args)
     {
         var loggedUser = GetUserFromSession(token);
 
@@ -36,7 +36,7 @@ public class CompanyService
             throw new InvalidOperationException("You already own a company");
         }
 
-        var company = new Company(name, loggedUser, logoPath, rut);
+        var company = new Company(args.CompanyName, loggedUser, args.LogoPath, args.Rut);
         loggedUser.OwnedCompany = company;
         loggedUser.IsIncomplete = false;
 
@@ -109,8 +109,7 @@ public class CompanyService
         if (!string.IsNullOrEmpty(ownerFullName))
         {
             companies = companies
-                .Where(c => c.Owner != null &&
-                            c.Owner.FullName.Contains(ownerFullName, StringComparison.OrdinalIgnoreCase));
+                .Where(c => c.Owner.FullName.Contains(ownerFullName, StringComparison.OrdinalIgnoreCase));
         }
 
         return companies;
