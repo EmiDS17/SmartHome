@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using FluentAssertions;
 using Moq;
 using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Users.Services;
@@ -13,6 +14,7 @@ public class UserServiceTest
 {
     private Mock<IUserRepository> _userRepositoryMock = null!;
     private Mock<ISessionRepository> _sessionRepositoryMock = null!;
+    private Mock<IRoleRepository> _roleRepositoryMock = null!;
     private UserService _userService = null!;
 
     [TestInitialize]
@@ -20,7 +22,8 @@ public class UserServiceTest
     {
         _userRepositoryMock = new Mock<IUserRepository>(MockBehavior.Strict);
         _sessionRepositoryMock = new Mock<ISessionRepository>(MockBehavior.Strict);
-        _userService = new UserService(_userRepositoryMock.Object, _sessionRepositoryMock.Object);
+        _roleRepositoryMock = new Mock<IRoleRepository>(MockBehavior.Strict);
+        _userService = new UserService(_userRepositoryMock.Object, _sessionRepositoryMock.Object, _roleRepositoryMock.Object);
     }
 
     #region error cases
@@ -29,19 +32,15 @@ public class UserServiceTest
     public void RegisterAsHomeOwner_WithDuplicatedUser_ShouldThrowException()
     {
         // Arrange
-        var user = new User(
-            "John",
-            "Doe",
-            "email@email.com",
-            "password",
-            new Role("HomeOwner"));
+        var userArgs = new CreateUserArgs("John", "Doe",
+            "email@email.com", "password");
 
         _userRepositoryMock
-            .Setup(i => i.Exists(u => u.Email == user.Email))
+            .Setup(i => i.Exists(u => u.Email == userArgs.Email))
             .Returns(true);
 
         // Act
-        var act = () => _userService.RegisterAsHomeOwner(user);
+        var act = () => _userService.RegisterAsHomeOwner(userArgs);
 
         // Assert
         act.Should().Throw<ArgumentException>().WithMessage("A user with this email already exists");

@@ -22,6 +22,12 @@ public sealed class UserService : IUserService
 
     public void RegisterAsHomeOwner(CreateUserArgs userArgs)
     {
+        UserAlreadyExists(userArgs);
+
+        var role = _roleRepository.GetRoleById(Role.HomeOwner);
+        var user = new User(userArgs, role);
+
+        _userRepository.AddUser(user);
     }
 
     public string LogInAsHomeOwner(string email, string password)
