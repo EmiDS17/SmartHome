@@ -43,6 +43,8 @@ public class HomeServiceTest
     [ExpectedException(typeof(ArgumentNullException))]
     public void Create_WhenAdressIsNullOrEmpty_ShouldThrowException(string street)
     {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: street,
             addressNumber: 1,
@@ -51,13 +53,18 @@ public class HomeServiceTest
             numberOfResidents: 1,
             userGuid: Guid.NewGuid().ToString());
 
-        _homeService.Create(args);
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, user));
+
+        _homeService.Create(args, token);
     }
 
     [TestMethod]
     [ExpectedException(typeof(ArgumentNullException))]
     public void Create_WhenAdressNumberIsLowerThan0_ShouldThrowException()
     {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
             addressNumber: -1,
@@ -65,8 +72,9 @@ public class HomeServiceTest
             longitude: "14.675",
             numberOfResidents: 1,
             userGuid: Guid.NewGuid().ToString());
-
-        _homeService.Create(args);
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, user));
+        _homeService.Create(args, token);
     }
 
     [TestMethod]
@@ -75,6 +83,8 @@ public class HomeServiceTest
     [ExpectedException(typeof(ArgumentNullException))]
     public void Create_WhenLatitudeIsNullOrEmpty_ShouldThrowException(string latitude)
     {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
             addressNumber: 1,
@@ -82,8 +92,9 @@ public class HomeServiceTest
             longitude: "14.675",
             numberOfResidents: 1,
             userGuid: Guid.NewGuid().ToString());
-
-        _homeService.Create(args);
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, user));
+        _homeService.Create(args, token);
     }
 
     [TestMethod]
@@ -92,6 +103,8 @@ public class HomeServiceTest
     [ExpectedException(typeof(ArgumentNullException))]
     public void Create_WhenLongitudeIsNullOrEmpty_ShouldThrowException(string longitude)
     {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
             addressNumber: 1,
@@ -99,14 +112,17 @@ public class HomeServiceTest
             longitude: longitude,
             numberOfResidents: 1,
             userGuid: Guid.NewGuid().ToString());
-
-        _homeService.Create(args);
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, user));
+        _homeService.Create(args, token);
     }
 
     [TestMethod]
     [ExpectedException(typeof(ArgumentException))]
     public void Create_WhenNumberOfResidentsIsEqualOrLowerThan0_ShouldThrowException()
     {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
             addressNumber: 1,
@@ -114,14 +130,17 @@ public class HomeServiceTest
             longitude: "16.245",
             numberOfResidents: 0,
             userGuid: Guid.NewGuid().ToString());
-
-        _homeService.Create(args);
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, user));
+        _homeService.Create(args, token);
     }
 
     [TestMethod]
     [ExpectedException(typeof(ArgumentNullException))]
     public void Create_WhenUserGuidIsNullOrEmpty_ShouldThrowException()
     {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
             addressNumber: 1,
@@ -129,8 +148,27 @@ public class HomeServiceTest
             longitude: "16.245",
             numberOfResidents: 1,
             userGuid: null!);
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, user));
+        _homeService.Create(args, token);
+    }
 
-        _homeService.Create(args);
+    [TestMethod]
+    public void Create_WhenUserIsNotLogged_ShouldThrowException()
+    {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var token = Guid.NewGuid().ToString();
+        var args = new CreateHomeArgs(
+            addressStreet: "street",
+            addressNumber: 1,
+            latitude: "17.566",
+            longitude: "16.245",
+            numberOfResidents: 1,
+            userGuid: Guid.NewGuid().ToString());
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(() => null!);
+        var act = () => _homeService.Create(args, token);
+        act.Should().Throw<AuthenticationException>("You are not logged in or your token have expired");
     }
 
     #endregion
@@ -895,6 +933,8 @@ public class HomeServiceTest
     [TestMethod]
     public void Create_WhenArgumentsAreValid_ShouldReturnHome()
     {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("User"));
+        var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
             addressNumber: 1,
@@ -902,10 +942,11 @@ public class HomeServiceTest
             longitude: "16.245",
             numberOfResidents: 1,
             userGuid: Guid.NewGuid().ToString());
+        _sessionRepository.Setup(x => x.GetSessionByToken(token)).Returns(new Session(token, user));
 
         _homeRepository.Setup(x => x.Add(It.IsAny<Home>()));
 
-        var result = _homeService.Create(args);
+        var result = _homeService.Create(args, token);
 
         result.Should().NotBeNull();
         result.AddressStreet.Should().Be(args.AddressStreet);

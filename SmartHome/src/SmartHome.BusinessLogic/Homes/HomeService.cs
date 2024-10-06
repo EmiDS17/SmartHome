@@ -28,7 +28,7 @@ public class HomeService :
         this.sessionRepository = sessionRepository;
     }
 
-    public Home Create(CreateHomeArgs args)
+    public Home Create(CreateHomeArgs args, string token)
     {
         if (string.IsNullOrEmpty(args.AddressStreet))
         {
@@ -53,6 +53,12 @@ public class HomeService :
         if (args.NumberOfResidents <= 0)
         {
             throw new ArgumentException(nameof(args.NumberOfResidents));
+        }
+
+        var session = sessionRepository.GetSessionByToken(token);
+        if (session == null)
+        {
+            throw new AuthenticationException("You are not logged in or your token have expired");
         }
 
         var newHomeGuid = Guid.NewGuid();
