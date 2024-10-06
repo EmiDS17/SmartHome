@@ -234,7 +234,7 @@ public class HomeService :
         return devices;
     }
 
-    public void SendNotifications(string homeGuid, object token, string userGuid)
+    public void SendNotifications(string homeGuid, string token, string userGuid)
     {
         if (!homeRepository.Exists(Guid.Parse(homeGuid)))
         {
