@@ -50,7 +50,7 @@ public sealed class UserService : IUserService
 
     #region Admin Methods
 
-    public void CreateAnAdminAccount(string token, User user)
+    public void CreateAnAdminAccount(string token, CreateUserArgs userArgs)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateAdmin);
         if (!hasPermission)
@@ -58,11 +58,11 @@ public sealed class UserService : IUserService
             throw new UnauthorizedAccessException("You do not have permission to register an admin user");
         }
 
-        UserAlreadyExists(user);
+        UserAlreadyExists(userArgs);
 
-        // ToDo: Use the role repository to get the admin role and assign it to the user (needs DTO instead of User)
-        AddAdminPermissions(user);
-        _userRepository.AddUser(user);
+        var adminRole = _roleRepository.GetRoleById(Role.Admin);
+        var newUser = new User(userArgs, adminRole);
+        _userRepository.AddUser(newUser);
     }
 
     public void CreateACompanyOwnerAccount(string token, User user)
@@ -141,13 +141,6 @@ public sealed class UserService : IUserService
         {
             throw new ArgumentException("A user with this email already exists");
         }
-    }
-
-    private static void AddAdminPermissions(User user)
-    {
-        // ToDo: Delete this method and use a more dynamic way to add permissions
-        user.Role.AddPermission(new Permit { Id = Permit.CreateAdmin, Name = "CreateAdmin" });
-        user.Role.AddPermission(new Permit { Id = Permit.CreateCompanyOwner, Name = "CreateCompanyOwner" });
     }
 
     private List<User> GetAllAccounts(string token)
