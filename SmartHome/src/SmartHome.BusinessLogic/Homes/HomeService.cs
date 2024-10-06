@@ -36,7 +36,7 @@ public class HomeService :
         IsValidLongitude(args.Longitude);
         IsValidNumberOfResidents(args.NumberOfResidents);
 
-        var session = GetUserByToken(token);
+        GetUserByToken(token);
 
         var newHomeGuid = Guid.NewGuid();
 
@@ -205,7 +205,7 @@ public class HomeService :
             throw new Exception("You are not a member of this home");
         }
 
-        user.Permits.Add(new HomePermit(0, "ReceiveNotifications"));
+        user?.Permits.Add(new HomePermit(0, "ReceiveNotifications"));
     }
 
     private User GetUserByToken(string token)
@@ -300,12 +300,12 @@ public class HomeService :
     {
         if (string.IsNullOrWhiteSpace(addressStreet))
         {
-            throw new ArgumentNullException("The adress street is null or empty");
+            throw new ArgumentNullException(addressStreet, "The adress street is null or empty");
         }
 
         if (addressStreet.Length > 30)
         {
-            throw new ArgumentException("The adress street is too long");
+            throw new ArgumentException("The adress street is too long", addressStreet);
         }
     }
 
@@ -313,12 +313,12 @@ public class HomeService :
     {
         if (string.IsNullOrWhiteSpace(addressNumber))
         {
-            throw new ArgumentNullException("The adress number is null or empty");
+            throw new ArgumentNullException(addressNumber, "The adress number is null or empty");
         }
 
         if (addressNumber.Length > 6)
         {
-            throw new ArgumentException("The adress number is too long");
+            throw new ArgumentException("The adress number is too long", addressNumber);
         }
     }
 
@@ -326,12 +326,12 @@ public class HomeService :
     {
         if (string.IsNullOrWhiteSpace(latitude))
         {
-            throw new ArgumentNullException("The latitude is null or empty");
+            throw new ArgumentNullException(latitude, "The latitude is null or empty");
         }
 
         if (latitude.Length > 20)
         {
-            throw new ArgumentException("The latitude is too long");
+            throw new ArgumentException("The latitude is too long", latitude);
         }
     }
 
@@ -339,12 +339,12 @@ public class HomeService :
     {
         if (string.IsNullOrWhiteSpace(longitude))
         {
-            throw new ArgumentNullException("The longitude is null or empty");
+            throw new ArgumentNullException(longitude, "The longitude is null or empty");
         }
 
         if (longitude.Length > 20)
         {
-            throw new ArgumentException("The longitude is too long");
+            throw new ArgumentException("The longitude is too long", longitude);
         }
     }
 

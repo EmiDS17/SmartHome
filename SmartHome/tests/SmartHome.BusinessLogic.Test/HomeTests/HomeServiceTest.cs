@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using System.Security.Authentication;
 using FluentAssertions;
 using Moq;
@@ -156,7 +155,6 @@ public class HomeServiceTest
     [TestMethod]
     public void Create_WhenUserIsNotLogged_ShouldThrowException()
     {
-        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
@@ -228,13 +226,12 @@ public class HomeServiceTest
     public void AddMember_WhenHomeGuidIsNull_ShouldThrowException(string homeGuid)
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("Home Owner"));
-        var ownerGuid = owner.Id.ToString();
         var token = Guid.NewGuid().ToString();
 
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session(token, owner));
 
-        _homeService.AddMember(homeGuid, token, Guid.NewGuid().ToString(), false, false, false);
+        _homeService.AddMember(homeGuid, token, Guid.NewGuid().ToString());
     }
 
     [TestMethod]
@@ -921,20 +918,6 @@ public class HomeServiceTest
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
         var token = Guid.NewGuid().ToString();
         var homeGuid = Guid.NewGuid().ToString();
-        var home = new Home(
-            Guid.Parse(homeGuid),
-            "street",
-            1,
-            "17.566",
-            "16.245",
-            3,
-            [
-                new(
-                    user1.Id,
-                    Guid.Parse(homeGuid),
-                    [],
-                    true)
-            ]);
 
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
             .Returns(new Session(token, user1));
@@ -991,8 +974,6 @@ public class HomeServiceTest
     {
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user1Guid = user1.Id;
-        var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
-        var user2Guid = user2.Id;
         var token = Guid.NewGuid().ToString();
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
