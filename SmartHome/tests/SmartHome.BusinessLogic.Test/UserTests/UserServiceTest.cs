@@ -83,10 +83,8 @@ public class UserServiceTest
             "password",
             new Role("NonAdmin"));
 
-        var userToRegister = new User("Jane", "Doe",
-            "email@email.com",
-            "password",
-            new Role("CompanyOwner"));
+        var userToRegister = new CreateUserArgs("Jane", "Doe",
+            "email@email.com", "password");
 
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
@@ -148,7 +146,7 @@ public class UserServiceTest
             .Returns((Session?)null);
 
         // Act
-        var act = () => _userService.CreateACompanyOwnerAccount("token", new User());
+        var act = () => _userService.CreateACompanyOwnerAccount("token", new CreateUserArgs(" ", " ", " ", " "));
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -243,10 +241,8 @@ public class UserServiceTest
             new Role("Admin"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompanyOwner, Name = "CreateCompanyOwner" });
 
-        var userToRegister = new User("Jane", "Doe",
-            "email2@email.com",
-            "password",
-            new Role("CompanyOwner"));
+        var userToRegister = new CreateUserArgs("Jane", "Doe",
+            "email2@email.com", "password");
 
         _userRepositoryMock
             .Setup(i => i.Exists(u => u.Email == userToRegister.Email))
@@ -256,15 +252,18 @@ public class UserServiceTest
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session("token", loggedUser));
 
+        _roleRepositoryMock
+            .Setup(i => i.GetRoleById(Role.CompanyOwner))
+            .Returns(new Role("CompanyOwner") { Id = Role.CompanyOwner });
+
         _userRepositoryMock
-            .Setup(i => i.AddUser(userToRegister));
+            .Setup(i => i.AddUser(It.IsAny<User>())).Verifiable();
 
         // Act
         var act = () => _userService.CreateACompanyOwnerAccount("token", userToRegister);
 
         // Assert
         act.Should().NotThrow();
-        _userRepositoryMock.Verify(i => i.AddUser(userToRegister), Times.Once);
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
     }

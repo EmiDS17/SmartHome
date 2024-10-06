@@ -65,7 +65,7 @@ public sealed class UserService : IUserService
         _userRepository.AddUser(newUser);
     }
 
-    public void CreateACompanyOwnerAccount(string token, User user)
+    public void CreateACompanyOwnerAccount(string token, CreateUserArgs userArgs)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateCompanyOwner);
         if (!hasPermission)
@@ -73,12 +73,12 @@ public sealed class UserService : IUserService
             throw new UnauthorizedAccessException("You do not have permission to register a company owner");
         }
 
-        UserAlreadyExists(user);
-        user.IsIncomplete = true;
+        UserAlreadyExists(userArgs);
 
-        // ToDo: Use the role repository to get the company owner role and assign it to the user (needs DTO instead of User)
+        var companyOwnerRole = _roleRepository.GetRoleById(Role.CompanyOwner);
+        var newUser = new User(userArgs, companyOwnerRole) { IsIncomplete = true };
 
-        _userRepository.AddUser(user);
+        _userRepository.AddUser(newUser);
     }
 
     public PaginatedResult<UserListingDto> GetPaginatedAccounts(string token, int pageNumber, int pageSize,
