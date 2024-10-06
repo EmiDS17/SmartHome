@@ -52,6 +52,7 @@ public sealed class UserService : IUserService
 
         UserAlreadyExists(user);
 
+        // ToDo: Use the role repository to get the admin role and assign it to the user (needs DTO instead of User)
         AddAdminPermissions(user);
         _userRepository.AddUser(user);
     }
@@ -66,6 +67,8 @@ public sealed class UserService : IUserService
 
         UserAlreadyExists(user);
         user.IsIncomplete = true;
+
+        // ToDo: Use the role repository to get the company owner role and assign it to the user (needs DTO instead of User)
 
         _userRepository.AddUser(user);
     }
@@ -126,6 +129,7 @@ public sealed class UserService : IUserService
 
     private static void AddAdminPermissions(User user)
     {
+        // ToDo: Delete this method and use a more dynamic way to add permissions
         user.Role.AddPermission(new Permit { Id = Permit.CreateAdmin, Name = "CreateAdmin" });
         user.Role.AddPermission(new Permit { Id = Permit.CreateCompanyOwner, Name = "CreateCompanyOwner" });
     }
