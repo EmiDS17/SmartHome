@@ -1,8 +1,10 @@
+using System.Security.Authentication;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility;
+using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Users.Services;
 
@@ -38,7 +40,7 @@ public sealed class UserService : IUserService
 
         if (user is null)
         {
-            throw new UnauthorizedAccessException("Invalid email or password");
+            throw new AuthenticationException("Invalid email or password");
         }
 
         var token = Guid.NewGuid().ToString();
@@ -55,7 +57,7 @@ public sealed class UserService : IUserService
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateAdmin);
         if (!hasPermission)
         {
-            throw new UnauthorizedAccessException("You do not have permission to register an admin user");
+            throw new PermissionDeniedException("You do not have permission to register an admin user");
         }
 
         UserAlreadyExists(userArgs);
@@ -65,12 +67,34 @@ public sealed class UserService : IUserService
         _userRepository.AddUser(newUser);
     }
 
+    public void DeleteAdminAccount(string token, string email)
+    {
+        var hasPermission = LoggedUserHasPermission(token, Permit.DeleteAdmin);
+        if (!hasPermission)
+        {
+            throw new PermissionDeniedException("You do not have permission to delete an admin account");
+        }
+
+        var user = _userRepository.GetUserBy(u => u.Email == email);
+        if (user is null)
+        {
+            throw new ArgumentException("User not found");
+        }
+
+        if (user.RoleId != Role.Admin)
+        {
+            throw new ArgumentException("This user is not an admin");
+        }
+
+        _userRepository.DeleteUser(user);
+    }
+
     public void CreateCompanyOwnerAccount(string token, CreateUserArgs userArgs)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateCompanyOwner);
         if (!hasPermission)
         {
-            throw new UnauthorizedAccessException("You do not have permission to register a company owner");
+            throw new PermissionDeniedException("You do not have permission to register a company owner");
         }
 
         UserAlreadyExists(userArgs);
@@ -118,7 +142,7 @@ public sealed class UserService : IUserService
         var session = _sessionRepository.GetSessionByToken(token);
         if (session is null)
         {
-            throw new UnauthorizedAccessException("Invalid session or token.");
+            throw new AuthenticationException("Invalid session or token.");
         }
 
         var loggedUser = session.User;
@@ -138,7 +162,7 @@ public sealed class UserService : IUserService
         var hasPermission = LoggedUserHasPermission(token, Permit.ViewAllAccounts);
         if (!hasPermission)
         {
-            throw new UnauthorizedAccessException("You do not have permission to view all accounts");
+            throw new PermissionDeniedException("You do not have permission to view all accounts");
         }
 
         return _userRepository.GetAllUsers();

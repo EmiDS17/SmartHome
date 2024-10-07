@@ -5,6 +5,7 @@ using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
+using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Homes;
 
@@ -36,7 +37,7 @@ public class HomeService :
         IsValidLongitude(args.Longitude);
         IsValidNumberOfResidents(args.NumberOfResidents);
 
-        GetUserByToken(token);
+        var user = GetUserByToken(token);
 
         var newHomeGuid = Guid.NewGuid();
 
@@ -54,6 +55,8 @@ public class HomeService :
             args.Longitude,
             args.NumberOfResidents,
             [associatedHome]);
+
+        user.AssociatedHomes.Add(associatedHome);
 
         homeRepository.Add(home);
 
@@ -107,6 +110,8 @@ public class HomeService :
             permits,
             false);
 
+        user.AssociatedHomes.Add(associatedHome);
+
         home.Members.Add(associatedHome);
 
         homeRepository.Update(home);
@@ -120,12 +125,12 @@ public class HomeService :
 
         if (!ItsAMember(home, user))
         {
-            throw new UnauthorizedAccessException("You are not a member of this home");
+            throw new PermissionDeniedException("You are not a member of this home");
         }
 
-        if (!home.Members.Exists(x => x.UserId == user.Id && x.Permits.Exists(y => y.Id == 1)))
+        if (!home.Members.Exists(x => x.UserId == user.Id && x.Permits.Exists(y => y.Name == "AddDevices")))
         {
-            throw new UnauthorizedAccessException("You does not have permission to add devices");
+            throw new PermissionDeniedException("You does not have permission to add devices");
         }
 
         if (device == null!)
@@ -170,12 +175,12 @@ public class HomeService :
 
         if (!ItsAMember(home, loggedUser))
         {
-            throw new UnauthorizedAccessException("You are not a member of this home");
+            throw new PermissionDeniedException("You are not a member of this home");
         }
 
-        if (!home.Members.Exists(x => x.UserId == loggedUser.Id && (x.Permits.Exists(y => y.Id == 2) || x.IsOwner)))
+        if (!home.Members.Exists(x => x.UserId == loggedUser.Id && (x.Permits.Exists(y => y.Name == "ListDevices") || x.IsOwner)))
         {
-            throw new UnauthorizedAccessException("You dont have permission to do this");
+            throw new PermissionDeniedException("You dont have permission to do this");
         }
 
         var devices = new List<DeviceItemDto>();
@@ -205,7 +210,7 @@ public class HomeService :
             throw new Exception("You are not a member of this home");
         }
 
-        user?.Permits.Add(new HomePermit(0, "ReceiveNotifications"));
+        user?.Permits.Add(new HomePermit(Guid.Parse("3aed758a-a421-40a0-8d99-58b6abb385a5"), "ReceiveNotifications"));
     }
 
     private User GetUserByToken(string token)
@@ -268,7 +273,7 @@ public class HomeService :
     {
         if (!home.Members.Exists(x => x.UserId == user.Id && x.IsOwner))
         {
-            throw new UnauthorizedAccessException("You must be the owner to do this");
+            throw new PermissionDeniedException("You must be the owner to do this");
         }
 
         return true;
@@ -280,17 +285,17 @@ public class HomeService :
 
         if (notifications)
         {
-            permits.Add(new HomePermit(0, "ReceiveNotifications"));
+            permits.Add(new HomePermit(Guid.Parse("3aed758a-a421-40a0-8d99-58b6abb385a5"), "ReceiveNotifications"));
         }
 
         if (addDevices)
         {
-            permits.Add(new HomePermit(1, "AddDevices"));
+            permits.Add(new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevices"));
         }
 
         if (listDevices)
         {
-            permits.Add(new HomePermit(2, "ListDevices"));
+            permits.Add(new HomePermit(Guid.Parse("58be7da9-316c-4c05-97b4-c39b84b3d245"), "ListDevices"));
         }
 
         return permits;
