@@ -33,7 +33,7 @@ public class DeviceRepository : IDeviceRepository
         return _context.Set<DeviceType>().Find(id);
     }
 
-    public List<DeviceType> GetAllDeviceTypes()
+    public List<DeviceType> GetDeviceTypes()
     {
         return _context.Set<DeviceType>().ToList();
     }

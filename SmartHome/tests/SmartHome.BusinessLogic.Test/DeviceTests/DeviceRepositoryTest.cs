@@ -65,7 +65,7 @@ public class DeviceRepositoryTest
 
         devices.Should().HaveCount(1);
 
-        Camera deviceSaved = (Camera)devices[0];
+        var deviceSaved = (Camera)devices[0];
         deviceSaved.Id.Should().Be(deviceToAdd.Id);
         deviceSaved.Name.Should().Be(deviceToAdd.Name);
         deviceSaved.Model.Should().Be(deviceToAdd.Model);
@@ -182,7 +182,7 @@ public class DeviceRepositoryTest
         otherContext.SaveChanges();
 
         // Act
-        var deviceTypes = _deviceRepository.GetAllDeviceTypes();
+        var deviceTypes = _deviceRepository.GetDeviceTypes();
 
         // Assert
         deviceTypes.Should().HaveCount(2);
