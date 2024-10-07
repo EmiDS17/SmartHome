@@ -233,6 +233,18 @@ public class DeviceServiceTest
             .WithMessage("Invalid session or token.");
     }
 
+    [TestMethod]
+    public void GetPaginatedFilteredDevices_WithSessionNotFound_ShouldThrowException()
+    {
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken("token"))
+            .Returns((Session?)null);
+
+        var act = () => _deviceService.GetPaginatedFilteredDevices("token", new DeviceFilters(), 1, 1);
+
+        act.Should().Throw<AuthenticationException>()
+            .WithMessage("Invalid session or token.");
+    }
     #endregion
 
     [TestMethod]
