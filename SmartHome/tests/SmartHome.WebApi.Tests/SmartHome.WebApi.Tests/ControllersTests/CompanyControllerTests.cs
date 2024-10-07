@@ -7,6 +7,7 @@ using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
+using SmartHome.BusinessLogic.Utility;
 using SmartHome.WebApi.Controllers;
 
 namespace SmartHome.WebApi.Tests.ControllersTests;
@@ -155,5 +156,105 @@ public class CompanyControllerTests
             // Assert
             Assert.AreEqual("You do not have permission to create a company", err.Message);
         }
+    }
+
+    [TestMethod]
+    public void GetPaginatedCompanies_ShouldReturnPaginatedListOfCompanies_WhenValidTokenAndCompaniesExist()
+    {
+        // Arrange
+        var paginatedArgs = new PaginatedCompaniesArgs(1, 10);
+
+        var token = "valid_token";
+        var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
+        var company1 = new Company("Company 1", loggedUser, "logo_path", 1234);
+        var company2 = new Company("Company 2", loggedUser, "logo_path", 4321);
+        var companies = new List<Company>
+        {
+            company1, company2
+        };
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _companyRepositoryMock
+            .Setup(repo => repo.GetAllCompanies())
+            .Returns(companies);
+
+        // Act
+        var result = _controller.GetPaginatedCompanies(token, paginatedArgs) as OkObjectResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+        var returnedCompanies = result.Value as PaginatedResult<CompanyListingDto>;
+        Assert.IsNotNull(returnedCompanies);
+        Assert.AreEqual(2, returnedCompanies.TotalRecords);
+        Assert.AreEqual(1, returnedCompanies.TotalPages);
+        Assert.AreEqual("Company 1", returnedCompanies.Records.First().CompanyName);
+        Assert.AreEqual("Company 2", returnedCompanies.Records.Last().CompanyName);
+    }
+
+    [TestMethod]
+    public void GetPaginatedCompanies_ShouldReturnPaginatedListOfCompaniesInTwoPages_WhenValidTokenAndCompaniesExist()
+    {
+        // Arrange
+        var paginatedArgs = new PaginatedCompaniesArgs(1, 1);
+
+        var token = "valid_token";
+        var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
+        var company1 = new Company("Company 1", loggedUser, "logo_path", 1234);
+        var company2 = new Company("Company 2", loggedUser, "logo_path", 4321);
+        var companies = new List<Company>
+        {
+            company1, company2
+        };
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _companyRepositoryMock
+            .Setup(repo => repo.GetAllCompanies())
+            .Returns(companies);
+
+        // Act
+        var result = _controller.GetPaginatedCompanies(token, paginatedArgs) as OkObjectResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+        var returnedCompanies = result.Value as PaginatedResult<CompanyListingDto>;
+        Assert.IsNotNull(returnedCompanies);
+        Assert.AreEqual(1, returnedCompanies.TotalRecords);
+        Assert.AreEqual(2, returnedCompanies.TotalPages);
+        Assert.AreEqual("Company 1", returnedCompanies.Records.First().CompanyName);
+    }
+
+    [TestMethod]
+    public void GetPaginatedCompanies_ShouldReturnErrorUnathorized_WhenInvalidToke()
+    {
+        // Arrange
+        var paginatedArgs = new PaginatedCompaniesArgs(1, 1);
+
+        var token = string.Empty;
+        var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
+        var company1 = new Company("Company 1", loggedUser, "logo_path", 1234);
+        var company2 = new Company("Company 2", loggedUser, "logo_path", 4321);
+        var companies = new List<Company>
+        {
+            company1, company2
+        };
+
+        _companyRepositoryMock
+            .Setup(repo => repo.GetAllCompanies())
+            .Returns(companies);
+
+        // Act
+        var result = _controller.GetPaginatedCompanies(token, paginatedArgs) as UnauthorizedResult;
+
+        // Assert
+        Assert.IsNotNull(result);
     }
 }

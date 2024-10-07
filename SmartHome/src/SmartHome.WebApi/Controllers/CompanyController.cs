@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.DTOs;
 
@@ -15,7 +16,6 @@ public class CompanyController : ControllerBase
         _companyService = companyService;
     }
 
-    // POST: api/company
     [HttpPost]
     public IActionResult CreateCompany([FromHeader] string token, [FromBody] CreateCompanyArgs company)
     {
@@ -33,16 +33,8 @@ public class CompanyController : ControllerBase
         return Ok();
     }
 
-    // GET: api/company/{id}
-    [HttpGet("{id}")]
-    public IActionResult GetCompany(Guid id)
-    {
-        return null;
-    }
-
-    // GET: api/company
-    [HttpGet]
-    public IActionResult GetAllCompanies()
+    [HttpGet("paginated")]
+    public IActionResult GetPaginatedCompanies([FromHeader] string token, [FromQuery] PaginatedCompaniesArgs args)
     {
         return null;
     }
