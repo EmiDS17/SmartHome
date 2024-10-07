@@ -1,5 +1,7 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Devices.Entities;
+using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Devices;
 
@@ -14,27 +16,82 @@ public class DeviceRepository : IDeviceRepository
 
     public void AddDevice(Device device)
     {
-        _context.Add(device);
-        _context.SaveChanges();
+        try
+        {
+            _context.Add(device);
+            _context.SaveChanges();
+        }
+        catch (SqlException)
+        {
+            throw new DataAccessException("An error has occurred, please try again later.");
+        }
+        catch (DbUpdateException)
+        {
+            throw new DataAccessException("An error has occurred, please try again later.");
+        }
     }
 
     public Device? GetById(Guid id)
     {
-        return _context.Set<Device>().Find(id);
+        try
+        {
+            return _context.Set<Device>().Find(id);
+        }
+        catch (SqlException)
+        {
+            throw new DataAccessException("An error has occurred, please try again later.");
+        }
+        catch (DbUpdateException)
+        {
+            throw new DataAccessException("An error has occurred, please try again later.");
+        }
     }
 
     public List<Device> GetAll()
     {
-        return _context.Set<Device>().ToList();
+        try
+        {
+            return _context.Set<Device>().ToList();
+        }
+        catch (SqlException)
+        {
+            throw new DataAccessException("An error has occurred, please try again later.");
+        }
+        catch (DbUpdateException)
+        {
+            throw new DataAccessException("An error has occurred, please try again later.");
+        }
     }
 
     public DeviceType? GetDeviceTypeById(Guid id)
     {
-        return _context.Set<DeviceType>().Find(id);
+        try
+        {
+            return _context.Set<DeviceType>().Find(id);
+        }
+        catch (SqlException)
+        {
+            throw new DataAccessException("An error has occurred, please try again later.");
+        }
+        catch (DbUpdateException)
+        {
+            throw new DataAccessException("An error has occurred, please try again later.");
+        }
     }
 
     public List<DeviceType> GetDeviceTypes()
     {
-        return _context.Set<DeviceType>().ToList();
+        try
+        {
+            return _context.Set<DeviceType>().ToList();
+        }
+        catch (SqlException)
+        {
+            throw new DataAccessException("An error has occurred, please try again later.");
+        }
+        catch (DbUpdateException)
+        {
+            throw new DataAccessException("An error has occurred, please try again later.");
+        }
     }
 }
