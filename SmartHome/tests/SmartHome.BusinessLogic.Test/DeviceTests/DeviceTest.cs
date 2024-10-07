@@ -31,9 +31,10 @@ public class DeviceTest
         // Arrange
         var model = "model";
         var description = "description";
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
         // Act
-        _ = new Camera(name, model, description, [],
+        _ = new Camera(name, model, description, deviceType, [],
             _company, true, true);
     }
 
@@ -46,9 +47,10 @@ public class DeviceTest
         // Arrange
         var name = "name";
         var description = "description";
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
         // Act
-        _ = new Camera(name, model, description, [],
+        _ = new Camera(name, model, description, deviceType, [],
             _company, true, true);
     }
 
@@ -61,9 +63,10 @@ public class DeviceTest
         // Arrange
         var name = "name";
         var model = "model";
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
         // Act
-        _ = new Camera(name, model, description, [],
+        _ = new Camera(name, model, description, deviceType, [],
             _company, true, true);
     }
 
@@ -75,9 +78,10 @@ public class DeviceTest
         var name = "name";
         var model = "model";
         var description = "description";
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
         // Act
-        _ = new Camera(name, model, description, [],
+        _ = new Camera(name, model, description, deviceType, [],
             null, true, true);
     }
 
@@ -89,9 +93,10 @@ public class DeviceTest
         var name = new string('a', 51);
         var model = "model";
         var description = "description";
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
         // Act
-        _ = new Camera(name, model, description, [],
+        _ = new Camera(name, model, description, deviceType, [],
             _company, true, true);
     }
 
@@ -103,9 +108,10 @@ public class DeviceTest
         var name = "name";
         var model = new string('a', 51);
         var description = "description";
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
         // Act
-        _ = new Camera(name, model, description, [],
+        _ = new Camera(name, model, description, deviceType, [],
             _company, true, true);
     }
 
@@ -117,9 +123,10 @@ public class DeviceTest
         var name = "name";
         var model = "model";
         var description = new string('a', 501);
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
         // Act
-        _ = new Camera(name, model, description, [],
+        _ = new Camera(name, model, description, deviceType, [],
             _company, true, true);
     }
 
@@ -135,9 +142,10 @@ public class DeviceTest
         var photos = new List<string>();
         var supportsMotionDetection = true;
         var supportsPersonDetection = true;
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
         // Act
-        var camera = new Camera(name, model, description, photos,
+        var camera = new Camera(name, model, description, deviceType, photos,
             _company, supportsMotionDetection, supportsPersonDetection);
 
         // Assert

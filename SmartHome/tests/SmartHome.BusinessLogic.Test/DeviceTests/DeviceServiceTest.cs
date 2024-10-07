@@ -289,6 +289,9 @@ public class DeviceServiceTest
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
+        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.Camera))
+            .Returns(new DeviceType("Camera") { Id = DeviceType.Camera });
+
         _deviceRepository
             .Setup(i => i.AddDevice(It.IsAny<Camera>()));
 
@@ -336,6 +339,9 @@ public class DeviceServiceTest
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
+        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.Sensor))
+            .Returns(new DeviceType("Sensor") { Id = DeviceType.Sensor });
+
         _deviceRepository
             .Setup(i => i.AddDevice(It.IsAny<Sensor>()));
 
@@ -369,10 +375,12 @@ public class DeviceServiceTest
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
         var company = new Company("compania", user, "./logo", 123456789);
         var company2 = new Company("company2", user, "./logo", 123456789);
-        var camera = new Camera("nombre", "modelo", "descripcion", ["./photo1", "./photo2"],
+        var cameraType = new DeviceType("Camera") { Id = DeviceType.Camera };
+        var camera = new Camera("nombre", "modelo", "descripcion", cameraType, ["./photo1", "./photo2"],
             company, true, true);
         company.AddDevice(camera);
-        var sensor = new Sensor("nome", "model", "description", company2, ["./photo1", "./photo2"]);
+        var sensorType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
+        var sensor = new Sensor("nome", "model", "description", sensorType, company2, ["./photo1", "./photo2"]);
         company.AddDevice(sensor);
 
         _deviceRepository
@@ -398,10 +406,12 @@ public class DeviceServiceTest
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
         var company = new Company("compania", user, "./logo", 123456789);
         var company2 = new Company("company2", user, "./logo", 123456789);
-        var camera = new Camera("nombre", "modelo", "descripcion", ["./photo1", "./photo2"],
+        var cameraType = new DeviceType("Camera") { Id = DeviceType.Camera };
+        var camera = new Camera("nombre", "modelo", "descripcion", cameraType, ["./photo1", "./photo2"],
             company, true, true);
         company.AddDevice(camera);
-        var sensor = new Sensor("nome", "model", "description", company2, ["./photo1", "./photo2"]);
+        var sensorType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
+        var sensor = new Sensor("nome", "model", "description", sensorType, company2, ["./photo1", "./photo2"]);
         company.AddDevice(sensor);
 
         _deviceRepository
@@ -439,7 +449,9 @@ public class DeviceServiceTest
     [TestMethod]
     public void GetDeviceTypes_ShouldReturnDeviceTypes()
     {
-        var deviceTypes = new List<DeviceType> { DeviceType.Camera, DeviceType.Sensor };
+        var cameraType = new DeviceType("Camera") { Id = DeviceType.Camera };
+        var sensorType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
+        var deviceTypes = new List<DeviceType> { cameraType, sensorType };
 
         _deviceRepository
             .Setup(i => i.GetDeviceTypes())
