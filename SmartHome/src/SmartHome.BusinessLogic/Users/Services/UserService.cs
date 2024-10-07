@@ -72,6 +72,12 @@ public sealed class UserService : IUserService
         {
             throw new UnauthorizedAccessException("You do not have permission to delete an admin account");
         }
+
+        var user = _userRepository.GetUserBy(u => u.Email == email);
+        if (user is null)
+        {
+            throw new ArgumentException("User not found");
+        }
     }
 
     public void CreateCompanyOwnerAccount(string token, CreateUserArgs userArgs)
