@@ -26,6 +26,10 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
         NavigationConfigs(modelBuilder);
 
         RoleAndPermitSeedData(modelBuilder);
+
+        HomePermitSeedData(modelBuilder);
+
+        DeviceTypeSeedData(modelBuilder);
     }
 
     private static void PrimaryKeyConfigs(ModelBuilder modelBuilder)
@@ -170,10 +174,20 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
                 RoleId = Guid.Parse("05f7d0ea-6983-43e5-868f-2d210cc6830b"),
                 PermitId = Guid.Parse("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b")
             });
+    }
 
+    private static void HomePermitSeedData(ModelBuilder modelBuilder)
+    {
         modelBuilder.Entity<HomePermit>().HasData(
             new HomePermit(Guid.Parse("3aed758a-a421-40a0-8d99-58b6abb385a5"), "ReceiveNotifications"),
             new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevices"),
             new HomePermit(Guid.Parse("58be7da9-316c-4c05-97b4-c39b84b3d245"), "ListDevices"));
+    }
+
+    private static void DeviceTypeSeedData(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DeviceType>().HasData(
+            DeviceType.Camera,
+            DeviceType.Sensor);
     }
 }

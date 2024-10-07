@@ -129,6 +129,18 @@ namespace SmartHome.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("DeviceTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("65a47b0a-9d0e-439f-8dca-b3591e2845ce"),
+                            Type = "Camera"
+                        },
+                        new
+                        {
+                            Id = new Guid("1dba94cd-8f1b-431b-a7c0-e37ff31b0c35"),
+                            Type = "Sensor"
+                        });
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.AssociatedHome", b =>
