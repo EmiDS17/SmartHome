@@ -15,6 +15,9 @@
 
 <ItemGroup>
   <Folder Include="Controllers\" />
+  <Content Update="appsettings.Development.json">
+    <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+  </Content>
 </ItemGroup>
 
   <PropertyGroup>

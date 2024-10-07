@@ -1,8 +1,10 @@
+using System.Security.Authentication;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Devices;
 
@@ -26,7 +28,7 @@ public class DeviceService
         var hasPermission = UserHasPermission(token, Permit.CreateCamera);
         if (!hasPermission)
         {
-            throw new UnauthorizedAccessException("You do not have permission to register a camera");
+            throw new PermissionDeniedException("You do not have permission to register a camera");
         }
 
         if (loggedUser.IsIncomplete is true)
@@ -48,7 +50,7 @@ public class DeviceService
         var hasPermission = loggedUser.Role.HasPermission(Permit.CreateSensor);
         if (!hasPermission)
         {
-            throw new UnauthorizedAccessException("You do not have permission to register a sensor");
+            throw new PermissionDeniedException("You do not have permission to register a sensor");
         }
 
         if (loggedUser.IsIncomplete is true)
@@ -71,7 +73,7 @@ public class DeviceService
         var session = _sessionRepository.GetSessionByToken(token);
         if (session is null)
         {
-            throw new UnauthorizedAccessException("Invalid session or token.");
+            throw new AuthenticationException("Invalid session or token.");
         }
 
         return session.User;

@@ -20,6 +20,10 @@ public sealed record class Home
 
     public List<AssociatedDevice> AssociatedDevices { get; set; } = null!;
 
+    public Home()
+    {
+    }
+
     public Home(
         Guid id,
         string addressStreet,

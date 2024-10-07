@@ -9,6 +9,7 @@ using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
+using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Test.HomeTests;
 
@@ -445,7 +446,7 @@ public class HomeServiceTest
         _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user);
         var act = () => _homeService.AddMember(home.Id.ToString(), token, Guid.NewGuid().ToString());
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You must be the owner to do this");
+        act.Should().Throw<PermissionDeniedException>().WithMessage("You must be the owner to do this");
     }
 
     #endregion
@@ -471,7 +472,7 @@ public class HomeServiceTest
                     userGuid,
                     Guid.Parse(homeGuid),
                     [
-                        new HomePermit(1, "AddDevice")
+                        new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")
                     ],
                     true)
             ]);
@@ -493,7 +494,7 @@ public class HomeServiceTest
             .Returns(home);
         var act = () => _homeService.AddDevice(homeGuid, deviceGuid, notMemberToken);
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You are not a member of this home");
+        act.Should().Throw<PermissionDeniedException>().WithMessage("You are not a member of this home");
     }
 
     [TestMethod]
@@ -534,7 +535,7 @@ public class HomeServiceTest
             .Returns(home);
         var act = () => _homeService.AddDevice(homeGuid, deviceGuid, userToken);
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You Does Not Have Permission To Add Devices");
+        act.Should().Throw<PermissionDeniedException>().WithMessage("You Does Not Have Permission To Add Devices");
     }
 
     [TestMethod]
@@ -555,7 +556,7 @@ public class HomeServiceTest
                     userGuid,
                     Guid.Parse(homeGuid),
                     [
-                        new HomePermit(1, "AddDevice")
+                        new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevices")
                     ],
                     true)
             ]);
@@ -617,7 +618,7 @@ public class HomeServiceTest
                     userGuid,
                     Guid.Parse(homeGuid),
                     [
-                        new HomePermit(1, "AddDevice")
+                        new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")
                     ],
                     true)
             ]);
@@ -726,7 +727,7 @@ public class HomeServiceTest
 
         var act = () => _homeService.GetMembers(homeGuid, token);
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You must be the owner to do this");
+        act.Should().Throw<PermissionDeniedException>().WithMessage("You must be the owner to do this");
     }
 
     [TestMethod]
@@ -769,7 +770,7 @@ public class HomeServiceTest
 
         var act = () => _homeService.GetMembers(homeGuid, token);
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You must be the owner to do this");
+        act.Should().Throw<PermissionDeniedException>().WithMessage("You must be the owner to do this");
     }
 
     #endregion
@@ -861,7 +862,7 @@ public class HomeServiceTest
 
         var act = () => _homeService.GetDevices(homeGuid, token);
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You are not a member of this home");
+        act.Should().Throw<PermissionDeniedException>().WithMessage("You are not a member of this home");
     }
 
     [TestMethod]
@@ -904,7 +905,7 @@ public class HomeServiceTest
 
         var act = () => _homeService.GetDevices(homeGuid, token);
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You dont have permission to do this");
+        act.Should().Throw<PermissionDeniedException>().WithMessage("You dont have permission to do this");
     }
 
     #endregion
@@ -1041,7 +1042,7 @@ public class HomeServiceTest
 
         var act = () => _homeService.SendNotifications(homeGuid, token, user2Guid.ToString());
 
-        act.Should().Throw<UnauthorizedAccessException>().WithMessage("You must be the owner to do this");
+        act.Should().Throw<PermissionDeniedException>().WithMessage("You must be the owner to do this");
     }
 
     #endregion
@@ -1175,7 +1176,7 @@ public class HomeServiceTest
                     userGuid,
                     Guid.Parse(homeGuid),
                     [
-                        new HomePermit(1, "AddDevice")
+                        new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevices")
                     ],
                     true)
             ]);
@@ -1321,7 +1322,7 @@ public class HomeServiceTest
 
         _homeService.SendNotifications(homeGuid, token, user2Guid.ToString());
 
-        home.Members[1].Permits.Exists(x => x.Id == 0).Should().BeTrue();
+        home.Members[1].Permits.Exists(x => x.Name == "ReceiveNotifications").Should().BeTrue();
     }
 
     #endregion
