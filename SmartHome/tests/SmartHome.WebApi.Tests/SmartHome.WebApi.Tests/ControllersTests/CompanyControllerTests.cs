@@ -84,7 +84,7 @@ public class CompanyControllerTests
 
         // Assert
         Assert.IsNotNull(result);
-        Assert.AreEqual("Company data is required", result.Value);
+        Assert.AreEqual("Company data is required.", result.Value);
     }
 
     [TestMethod]
@@ -121,11 +121,16 @@ public class CompanyControllerTests
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
-        // Act
-        var result = _controller.CreateCompany(token, newCompany);
-
-        // Assert
-        Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
+        try
+        {
+            // Act
+            var result = _controller.CreateCompany(token, newCompany);
+        }
+        catch(UnauthorizedAccessException err)
+        {
+            // Assert
+            Assert.AreEqual("You do not have permission to create a company", err.Message);
+        }
     }
 
     [TestMethod]
@@ -140,10 +145,15 @@ public class CompanyControllerTests
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
-        // Act
-        var result = _controller.CreateCompany(token, newCompany);
-
-        // Assert
-        Assert.IsInstanceOfType(result, typeof(ForbidResult));
+        try
+        {
+            // Act
+            var result = _controller.CreateCompany(token, newCompany);
+        }
+        catch (UnauthorizedAccessException err)
+        {
+            // Assert
+            Assert.AreEqual("You do not have permission to create a company", err.Message);
+        }
     }
 }

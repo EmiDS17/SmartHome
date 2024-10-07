@@ -19,7 +19,18 @@ public class CompanyController : ControllerBase
     [HttpPost]
     public IActionResult CreateCompany([FromHeader] string token, [FromBody] CreateCompanyArgs company)
     {
-        return null;
+        if (company == null)
+        {
+            return BadRequest("Company data is required.");
+        }
+
+        if (string.IsNullOrEmpty(token))
+        {
+            return BadRequest("Token is required.");
+        }
+
+        _companyService.CreateCompany(token, company);
+        return Ok();
     }
 
     // GET: api/company/{id}
