@@ -65,6 +65,10 @@ public sealed class UserService : IUserService
         _userRepository.AddUser(newUser);
     }
 
+    public void DeleteAdminAccount(string token, string email)
+    {
+    }
+
     public void CreateCompanyOwnerAccount(string token, CreateUserArgs userArgs)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateCompanyOwner);

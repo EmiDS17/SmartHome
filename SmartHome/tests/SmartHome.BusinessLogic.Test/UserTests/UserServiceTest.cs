@@ -192,6 +192,27 @@ public class UserServiceTest
         _userRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void DeleteAdminAccount_WithoutPermission_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("NonAdmin"));
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        // Act
+        var act = () => _userService.DeleteAdminAccount("token", "admin@email.com");
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("You do not have permission to delete an admin account");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
     #endregion
 
     #region success cases
