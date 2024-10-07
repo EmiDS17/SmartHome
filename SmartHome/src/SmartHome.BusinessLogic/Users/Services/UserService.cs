@@ -78,6 +78,11 @@ public sealed class UserService : IUserService
         {
             throw new ArgumentException("User not found");
         }
+
+        if (user.RoleId != Role.Admin)
+        {
+            throw new ArgumentException("This user is not an admin");
+        }
     }
 
     public void CreateCompanyOwnerAccount(string token, CreateUserArgs userArgs)
