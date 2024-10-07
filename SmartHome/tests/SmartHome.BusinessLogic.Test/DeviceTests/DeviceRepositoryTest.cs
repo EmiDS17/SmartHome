@@ -108,6 +108,50 @@ public class DeviceRepositoryTest
     }
 
     [TestMethod]
+    public void GetAll_WhenDevicesExist_ShouldReturnAllDevices()
+    {
+        // Arrange
+        var owner = new User("Dummy", "Dummy",
+            "dummy@email.com", "password",
+            new Role("CompanyOwner") { Id = Role.CompanyOwner });
+
+        var company = new Company("Dummy Company", owner,
+            "testPath", 1234);
+
+        var cameraArgs = new CreateCameraArgs
+        {
+            Name = "Camera",
+            Model = "Model",
+            Description = "Description",
+            Photos = [],
+            SupportsMotionDetection = true,
+            SupportsPersonDetection = true
+        };
+
+        var cameraType = new DeviceType("Camera") { Id = DeviceType.Camera };
+        var camera = new Camera(cameraArgs, cameraType, company);
+
+        var sensorArgs = new CreateSensorArgs("Sensor", "Model",
+            "Description", []);
+
+        var sensorType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
+        var sensor = new Sensor(sensorArgs, sensorType, company);
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Devices.Add(camera);
+        otherContext.Devices.Add(sensor);
+        otherContext.SaveChanges();
+
+        // Act
+        var devices = _deviceRepository.GetAll();
+
+        // Assert
+        devices.Should().HaveCount(2);
+        devices.Should().Contain(camera);
+        devices.Should().Contain(sensor);
+    }
+
+    [TestMethod]
     public void GetDeviceType_WhenDeviceTypeExists_ShouldReturnDeviceType()
     {
         // Arrange
