@@ -604,7 +604,7 @@ public class HomeControllerTests
 
         // Act
         var result = _homeController.GetDevices(homeGuid.ToString(), token) as OkObjectResult;
-        var list = result.Value as List<DeviceItemDto>;
+        var list = result.Value as List<DeviceHomeItemDto>;
 
         // Assert
         Assert.IsNotNull(result);

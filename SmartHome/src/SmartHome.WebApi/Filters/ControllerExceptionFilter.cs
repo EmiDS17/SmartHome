@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.WebApi.Filters;
 
@@ -9,7 +10,7 @@ public class ControllerExceptionFilter : IExceptionFilter
     {
         var exceptionType = context.Exception.GetType();
 
-        if (exceptionType == typeof(ArgumentNullException))
+        if (exceptionType == typeof(ArgumentException))
         {
             context.Result = new BadRequestObjectResult(new
             {
@@ -18,7 +19,7 @@ public class ControllerExceptionFilter : IExceptionFilter
             });
             context.HttpContext.Response.StatusCode = 400;
         }
-        else if (exceptionType == typeof(UnauthorizedAccessException))
+        else if (exceptionType == typeof(PermissionDeniedException))
         {
             context.Result = new ObjectResult(new
             {
@@ -37,6 +38,17 @@ public class ControllerExceptionFilter : IExceptionFilter
             })
             {
                 StatusCode = 409
+            };
+        }
+        else if (exceptionType == typeof(DataAccessException))
+        {
+            context.Result = new ObjectResult(new
+            {
+                Message = "Error con la base de datos.",
+                Details = context.Exception.Message
+            })
+            {
+                StatusCode = 500
             };
         }
         else
