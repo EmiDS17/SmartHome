@@ -15,14 +15,14 @@ public class DeviceController : ControllerBase
         _deviceService = deviceService;
     }
 
-    [HttpPost]
+    [HttpPost("camera")]
     public IActionResult RegisterCamera([FromHeader] string token, [FromBody] CreateCameraArgs deviceArgs)
     {
         _deviceService.RegisterCamera(token, deviceArgs);
         return Ok();
     }
 
-    [HttpPost]
+    [HttpPost("sensor")]
     public IActionResult RegisterSensor([FromHeader] string token, [FromBody] CreateSensorArgs deviceArgs)
     {
         _deviceService.RegisterSensor(token, deviceArgs);
