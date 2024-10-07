@@ -1,4 +1,5 @@
 using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility;
@@ -9,16 +10,23 @@ public sealed class UserService : IUserService
 {
     private readonly IUserRepository _userRepository;
     private readonly ISessionRepository _sessionRepository;
+    private readonly IRoleRepository _roleRepository;
 
-    public UserService(IUserRepository userRepository, ISessionRepository sessionRepository)
+    public UserService(IUserRepository userRepository, ISessionRepository sessionRepository,
+        IRoleRepository roleRepository)
     {
         _userRepository = userRepository;
         _sessionRepository = sessionRepository;
+        _roleRepository = roleRepository;
     }
 
-    public void RegisterAsHomeOwner(User user)
+    public void RegisterAsHomeOwner(CreateUserArgs userArgs)
     {
-        UserAlreadyExists(user);
+        UserAlreadyExists(userArgs);
+
+        var role = _roleRepository.GetRoleById(Role.HomeOwner);
+        var user = new User(userArgs, role);
+
         _userRepository.AddUser(user);
     }
 
@@ -42,7 +50,7 @@ public sealed class UserService : IUserService
 
     #region Admin Methods
 
-    public void CreateAnAdminAccount(string token, User user)
+    public void CreateAdminAccount(string token, CreateUserArgs userArgs)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateAdmin);
         if (!hasPermission)
@@ -50,13 +58,14 @@ public sealed class UserService : IUserService
             throw new UnauthorizedAccessException("You do not have permission to register an admin user");
         }
 
-        UserAlreadyExists(user);
+        UserAlreadyExists(userArgs);
 
-        AddAdminPermissions(user);
-        _userRepository.AddUser(user);
+        var adminRole = _roleRepository.GetRoleById(Role.Admin);
+        var newUser = new User(userArgs, adminRole);
+        _userRepository.AddUser(newUser);
     }
 
-    public void CreateACompanyOwnerAccount(string token, User user)
+    public void CreateCompanyOwnerAccount(string token, CreateUserArgs userArgs)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateCompanyOwner);
         if (!hasPermission)
@@ -64,29 +73,29 @@ public sealed class UserService : IUserService
             throw new UnauthorizedAccessException("You do not have permission to register a company owner");
         }
 
-        UserAlreadyExists(user);
-        user.IsIncomplete = true;
+        UserAlreadyExists(userArgs);
 
-        _userRepository.AddUser(user);
+        var companyOwnerRole = _roleRepository.GetRoleById(Role.CompanyOwner);
+        var newUser = new User(userArgs, companyOwnerRole) { IsIncomplete = true };
+
+        _userRepository.AddUser(newUser);
     }
 
-    public PaginatedResult<UserListingDto> GetPaginatedAccounts(string token, int pageNumber, int pageSize,
-        string? role = null,
-        string? fullName = null)
+    public PaginatedResult<UserListingDto> GetPaginatedAccounts(string token, PaginatedAccountsArgs args)
     {
         var accounts = GetAllAccounts(token).AsQueryable();
 
-        accounts = FilterByRole(role, accounts);
+        accounts = FilterByRole(args.Role, accounts);
 
-        accounts = FilterByFullName(fullName, accounts);
+        accounts = FilterByFullName(args.FullName, accounts);
 
         var totalRecords = accounts.Count();
 
-        var totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
+        var totalPages = (int)Math.Ceiling((double)totalRecords / args.PageSize);
 
         var paginatedAccounts = accounts
-            .Skip((pageNumber - 1) * pageSize)
-            .Take(pageSize)
+            .Skip((args.PageNumber - 1) * args.PageSize)
+            .Take(args.PageSize)
             .Select(u => new UserListingDto(u))
             .ToList();
 
@@ -94,8 +103,8 @@ public sealed class UserService : IUserService
         {
             Records = paginatedAccounts,
             TotalRecords = paginatedAccounts.Count,
-            PageNumber = pageNumber,
-            PageSize = pageSize,
+            PageNumber = args.PageNumber,
+            PageSize = args.PageSize,
             TotalPages = totalPages
         };
     }
@@ -116,18 +125,12 @@ public sealed class UserService : IUserService
         return loggedUser.Role.HasPermission(permitId);
     }
 
-    private void UserAlreadyExists(User user)
+    private void UserAlreadyExists(CreateUserArgs userArgs)
     {
-        if (_userRepository.Exists(u => u.Email == user.Email))
+        if (_userRepository.Exists(u => u.Email == userArgs.Email))
         {
             throw new ArgumentException("A user with this email already exists");
         }
-    }
-
-    private static void AddAdminPermissions(User user)
-    {
-        user.Role.AddPermission(new Permit { Id = Permit.CreateAdmin, Name = "CreateAdmin" });
-        user.Role.AddPermission(new Permit { Id = Permit.CreateCompanyOwner, Name = "CreateCompanyOwner" });
     }
 
     private List<User> GetAllAccounts(string token)

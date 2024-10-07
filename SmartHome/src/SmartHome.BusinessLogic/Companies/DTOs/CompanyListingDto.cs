@@ -1,6 +1,6 @@
 using SmartHome.BusinessLogic.Companies.Entities;
 
-namespace SmartHome.BusinessLogic.Companies;
+namespace SmartHome.BusinessLogic.Companies.DTOs;
 
 public class CompanyListingDto
 {
