@@ -23,8 +23,8 @@ public class DeviceRepository : IDeviceRepository
         return _context.Set<Device>().Find(id);
     }
 
-    public DeviceType GetDeviceType(Guid id)
+    public DeviceType? GetDeviceType(Guid id)
     {
-        throw new NotImplementedException();
+        return _context.Set<DeviceType>().Find(id);
     }
 }

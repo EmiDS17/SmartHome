@@ -38,7 +38,7 @@ public class DeviceService
 
         var deviceType = _deviceRepository.GetDeviceType(DeviceType.Camera);
 
-        var camera = new Camera(args, deviceType, loggedUser.OwnedCompany!);
+        var camera = new Camera(args, deviceType!, loggedUser.OwnedCompany!);
         loggedUser.OwnedCompany!.AddDevice(camera);
 
         _deviceRepository.AddDevice(camera);
@@ -62,7 +62,7 @@ public class DeviceService
 
         var deviceType = _deviceRepository.GetDeviceType(DeviceType.Sensor);
 
-        var sensor = new Sensor(args, deviceType, loggedUser.OwnedCompany!);
+        var sensor = new Sensor(args, deviceType!, loggedUser.OwnedCompany!);
         loggedUser.OwnedCompany?.AddDevice(sensor);
 
         _deviceRepository.AddDevice(sensor);
