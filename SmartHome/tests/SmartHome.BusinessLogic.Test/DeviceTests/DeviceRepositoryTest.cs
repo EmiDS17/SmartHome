@@ -106,4 +106,22 @@ public class DeviceRepositoryTest
         device.Description.Should().Be(deviceToAdd.Description);
         device.Photos.Should().BeEmpty();
     }
+
+    [TestMethod]
+    public void GetDeviceType_WhenDeviceTypeExists_ShouldReturnDeviceType()
+    {
+        // Arrange
+        var deviceType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.DeviceTypes.Add(deviceType);
+        otherContext.SaveChanges();
+
+        // Act
+        var deviceTypeReturned = _deviceRepository.GetDeviceType(deviceType.Id);
+
+        // Assert
+        deviceTypeReturned.Should().NotBeNull();
+        deviceTypeReturned.Id.Should().Be(deviceType.Id);
+        deviceTypeReturned.Type.Should().Be(deviceType.Type);
+    }
 }
