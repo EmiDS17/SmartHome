@@ -369,10 +369,10 @@ public class DeviceServiceTest
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
         var company = new Company("compania", user, "./logo", 123456789);
         var company2 = new Company("company2", user, "./logo", 123456789);
-        var camera = new Camera("nombre", "modelo", "descripcion", new List<string> { "./photo1", "./photo2" },
+        var camera = new Camera("nombre", "modelo", "descripcion", ["./photo1", "./photo2"],
             company, true, true);
         company.AddDevice(camera);
-        var sensor = new Sensor("nome", "model", "description", company2, new List<string> { "./photo1", "./photo2" });
+        var sensor = new Sensor("nome", "model", "description", company2, ["./photo1", "./photo2"]);
         company.AddDevice(sensor);
 
         _deviceRepository
@@ -398,10 +398,10 @@ public class DeviceServiceTest
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
         var company = new Company("compania", user, "./logo", 123456789);
         var company2 = new Company("company2", user, "./logo", 123456789);
-        var camera = new Camera("nombre", "modelo", "descripcion", new List<string> { "./photo1", "./photo2" },
+        var camera = new Camera("nombre", "modelo", "descripcion", ["./photo1", "./photo2"],
             company, true, true);
         company.AddDevice(camera);
-        var sensor = new Sensor("nome", "model", "description", company2, new List<string> { "./photo1", "./photo2" });
+        var sensor = new Sensor("nome", "model", "description", company2, ["./photo1", "./photo2"]);
         company.AddDevice(sensor);
 
         _deviceRepository
