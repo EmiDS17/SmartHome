@@ -2,10 +2,10 @@ namespace SmartHome.BusinessLogic.Devices.DTOs;
 
 public record CreateSensorArgs
 {
-    public string Name { get; set; }
-    public string Model { get; set; }
-    public string Description { get; set; }
-    public List<string> Photos { get; set; }
+    public string Name { get; }
+    public string Model { get; }
+    public string Description { get; }
+    public List<string> Photos { get; }
 
     public CreateSensorArgs(string name, string model, string description, List<string> photos)
     {
