@@ -50,6 +50,27 @@ namespace SmartHome.Persistence.Migrations
                     b.ToTable("Companies");
                 });
 
+            modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.AssociatedDevice", b =>
+                {
+                    b.Property<Guid>("DeviceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("HomeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("HardwareId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsConnected")
+                        .HasColumnType("bit");
+
+                    b.HasKey("DeviceId", "HomeId");
+
+                    b.HasIndex("HomeId");
+
+                    b.ToTable("AssociatedDevice");
+                });
+
             modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.Device", b =>
                 {
                     b.Property<Guid>("Id")
@@ -108,6 +129,93 @@ namespace SmartHome.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("DeviceTypes");
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.AssociatedHome", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("HomeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsOwner")
+                        .HasColumnType("bit");
+
+                    b.HasKey("UserId", "HomeId");
+
+                    b.HasIndex("HomeId");
+
+                    b.ToTable("AssociatedHomes");
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.Home", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("AddressNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AddressStreet")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Latitude")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Longitude")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("NumberOfResidents")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Homes");
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.HomePermit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("AssociatedHomeHomeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("AssociatedHomeUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssociatedHomeUserId", "AssociatedHomeHomeId");
+
+                    b.ToTable("HomePermit");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("3aed758a-a421-40a0-8d99-58b6abb385a5"),
+                            Name = "ReceiveNotifications"
+                        },
+                        new
+                        {
+                            Id = new Guid("3410b141-f8f2-494f-b596-ba4dc8e3de10"),
+                            Name = "AddDevices"
+                        },
+                        new
+                        {
+                            Id = new Guid("58be7da9-316c-4c05-97b4-c39b84b3d245"),
+                            Name = "ListDevices"
+                        });
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Sessions.Session", b =>
@@ -282,6 +390,10 @@ namespace SmartHome.Persistence.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("Photo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid>("RoleId")
                         .HasColumnType("uniqueidentifier");
 
@@ -323,6 +435,15 @@ namespace SmartHome.Persistence.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.AssociatedDevice", b =>
+                {
+                    b.HasOne("SmartHome.BusinessLogic.Homes.Entities.Home", null)
+                        .WithMany("AssociatedDevices")
+                        .HasForeignKey("HomeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.Device", b =>
                 {
                     b.HasOne("SmartHome.BusinessLogic.Companies.Entities.Company", "Company")
@@ -340,6 +461,28 @@ namespace SmartHome.Persistence.Migrations
                     b.Navigation("Company");
 
                     b.Navigation("Type");
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.AssociatedHome", b =>
+                {
+                    b.HasOne("SmartHome.BusinessLogic.Homes.Entities.Home", null)
+                        .WithMany("Members")
+                        .HasForeignKey("HomeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SmartHome.BusinessLogic.Users.Entities.User", null)
+                        .WithMany("AssociatedHomes")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.HomePermit", b =>
+                {
+                    b.HasOne("SmartHome.BusinessLogic.Homes.Entities.AssociatedHome", null)
+                        .WithMany("Permits")
+                        .HasForeignKey("AssociatedHomeUserId", "AssociatedHomeHomeId");
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Sessions.Session", b =>
@@ -388,6 +531,18 @@ namespace SmartHome.Persistence.Migrations
                     b.Navigation("Devices");
                 });
 
+            modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.AssociatedHome", b =>
+                {
+                    b.Navigation("Permits");
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.Home", b =>
+                {
+                    b.Navigation("AssociatedDevices");
+
+                    b.Navigation("Members");
+                });
+
             modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.Role", b =>
                 {
                     b.Navigation("RolePermits");
@@ -395,6 +550,8 @@ namespace SmartHome.Persistence.Migrations
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.User", b =>
                 {
+                    b.Navigation("AssociatedHomes");
+
                     b.Navigation("OwnedCompany");
                 });
 #pragma warning restore 612, 618

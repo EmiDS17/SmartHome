@@ -471,7 +471,7 @@ public class HomeServiceTest
                     userGuid,
                     Guid.Parse(homeGuid),
                     [
-                        new HomePermit(1, "AddDevice")
+                        new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")
                     ],
                     true)
             ]);
@@ -555,7 +555,7 @@ public class HomeServiceTest
                     userGuid,
                     Guid.Parse(homeGuid),
                     [
-                        new HomePermit(1, "AddDevice")
+                        new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevices")
                     ],
                     true)
             ]);
@@ -617,7 +617,7 @@ public class HomeServiceTest
                     userGuid,
                     Guid.Parse(homeGuid),
                     [
-                        new HomePermit(1, "AddDevice")
+                        new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")
                     ],
                     true)
             ]);
@@ -1175,7 +1175,7 @@ public class HomeServiceTest
                     userGuid,
                     Guid.Parse(homeGuid),
                     [
-                        new HomePermit(1, "AddDevice")
+                        new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevices")
                     ],
                     true)
             ]);
@@ -1321,7 +1321,7 @@ public class HomeServiceTest
 
         _homeService.SendNotifications(homeGuid, token, user2Guid.ToString());
 
-        home.Members[1].Permits.Exists(x => x.Id == 0).Should().BeTrue();
+        home.Members[1].Permits.Exists(x => x.Name == "ReceiveNotifications").Should().BeTrue();
     }
 
     #endregion

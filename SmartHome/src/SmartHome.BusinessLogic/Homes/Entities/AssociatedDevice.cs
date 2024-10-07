@@ -7,6 +7,10 @@ public class AssociatedDevice
     public Guid HardwareId { get; init; }
     public bool IsConnected { get; set; }
 
+    public AssociatedDevice()
+    {
+    }
+
     public AssociatedDevice(Guid deviceId, Guid homeId)
     {
         HomeId = homeId;
