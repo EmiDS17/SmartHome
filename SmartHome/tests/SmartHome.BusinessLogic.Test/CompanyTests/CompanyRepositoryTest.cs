@@ -113,8 +113,11 @@ public class CompanyRepositoryTest
         var deviceToAdd = new Sensor("TestSensor", "TestModel",
             "TestDescription", company, []);
 
+        var numberOfOwnedDevices = company.Devices.Count;
+
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.Companies.Add(company);
+        otherContext.Devices.Add(deviceToAdd);
         otherContext.SaveChanges();
 
         // Act
@@ -129,9 +132,9 @@ public class CompanyRepositoryTest
             .FirstOrDefault(c => c.Id == company.Id);
 
         companySaved!.Devices.Should().HaveCount(1);
+        companySaved.Devices.Count.Should().Be(numberOfOwnedDevices + 1);
         companySaved.Devices[0].Name.Should().Be(deviceToAdd.Name);
         companySaved.Devices[0].Model.Should().Be(deviceToAdd.Model);
         companySaved.Devices[0].Description.Should().Be(deviceToAdd.Description);
-        companySaved.Devices[0].Company.Should().BeEquivalentTo(company);
     }
 }

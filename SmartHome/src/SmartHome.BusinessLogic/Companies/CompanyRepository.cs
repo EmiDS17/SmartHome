@@ -28,6 +28,8 @@ public class CompanyRepository : ICompanyRepository
 
     public void UpdateCompany(Company company)
     {
-        throw new NotImplementedException();
+        _context.Update(company);
+
+        _context.SaveChanges();
     }
 }

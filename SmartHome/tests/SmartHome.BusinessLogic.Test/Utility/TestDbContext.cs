@@ -11,6 +11,7 @@ internal sealed class TestDbContext(DbContextOptions options)
     : DbContext(options)
 {
     public DbSet<Company> Companies { get; set; }
+    public DbSet<Device> Devices { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
