@@ -1,4 +1,5 @@
 ﻿using System.Linq.Expressions;
+using System.Security.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using SmartHome.BusinessLogic.Sessions;
@@ -7,6 +8,7 @@ using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Users.Services;
 using SmartHome.BusinessLogic.Utility;
+using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Controllers;
 
 namespace SmartHome.WebApi.Tests.ControllersTests;
@@ -91,7 +93,7 @@ public class UserControllerTests
             // Act
             var result = _controller.LogInAsHomeOwner("juan@test.", "1234") as OkObjectResult;
         }
-        catch (UnauthorizedAccessException err)
+        catch (AuthenticationException err)
         {
             // Assert
             Assert.AreEqual("Invalid email or password", err.Message);
@@ -149,7 +151,7 @@ public class UserControllerTests
             // Act
             var result = _controller.CreateAdminAccount(token, userArgs);
         }
-        catch (UnauthorizedAccessException ex)
+        catch (PermissionDeniedException ex)
         {
             // Assert
             Assert.AreEqual("You do not have permission to register an admin user", ex.Message);
@@ -207,7 +209,7 @@ public class UserControllerTests
             // Act
             var result = _controller.CreateCompanyOwnerAccount(token, userArgs);
         }
-        catch (UnauthorizedAccessException ex)
+        catch (PermissionDeniedException ex)
         {
             // Assert
             Assert.AreEqual("You do not have permission to register a company owner", ex.Message);

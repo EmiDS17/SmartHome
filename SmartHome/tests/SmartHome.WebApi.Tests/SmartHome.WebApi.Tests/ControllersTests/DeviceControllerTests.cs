@@ -7,6 +7,7 @@ using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Controllers;
 
 namespace SmartHome.WebApi.Tests.ControllersTests;
@@ -117,7 +118,7 @@ public class DeviceControllerTests
             // Act
             var result = _controller.RegisterCamera(token, createCameraArgs) as OkResult;
         }
-        catch (UnauthorizedAccessException err)
+        catch (PermissionDeniedException err)
         {
             // Assert
             Assert.AreEqual("You do not have permission to register a camera", err.Message);
@@ -243,7 +244,7 @@ public class DeviceControllerTests
             // Act
             var result = _controller.RegisterSensor(token, createSensorArgs) as OkResult;
         }
-        catch (UnauthorizedAccessException err)
+        catch (PermissionDeniedException err)
         {
             // Assert
             Assert.AreEqual("You do not have permission to register a sensor", err.Message);

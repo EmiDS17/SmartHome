@@ -10,6 +10,7 @@ using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
+using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Controllers;
 
 namespace SmartHome.WebApi.Tests.ControllersTests;
@@ -250,7 +251,7 @@ public class HomeControllerTests
             // Act
             var result = _homeController.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token) as OkResult;
         }
-        catch (UnauthorizedAccessException err)
+        catch (PermissionDeniedException err)
         {
             // Assert
             Assert.AreEqual("You are not a member of this home", err.Message);
@@ -284,7 +285,7 @@ public class HomeControllerTests
             // Act
             var result = _homeController.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token) as OkResult;
         }
-        catch (UnauthorizedAccessException err)
+        catch (PermissionDeniedException err)
         {
             // Assert
             Assert.AreEqual("You does not have permission to add devices", err.Message);
@@ -305,7 +306,7 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(1,"AddDevices")], true);
+        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(),"AddDevices")], true);
         home.Members = [associatedHome];
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
@@ -339,7 +340,7 @@ public class HomeControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
         var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true),loggedUser.OwnedCompany);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(1, "AddDevices")], true);
+        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
@@ -370,7 +371,7 @@ public class HomeControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
         var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), loggedUser.OwnedCompany);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(1, "AddDevices")], true);
+        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
@@ -491,7 +492,7 @@ public class HomeControllerTests
             // Act
             var result = _homeController.GetMembers(homeGuid.ToString(), token) as OkResult;
         }
-        catch (UnauthorizedAccessException err)
+        catch (PermissionDeniedException err)
         {
             // Assert
             Assert.AreEqual("You must be the owner to do this", err.Message);
@@ -511,8 +512,8 @@ public class HomeControllerTests
             "Pedor@test.com", "1234", new Role("Member"));
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(1,"ownwe")], true);
-        home.Members = [associatedHome, new AssociatedHome(otherUser.Id, homeGuid, [new HomePermit(2, "member")], false)];
+        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "ownwe")], true);
+        home.Members = [associatedHome, new AssociatedHome(otherUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "member")], false)];
         _homeRepository.Setup(h => h.GetById(homeGuid)).
             Returns(home);
 
@@ -604,7 +605,7 @@ public class HomeControllerTests
             // Act
             var result = _homeController.GetDevices(homeGuid.ToString(), token) as OkResult;
         }
-        catch (UnauthorizedAccessException err)
+        catch (PermissionDeniedException err)
         {
             // Assert
             Assert.AreEqual("You are not a member of this home", err.Message);
@@ -623,7 +624,7 @@ public class HomeControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
         var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), loggedUser.OwnedCompany);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(1, "AddDevices")], true);
+        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         var associatedDevice = new AssociatedDevice(device.Id, homeGuid);
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];

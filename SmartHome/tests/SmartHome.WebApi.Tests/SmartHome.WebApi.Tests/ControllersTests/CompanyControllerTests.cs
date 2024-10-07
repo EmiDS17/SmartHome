@@ -7,6 +7,7 @@ using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility;
+using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Controllers;
 
 namespace SmartHome.WebApi.Tests.ControllersTests;
@@ -124,7 +125,7 @@ public class CompanyControllerTests
             // Act
             var result = _controller.CreateCompany(token, newCompany);
         }
-        catch(UnauthorizedAccessException err)
+        catch(PermissionDeniedException err)
         {
             // Assert
             Assert.AreEqual("You do not have permission to create a company", err.Message);
@@ -148,7 +149,7 @@ public class CompanyControllerTests
             // Act
             var result = _controller.CreateCompany(token, newCompany);
         }
-        catch (UnauthorizedAccessException err)
+        catch (PermissionDeniedException err)
         {
             // Assert
             Assert.AreEqual("You do not have permission to create a company", err.Message);
