@@ -1,0 +1,106 @@
+using Microsoft.EntityFrameworkCore;
+using SmartHome.BusinessLogic.Companies.Entities;
+using SmartHome.BusinessLogic.Devices.Entities;
+using SmartHome.BusinessLogic.Homes.Entities;
+using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Users.Entities;
+
+namespace SmartHome.BusinessLogic.Test.Utility;
+
+internal sealed class TestDbContext(DbContextOptions options)
+    : DbContext(options)
+{
+    public DbSet<Company> Companies { get; set; }
+    public DbSet<Device> Devices { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        PrimaryKeyConfigs(modelBuilder);
+
+        NavigationConfigs(modelBuilder);
+    }
+
+    private static void PrimaryKeyConfigs(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Company>().HasKey(c => c.Id);
+        modelBuilder.Entity<User>().HasKey(u => u.Id);
+        modelBuilder.Entity<Device>().HasKey(d => d.Id);
+        modelBuilder.Entity<DeviceType>().HasKey(dt => dt.Id);
+        modelBuilder.Entity<Role>().HasKey(r => r.Id);
+        modelBuilder.Entity<Permit>().HasKey(p => p.Id);
+        modelBuilder.Entity<Session>().HasKey(s => s.Token);
+        modelBuilder.Entity<RolePermit>().HasKey(rp => new { rp.RoleId, rp.PermitId });
+        modelBuilder.Entity<Home>().HasKey(h => h.Id);
+        modelBuilder.Entity<AssociatedHome>().HasKey(ah => new { ah.UserId, ah.HomeId });
+        modelBuilder.Entity<HomePermit>().HasKey(hp => hp.Id);
+        modelBuilder.Entity<AssociatedDevice>().HasKey(ad => new { ad.DeviceId, ad.HomeId });
+    }
+
+    private static void NavigationConfigs(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<RolePermit>()
+            .HasOne(rp => rp.Role)
+            .WithMany(r => r.RolePermits)
+            .HasForeignKey(rp => rp.RoleId);
+
+        modelBuilder.Entity<RolePermit>()
+            .HasOne(rp => rp.Permit)
+            .WithMany()
+            .HasForeignKey(rp => rp.PermitId);
+
+        modelBuilder.Entity<User>()
+            .HasOne(u => u.Role)
+            .WithMany()
+            .HasForeignKey(u => u.RoleId);
+
+        modelBuilder.Entity<User>()
+            .HasOne(u => u.OwnedCompany)
+            .WithOne(c => c.Owner)
+            .HasForeignKey<Company>(c => c.OwnerId);
+
+        modelBuilder.Entity<Company>()
+            .HasMany(c => c.Devices)
+            .WithOne(d => d.Company)
+            .HasForeignKey(d => d.CompanyId);
+
+        modelBuilder.Entity<Device>()
+            .HasOne(d => d.Type)
+            .WithMany()
+            .HasForeignKey(d => d.TypeId);
+
+        modelBuilder.Entity<Device>()
+            .HasDiscriminator<string>("DeviceType")
+            .HasValue<Camera>("Camera")
+            .HasValue<Sensor>("Sensor");
+
+        modelBuilder.Entity<Session>()
+            .HasOne(s => s.User)
+            .WithMany()
+            .HasForeignKey(s => s.UserId);
+
+        modelBuilder.Entity<Home>()
+            .HasMany(h => h.Members)
+            .WithOne()
+            .HasForeignKey(m => m.HomeId);
+
+        modelBuilder.Entity<User>()
+            .HasMany(u => u.AssociatedHomes)
+            .WithOne()
+            .HasForeignKey(ah => ah.UserId);
+
+        modelBuilder.Entity<Home>()
+            .HasMany(h => h.Members)
+            .WithOne()
+            .HasForeignKey(ah => ah.HomeId);
+
+        modelBuilder.Entity<AssociatedHome>()
+            .HasMany(ah => ah.Permits)
+            .WithOne()
+            .IsRequired(false);
+
+        modelBuilder.Entity<Home>()
+            .HasMany(h => h.AssociatedDevices)
+            .WithOne()
+            .HasForeignKey(ad => ad.HomeId);
+    }
+}
