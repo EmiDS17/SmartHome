@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Users.Services;
 

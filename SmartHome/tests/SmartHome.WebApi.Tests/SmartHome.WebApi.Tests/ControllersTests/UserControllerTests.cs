@@ -1,8 +1,6 @@
 ﻿using System.Linq.Expressions;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
-using SmartHome.BusinessLogic.Companies.DTOs;
-using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Users.Entities;
