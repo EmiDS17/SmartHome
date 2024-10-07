@@ -74,11 +74,11 @@ public class DeviceService
         var devices = _deviceRepository.GetAll();
 
         return (from device in devices
-            where (string.IsNullOrEmpty(filters.Name) || device.Name!.Contains(filters.Name)) &&
-                  (string.IsNullOrEmpty(filters.Model) || device.Model!.Contains(filters.Model)) &&
-                  (string.IsNullOrEmpty(filters.CompanyName) || device.Company!.Name!.Contains(filters.CompanyName)) &&
-                  (string.IsNullOrEmpty(filters.DeviceType) || device.Type.Type.Contains(filters.DeviceType))
-            select new DeviceItemDto(device.Name!, device.Model!, device.Photos![0], device.Company!.Name!)).ToList();
+                where (string.IsNullOrEmpty(filters.Name) || device.Name!.Contains(filters.Name)) &&
+                      (string.IsNullOrEmpty(filters.Model) || device.Model!.Contains(filters.Model)) &&
+                      (string.IsNullOrEmpty(filters.CompanyName) || device.Company!.Name!.Contains(filters.CompanyName)) &&
+                      (string.IsNullOrEmpty(filters.DeviceType) || device.Type.Type.Contains(filters.DeviceType))
+                select new DeviceItemDto(device.Name!, device.Model!, device.Photos![0], device.Company!.Name!)).ToList();
     }
 
     public PaginatedResult<DeviceItemDto> GetPaginatedFilteredDevices(string token, DeviceFilters filters, int page = 1,
