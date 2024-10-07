@@ -11,8 +11,12 @@ public sealed record User()
     private readonly string _lastName = null!;
     private readonly string _email = null!;
     private readonly string _password = null!;
-    public Role Role { get; init; } = null!;
-    public Guid RoleId { get; init; }
+
+    public Role Role { get; private init; } = null!;
+    public Guid RoleId { get; private init; }
+
+    private string _photo = null!;
+
     public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow;
     public Company? OwnedCompany { get; set; }
     public bool? IsIncomplete = null;
@@ -67,6 +71,12 @@ public sealed record User()
     {
         get => _password;
         init => _password = ValidPassword(value);
+    }
+
+    public string Photo
+    {
+        get => _photo;
+        set => _photo = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     #region Auxiliary Validation Methods
