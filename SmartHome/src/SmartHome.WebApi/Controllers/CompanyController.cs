@@ -36,6 +36,12 @@ public class CompanyController : ControllerBase
     [HttpGet("paginated")]
     public IActionResult GetPaginatedCompanies([FromHeader] string token, [FromQuery] PaginatedCompaniesArgs args)
     {
-        return null;
+        if (token.IsNullOrEmpty())
+        {
+            return Unauthorized();
+        }
+
+        var companies = _companyService.GetPaginatedCompanies(token, args);
+        return Ok(companies);
     }
 }
