@@ -245,6 +245,7 @@ public class DeviceServiceTest
         act.Should().Throw<AuthenticationException>()
             .WithMessage("Invalid session or token.");
     }
+
     #endregion
 
     [TestMethod]
@@ -422,5 +423,18 @@ public class DeviceServiceTest
         paginatedFilteredDevices.PageSize.Should().Be(1);
         paginatedFilteredDevices.TotalRecords.Should().Be(2);
         paginatedFilteredDevices.TotalPages.Should().Be(2);
+    }
+
+    [TestMethod]
+    public void GetDeviceTypes_ShouldReturnDeviceTypes()
+    {
+        var deviceTypes = new List<DeviceType> { DeviceType.Camera, DeviceType.Sensor };
+
+        _deviceRepository
+            .Setup(i => i.GetDeviceTypes())
+            .Returns(deviceTypes);
+
+        var result = _deviceService.GetDeviceTypes();
+        result.Should().BeEquivalentTo(deviceTypes.Select(x => x.Type));
     }
 }

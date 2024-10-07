@@ -96,6 +96,11 @@ public class DeviceService
         };
     }
 
+    public List<string> GetDeviceTypes()
+    {
+        throw new NotImplementedException();
+    }
+
     #region auxiliary validation methods
 
     private User GetUserFromSession(string token)

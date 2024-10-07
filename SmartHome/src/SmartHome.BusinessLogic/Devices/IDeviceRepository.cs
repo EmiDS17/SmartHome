@@ -9,4 +9,6 @@ public interface IDeviceRepository
     public void AddDevice(Device camera);
 
     public List<Device> GetAll();
+
+    public List<DeviceType> GetDeviceTypes();
 }
