@@ -407,7 +407,7 @@ public class DeviceServiceTest
         var company = new Company("compania", user, "./logo", 123456789);
         var company2 = new Company("company2", user, "./logo", 123456789);
         var cameraType = new DeviceType("Camera") { Id = DeviceType.Camera };
-        var camera = new Camera("nombre", "modelo", "descripcion", cameraType,  ["./photo1", "./photo2"],
+        var camera = new Camera("nombre", "modelo", "descripcion", cameraType, ["./photo1", "./photo2"],
             company, true, true);
         company.AddDevice(camera);
         var sensorType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
