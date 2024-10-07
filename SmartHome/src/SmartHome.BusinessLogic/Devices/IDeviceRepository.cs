@@ -8,5 +8,5 @@ public interface IDeviceRepository
     public Device? GetById(Guid id);
     public List<Device> GetAll();
     public DeviceType? GetDeviceTypeById(Guid id);
-    public List<DeviceType> GetAllDeviceTypes();
+    public List<DeviceType> GetDeviceTypes();
 }

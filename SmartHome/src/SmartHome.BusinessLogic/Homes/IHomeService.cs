@@ -13,6 +13,6 @@ public interface IHomeService
         bool listDevices);
 
     List<MemberInfoDto> GetMembers(string homeGuid, string token);
-    List<DeviceItemDto> GetDevices(string homeGuid, string token);
+    List<DeviceHomeItemDto> GetDevices(string homeGuid, string token);
     public void SendNotifications(string homeGuid, string token, string userGuid);
 }
