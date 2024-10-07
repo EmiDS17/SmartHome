@@ -14,7 +14,7 @@ public class ControllerExceptionFilter : IExceptionFilter
         {
             context.Result = new BadRequestObjectResult(new
             {
-                Message = "Uno de los parámetros es nulo o incorrecto.",
+                Message = "One of the parameters is null or incorrect.",
                 Details = context.Exception.Message
             });
             context.HttpContext.Response.StatusCode = 400;
@@ -23,7 +23,7 @@ public class ControllerExceptionFilter : IExceptionFilter
         {
             context.Result = new ObjectResult(new
             {
-                Message = "No estás autorizado para realizar esta acción."
+                Message = "You are not authorized to perform this action."
             })
             {
                 StatusCode = 401
@@ -33,7 +33,7 @@ public class ControllerExceptionFilter : IExceptionFilter
         {
             context.Result = new ObjectResult(new
             {
-                Message = "La operación solicitada no es válida.",
+                Message = "The requested operation is not valid.",
                 Details = context.Exception.Message
             })
             {
@@ -44,7 +44,7 @@ public class ControllerExceptionFilter : IExceptionFilter
         {
             context.Result = new ObjectResult(new
             {
-                Message = "Error con la base de datos.",
+                Message = "Error with database.",
                 Details = context.Exception.Message
             })
             {
@@ -55,7 +55,7 @@ public class ControllerExceptionFilter : IExceptionFilter
         {
             context.Result = new ObjectResult(new
             {
-                Message = "Ocurrió un error inesperado.",
+                Message = "An unexpected error occurred.",
                 Details = context.Exception.Message
             })
             {
