@@ -3,6 +3,7 @@ using Moq;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices;
+using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
@@ -34,17 +35,23 @@ public class DeviceServiceTest
     {
         // Arrange
         var token = "token";
-        var deviceName = "name";
-        var model = "model";
-        var description = "description";
-        List<string> photos = ["./photo1", "./photo2"];
-        var supportsMotionDetection = true;
-        var supportsPersonDetection = true;
+        var cameraArgs = new CreateCameraArgs
+        {
+            Name = "name",
+            Model = "model",
+            Description = "description",
+            Photos = ["./photo1", "./photo2"],
+            SupportsMotionDetection = true,
+            SupportsPersonDetection = true
+        };
+
         var loggedUser = new User("John", "Doe",
             "email@email.com", "password",
             new Role("CompanyOwner"));
+
         var company = new Company("name", loggedUser,
             "./logoAddress", 123456789);
+
         loggedUser.OwnedCompany = company;
         loggedUser.IsIncomplete = false;
 
@@ -55,8 +62,7 @@ public class DeviceServiceTest
         // Act
         var act = () =>
         {
-            _deviceService.RegisterCamera(token, deviceName, model, description,
-                photos, supportsMotionDetection, supportsPersonDetection);
+            _deviceService.RegisterCamera(token, cameraArgs);
         };
 
         // Assert
@@ -70,15 +76,20 @@ public class DeviceServiceTest
     {
         // Arrange
         var token = "token";
-        var deviceName = "name";
-        var model = "model";
-        var description = "description";
-        List<string> photos = ["./photo1", "./photo2"];
-        var supportsMotionDetection = true;
-        var supportsPersonDetection = true;
+        var cameraArgs = new CreateCameraArgs
+        {
+            Name = "name",
+            Model = "model",
+            Description = "description",
+            Photos = ["./photo1", "./photo2"],
+            SupportsMotionDetection = true,
+            SupportsPersonDetection = true
+        };
+
         var loggedUser = new User("John", "Doe",
             "email@email.com", "password",
             new Role("CompanyOwner"));
+
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCamera, Name = "CreateCamera" });
         loggedUser.IsIncomplete = true;
 
@@ -89,8 +100,7 @@ public class DeviceServiceTest
         // Act
         var act = () =>
         {
-            _deviceService.RegisterCamera(token, deviceName, model, description,
-                photos, supportsMotionDetection, supportsPersonDetection);
+            _deviceService.RegisterCamera(token, cameraArgs);
         };
 
         // Assert
@@ -104,15 +114,16 @@ public class DeviceServiceTest
     {
         // Arrange
         var token = "token";
-        var deviceName = "name";
-        var model = "model";
-        var description = "description";
-        List<string> photos = ["./photo1", "./photo2"];
+        var sensorArgs = new CreateSensorArgs("name", "model",
+            "description", []);
+
         var loggedUser = new User("John", "Doe",
             "email@email.com", "password",
             new Role("CompanyOwner"));
+
         var company = new Company("name", loggedUser,
             "./logoAddress", 123456789);
+
         loggedUser.OwnedCompany = company;
         loggedUser.IsIncomplete = false;
 
@@ -123,7 +134,7 @@ public class DeviceServiceTest
         // Act
         var act = () =>
         {
-            _deviceService.RegisterSensor(token, deviceName, model, description, photos);
+            _deviceService.RegisterSensor(token, sensorArgs);
         };
 
         // Assert
@@ -137,13 +148,13 @@ public class DeviceServiceTest
     {
         // Arrange
         var token = "token";
-        var deviceName = "name";
-        var model = "model";
-        var description = "description";
-        List<string> photos = ["./photo1", "./photo2"];
+        var sensorArgs = new CreateSensorArgs("name", "model",
+            "description", []);
+
         var loggedUser = new User("John", "Doe",
             "email@email.com", "password",
             new Role("CompanyOwner"));
+
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateSensor" });
         loggedUser.IsIncomplete = true;
 
@@ -152,11 +163,7 @@ public class DeviceServiceTest
             .Returns(new Session(token, loggedUser));
 
         // Act
-        var act = () =>
-        {
-            _deviceService.RegisterSensor(token, deviceName, model, description,
-                photos);
-        };
+        var act = () => _deviceService.RegisterSensor(token, sensorArgs);
 
         // Assert
         act.Should().Throw<InvalidOperationException>()
@@ -169,14 +176,22 @@ public class DeviceServiceTest
     {
         // Arrange
         var token = "token";
+        var cameraArgs = new CreateCameraArgs
+        {
+            Name = "name",
+            Model = "model",
+            Description = "description",
+            Photos = ["./photo1", "./photo2"],
+            SupportsMotionDetection = true,
+            SupportsPersonDetection = true
+        };
 
         _sessionRepository
             .Setup(i => i.GetSessionByToken(token))
             .Returns((Session?)null);
 
         // Act
-        var act = () => _deviceService.RegisterCamera(token, "deviceName", "model", "description",
-            [], true, true);
+        var act = () => _deviceService.RegisterCamera(token, cameraArgs);
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -188,14 +203,15 @@ public class DeviceServiceTest
     {
         // Arrange
         var token = "token";
+        var sensorArgs = new CreateSensorArgs("name", "model",
+            "description", []);
 
         _sessionRepository
             .Setup(i => i.GetSessionByToken(token))
             .Returns((Session?)null);
 
         // Act
-        var act = () => _deviceService.RegisterSensor(token, "deviceName", "model", "description",
-            []);
+        var act = () => _deviceService.RegisterSensor(token, sensorArgs);
 
         // Assert
         act.Should().Throw<UnauthorizedAccessException>()
@@ -209,17 +225,23 @@ public class DeviceServiceTest
     {
         // Arrange
         var token = "token";
-        var deviceName = "name";
-        var model = "model";
-        var description = "description";
-        List<string> photos = ["./photo1", "./photo2"];
-        var supportsMotionDetection = true;
-        var supportsPersonDetection = true;
+        var cameraArgs = new CreateCameraArgs
+        {
+            Name = "name",
+            Model = "model",
+            Description = "description",
+            Photos = ["./photo1", "./photo2"],
+            SupportsMotionDetection = true,
+            SupportsPersonDetection = true
+        };
+
         var loggedUser = new User("John", "Doe",
             "email@email.com", "password",
             new Role("CompanyOwner"));
+
         var company = new Company("name", loggedUser,
             "./logoAddress", 123456789);
+
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCamera, Name = "CreateCamera" });
         loggedUser.OwnedCompany = company;
         loggedUser.IsIncomplete = false;
@@ -235,19 +257,18 @@ public class DeviceServiceTest
             .Setup(i => i.UpdateCompany(It.IsAny<Company>()));
 
         // Act
-        var act = () => _deviceService.RegisterCamera(token, deviceName, model, description,
-            photos, supportsMotionDetection, supportsPersonDetection);
+        var act = () => _deviceService.RegisterCamera(token, cameraArgs);
 
         // Assert
         act.Should().NotThrow();
         loggedUser.OwnedCompany.Devices.Should().HaveCount(1);
-        loggedUser.OwnedCompany.Devices[0].Name.Should().Be(deviceName);
-        loggedUser.OwnedCompany.Devices[0].Model.Should().Be(model);
-        loggedUser.OwnedCompany.Devices[0].Description.Should().Be(description);
-        loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(photos);
+        loggedUser.OwnedCompany.Devices[0].Name.Should().Be(cameraArgs.Name);
+        loggedUser.OwnedCompany.Devices[0].Model.Should().Be(cameraArgs.Model);
+        loggedUser.OwnedCompany.Devices[0].Description.Should().Be(cameraArgs.Description);
+        loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(cameraArgs.Photos);
         var camera = (Camera)loggedUser.OwnedCompany.Devices[0];
-        camera.SupportsMotionDetection.Should().Be(supportsMotionDetection);
-        camera.SupportsPersonDetection.Should().Be(supportsPersonDetection);
+        camera.SupportsMotionDetection.Should().Be(cameraArgs.SupportsMotionDetection);
+        camera.SupportsPersonDetection.Should().Be(cameraArgs.SupportsPersonDetection);
         _deviceRepository.VerifyAll();
         _sessionRepository.VerifyAll();
         _companyRepository.VerifyAll();
@@ -258,15 +279,16 @@ public class DeviceServiceTest
     {
         // Arrange
         var token = "token";
-        var deviceName = "name";
-        var model = "model";
-        var description = "description";
-        List<string> photos = ["./photo1", "./photo2"];
+        var sensorArgs = new CreateSensorArgs("name", "model",
+            "description", []);
+
         var loggedUser = new User("John", "Doe",
             "email@email.com", "password",
             new Role("CompanyOwner"));
+
         var company = new Company("name", loggedUser,
             "./logoAddress", 123456789);
+
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateSensor" });
         loggedUser.OwnedCompany = company;
         loggedUser.IsIncomplete = false;
@@ -282,16 +304,15 @@ public class DeviceServiceTest
             .Setup(i => i.UpdateCompany(It.IsAny<Company>()));
 
         // Act
-        var act = () => _deviceService.RegisterSensor(token, deviceName, model, description,
-            photos);
+        var act = () => _deviceService.RegisterSensor(token, sensorArgs);
 
         // Assert
         act.Should().NotThrow();
         loggedUser.OwnedCompany.Devices.Should().HaveCount(1);
-        loggedUser.OwnedCompany.Devices[0].Name.Should().Be(deviceName);
-        loggedUser.OwnedCompany.Devices[0].Model.Should().Be(model);
-        loggedUser.OwnedCompany.Devices[0].Description.Should().Be(description);
-        loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(photos);
+        loggedUser.OwnedCompany.Devices[0].Name.Should().Be(sensorArgs.Name);
+        loggedUser.OwnedCompany.Devices[0].Model.Should().Be(sensorArgs.Model);
+        loggedUser.OwnedCompany.Devices[0].Description.Should().Be(sensorArgs.Description);
+        loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(sensorArgs.Photos);
         _deviceRepository.VerifyAll();
         _sessionRepository.VerifyAll();
         _companyRepository.VerifyAll();
