@@ -54,4 +54,47 @@ public class CompanyRepositoryTest
         companySaved.Rut.Should().Be(company.Rut);
         companySaved.LogoPath.Should().Be(company.LogoPath);
     }
+
+    [TestMethod]
+    public void GetAllCompanies_WhenCalled_ShouldReturnAllCompanies()
+    {
+        // Arrange
+        var role = new Role("CompanyOwner") { Id = Role.CompanyOwner };
+        var owner1 = new User("Dummy", "Dummy",
+            "email@email.com", "password", role);
+
+        var owner2 = new User("Dummy2", "Dummy2",
+            "email@dummy.com", "password", role);
+
+        var company1 = new Company("TestCompany",
+            owner1, "TestPath", 1234);
+
+        var company2 = new Company("TestCompany2",
+            owner2, "TestPath2", 12345);
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Companies.Add(company1);
+        otherContext.Companies.Add(company2);
+        otherContext.SaveChanges();
+
+        // Act
+        var companies = _companyRepository.GetAllCompanies();
+
+        // Assert
+        companies.Should().HaveCount(2);
+
+        var companySaved1 = companies[0];
+        companySaved1.Id.Should().Be(company1.Id);
+        companySaved1.Name.Should().Be(company1.Name);
+        companySaved1.Owner.Id.Should().Be(owner1.Id);
+        companySaved1.Rut.Should().Be(company1.Rut);
+        companySaved1.LogoPath.Should().Be(company1.LogoPath);
+
+        var companySaved2 = companies[1];
+        companySaved2.Id.Should().Be(company2.Id);
+        companySaved2.Name.Should().Be(company2.Name);
+        companySaved2.Owner.Id.Should().Be(owner2.Id);
+        companySaved2.Rut.Should().Be(company2.Rut);
+        companySaved2.LogoPath.Should().Be(company2.LogoPath);
+    }
 }
