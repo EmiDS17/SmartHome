@@ -4,7 +4,8 @@ namespace SmartHome.BusinessLogic.Companies;
 
 public interface ICompanyRepository
 {
-    public void AddCompany(Company company);
+    public Company AddCompany(Company company);
     public List<Company> GetAllCompanies();
+    public Company GetCompanyById(Guid id);
     void UpdateCompany(Company company);
 }
