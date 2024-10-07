@@ -14,15 +14,13 @@ public class CompanyRepository : ICompanyRepository
         _context = context;
     }
 
-    public Company AddCompany(Company company)
+    public void AddCompany(Company company)
     {
         try
         {
             _context.Add(company);
 
             _context.SaveChanges();
-
-            return company;
         }
         catch (SqlException)
         {
@@ -68,12 +66,5 @@ public class CompanyRepository : ICompanyRepository
         {
             throw new DataAccessException("An error has ocurred, please try again later.");
         }
-    }
-
-    public Company GetCompanyById(Guid id)
-    {
-        return _context.Set<Company>()
-            .Include(c => c.Owner)
-            .FirstOrDefault(c => c.Id == id);
     }
 }

@@ -166,7 +166,7 @@ public class CompanyServiceTest
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
-        _companyRepositoryMock.Setup(i => i.AddCompany(It.IsAny<Company>())).Returns(new Company("Company1", loggedUser, "path", 1000));
+        _companyRepositoryMock.Setup(i => i.AddCompany(It.IsAny<Company>()));
 
         _userRepositoryMock.Setup(i => i.UpdateUser(It.IsAny<User>()));
 

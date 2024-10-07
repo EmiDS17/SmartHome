@@ -1,3 +1,5 @@
+using SmartHome.BusinessLogic.Devices.Entities;
+
 namespace SmartHome.BusinessLogic.Homes.Entities;
 
 public sealed record class Home

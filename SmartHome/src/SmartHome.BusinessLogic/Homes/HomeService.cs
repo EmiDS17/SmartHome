@@ -1,5 +1,6 @@
 using System.Security.Authentication;
 using SmartHome.BusinessLogic.Devices;
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
