@@ -51,8 +51,6 @@ public class CompanyControllerTests
 
         _companyRepositoryMock.Setup(i => i.AddCompany(It.IsAny<Company>()));
 
-        _userRepositoryMock.Setup(i => i.UpdateUser(It.IsAny<User>()));
-
         // Act
         var result = _controller.CreateCompany(token, newCompany);
 
