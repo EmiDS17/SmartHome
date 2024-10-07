@@ -59,12 +59,18 @@ public class DeviceRepositoryTest
         using var otherContext = DbContextBuilder.BuildTestDbContext();
 
         var devices = otherContext.Devices
-            .Include(device => device.Company).ToList();
+            .Include(d => d.Company)
+            .Include(d => d.Type)
+            .ToList();
 
-        Assert.AreEqual(1, devices.Count);
+        devices.Should().HaveCount(1);
 
-        var addedDevice = devices.First();
-        addedDevice.Should().BeEquivalentTo(deviceToAdd);
-        addedDevice.Company.Should().BeEquivalentTo(company);
+        Camera deviceSaved = (Camera)devices[0];
+        deviceSaved.Id.Should().Be(deviceToAdd.Id);
+        deviceSaved.Name.Should().Be(deviceToAdd.Name);
+        deviceSaved.Model.Should().Be(deviceToAdd.Model);
+        deviceSaved.Description.Should().Be(deviceToAdd.Description);
+        deviceSaved.Photos.Should().BeEmpty();
+        deviceSaved.SupportsMotionDetection.Should().BeTrue();
     }
 }

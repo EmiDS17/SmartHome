@@ -12,9 +12,10 @@ public class DeviceRepository : IDeviceRepository
         _context = context;
     }
 
-    public void AddDevice(Device camera)
+    public void AddDevice(Device device)
     {
-        throw new NotImplementedException();
+        _context.Add(device);
+        _context.SaveChanges();
     }
 
     public Device GetById(Guid id)
