@@ -193,6 +193,23 @@ public class UserServiceTest
     }
 
     [TestMethod]
+    public void DeleteAdminAccount_WithSessionNotFound_ShouldThrowException()
+    {
+        // Arrange
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns((Session?)null);
+
+        // Act
+        var act = () => _userService.DeleteAdminAccount("token", "email");
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("Invalid session or token.");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
     public void DeleteAdminAccount_WithoutPermission_ShouldThrowException()
     {
         // Arrange
