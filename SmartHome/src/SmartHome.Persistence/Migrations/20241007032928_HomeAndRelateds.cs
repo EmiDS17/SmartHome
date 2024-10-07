@@ -1,45 +1,44 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace SmartHome.Persistence.Migrations
+namespace SmartHome.Persistence.Migrations;
+
+/// <inheritdoc />
+public partial class HomeAndRelateds : Migration
 {
-    /// <inheritdoc />
-    public partial class HomeAndRelateds : Migration
-    {
         /// <inheritdoc />
-        protected override void Up(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.AddColumn<string>(
-                name: "Photo",
-                table: "Users",
-                type: "nvarchar(max)",
-                nullable: false,
-                defaultValue: string.Empty);
+            protected override void Up(MigrationBuilder migrationBuilder)
+            {
+                migrationBuilder.AddColumn<string>(
+                    name: "Photo",
+                    table: "Users",
+                    type: "nvarchar(max)",
+                    nullable: false,
+                    defaultValue: string.Empty);
 
-            migrationBuilder.CreateTable(
-                name: "Homes",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    AddressStreet = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    AddressNumber = table.Column<int>(type: "int", nullable: false),
-                    Latitude = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Longitude = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    NumberOfResidents = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Homes", x => x.Id);
-                });
+                migrationBuilder.CreateTable(
+                    name: "Homes",
+                    columns: table => new
+                    {
+                        Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                        AddressStreet = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                        AddressNumber = table.Column<int>(type: "int", nullable: false),
+                        Latitude = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                        Longitude = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                        NumberOfResidents = table.Column<int>(type: "int", nullable: false)
+                    },
+                    constraints: table =>
+                    {
+                        table.PrimaryKey("PK_Homes", x => x.Id);
+                    });
 
-            migrationBuilder.CreateTable(
-                name: "AssociatedDevice",
-                columns: table => new
-                {
+                migrationBuilder.CreateTable(
+                    name: "AssociatedDevice",
+                    columns: table => new
+                    {
                     HomeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     DeviceId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     HardwareId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
@@ -145,5 +144,4 @@ namespace SmartHome.Persistence.Migrations
                 name: "Photo",
                 table: "Users");
         }
-    }
 }
