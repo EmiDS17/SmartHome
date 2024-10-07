@@ -24,11 +24,11 @@ public class CompanyRepository : ICompanyRepository
         }
         catch (SqlException)
         {
-            throw new DataAccessException("An error has ocurred, please try again later.");
+            throw new DataAccessException("An error has occurred, please try again later.");
         }
         catch (DbUpdateException)
         {
-            throw new DataAccessException("An error has ocurred, please try again later.");
+            throw new DataAccessException("An error has occurred, please try again later.");
         }
     }
 
@@ -42,11 +42,11 @@ public class CompanyRepository : ICompanyRepository
         }
         catch (SqlException)
         {
-            throw new DataAccessException("An error has ocurred, please try again later.");
+            throw new DataAccessException("An error has occurred, please try again later.");
         }
         catch (DbUpdateException)
         {
-            throw new DataAccessException("An error has ocurred, please try again later.");
+            throw new DataAccessException("An error has occurred, please try again later.");
         }
     }
 
