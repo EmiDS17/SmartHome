@@ -21,7 +21,9 @@ public class CompanyRepository : ICompanyRepository
 
     public List<Company> GetAllCompanies()
     {
-        throw new NotImplementedException();
+        return _context.Set<Company>()
+            .Include(c => c.Owner)
+            .ToList();
     }
 
     public void UpdateCompany(Company company)

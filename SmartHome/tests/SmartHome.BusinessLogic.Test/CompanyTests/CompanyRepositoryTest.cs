@@ -43,7 +43,9 @@ public class CompanyRepositoryTest
         // Assert
         using var otherContext = DbContextBuilder.BuildTestDbContext();
 
-        var companies = otherContext.Companies.Include(c => c.Owner).ToList();
+        var companies = otherContext.Companies
+            .Include(c => c.Owner)
+            .ToList();
 
         companies.Should().HaveCount(1);
 
@@ -83,16 +85,14 @@ public class CompanyRepositoryTest
         // Assert
         companies.Should().HaveCount(2);
 
-        var companySaved1 = companies[0];
-        companySaved1.Id.Should().Be(company1.Id);
-        companySaved1.Name.Should().Be(company1.Name);
+        var companySaved1 = companies.FirstOrDefault(c => c.Id == company1.Id);
+        companySaved1!.Name.Should().Be(company1.Name);
         companySaved1.Owner.Id.Should().Be(owner1.Id);
         companySaved1.Rut.Should().Be(company1.Rut);
         companySaved1.LogoPath.Should().Be(company1.LogoPath);
 
-        var companySaved2 = companies[1];
-        companySaved2.Id.Should().Be(company2.Id);
-        companySaved2.Name.Should().Be(company2.Name);
+        var companySaved2 = companies.FirstOrDefault(c => c.Id == company2.Id);
+        companySaved2!.Name.Should().Be(company2.Name);
         companySaved2.Owner.Id.Should().Be(owner2.Id);
         companySaved2.Rut.Should().Be(company2.Rut);
         companySaved2.LogoPath.Should().Be(company2.LogoPath);
