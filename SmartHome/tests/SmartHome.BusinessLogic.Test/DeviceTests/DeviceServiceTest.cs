@@ -246,6 +246,17 @@ public class DeviceServiceTest
             .WithMessage("Invalid session or token.");
     }
 
+    [TestMethod]
+    public void GetDeviceTypes_WhenThereAreNoDeviceTypes_ShouldReturnEmptyList()
+    {
+        _deviceRepository
+            .Setup(i => i.GetDeviceTypes())
+            .Returns(() => null!);
+
+        var result = _deviceService.GetDeviceTypes();
+        result.Should().BeEmpty();
+    }
+
     #endregion
 
     [TestMethod]
