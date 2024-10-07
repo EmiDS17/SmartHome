@@ -16,7 +16,7 @@ public sealed record User()
     public Role Role { get; private init; } = null!;
     public Guid RoleId { get; private init; }
 
-    private string _photo = null!;
+    private string? _photo;
 
     private List<AssociatedHome> _associatedHomes = [];
 
@@ -76,10 +76,10 @@ public sealed record User()
         init => _password = ValidPassword(value);
     }
 
-    public string Photo
+    public string? Photo
     {
         get => _photo;
-        set => _photo = value ?? throw new ArgumentNullException(nameof(value));
+        set => _photo = value;
     }
 
     public List<AssociatedHome> AssociatedHomes
