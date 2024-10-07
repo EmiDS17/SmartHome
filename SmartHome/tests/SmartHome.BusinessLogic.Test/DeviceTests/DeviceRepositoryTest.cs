@@ -124,4 +124,25 @@ public class DeviceRepositoryTest
         deviceTypeReturned.Id.Should().Be(deviceType.Id);
         deviceTypeReturned.Type.Should().Be(deviceType.Type);
     }
+
+    [TestMethod]
+    public void GetAllDeviceTypes_WhenCalled_ShouldReturnAllDeviceTypes()
+    {
+        // Arrange
+        var deviceType1 = new DeviceType("Sensor") { Id = DeviceType.Sensor };
+        var deviceType2 = new DeviceType("Camera") { Id = DeviceType.Camera };
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.DeviceTypes.Add(deviceType1);
+        otherContext.DeviceTypes.Add(deviceType2);
+        otherContext.SaveChanges();
+
+        // Act
+        var deviceTypes = _deviceRepository.GetAllDeviceTypes();
+
+        // Assert
+        deviceTypes.Should().HaveCount(2);
+        deviceTypes.Should().Contain(deviceType1);
+        deviceTypes.Should().Contain(deviceType2);
+    }
 }
