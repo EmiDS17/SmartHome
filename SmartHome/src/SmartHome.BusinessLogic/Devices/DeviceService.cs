@@ -42,7 +42,7 @@ public class DeviceService
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
-    public void RegisterSensor(string token, string name, string model, string description, List<string> photos)
+    public void RegisterSensor(string token, CreateSensorArgs args)
     {
         var loggedUser = GetUserFromSession(token);
         var hasPermission = loggedUser.Role.HasPermission(Permit.CreateSensor);
@@ -56,7 +56,7 @@ public class DeviceService
             throw new InvalidOperationException("You need to complete your account in order to register a sensor");
         }
 
-        var sensor = new Sensor(name, model, description, loggedUser.OwnedCompany!, photos);
+        var sensor = new Sensor(args, loggedUser.OwnedCompany!);
         loggedUser.OwnedCompany?.AddDevice(sensor);
 
         _deviceRepository.AddDevice(sensor);
