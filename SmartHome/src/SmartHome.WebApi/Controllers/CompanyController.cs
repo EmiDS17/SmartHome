@@ -2,9 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.DTOs;
+using SmartHome.WebApi.Filters;
 
 namespace SmartHome.WebApi.Controllers;
 
+[ServiceFilter(typeof(ControllerExceptionFilter))]
 [ApiController]
 [Route("api/[controller]")]
 public class CompanyController : ControllerBase
