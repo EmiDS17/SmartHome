@@ -117,7 +117,7 @@ public class DeviceRepositoryTest
         otherContext.SaveChanges();
 
         // Act
-        var deviceTypeReturned = _deviceRepository.GetDeviceType(deviceType.Id);
+        var deviceTypeReturned = _deviceRepository.GetDeviceTypeById(deviceType.Id);
 
         // Assert
         deviceTypeReturned.Should().NotBeNull();

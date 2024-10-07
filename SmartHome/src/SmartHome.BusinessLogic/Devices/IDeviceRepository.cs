@@ -6,5 +6,7 @@ public interface IDeviceRepository
 {
     public void AddDevice(Device device);
     public Device? GetById(Guid id);
-    public DeviceType? GetDeviceType(Guid id);
+    public DeviceType? GetDeviceTypeById(Guid id);
+
+    public List<DeviceType> GetAllDeviceTypes();
 }

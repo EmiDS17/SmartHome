@@ -252,7 +252,7 @@ public class DeviceServiceTest
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
-        _deviceRepository.Setup(i => i.GetDeviceType(DeviceType.Camera))
+        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.Camera))
             .Returns(new DeviceType("Camera") { Id = DeviceType.Camera });
 
         _deviceRepository
@@ -302,7 +302,7 @@ public class DeviceServiceTest
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
-        _deviceRepository.Setup(i => i.GetDeviceType(DeviceType.Sensor))
+        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.Sensor))
             .Returns(new DeviceType("Sensor") { Id = DeviceType.Sensor });
 
         _deviceRepository
