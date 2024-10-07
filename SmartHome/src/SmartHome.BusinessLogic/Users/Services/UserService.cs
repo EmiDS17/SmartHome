@@ -67,6 +67,11 @@ public sealed class UserService : IUserService
 
     public void DeleteAdminAccount(string token, string email)
     {
+        var hasPermission = LoggedUserHasPermission(token, Permit.DeleteAdmin);
+        if (!hasPermission)
+        {
+            throw new UnauthorizedAccessException("You do not have permission to delete an admin account");
+        }
     }
 
     public void CreateCompanyOwnerAccount(string token, CreateUserArgs userArgs)
