@@ -1,4 +1,5 @@
 using SmartHome.BusinessLogic.Companies.Entities;
+using SmartHome.BusinessLogic.Devices.DTOs;
 
 namespace SmartHome.BusinessLogic.Devices.Entities;
 
@@ -17,6 +18,13 @@ public record Camera : Device
     {
         SupportsMotionDetection = supportsMotionDetection;
         SupportsPersonDetection = supportsPersonDetection;
+    }
+
+    public Camera(CreateCameraArgs args, Company company)
+        : base(args.Name, args.Model, args.Description, DeviceType.Camera, company, args.Photos)
+    {
+        SupportsMotionDetection = args.SupportsMotionDetection;
+        SupportsPersonDetection = args.SupportsPersonDetection;
     }
 
     public void DetectMovement()

@@ -1,4 +1,5 @@
 using SmartHome.BusinessLogic.Companies;
+using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
@@ -19,8 +20,7 @@ public class DeviceService
         _companyRepository = companyRepository;
     }
 
-    public void RegisterCamera(string token, string name, string model, string description, List<string> photos,
-        bool supportsMotionDetection, bool supportsPersonDetection)
+    public void RegisterCamera(string token, CreateCameraArgs args)
     {
         var loggedUser = GetUserFromSession(token);
         var hasPermission = UserHasPermission(token, Permit.CreateCamera);
@@ -34,16 +34,15 @@ public class DeviceService
             throw new InvalidOperationException("You need to complete your account in order to register a camera");
         }
 
-        var camera = new Camera(name, model, description, photos, loggedUser.OwnedCompany,
-            supportsMotionDetection, supportsPersonDetection);
-        loggedUser.OwnedCompany?.AddDevice(camera);
+        var camera = new Camera(args, loggedUser.OwnedCompany!);
+        loggedUser.OwnedCompany!.AddDevice(camera);
 
         _deviceRepository.AddDevice(camera);
 
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
-    public void RegisterSensor(string token, string name, string model, string description, List<string> photos)
+    public void RegisterSensor(string token, CreateSensorArgs args)
     {
         var loggedUser = GetUserFromSession(token);
         var hasPermission = loggedUser.Role.HasPermission(Permit.CreateSensor);
@@ -57,7 +56,7 @@ public class DeviceService
             throw new InvalidOperationException("You need to complete your account in order to register a sensor");
         }
 
-        var sensor = new Sensor(name, model, description, loggedUser.OwnedCompany!, photos);
+        var sensor = new Sensor(args, loggedUser.OwnedCompany!);
         loggedUser.OwnedCompany?.AddDevice(sensor);
 
         _deviceRepository.AddDevice(sensor);
