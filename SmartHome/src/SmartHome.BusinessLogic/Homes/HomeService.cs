@@ -166,7 +166,7 @@ public class HomeService :
         return result;
     }
 
-    public List<DeviceItemDto> GetDevices(string homeGuid, string token)
+    public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token)
     {
         var loggedUser = GetUserByToken(token);
 
@@ -182,12 +182,12 @@ public class HomeService :
             throw new PermissionDeniedException("You dont have permission to do this");
         }
 
-        var devices = new List<DeviceItemDto>();
+        var devices = new List<DeviceHomeItemDto>();
 
         foreach (var device in home.AssociatedDevices)
         {
             var deviceEntity = deviceRepository.GetById(device.DeviceId);
-            devices.Add(new DeviceItemDto(deviceEntity.Name!, deviceEntity.Model!, deviceEntity.Photos![0],
+            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model!, deviceEntity.Photos![0],
                 device.IsConnected));
         }
 

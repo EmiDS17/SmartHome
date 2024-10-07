@@ -4,6 +4,7 @@ using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Utility;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Devices;
@@ -64,6 +65,46 @@ public class DeviceService
         _deviceRepository.AddDevice(sensor);
 
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
+    }
+
+    public List<DeviceItemDto> GetFilteredDevices(string token, DeviceFilters filters)
+    {
+        GetUserFromSession(token);
+
+        var devices = _deviceRepository.GetAll();
+
+        return (from device in devices
+                where (string.IsNullOrEmpty(filters.Name) || device.Name!.Contains(filters.Name)) &&
+                      (string.IsNullOrEmpty(filters.Model) || device.Model!.Contains(filters.Model)) &&
+                      (string.IsNullOrEmpty(filters.CompanyName) || device.Company!.Name!.Contains(filters.CompanyName)) &&
+                      (string.IsNullOrEmpty(filters.DeviceType) || device.Type.Type.Contains(filters.DeviceType))
+                select new DeviceItemDto(device.Name!, device.Model!, device.Photos![0], device.Company!.Name!)).ToList();
+    }
+
+    public PaginatedResult<DeviceItemDto> GetPaginatedFilteredDevices(string token, DeviceFilters filters, int page = 1,
+        int pageSize = 10)
+    {
+        var filteredDevices = GetFilteredDevices(token, filters);
+
+        return new PaginatedResult<DeviceItemDto>
+        {
+            TotalRecords = filteredDevices.Count,
+            Records = filteredDevices.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
+            PageNumber = page,
+            PageSize = pageSize,
+            TotalPages = (int)Math.Ceiling((double)filteredDevices.Count / pageSize)
+        };
+    }
+
+    public List<string> GetDeviceTypes()
+    {
+        List<DeviceType> var = _deviceRepository.GetDeviceTypes();
+        if (var == null)
+        {
+            return [];
+        }
+
+        return var.Select(x => x.Type).ToList();
     }
 
     #region auxiliary validation methods
