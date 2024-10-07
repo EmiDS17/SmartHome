@@ -21,4 +21,9 @@ public class DeviceRepository : IDeviceRepository
     {
         throw new NotImplementedException();
     }
+
+    public DeviceType GetDeviceType(Guid id)
+    {
+        throw new NotImplementedException();
+    }
 }

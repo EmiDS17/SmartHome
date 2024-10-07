@@ -49,7 +49,8 @@ public class DeviceRepositoryTest
             SupportsPersonDetection = true
         };
 
-        var deviceToAdd = new Camera(cameraArgs, company);
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
+        var deviceToAdd = new Camera(cameraArgs, deviceType, company);
 
         // Act
         _deviceRepository.AddDevice(deviceToAdd);

@@ -482,7 +482,8 @@ public class HomeServiceTest
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
             "path", 1000);
 
-        var device = new Camera("Camera", "C320", "Camera360", [], company, true, true);
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
+        var device = new Camera("Camera", "C320", "Camera360", deviceType, [], company, true, true);
 
         var deviceGuid = Guid.NewGuid().ToString();
 
@@ -523,7 +524,8 @@ public class HomeServiceTest
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
             "path", 1000);
 
-        var device = new Camera("Camera", "C320", "Camera360", [], company, true, true);
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
+        var device = new Camera("Camera", "C320", "Camera360", deviceType, [], company, true, true);
 
         var deviceGuid = Guid.NewGuid().ToString();
 
@@ -585,7 +587,8 @@ public class HomeServiceTest
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
             "path", 1000);
 
-        var device = new Camera("Camera", "C320", "Camera360", [], company, true, true);
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
+        var device = new Camera("Camera", "C320", "Camera360", deviceType, [], company, true, true);
 
         var deviceGuid = Guid.NewGuid().ToString();
 
@@ -627,7 +630,8 @@ public class HomeServiceTest
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
             "path", 1000);
 
-        var device = new Camera("Camera", "C320", "Camera360", [], company, true, true);
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
+        var device = new Camera("Camera", "C320", "Camera360", deviceType, [], company, true, true);
 
         var deviceGuid = Guid.NewGuid().ToString();
 
@@ -1185,7 +1189,8 @@ public class HomeServiceTest
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
             "path", 1000);
 
-        var device = new Camera("Camera", "C320", "Camera360", [], company, true, true);
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
+        var device = new Camera("Camera", "C320", "Camera360", deviceType, [], company, true, true);
 
         var deviceGuid = Guid.NewGuid().ToString();
 
@@ -1273,7 +1278,8 @@ public class HomeServiceTest
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
             "path", 1000);
 
-        var device = new Camera("Camera", "C320", "Camera360", ["photo1"], company, true, true);
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
+        var device = new Camera("Camera", "C320", "Camera360", deviceType, ["photo1"], company, true, true);
         home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id));
 
         _sessionRepository.Setup(x => x.GetSessionByToken(token))

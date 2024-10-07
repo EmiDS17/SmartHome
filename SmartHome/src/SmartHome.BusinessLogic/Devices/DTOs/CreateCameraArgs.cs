@@ -1,3 +1,5 @@
+using SmartHome.BusinessLogic.Devices.Entities;
+
 namespace SmartHome.BusinessLogic.Devices.DTOs;
 
 public record CreateCameraArgs()
