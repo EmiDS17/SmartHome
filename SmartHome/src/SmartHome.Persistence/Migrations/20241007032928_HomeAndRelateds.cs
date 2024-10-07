@@ -43,7 +43,7 @@ public partial class HomeAndRelateds : Migration
             DeviceId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
             HardwareId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
             IsConnected = table.Column<bool>(type: "bit", nullable: false)
-        },
+            },
         constraints: table =>
         {
             table.PrimaryKey("PK_AssociatedDevice", x => new { x.DeviceId, x.HomeId });
