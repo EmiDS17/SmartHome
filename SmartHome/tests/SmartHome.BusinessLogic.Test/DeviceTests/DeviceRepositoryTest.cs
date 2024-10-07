@@ -73,4 +73,36 @@ public class DeviceRepositoryTest
         deviceSaved.Photos.Should().BeEmpty();
         deviceSaved.SupportsMotionDetection.Should().BeTrue();
     }
+
+    [TestMethod]
+    public void GetById_WhenDeviceExists_ShouldReturnDevice()
+    {
+        // Arrange
+        var owner = new User("Dummy", "Dummy",
+            "dummy@email.com", "password",
+            new Role("CompanyOwner") { Id = Role.CompanyOwner });
+
+        var company = new Company("Dummy Company", owner,
+            "testPath", 1234);
+
+        var sensorArgs = new CreateSensorArgs("Sensor", "Model",
+            "Description", []);
+
+        var deviceType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
+        var deviceToAdd = new Sensor(sensorArgs, deviceType, company);
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Devices.Add(deviceToAdd);
+
+        // Act
+        var device = _deviceRepository.GetById(deviceToAdd.Id);
+
+        // Assert
+        device.Should().NotBeNull();
+        device.Id.Should().Be(deviceToAdd.Id);
+        device.Name.Should().Be(deviceToAdd.Name);
+        device.Model.Should().Be(deviceToAdd.Model);
+        device.Description.Should().Be(deviceToAdd.Description);
+        device.Photos.Should().BeEmpty();
+    }
 }
