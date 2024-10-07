@@ -93,6 +93,7 @@ public class DeviceRepositoryTest
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.Devices.Add(deviceToAdd);
+        otherContext.SaveChanges();
 
         // Act
         var device = _deviceRepository.GetById(deviceToAdd.Id);

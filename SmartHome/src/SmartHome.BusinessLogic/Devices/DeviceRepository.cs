@@ -18,9 +18,9 @@ public class DeviceRepository : IDeviceRepository
         _context.SaveChanges();
     }
 
-    public Device GetById(Guid id)
+    public Device? GetById(Guid id)
     {
-        throw new NotImplementedException();
+        return _context.Set<Device>().Find(id);
     }
 
     public DeviceType GetDeviceType(Guid id)
