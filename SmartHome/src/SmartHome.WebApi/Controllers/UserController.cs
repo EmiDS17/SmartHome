@@ -1,0 +1,53 @@
+using Microsoft.AspNetCore.Mvc;
+using SmartHome.BusinessLogic.Devices;
+using SmartHome.BusinessLogic.Users.DTOs;
+using SmartHome.BusinessLogic.Users.Services;
+
+namespace SmartHome.WebApi.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class UserController : ControllerBase
+{
+    private readonly UserService _userService;
+
+    public UserController(UserService userService)
+    {
+        _userService = userService;
+    }
+
+    [HttpPost("homeOwner")]
+    public IActionResult RegisterAsHomeOwner(CreateUserArgs userArgs)
+    {
+        _userService.RegisterAsHomeOwner(userArgs);
+        return Ok();
+    }
+
+    [HttpPost("logIn")]
+    public IActionResult LogInAsHomeOwner(string email, string password)
+    {
+        var token = _userService.LogInAsHomeOwner(email, password);
+        return Ok(token);
+    }
+
+    [HttpPost("adminAccount")]
+    public IActionResult CreateAdminAccount([FromHeader] string token, [FromBody] CreateUserArgs userArgs)
+    {
+        _userService.CreateAdminAccount(token, userArgs);
+        return Ok();
+    }
+
+    [HttpPost("companyOwner")]
+    public IActionResult CreateCompanyOwnerAccount([FromHeader] string token, [FromBody] CreateUserArgs userArgs)
+    {
+        _userService.CreateCompanyOwnerAccount(token, userArgs);
+        return Ok();
+    }
+
+    [HttpGet("paginated")]
+    public IActionResult GetPaginatedAccounts([FromHeader] string token, [FromQuery] PaginatedAccountsArgs args)
+    {
+        var users = _userService.GetPaginatedAccounts(token, args);
+        return Ok(users);
+    }
+}

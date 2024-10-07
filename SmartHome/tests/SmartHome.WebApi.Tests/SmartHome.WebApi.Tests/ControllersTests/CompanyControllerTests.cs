@@ -280,7 +280,6 @@ public class CompanyControllerTests
         // Assert
         Assert.IsNotNull(result);
         var returnedCompanies = result.Value as PaginatedResult<CompanyListingDto>;
-        Assert.AreEqual(0, returnedCompanies.TotalRecords); // Verificamos que no se devuelvan compañías
+        Assert.AreEqual(0, returnedCompanies.TotalRecords);
     }
-
 }
