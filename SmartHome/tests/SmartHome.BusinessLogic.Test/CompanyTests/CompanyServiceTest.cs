@@ -6,6 +6,7 @@ using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
+using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Test.CompanyTests;
 
@@ -48,7 +49,7 @@ public class CompanyServiceTest
         var act = () => _companyService.CreateCompany(token, companyArgs);
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("You do not have permission to create a company");
         _sessionRepositoryMock.VerifyAll();
     }
@@ -98,7 +99,7 @@ public class CompanyServiceTest
         var act = () => _companyService.GetPaginatedCompanies(token, paginatedArgs);
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("You do not have permission to view all companies");
         _sessionRepositoryMock.VerifyAll();
     }
@@ -118,7 +119,7 @@ public class CompanyServiceTest
         var act = () => _companyService.CreateCompany(token, companyArgs);
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
     }
@@ -138,7 +139,7 @@ public class CompanyServiceTest
         var act = () => _companyService.GetPaginatedCompanies(token, paginatedArgs);
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
     }

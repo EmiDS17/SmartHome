@@ -5,6 +5,7 @@ using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
+using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Homes;
 
@@ -124,12 +125,12 @@ public class HomeService :
 
         if (!ItsAMember(home, user))
         {
-            throw new UnauthorizedAccessException("You are not a member of this home");
+            throw new PermissionDeniedException("You are not a member of this home");
         }
 
         if (!home.Members.Exists(x => x.UserId == user.Id && x.Permits.Exists(y => y.Name == "AddDevices")))
         {
-            throw new UnauthorizedAccessException("You does not have permission to add devices");
+            throw new PermissionDeniedException("You does not have permission to add devices");
         }
 
         if (device == null!)
@@ -174,12 +175,12 @@ public class HomeService :
 
         if (!ItsAMember(home, loggedUser))
         {
-            throw new UnauthorizedAccessException("You are not a member of this home");
+            throw new PermissionDeniedException("You are not a member of this home");
         }
 
         if (!home.Members.Exists(x => x.UserId == loggedUser.Id && (x.Permits.Exists(y => y.Name == "ListDevices") || x.IsOwner)))
         {
-            throw new UnauthorizedAccessException("You dont have permission to do this");
+            throw new PermissionDeniedException("You dont have permission to do this");
         }
 
         var devices = new List<DeviceItemDto>();
@@ -272,7 +273,7 @@ public class HomeService :
     {
         if (!home.Members.Exists(x => x.UserId == user.Id && x.IsOwner))
         {
-            throw new UnauthorizedAccessException("You must be the owner to do this");
+            throw new PermissionDeniedException("You must be the owner to do this");
         }
 
         return true;

@@ -7,6 +7,7 @@ using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Test.DeviceTests;
 
@@ -66,7 +67,7 @@ public class DeviceServiceTest
         };
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("You do not have permission to register a camera");
         _sessionRepository.VerifyAll();
     }
@@ -138,7 +139,7 @@ public class DeviceServiceTest
         };
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("You do not have permission to register a sensor");
         _sessionRepository.VerifyAll();
     }
@@ -194,7 +195,7 @@ public class DeviceServiceTest
         var act = () => _deviceService.RegisterCamera(token, cameraArgs);
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("Invalid session or token.");
     }
 
@@ -214,7 +215,7 @@ public class DeviceServiceTest
         var act = () => _deviceService.RegisterSensor(token, sensorArgs);
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("Invalid session or token.");
     }
 
