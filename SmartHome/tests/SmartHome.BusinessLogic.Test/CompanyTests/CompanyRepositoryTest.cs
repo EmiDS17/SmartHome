@@ -110,8 +110,9 @@ public class CompanyRepositoryTest
         var company = new Company("TestCompany",
             owner, "TestPath", 1234);
 
+        var deviceType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
         var deviceToAdd = new Sensor("TestSensor", "TestModel",
-            "TestDescription", company, []);
+            "TestDescription", deviceType, company, []);
 
         var numberOfOwnedDevices = company.Devices.Count;
 

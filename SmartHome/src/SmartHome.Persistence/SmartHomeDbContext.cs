@@ -187,7 +187,7 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
     private static void DeviceTypeSeedData(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<DeviceType>().HasData(
-            DeviceType.Camera,
-            DeviceType.Sensor);
+            new DeviceType("Camera") { Id = DeviceType.Camera },
+            new DeviceType("Sensor") { Id = DeviceType.Sensor });
     }
 }

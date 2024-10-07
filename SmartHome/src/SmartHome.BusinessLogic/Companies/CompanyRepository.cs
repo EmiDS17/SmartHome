@@ -1,5 +1,7 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Companies.Entities;
+using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Companies;
 
@@ -14,25 +16,58 @@ public class CompanyRepository : ICompanyRepository
 
     public Company AddCompany(Company company)
     {
-        _context.Add(company);
+        try
+        {
+            _context.Add(company);
 
-        _context.SaveChanges();
+            _context.SaveChanges();
 
-        return company;
+            return company;
+        }
+        catch (SqlException)
+        {
+            throw new DataAccessException("An error has occurred, please try again later.");
+        }
+        catch (DbUpdateException)
+        {
+            throw new DataAccessException("An error has occurred, please try again later.");
+        }
     }
 
     public List<Company> GetAllCompanies()
     {
-        return _context.Set<Company>()
-            .Include(c => c.Owner)
-            .ToList();
+        try
+        {
+            return _context.Set<Company>()
+                .Include(c => c.Owner)
+                .ToList();
+        }
+        catch (SqlException)
+        {
+            throw new DataAccessException("An error has occurred, please try again later.");
+        }
+        catch (DbUpdateException)
+        {
+            throw new DataAccessException("An error has occurred, please try again later.");
+        }
     }
 
     public void UpdateCompany(Company company)
     {
-        _context.Update(company);
+        try
+        {
+            _context.Update(company);
 
-        _context.SaveChanges();
+            _context.SaveChanges();
+        }
+        catch (SqlException)
+        {
+            throw new DataAccessException("An error has ocurred, please try again later.");
+        }
+        catch (DbUpdateException)
+        {
+            throw new DataAccessException("An error has ocurred, please try again later.");
+        }
     }
 
     public Company GetCompanyById(Guid id)
