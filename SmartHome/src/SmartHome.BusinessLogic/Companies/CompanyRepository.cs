@@ -12,11 +12,13 @@ public class CompanyRepository : ICompanyRepository
         _context = context;
     }
 
-    public void AddCompany(Company company)
+    public Company AddCompany(Company company)
     {
         _context.Add(company);
 
         _context.SaveChanges();
+
+        return company;
     }
 
     public List<Company> GetAllCompanies()
@@ -31,5 +33,12 @@ public class CompanyRepository : ICompanyRepository
         _context.Update(company);
 
         _context.SaveChanges();
+    }
+
+    public Company GetCompanyById(Guid id)
+    {
+        return _context.Set<Company>()
+            .Include(c => c.Owner)
+            .FirstOrDefault(c => c.Id == id);
     }
 }

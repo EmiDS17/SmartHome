@@ -220,7 +220,7 @@ public class UserControllerTests
     public void GetPaginatedAccounts_ShouldReturnPaginatedListOfAccounts_WhenValidTokenAndAccountsExist()
     {
         // Arrange
-        var paginatedArgs = new PaginatedAccountsArgs(1,20);
+        var paginatedArgs = new PaginatedAccountsArgs(1, 20);
 
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
@@ -314,5 +314,138 @@ public class UserControllerTests
         Assert.IsNotNull(result);
         var returnedCompanies = result.Value as PaginatedResult<UserListingDto>;
         Assert.AreEqual(0, returnedCompanies.TotalRecords);
+    }
+
+    [TestMethod]
+    public void DeleteAdminAccount_WhenCalled_ReturnsOk()
+    {
+        // Arrange
+        var token = "valid_token";
+        var loggedUser = new User("Juan", "Perez",
+            "juan@test.com", "1234", new Role("Admin"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        var user = new User("Pedro", "Ramirez", "pedro@test.com", "4321", new Role("Admin") { Id = Role.Admin });
+
+        _userRepositoryMock.Setup(r => r.GetUserBy(It.IsAny<Expression<Func<User, bool>>>())).Returns(user);
+
+        _userRepositoryMock
+            .Setup(i => i.Exists(u => u.Email == user.Email))
+            .Returns(true);
+
+        // Act
+        var result = _controller.DeleteAdminAccount(token, "pedro@test.com") as OkResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+    }
+
+    [TestMethod]
+    public void DeleteAdminAccount_WhenCalledWithoutPermission_ReturnsFail()
+    {
+        // Arrange
+        var token = "valid_token";
+        var loggedUser = new User(
+            "Juan", "Perez",
+            "juan@test.com", "1234", new Role("Admin"));
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        var user = new User("Pedro", "Ramirez", "pedro@test.com", "4321", new Role("Admin") { Id = Role.Admin });
+
+        _userRepositoryMock.Setup(r => r.GetUserBy(It.IsAny<Expression<Func<User, bool>>>())).Returns(user);
+
+        _userRepositoryMock
+            .Setup(i => i.Exists(u => u.Email == user.Email))
+            .Returns(true);
+
+        try
+        {
+            // Act
+            var result = _controller.DeleteAdminAccount(token, "pedro@test.com") as OkResult;
+        }
+        catch (PermissionDeniedException err)
+        {
+            // Assert
+            Assert.AreEqual("You do not have permission to delete an admin account", err.Message);
+        }
+    }
+
+    [TestMethod]
+    public void DeleteAdminAccount_WhenCalledWithInvalidEmail_ReturnsFail()
+    {
+        // Arrange
+        var token = "valid_token";
+        var loggedUser = new User(
+            "Juan", "Perez",
+            "juan@test.com", "1234", new Role("Admin"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        var user = new User("Pedro", "Ramirez", "pedro@test.com", "4321", new Role("Admin") { Id = Role.Admin });
+
+        _userRepositoryMock.Setup(r => r.GetUserBy(It.IsAny<Expression<Func<User, bool>>>())).Returns(user);
+
+        _userRepositoryMock
+            .Setup(i => i.Exists(u => u.Email == user.Email))
+            .Returns(false);
+
+        // Act
+        try
+        {
+            var result = _controller.DeleteAdminAccount(token, "jua@jua.com") as OkResult;
+        }
+        catch (ArgumentException err)
+        {
+            // Assert
+            Assert.AreEqual("User not found", err.Message);
+        }
+    }
+
+    [TestMethod]
+    public void DeleteAdminAccount_WhenCalledWithInvalidRole_ReturnsFail()
+    {
+        // Arrange
+        var token = "valid_token";
+        var loggedUser = new User(
+            "Juan", "Perez",
+            "juan@test.com", "1234", new Role("Admin"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        var user = new User("Pedro", "Ramirez", "pedro@test.com", "4321", new Role("CompanyOwner"));
+
+        _userRepositoryMock.Setup(r => r.GetUserBy(It.IsAny<Expression<Func<User, bool>>>())).Returns(user);
+
+        _userRepositoryMock
+            .Setup(i => i.Exists(u => u.Email == user.Email))
+            .Returns(true);
+
+        // Act
+        try
+        {
+            var result = _controller.DeleteAdminAccount(token, "pedro@test.com") as OkResult;
+        }
+        catch (ArgumentException err)
+        {
+            // Assert
+            Assert.AreEqual("This user is not an admin", err.Message);
+        }
     }
 }

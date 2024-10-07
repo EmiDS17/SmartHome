@@ -49,4 +49,11 @@ public class UserController : ControllerBase
         var users = _userService.GetPaginatedAccounts(token, args);
         return Ok(users);
     }
+
+    [HttpDelete("admin/{email}")]
+    public IActionResult DeleteAdminAccount([FromHeader] string token, string email)
+    {
+        _userService.DeleteAdminAccount(token, email);
+        return Ok();
+    }
 }
