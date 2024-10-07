@@ -339,7 +339,7 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), loggedUser.OwnedCompany);
+        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
@@ -370,7 +370,7 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), loggedUser.OwnedCompany);
+        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
@@ -588,7 +588,7 @@ public class HomeControllerTests
             "juan@test.com", "1234", new Role("Owner"));
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), loggedUser.OwnedCompany);
+        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         var associatedDevice = new AssociatedDevice(device.Id, homeGuid);
         home.AssociatedDevices = [associatedDevice];

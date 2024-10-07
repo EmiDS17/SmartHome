@@ -51,6 +51,7 @@ public class DeviceControllerTests
             .Returns(new Session(token, loggedUser));
 
         _deviceRepositoryMock.Setup(i => i.AddDevice(It.IsAny<Device>()));
+        _deviceRepositoryMock.Setup(i => i.GetDeviceTypeById(DeviceType.Camera)).Returns(new DeviceType("Camera"));
         _companyRepositoryMock.Setup(i => i.UpdateCompany(It.IsAny<Company>()));
 
         // Act
@@ -80,13 +81,14 @@ public class DeviceControllerTests
 
         _deviceRepositoryMock.Setup(i => i.AddDevice(It.IsAny<Device>()));
         _companyRepositoryMock.Setup(i => i.UpdateCompany(It.IsAny<Company>()));
+        _deviceRepositoryMock.Setup(i => i.GetDeviceTypeById(DeviceType.Camera)).Returns(new DeviceType("Camera"));
 
         try
         {
             // Act
             var result = _controller.RegisterCamera(token, createCameraArgs) as OkResult;
         }
-        catch (ArgumentNullException err)
+        catch (ArgumentException err)
         {
             // Assert
             Assert.AreEqual("Device company cannot be null (Parameter 'company')", err.Message);
@@ -97,7 +99,7 @@ public class DeviceControllerTests
     public void RegisterCamera_ShouldReturnError_WhenUserNotHavePermissions()
     {
         // Arrange
-        var createCameraArgs = new CreateCameraArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"], true, true);
+        var createCameraArgs = new CreateCameraArgs("Nombre", "Modelo", "descripción", null, true, true);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -177,6 +179,7 @@ public class DeviceControllerTests
             .Returns(new Session(token, loggedUser));
 
         _deviceRepositoryMock.Setup(i => i.AddDevice(It.IsAny<Device>()));
+        _deviceRepositoryMock.Setup(i => i.GetDeviceTypeById(DeviceType.Sensor)).Returns(new DeviceType("Sensor"));
         _companyRepositoryMock.Setup(i => i.UpdateCompany(It.IsAny<Company>()));
 
         // Act
@@ -205,6 +208,7 @@ public class DeviceControllerTests
             .Returns(new Session(token, loggedUser));
 
         _deviceRepositoryMock.Setup(i => i.AddDevice(It.IsAny<Device>()));
+        _deviceRepositoryMock.Setup(i => i.GetDeviceTypeById(DeviceType.Sensor)).Returns(new DeviceType("Sensor"));
         _companyRepositoryMock.Setup(i => i.UpdateCompany(It.IsAny<Company>()));
 
         try
@@ -212,7 +216,7 @@ public class DeviceControllerTests
             // Act
             var result = _controller.RegisterSensor(token, createSensorArgs) as OkResult;
         }
-        catch (ArgumentNullException err)
+        catch (ArgumentException err)
         {
             // Assert
             Assert.AreEqual("Device company cannot be null (Parameter 'company')", err.Message);
