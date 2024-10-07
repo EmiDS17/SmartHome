@@ -639,10 +639,11 @@ public class HomeControllerTests
 
         // Act
         var result = _homeController.GetDevices(homeGuid.ToString(), token) as OkObjectResult;
+        var list = result.Value as List<DeviceItemDto>;
 
         // Assert
         Assert.IsNotNull(result);
-        Assert.AreEqual(1, (result.Value as List<DeviceItemDto>).Count);
-        Assert.AreEqual("camara", (result.Value as List<DeviceItemDto>)[0].Name);
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual("camara", list[0].Name);
     }
 }
