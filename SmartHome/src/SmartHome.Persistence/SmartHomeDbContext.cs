@@ -116,6 +116,7 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
     {
         modelBuilder.Entity<Permit>().HasData(
             new Permit { Id = Guid.Parse("67e2bf41-d441-4e3b-a792-16fb83222cb6"), Name = "CreateAdmin" },
+            new Permit { Id = Guid.Parse("b5da279c-edcf-4cc7-971f-4e957fa88e4f"), Name = "DeleteAdmin" },
             new Permit { Id = Guid.Parse("e6cc0816-f1db-4840-80bc-9fd861813084"), Name = "CreateCompanyOwner" },
             new Permit { Id = Guid.Parse("898f5dab-c255-46ef-8779-765e87e3b409"), Name = "ViewAllAccounts" },
             new Permit { Id = Guid.Parse("a115b085-47dd-417c-b622-ac65cf852348"), Name = "ViewAllCompanies" },
@@ -133,6 +134,11 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
             {
                 RoleId = Guid.Parse("9fff7cf5-ae76-4e2a-ade2-6c864937decf"),
                 PermitId = Guid.Parse("67e2bf41-d441-4e3b-a792-16fb83222cb6")
+            },
+            new RolePermit // Admin has DeleteAdmin permit
+            {
+                RoleId = Guid.Parse("9fff7cf5-ae76-4e2a-ade2-6c864937decf"),
+                PermitId = Guid.Parse("b5da279c-edcf-4cc7-971f-4e957fa88e4f")
             },
             new RolePermit // Admin has CreateCompanyOwner permit
             {

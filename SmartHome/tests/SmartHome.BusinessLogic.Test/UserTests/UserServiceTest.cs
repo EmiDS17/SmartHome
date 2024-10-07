@@ -192,6 +192,100 @@ public class UserServiceTest
         _userRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void DeleteAdminAccount_WithSessionNotFound_ShouldThrowException()
+    {
+        // Arrange
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns((Session?)null);
+
+        // Act
+        var act = () => _userService.DeleteAdminAccount("token", "email");
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("Invalid session or token.");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void DeleteAdminAccount_WithoutPermission_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("NonAdmin"));
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        // Act
+        var act = () => _userService.DeleteAdminAccount("token", "admin@email.com");
+
+        // Assert
+        act.Should().Throw<UnauthorizedAccessException>()
+            .WithMessage("You do not have permission to delete an admin account");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void DeleteAdminAccount_WithUserNotFound_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("Admin"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        _userRepositoryMock
+            .Setup(i => i.GetUserBy(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns((User?)null);
+
+        // Act
+        var act = () => _userService.DeleteAdminAccount("token", "admin@email.com");
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("User not found");
+        _sessionRepositoryMock.VerifyAll();
+        _userRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void DeleteAdminAccount_WithNonAdminUserFound_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("Admin"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
+
+        var userToDelete = new User("Jane", "Doe",
+            "NonAdmin@email.com", "password",
+            new Role("NonAdmin"));
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        _userRepositoryMock
+            .Setup(i => i.GetUserBy(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(userToDelete);
+
+        // Act
+        var act = () => _userService.DeleteAdminAccount("token", userToDelete.Email!);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("This user is not an admin");
+    }
+
     #endregion
 
     #region success cases
@@ -304,6 +398,39 @@ public class UserServiceTest
         result.PageNumber.Should().Be(1);
         result.PageSize.Should().Be(10);
         result.TotalPages.Should().Be(1);
+        _userRepositoryMock.VerifyAll();
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void DeleteAdminAccount_WithValidData_ShouldDeleteUser()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("Admin"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
+
+        var userToDelete = new User("Jane", "Doe",
+            "admin@email.com", "password",
+            new Role("Admin") { Id = Role.Admin });
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        _userRepositoryMock
+            .Setup(i => i.GetUserBy(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(userToDelete);
+
+        _userRepositoryMock
+            .Setup(i => i.DeleteUser(It.IsAny<User>())).Verifiable();
+
+        // Act
+        var act = () => _userService.DeleteAdminAccount("token", userToDelete.Email!);
+
+        // Assert
+        act.Should().NotThrow();
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
     }

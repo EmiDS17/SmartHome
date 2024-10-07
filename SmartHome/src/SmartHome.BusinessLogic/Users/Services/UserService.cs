@@ -65,6 +65,28 @@ public sealed class UserService : IUserService
         _userRepository.AddUser(newUser);
     }
 
+    public void DeleteAdminAccount(string token, string email)
+    {
+        var hasPermission = LoggedUserHasPermission(token, Permit.DeleteAdmin);
+        if (!hasPermission)
+        {
+            throw new UnauthorizedAccessException("You do not have permission to delete an admin account");
+        }
+
+        var user = _userRepository.GetUserBy(u => u.Email == email);
+        if (user is null)
+        {
+            throw new ArgumentException("User not found");
+        }
+
+        if (user.RoleId != Role.Admin)
+        {
+            throw new ArgumentException("This user is not an admin");
+        }
+
+        _userRepository.DeleteUser(user);
+    }
+
     public void CreateCompanyOwnerAccount(string token, CreateUserArgs userArgs)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateCompanyOwner);
