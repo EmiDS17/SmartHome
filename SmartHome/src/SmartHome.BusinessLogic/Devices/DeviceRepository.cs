@@ -30,6 +30,6 @@ public class DeviceRepository : IDeviceRepository
 
     public List<DeviceType> GetAllDeviceTypes()
     {
-        throw new NotImplementedException();
+        return _context.Set<DeviceType>().ToList();
     }
 }
