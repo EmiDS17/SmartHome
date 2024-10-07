@@ -5,6 +5,7 @@ public sealed record Permit()
     #region seeded permits
 
     public static readonly Guid CreateAdmin = Guid.Parse("67e2bf41-d441-4e3b-a792-16fb83222cb6");
+    public static readonly Guid DeleteAdmin = Guid.Parse("b5da279c-edcf-4cc7-971f-4e957fa88e4f");
     public static readonly Guid CreateCompanyOwner = Guid.Parse("e6cc0816-f1db-4840-80bc-9fd861813084");
     public static readonly Guid ViewAllAccounts = Guid.Parse("898f5dab-c255-46ef-8779-765e87e3b409");
     public static readonly Guid ViewAllCompanies = Guid.Parse("a115b085-47dd-417c-b622-ac65cf852348");

@@ -255,6 +255,11 @@ namespace SmartHome.Persistence.Migrations
                         },
                         new
                         {
+                            Id = new Guid("b5da279c-edcf-4cc7-971f-4e957fa88e4f"),
+                            Name = "DeleteAdmin"
+                        },
+                        new
+                        {
                             Id = new Guid("e6cc0816-f1db-4840-80bc-9fd861813084"),
                             Name = "CreateCompanyOwner"
                         },
