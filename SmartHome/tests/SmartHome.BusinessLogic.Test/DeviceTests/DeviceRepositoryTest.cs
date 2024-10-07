@@ -147,8 +147,8 @@ public class DeviceRepositoryTest
 
         // Assert
         devices.Should().HaveCount(2);
-        devices.Should().Contain(camera);
-        devices.Should().Contain(sensor);
+        devices.Exists(d => d.Id == camera.Id).Should().BeTrue();
+        devices.Exists(d => d.Id == sensor.Id).Should().BeTrue();
     }
 
     [TestMethod]

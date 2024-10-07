@@ -25,7 +25,7 @@ public class DeviceRepository : IDeviceRepository
 
     public List<Device> GetAll()
     {
-        throw new NotImplementedException();
+        return _context.Set<Device>().ToList();
     }
 
     public DeviceType? GetDeviceTypeById(Guid id)
