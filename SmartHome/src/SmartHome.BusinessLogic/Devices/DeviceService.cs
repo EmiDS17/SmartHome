@@ -84,7 +84,16 @@ public class DeviceService
     public PaginatedResult<DeviceItemDto> GetPaginatedFilteredDevices(string token, DeviceFilters filters, int page = 1,
         int pageSize = 10)
     {
-        throw new NotImplementedException();
+        var filteredDevices = GetFilteredDevices(token, filters);
+
+        return new PaginatedResult<DeviceItemDto>
+        {
+            TotalRecords = filteredDevices.Count,
+            Records = filteredDevices.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
+            PageNumber = page,
+            PageSize = pageSize,
+            TotalPages = (int)Math.Ceiling((double)filteredDevices.Count / pageSize)
+        };
     }
 
     #region auxiliary validation methods
