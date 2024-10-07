@@ -189,7 +189,7 @@ public class UserServiceTest
         var act = () => _userService.LogInAsHomeOwner("email", "password");
 
         // Assert
-        act.Should().Throw<PermissionDeniedException>()
+        act.Should().Throw<AuthenticationException>()
             .WithMessage("Invalid email or password");
         _userRepositoryMock.VerifyAll();
     }

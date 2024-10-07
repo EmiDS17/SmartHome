@@ -40,7 +40,7 @@ public sealed class UserService : IUserService
 
         if (user is null)
         {
-            throw new PermissionDeniedException("Invalid email or password");
+            throw new AuthenticationException("Invalid email or password");
         }
 
         var token = Guid.NewGuid().ToString();
