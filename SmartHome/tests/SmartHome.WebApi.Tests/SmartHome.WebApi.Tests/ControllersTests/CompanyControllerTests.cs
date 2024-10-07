@@ -257,4 +257,32 @@ public class CompanyControllerTests
         // Assert
         Assert.IsNotNull(result);
     }
+
+    [TestMethod]
+    public void GetPaginatedCompanies_ShouldReturnEmptyList_WhenNoCompaniesExist()
+    {
+        // Arrange
+        var paginatedArgs = new PaginatedCompaniesArgs(1, 2);
+
+        var token = "valid_token";
+        var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _companyRepositoryMock
+            .Setup(repo => repo.GetAllCompanies())
+            .Returns([]);
+
+        // Act
+        var result = _controller.GetPaginatedCompanies(token, paginatedArgs) as OkObjectResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+        var returnedCompanies = result.Value as PaginatedResult<CompanyListingDto>;
+        Assert.AreEqual(0, returnedCompanies.TotalRecords); // Verificamos que no se devuelvan compañías
+    }
+
 }
