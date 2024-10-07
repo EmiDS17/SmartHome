@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using SmartHome.BusinessLogic.Companies;
-using SmartHome.BusinessLogic.Companies.Entities;
+using SmartHome.BusinessLogic.Companies.DTOs;
 
 namespace SmartHome.WebApi.Controllers;
 
@@ -17,7 +17,7 @@ public class CompanyController : ControllerBase
 
     // POST: api/company
     [HttpPost]
-    public IActionResult CreateCompany([FromHeader] Guid ownerId, [FromBody] Company company)
+    public IActionResult CreateCompany([FromHeader] string token, [FromBody] CreateCompanyArgs company)
     {
         return null;
     }

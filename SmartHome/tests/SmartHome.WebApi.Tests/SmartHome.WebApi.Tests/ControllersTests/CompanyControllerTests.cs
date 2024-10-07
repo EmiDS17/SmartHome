@@ -1,11 +1,12 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Moq;
 using SmartHome.BusinessLogic.Companies;
+using SmartHome.BusinessLogic.Companies.DTOs;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
-using SmartHome.Persistence;
 using SmartHome.WebApi.Controllers;
 
 namespace SmartHome.WebApi.Tests.ControllersTests;
@@ -14,122 +15,135 @@ namespace SmartHome.WebApi.Tests.ControllersTests;
 public class CompanyControllerTests
 {
     private CompanyService? _companyService;
-    private CompanyController? _companyController;
-    private DbContextOptions<SmartHomeDbContext>? _dbContextOptions;
-    private Mock<ICompanyRepository>? _mockCompanyRepository;
-    private Mock<ISessionRepository>? _mockSessionRepository;
-    private Mock<IUserRepository>? _mockUserRepository;
+    private CompanyController? _controller;
+    private Mock<ICompanyRepository> _companyRepositoryMock = null!;
+    private Mock<ISessionRepository> _sessionRepositoryMock = null!;
+    private Mock<IUserRepository> _userRepositoryMock = null!;
 
     [TestInitialize]
-    public void SetUp()
+    public void Setup()
     {
-        _dbContextOptions = new DbContextOptionsBuilder<SmartHomeDbContext>()
-            .UseSqlite("DataSource=:memory:")
-            .Options;
+        _companyRepositoryMock = new Mock<ICompanyRepository>();
+        _sessionRepositoryMock = new Mock<ISessionRepository>();
+        _userRepositoryMock = new Mock<IUserRepository>();
+        _companyService = new CompanyService(_companyRepositoryMock.Object, _sessionRepositoryMock.Object, _userRepositoryMock.Object);
 
-        var context = new SmartHomeDbContext(_dbContextOptions);
-        context.Database.OpenConnection();
-        context.Database.EnsureCreated();
-
-        _mockCompanyRepository = new Mock<ICompanyRepository>();
-        _mockSessionRepository = new Mock<ISessionRepository>();
-        _mockUserRepository = new Mock<IUserRepository>();
-
-        _companyService = new CompanyService(_mockCompanyRepository.Object, _mockSessionRepository.Object, _mockUserRepository.Object);
-        _companyController = new CompanyController(_companyService);
-    }
-
-    [TestCleanup]
-    public void TearDown()
-    {
-        using var context = new SmartHomeDbContext(_dbContextOptions!);
-        context.Database.EnsureDeleted();
+        _controller = new CompanyController(_companyService);
     }
 
     [TestMethod]
-    public void CreateCompany_ShouldReturnOk_WhenCompanyIsCreatedSuccessfully()
+    public void CreateCompany_OK_WhenValidTokenIsProvided()
     {
         // Arrange
-        var ownerId = Guid.NewGuid();
-        var company = new Company { Name = "Test Company" };
-        _mockCompanyRepository.Setup(repo => repo.AddCompany(It.IsAny<Company>())).Returns(company);
+        var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
+        var token = "valid_token";
+        var loggedUser = new User("Juan", "Perez",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
+        loggedUser.IsIncomplete = true;
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _companyRepositoryMock.Setup(i => i.AddCompany(It.IsAny<Company>()));
+
+        _userRepositoryMock.Setup(i => i.UpdateUser(It.IsAny<User>()));
 
         // Act
-        var result = _companyController.CreateCompany(ownerId, company) as OkObjectResult;
+        var result = _controller.CreateCompany(token, newCompany);
 
         // Assert
-        Assert.IsNotNull(result);
-        Assert.AreEqual(200, result.StatusCode);
-        Assert.AreEqual("Company created successfully", result.Value);
+        Assert.IsInstanceOfType(result, typeof(OkResult));
     }
 
     [TestMethod]
-    public void CreateCompany_ShouldReturnBadRequest_WhenCompanyCreationFails()
+    public void CreateCompany_Fail_CompanyNameRequired_WhenValidTokenIsProvidedAndNotCompanyName()
     {
         // Arrange
-        var ownerId = Guid.NewGuid();
-        var company = new Company { Name = string.Empty };
-        _mockCompanyRepository.Setup(repo => repo.AddCompany(It.IsAny<Company>())).Throws(new Exception("Company name is required"));
+        var token = "valid_token";
+        var loggedUser = new User("Juan", "Perez",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
+        loggedUser.IsIncomplete = true;
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _companyRepositoryMock.Setup(i => i.AddCompany(It.IsAny<Company>()));
+
+        _userRepositoryMock.Setup(i => i.UpdateUser(It.IsAny<User>()));
 
         // Act
-        var result = _companyController.CreateCompany(ownerId, company) as BadRequestObjectResult;
+        var result = _controller.CreateCompany(token, null) as BadRequestObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
-        Assert.AreEqual(400, result.StatusCode);
-        Assert.AreEqual("Company name is required", result.Value);
+        Assert.AreEqual("Company data is required", result.Value);
     }
 
     [TestMethod]
-    public void GetCompany_ShouldReturnOk_WhenCompanyExists()
+    public void CreateCompany_ShouldReturnUnauthorized_WhenInvalidTokenIsProvided()
     {
         // Arrange
-        var company = new Company { Name = "Test Company" };
-        Guid companyId = company.Id;
-        _mockCompanyRepository.Setup(repo => repo.GetCompanyById(companyId)).Returns(company);
+        var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
+        var invalidToken = string.Empty;
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(invalidToken))
+            .Returns((Session?)null);
 
         // Act
-        var result = _companyController.GetCompany(companyId) as OkObjectResult;
+        var result = _controller.CreateCompany(invalidToken, newCompany) as BadRequestObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
-        Assert.AreEqual(200, result.StatusCode);
-        Assert.AreEqual(company, result.Value);
+        Assert.AreEqual("Token is required.", result.Value);
     }
 
     [TestMethod]
-    public void GetCompany_ShouldReturnNotFound_WhenCompanyDoesNotExist()
+    public void CreateCompany_ShouldReturnBadRequest_WhenUserIsIncomplete()
     {
         // Arrange
-        var companyId = Guid.NewGuid();
-        _mockCompanyRepository.Setup(repo => repo.GetCompanyById(companyId)).Returns((Company)null);
+        var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
+        var token = "valid_token";
+        var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"))
+        {
+            IsIncomplete = true
+        };
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
 
         // Act
-        var result = _companyController.GetCompany(companyId) as NotFoundObjectResult;
+        var result = _controller.CreateCompany(token, newCompany);
 
         // Assert
-        Assert.IsNotNull(result);
-        Assert.AreEqual(404, result.StatusCode);
-        Assert.AreEqual("Company not found", result.Value);
+        Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
     }
 
     [TestMethod]
-    public void GetAllCompanies_ShouldReturnOk_WithListOfCompanies()
+    public void CreateCompany_ShouldReturnForbidden_WhenUserLacksPermission()
     {
         // Arrange
-        var companies = new List<Company>
-            {
-                new Company { Name = "Company 1" },
-                new Company { Name = "Company 2" }
-            };
-        _mockCompanyRepository.Setup(repo => repo.GetAllCompanies()).Returns(companies);
+        var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
+        var token = "valid_token";
+        var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
 
         // Act
-        var result = _companyController.GetAllCompanies() as OkObjectResult;
+        var result = _controller.CreateCompany(token, newCompany);
 
         // Assert
-        Assert.IsNotNull(result);
-        Assert.AreEqual(200, result.StatusCode);
-        Assert.AreEqual(companies, result.Value);
+        Assert.IsInstanceOfType(result, typeof(ForbidResult));
     }
 }
