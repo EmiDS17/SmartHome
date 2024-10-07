@@ -83,6 +83,8 @@ public sealed class UserService : IUserService
         {
             throw new ArgumentException("This user is not an admin");
         }
+
+        _userRepository.DeleteUser(user);
     }
 
     public void CreateCompanyOwnerAccount(string token, CreateUserArgs userArgs)
