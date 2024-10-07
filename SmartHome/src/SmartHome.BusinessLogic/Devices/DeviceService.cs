@@ -66,10 +66,18 @@ public class DeviceService
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
-    public List<DeviceItemDto> GetFilteredDevices(string token, string name, string model, string companyName,
-        string deviceType)
+    public List<DeviceItemDto> GetFilteredDevices(string token, string name = " ", string model = "",
+        string companyName = "",
+        string deviceType = "")
     {
-        throw new NotImplementedException();
+        var devices = _deviceRepository.GetAll();
+
+        GetUserFromSession(token);
+
+        return (from device in devices
+            where device.Name!.Contains(name) && device.Model!.Contains(model) &&
+                  device.Company!.Name!.Contains(companyName) && device.Type.Type.Contains(deviceType)
+            select new DeviceItemDto(device.Name!, device.Model!, device.Photos![0], device.Company!.Name!)).ToList();
     }
 
     #region auxiliary validation methods

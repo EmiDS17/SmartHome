@@ -329,7 +329,7 @@ public class DeviceServiceTest
         var camera = new Camera("name", "model", "description", new List<string> { "./photo1", "./photo2" },
             company, true, true);
         company.AddDevice(camera);
-        var sensor = new Sensor("name", "model", "description", company, new List<string> { "./photo1", "./photo2" });
+        var sensor = new Sensor("nome", "model", "description", company, new List<string> { "./photo1", "./photo2" });
         company.AddDevice(sensor);
 
         _deviceRepository
@@ -339,7 +339,7 @@ public class DeviceServiceTest
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, user));
 
-        var filteredDevices = _deviceService.GetFilteredDevices(token, "name", "model", "name", "camera");
+        var filteredDevices = _deviceService.GetFilteredDevices(token, "name", "model", "name", DeviceType.Camera.Type);
         filteredDevices.Should().HaveCount(1);
         filteredDevices[0].Name.Should().Be(camera.Name);
         filteredDevices[0].Model.Should().Be(camera.Model);
