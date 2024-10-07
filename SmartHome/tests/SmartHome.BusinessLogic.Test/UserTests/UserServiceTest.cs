@@ -6,6 +6,7 @@ using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Users.Services;
+using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Test.UserTests;
 
@@ -68,7 +69,7 @@ public class UserServiceTest
         var act = () => _userService.CreateAdminAccount("token", userToRegister);
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("You do not have permission to register an admin user");
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
@@ -94,7 +95,7 @@ public class UserServiceTest
         var act = () => _userService.CreateCompanyOwnerAccount("token", userToRegister);
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("You do not have permission to register a company owner");
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
@@ -118,7 +119,7 @@ public class UserServiceTest
         var act = () => _userService.GetPaginatedAccounts("token", paginatedArgs);
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("You do not have permission to view all accounts");
     }
 
@@ -134,7 +135,7 @@ public class UserServiceTest
         var act = () => _userService.CreateAdminAccount("token", new CreateUserArgs(" ", " ", " ", " "));
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
     }
@@ -151,7 +152,7 @@ public class UserServiceTest
         var act = () => _userService.CreateCompanyOwnerAccount("token", new CreateUserArgs(" ", " ", " ", " "));
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
     }
@@ -170,7 +171,7 @@ public class UserServiceTest
         var act = () => _userService.GetPaginatedAccounts("token", paginatedArgs);
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
     }
@@ -187,7 +188,7 @@ public class UserServiceTest
         var act = () => _userService.LogInAsHomeOwner("email", "password");
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("Invalid email or password");
         _userRepositoryMock.VerifyAll();
     }
@@ -204,7 +205,7 @@ public class UserServiceTest
         var act = () => _userService.DeleteAdminAccount("token", "email");
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
     }
@@ -225,7 +226,7 @@ public class UserServiceTest
         var act = () => _userService.DeleteAdminAccount("token", "admin@email.com");
 
         // Assert
-        act.Should().Throw<UnauthorizedAccessException>()
+        act.Should().Throw<PermissionDeniedException>()
             .WithMessage("You do not have permission to delete an admin account");
         _sessionRepositoryMock.VerifyAll();
     }

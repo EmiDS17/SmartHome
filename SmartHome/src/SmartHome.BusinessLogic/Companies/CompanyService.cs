@@ -4,6 +4,7 @@ using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility;
+using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Companies;
 
@@ -28,7 +29,7 @@ public class CompanyService
         var hasPermission = loggedUser.Role.HasPermission(Permit.CreateCompany);
         if (!hasPermission)
         {
-            throw new UnauthorizedAccessException("You do not have permission to create a company");
+            throw new PermissionDeniedException("You do not have permission to create a company");
         }
 
         if (loggedUser.IsIncomplete is false)
@@ -79,7 +80,7 @@ public class CompanyService
         var session = _sessionRepository.GetSessionByToken(token);
         if (session is null)
         {
-            throw new UnauthorizedAccessException("Invalid session or token.");
+            throw new PermissionDeniedException("Invalid session or token.");
         }
 
         return session.User;
@@ -96,7 +97,7 @@ public class CompanyService
         var hasPermission = UserHasPermission(token, Permit.ViewAllCompanies);
         if (!hasPermission)
         {
-            throw new UnauthorizedAccessException("You do not have permission to view all companies");
+            throw new PermissionDeniedException("You do not have permission to view all companies");
         }
 
         return _companyRepository.GetAllCompanies();
