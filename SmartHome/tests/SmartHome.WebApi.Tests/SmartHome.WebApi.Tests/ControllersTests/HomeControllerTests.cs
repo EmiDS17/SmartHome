@@ -82,7 +82,7 @@ public class HomeControllerTests
 
         // Assert
         Assert.IsNotNull(result);
-        Assert.AreEqual("Home data is required.",result.Value);
+        Assert.AreEqual("Home data is required.", result.Value);
     }
 
     [TestMethod]
@@ -306,7 +306,7 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(),"AddDevices")], true);
+        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
@@ -339,7 +339,7 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true),loggedUser.OwnedCompany);
+        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), loggedUser.OwnedCompany);
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
@@ -350,11 +350,11 @@ public class HomeControllerTests
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
-            // Act
-            var result = _homeController.AddDevice(homeGuid.ToString(), device.Id.ToString(), token) as OkResult;
+        // Act
+        var result = _homeController.AddDevice(homeGuid.ToString(), device.Id.ToString(), token) as OkResult;
 
-            // Assert
-            Assert.IsNotNull(result);
+        // Assert
+        Assert.IsNotNull(result);
     }
 
     [TestMethod]
@@ -394,41 +394,6 @@ public class HomeControllerTests
             Assert.AreEqual("User its already a member of this home", err.Message);
         }
     }
-
-    // TODO: No anda porque valida que sea miembro, y para ser owner debe ser miembro también.
-    /*
-    [TestMethod]
-    public void AddMember_ShouldReturnOk_WhenargumentsAreOk()
-    {
-        // Arrange
-        var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
-        var token = "test_token";
-        var loggedUser = new User("Juan", "Perez",
-            "email@email.com",
-            "password",
-            new Role("HomeOwner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), loggedUser.OwnedCompany);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [], true);
-        home.Members = [associatedHome];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
-
-        _userRepository.Setup(u => u.GetById(loggedUser.Id)).Returns(loggedUser);
-
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        // Act
-        var result = _homeController.AddMember(homeGuid.ToString(), token, loggedUser.Id.ToString()) as OkResult;
-
-        // Assert
-        Assert.IsNotNull(result);
-    }*/
 
     [TestMethod]
     public void GetMembers_ShouldReturnFail_WhenHomeNotExist()

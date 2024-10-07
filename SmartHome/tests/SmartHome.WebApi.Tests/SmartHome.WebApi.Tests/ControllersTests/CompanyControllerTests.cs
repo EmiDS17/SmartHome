@@ -125,7 +125,7 @@ public class CompanyControllerTests
             // Act
             var result = _controller.CreateCompany(token, newCompany);
         }
-        catch(PermissionDeniedException err)
+        catch (PermissionDeniedException err)
         {
             // Assert
             Assert.AreEqual("You do not have permission to create a company", err.Message);

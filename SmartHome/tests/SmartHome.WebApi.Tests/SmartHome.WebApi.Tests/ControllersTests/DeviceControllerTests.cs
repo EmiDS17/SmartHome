@@ -35,7 +35,7 @@ public class DeviceControllerTests
     public void RegisterCamera_ShouldReturnOk_WhenRegistrationIsSuccessfull()
     {
         // Arrange
-        var createCameraArgs = new CreateCameraArgs("Nombre", "Modelo", "descripción", ["foto1","foto2"], true, true);
+        var createCameraArgs = new CreateCameraArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"], true, true);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
