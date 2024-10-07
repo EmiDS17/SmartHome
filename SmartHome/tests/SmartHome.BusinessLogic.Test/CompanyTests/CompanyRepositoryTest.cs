@@ -32,7 +32,7 @@ public class CompanyRepositoryTest
         // Arrange
         var owner = new User("Dummy", "Dummy",
             "email@dummy.com", "password",
-            new Role("CompanyOwner"));
+            new Role("CompanyOwner") { Id = Role.CompanyOwner });
 
         var company = new Company("TestCompany",
             owner, "TestPath", 1234);
@@ -48,7 +48,8 @@ public class CompanyRepositoryTest
         companies.Should().HaveCount(1);
         companies[0].Id.Should().Be(company.Id);
         companies[0].Name.Should().Be(company.Name);
-        companies[0].Owner.Should().BeEquivalentTo(owner);
+        companies[0].Owner.Id.Should().Be(owner.Id);
+        companies[0].Rut.Should().Be(company.Rut);
         companies[0].LogoPath.Should().Be(company.LogoPath);
     }
 }

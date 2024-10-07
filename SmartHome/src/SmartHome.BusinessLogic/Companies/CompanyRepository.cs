@@ -6,6 +6,7 @@ namespace SmartHome.BusinessLogic.Companies;
 public class CompanyRepository : ICompanyRepository
 {
     private readonly DbContext _context;
+
     public CompanyRepository(DbContext context)
     {
         _context = context;
@@ -13,7 +14,9 @@ public class CompanyRepository : ICompanyRepository
 
     public void AddCompany(Company company)
     {
-        throw new NotImplementedException();
+        _context.Add(company);
+
+        _context.SaveChanges();
     }
 
     public List<Company> GetAllCompanies()
