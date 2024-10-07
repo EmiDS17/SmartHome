@@ -344,6 +344,11 @@ namespace SmartHome.Persistence.Migrations
                         new
                         {
                             RoleId = new Guid("9fff7cf5-ae76-4e2a-ade2-6c864937decf"),
+                            PermitId = new Guid("b5da279c-edcf-4cc7-971f-4e957fa88e4f")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("9fff7cf5-ae76-4e2a-ade2-6c864937decf"),
                             PermitId = new Guid("e6cc0816-f1db-4840-80bc-9fd861813084")
                         },
                         new
