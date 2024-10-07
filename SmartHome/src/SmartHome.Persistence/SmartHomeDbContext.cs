@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices.Entities;
+using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 
@@ -15,6 +16,8 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
     public DbSet<DeviceType> DeviceTypes { get; init; }
     public DbSet<Device> Devices { get; init; }
     public DbSet<Session> Sessions { get; init; }
+    public DbSet<Home> Homes { get; init; }
+    public DbSet<AssociatedHome> AssociatedHomes { get; init; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -35,6 +38,10 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
         modelBuilder.Entity<Permit>().HasKey(p => p.Id);
         modelBuilder.Entity<Session>().HasKey(s => s.Token);
         modelBuilder.Entity<RolePermit>().HasKey(rp => new { rp.RoleId, rp.PermitId });
+        modelBuilder.Entity<Home>().HasKey(h => h.Id);
+        modelBuilder.Entity<AssociatedHome>().HasKey(ah => new { ah.UserId, ah.HomeId });
+        modelBuilder.Entity<HomePermit>().HasKey(hp => hp.Id);
+        modelBuilder.Entity<AssociatedDevice>().HasKey(ad => new { ad.DeviceId, ad.HomeId });
     }
 
     private static void NavigationConfigs(ModelBuilder modelBuilder)
@@ -78,6 +85,31 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
             .HasOne(s => s.User)
             .WithMany()
             .HasForeignKey(s => s.UserId);
+
+        modelBuilder.Entity<Home>()
+            .HasMany(h => h.Members)
+            .WithOne()
+            .HasForeignKey(m => m.HomeId);
+
+        modelBuilder.Entity<User>()
+            .HasMany(u => u.AssociatedHomes)
+            .WithOne()
+            .HasForeignKey(ah => ah.UserId);
+
+        modelBuilder.Entity<Home>()
+            .HasMany(h => h.Members)
+            .WithOne()
+            .HasForeignKey(ah => ah.HomeId);
+
+        modelBuilder.Entity<AssociatedHome>()
+            .HasMany(ah => ah.Permits)
+            .WithOne()
+            .IsRequired(false);
+
+        modelBuilder.Entity<Home>()
+            .HasMany(h => h.AssociatedDevices)
+            .WithOne()
+            .HasForeignKey(ad => ad.HomeId);
     }
 
     private static void RoleAndPermitSeedData(ModelBuilder modelBuilder)
@@ -132,5 +164,10 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
                 RoleId = Guid.Parse("05f7d0ea-6983-43e5-868f-2d210cc6830b"),
                 PermitId = Guid.Parse("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b")
             });
+
+        modelBuilder.Entity<HomePermit>().HasData(
+            new HomePermit(Guid.Parse("3aed758a-a421-40a0-8d99-58b6abb385a5"), "ReceiveNotifications"),
+            new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevices"),
+            new HomePermit(Guid.Parse("58be7da9-316c-4c05-97b4-c39b84b3d245"), "ListDevices"));
     }
 }

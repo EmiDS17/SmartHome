@@ -7,6 +7,8 @@ public class AssociatedHome
     public List<HomePermit> Permits { get; set; } = null!;
     public bool IsOwner { get; init; }
 
+    public AssociatedHome() { }
+
     public AssociatedHome(Guid userId, Guid homeId, List<HomePermit> permits, bool isOwner)
     {
         UserId = userId;

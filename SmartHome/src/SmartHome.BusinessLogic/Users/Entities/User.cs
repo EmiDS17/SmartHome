@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using SmartHome.BusinessLogic.Companies.Entities;
+using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Users.DTOs;
 
 namespace SmartHome.BusinessLogic.Users.Entities;
@@ -16,6 +17,8 @@ public sealed record User()
     public Guid RoleId { get; private init; }
 
     private string _photo = null!;
+
+    private List<AssociatedHome> _associatedHomes = [];
 
     public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow;
     public Company? OwnedCompany { get; set; }
@@ -77,6 +80,12 @@ public sealed record User()
     {
         get => _photo;
         set => _photo = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    public List<AssociatedHome> AssociatedHomes
+    {
+        get => _associatedHomes;
+        set => _associatedHomes = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     #region Auxiliary Validation Methods

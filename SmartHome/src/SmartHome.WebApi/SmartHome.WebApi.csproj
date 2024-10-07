@@ -17,6 +17,12 @@
   </PackageReference>
 </ItemGroup>
 
+<ItemGroup>
+  <Content Update="appsettings.Development.json">
+    <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+  </Content>
+</ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
