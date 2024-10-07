@@ -2,6 +2,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.Entities;
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Test.Utility;
 using SmartHome.BusinessLogic.Users.Entities;
 
@@ -96,5 +97,41 @@ public class CompanyRepositoryTest
         companySaved2.Owner.Id.Should().Be(owner2.Id);
         companySaved2.Rut.Should().Be(company2.Rut);
         companySaved2.LogoPath.Should().Be(company2.LogoPath);
+    }
+
+    [TestMethod]
+    public void UpdateCompany_WhenCalled_ShouldUpdateCompany()
+    {
+        // Arrange
+        var role = new Role("CompanyOwner") { Id = Role.CompanyOwner };
+        var owner = new User("Dummy", "Dummy",
+            "email@email.com", "password", role);
+
+        var company = new Company("TestCompany",
+            owner, "TestPath", 1234);
+
+        var deviceToAdd = new Sensor("TestSensor", "TestModel",
+            "TestDescription", company, []);
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Companies.Add(company);
+        otherContext.SaveChanges();
+
+        // Act
+        company.AddDevice(deviceToAdd);
+        _companyRepository.UpdateCompany(company);
+
+        // Assert
+        using var anotherContext = DbContextBuilder.BuildTestDbContext();
+
+        var companySaved = anotherContext.Companies
+            .Include(c => c.Devices)
+            .FirstOrDefault(c => c.Id == company.Id);
+
+        companySaved!.Devices.Should().HaveCount(1);
+        companySaved.Devices[0].Name.Should().Be(deviceToAdd.Name);
+        companySaved.Devices[0].Model.Should().Be(deviceToAdd.Model);
+        companySaved.Devices[0].Description.Should().Be(deviceToAdd.Description);
+        companySaved.Devices[0].Company.Should().BeEquivalentTo(company);
     }
 }
