@@ -257,6 +257,35 @@ public class UserServiceTest
         _userRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void DeleteAdminAccount_WithNonAdminUserFound_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("Admin"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
+
+        var userToDelete = new User("Jane", "Doe",
+            "NonAdmin@email.com", "password",
+            new Role("NonAdmin"));
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        _userRepositoryMock
+            .Setup(i => i.GetUserBy(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(userToDelete);
+
+        // Act
+        var act = () => _userService.DeleteAdminAccount("token", userToDelete.Email!);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("This user is not an admin");
+    }
+
     #endregion
 
     #region success cases
