@@ -46,10 +46,12 @@ public class CompanyRepositoryTest
         var companies = otherContext.Companies.Include(c => c.Owner).ToList();
 
         companies.Should().HaveCount(1);
-        companies[0].Id.Should().Be(company.Id);
-        companies[0].Name.Should().Be(company.Name);
-        companies[0].Owner.Id.Should().Be(owner.Id);
-        companies[0].Rut.Should().Be(company.Rut);
-        companies[0].LogoPath.Should().Be(company.LogoPath);
+
+        var companySaved = companies[0];
+        companySaved.Id.Should().Be(company.Id);
+        companySaved.Name.Should().Be(company.Name);
+        companySaved.Owner.Id.Should().Be(owner.Id);
+        companySaved.Rut.Should().Be(company.Rut);
+        companySaved.LogoPath.Should().Be(company.LogoPath);
     }
 }
