@@ -106,15 +106,16 @@ public class CompanyControllerTests
     }
 
     [TestMethod]
-    public void CreateCompany_ShouldReturnBadRequest_WhenUserIsIncomplete()
+    public void CreateCompany_ShouldReturnBadRequest_WhenUserAlreadyOwnsCompany()
     {
         // Arrange
         var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"))
         {
-            IsIncomplete = true
+            IsIncomplete = false
         };
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
 
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(token))
@@ -125,10 +126,10 @@ public class CompanyControllerTests
             // Act
             var result = _controller.CreateCompany(token, newCompany);
         }
-        catch (PermissionDeniedException err)
+        catch (InvalidOperationException err)
         {
             // Assert
-            Assert.AreEqual("You do not have permission to create a company", err.Message);
+            Assert.AreEqual("You already own a company", err.Message);
         }
     }
 
