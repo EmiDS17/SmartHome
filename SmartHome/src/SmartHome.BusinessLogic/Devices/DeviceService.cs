@@ -98,7 +98,8 @@ public class DeviceService
 
     public List<string> GetDeviceTypes()
     {
-        throw new NotImplementedException();
+        List<DeviceType> var = _deviceRepository.GetDeviceTypes();
+        return var.Select(x => x.Type).ToList();
     }
 
     #region auxiliary validation methods
