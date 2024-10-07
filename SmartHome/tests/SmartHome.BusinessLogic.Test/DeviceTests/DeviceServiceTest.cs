@@ -321,15 +321,21 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
-    public void GetFilteredDevices_ShouldReturnFilteredDevices()
+    [DataRow("nombre", "", "", "")]
+    [DataRow("", "modelo", "", "")]
+    [DataRow("", "", "compania", "")]
+    [DataRow("", "", "", "Camera")]
+    public void GetFilteredDevices_ShouldReturnFilteredDevices(string name, string model, string companyName,
+        string deviceType)
     {
         var token = Guid.NewGuid().ToString();
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
-        var company = new Company("name", user, "./logo", 123456789);
-        var camera = new Camera("name", "model", "description", new List<string> { "./photo1", "./photo2" },
+        var company = new Company("compania", user, "./logo", 123456789);
+        var company2 = new Company("company2", user, "./logo", 123456789);
+        var camera = new Camera("nombre", "modelo", "descripcion", new List<string> { "./photo1", "./photo2" },
             company, true, true);
         company.AddDevice(camera);
-        var sensor = new Sensor("nome", "model", "description", company, new List<string> { "./photo1", "./photo2" });
+        var sensor = new Sensor("nome", "model", "description", company2, new List<string> { "./photo1", "./photo2" });
         company.AddDevice(sensor);
 
         _deviceRepository
@@ -339,7 +345,7 @@ public class DeviceServiceTest
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, user));
 
-        var filteredDevices = _deviceService.GetFilteredDevices(token, "name", "model", "name", DeviceType.Camera.Type);
+        var filteredDevices = _deviceService.GetFilteredDevices(token, name, model, companyName, deviceType);
         filteredDevices.Should().HaveCount(1);
         filteredDevices[0].Name.Should().Be(camera.Name);
         filteredDevices[0].Model.Should().Be(camera.Model);

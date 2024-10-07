@@ -66,7 +66,7 @@ public class DeviceService
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
-    public List<DeviceItemDto> GetFilteredDevices(string token, string name = " ", string model = "",
+    public List<DeviceItemDto> GetFilteredDevices(string token, string name = "", string model = "",
         string companyName = "",
         string deviceType = "")
     {
@@ -75,8 +75,10 @@ public class DeviceService
         GetUserFromSession(token);
 
         return (from device in devices
-            where device.Name!.Contains(name) && device.Model!.Contains(model) &&
-                  device.Company!.Name!.Contains(companyName) && device.Type.Type.Contains(deviceType)
+            where (string.IsNullOrEmpty(name) || device.Name!.Contains(name)) &&
+                  (string.IsNullOrEmpty(model) || device.Model!.Contains(model)) &&
+                  (string.IsNullOrEmpty(companyName) || device.Company!.Name!.Contains(companyName)) &&
+                  (string.IsNullOrEmpty(deviceType) || device.Type.Type.Contains(deviceType))
             select new DeviceItemDto(device.Name!, device.Model!, device.Photos![0], device.Company!.Name!)).ToList();
     }
 
