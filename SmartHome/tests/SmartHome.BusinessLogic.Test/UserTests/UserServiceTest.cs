@@ -230,6 +230,33 @@ public class UserServiceTest
         _sessionRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void DeleteAdminAccount_WithUserNotFound_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("Admin"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        _userRepositoryMock
+            .Setup(i => i.GetUserBy(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns((User?)null);
+
+        // Act
+        var act = () => _userService.DeleteAdminAccount("token", "admin@email.com");
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("User not found");
+        _sessionRepositoryMock.VerifyAll();
+        _userRepositoryMock.VerifyAll();
+    }
+
     #endregion
 
     #region success cases
