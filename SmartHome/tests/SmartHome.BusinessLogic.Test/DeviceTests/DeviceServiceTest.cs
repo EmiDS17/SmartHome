@@ -319,4 +319,31 @@ public class DeviceServiceTest
         _sessionRepository.VerifyAll();
         _companyRepository.VerifyAll();
     }
+
+    [TestMethod]
+    public void GetFilteredDevices_ShouldReturnFilteredDevices()
+    {
+        var token = Guid.NewGuid().ToString();
+        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var company = new Company("name", user, "./logo", 123456789);
+        var camera = new Camera("name", "model", "description", new List<string> { "./photo1", "./photo2" },
+            company, true, true);
+        company.AddDevice(camera);
+        var sensor = new Sensor("name", "model", "description", company, new List<string> { "./photo1", "./photo2" });
+        company.AddDevice(sensor);
+
+        _deviceRepository
+            .Setup(i => i.GetAll())
+            .Returns(new List<Device> { camera, sensor });
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, user));
+
+        var filteredDevices = _deviceService.GetFilteredDevices(token, "name", "model", "name", "camera");
+        filteredDevices.Should().HaveCount(1);
+        filteredDevices[0].Name.Should().Be(camera.Name);
+        filteredDevices[0].Model.Should().Be(camera.Model);
+        filteredDevices[0].Photo.Should().Be(camera.Photos![0]);
+        filteredDevices[0].CompanyName.Should().Be(company.Name);
+    }
 }

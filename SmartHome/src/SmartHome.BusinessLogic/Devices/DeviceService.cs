@@ -66,6 +66,12 @@ public class DeviceService
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
+    public List<DeviceItemDto> GetFilteredDevices(string token, string name, string model, string companyName,
+        string deviceType)
+    {
+        throw new NotImplementedException();
+    }
+
     #region auxiliary validation methods
 
     private User GetUserFromSession(string token)
