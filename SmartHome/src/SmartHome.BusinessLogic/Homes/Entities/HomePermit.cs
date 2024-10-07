@@ -5,7 +5,9 @@ public class HomePermit
     public Guid Id { get; init; }
     public string Name { get; init; } = null!;
 
-    public HomePermit() { }
+    public HomePermit()
+    {
+    }
 
     public HomePermit(Guid id, string name)
     {
