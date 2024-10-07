@@ -1,3 +1,4 @@
+using System.Security.Authentication;
 using FluentAssertions;
 using Moq;
 using SmartHome.BusinessLogic.Companies;
@@ -195,7 +196,7 @@ public class DeviceServiceTest
         var act = () => _deviceService.RegisterCamera(token, cameraArgs);
 
         // Assert
-        act.Should().Throw<PermissionDeniedException>()
+        act.Should().Throw<AuthenticationException>()
             .WithMessage("Invalid session or token.");
     }
 
@@ -215,7 +216,7 @@ public class DeviceServiceTest
         var act = () => _deviceService.RegisterSensor(token, sensorArgs);
 
         // Assert
-        act.Should().Throw<PermissionDeniedException>()
+        act.Should().Throw<AuthenticationException>()
             .WithMessage("Invalid session or token.");
     }
 

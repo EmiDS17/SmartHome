@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using System.Security.Authentication;
 using FluentAssertions;
 using Moq;
 using SmartHome.BusinessLogic.Sessions;
@@ -135,7 +136,7 @@ public class UserServiceTest
         var act = () => _userService.CreateAdminAccount("token", new CreateUserArgs(" ", " ", " ", " "));
 
         // Assert
-        act.Should().Throw<PermissionDeniedException>()
+        act.Should().Throw<AuthenticationException>()
             .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
     }
@@ -152,7 +153,7 @@ public class UserServiceTest
         var act = () => _userService.CreateCompanyOwnerAccount("token", new CreateUserArgs(" ", " ", " ", " "));
 
         // Assert
-        act.Should().Throw<PermissionDeniedException>()
+        act.Should().Throw<AuthenticationException>()
             .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
     }
@@ -171,7 +172,7 @@ public class UserServiceTest
         var act = () => _userService.GetPaginatedAccounts("token", paginatedArgs);
 
         // Assert
-        act.Should().Throw<PermissionDeniedException>()
+        act.Should().Throw<AuthenticationException>()
             .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
     }
@@ -205,7 +206,7 @@ public class UserServiceTest
         var act = () => _userService.DeleteAdminAccount("token", "email");
 
         // Assert
-        act.Should().Throw<PermissionDeniedException>()
+        act.Should().Throw<AuthenticationException>()
             .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
     }

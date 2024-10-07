@@ -1,3 +1,4 @@
+using System.Security.Authentication;
 using SmartHome.BusinessLogic.Companies.DTOs;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Sessions;
@@ -80,7 +81,7 @@ public class CompanyService
         var session = _sessionRepository.GetSessionByToken(token);
         if (session is null)
         {
-            throw new PermissionDeniedException("Invalid session or token.");
+            throw new AuthenticationException("Invalid session or token.");
         }
 
         return session.User;

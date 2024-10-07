@@ -1,3 +1,4 @@
+using System.Security.Authentication;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Users.Entities;
@@ -141,7 +142,7 @@ public sealed class UserService : IUserService
         var session = _sessionRepository.GetSessionByToken(token);
         if (session is null)
         {
-            throw new PermissionDeniedException("Invalid session or token.");
+            throw new AuthenticationException("Invalid session or token.");
         }
 
         var loggedUser = session.User;

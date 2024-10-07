@@ -1,3 +1,4 @@
+using System.Security.Authentication;
 using FluentAssertions;
 using Moq;
 using SmartHome.BusinessLogic.Companies;
@@ -119,7 +120,7 @@ public class CompanyServiceTest
         var act = () => _companyService.CreateCompany(token, companyArgs);
 
         // Assert
-        act.Should().Throw<PermissionDeniedException>()
+        act.Should().Throw<AuthenticationException>()
             .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
     }
@@ -139,7 +140,7 @@ public class CompanyServiceTest
         var act = () => _companyService.GetPaginatedCompanies(token, paginatedArgs);
 
         // Assert
-        act.Should().Throw<PermissionDeniedException>()
+        act.Should().Throw<AuthenticationException>()
             .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
     }
