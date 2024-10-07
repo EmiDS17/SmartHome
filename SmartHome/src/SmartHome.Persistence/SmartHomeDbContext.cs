@@ -135,6 +135,11 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
                 RoleId = Guid.Parse("9fff7cf5-ae76-4e2a-ade2-6c864937decf"),
                 PermitId = Guid.Parse("67e2bf41-d441-4e3b-a792-16fb83222cb6")
             },
+            new RolePermit // Admin has DeleteAdmin permit
+            {
+                RoleId = Guid.Parse("9fff7cf5-ae76-4e2a-ade2-6c864937decf"),
+                PermitId = Guid.Parse("b5da279c-edcf-4cc7-971f-4e957fa88e4f")
+            },
             new RolePermit // Admin has CreateCompanyOwner permit
             {
                 RoleId = Guid.Parse("9fff7cf5-ae76-4e2a-ade2-6c864937decf"),
