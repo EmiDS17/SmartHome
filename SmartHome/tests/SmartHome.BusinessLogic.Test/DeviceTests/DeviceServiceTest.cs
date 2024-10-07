@@ -220,6 +220,19 @@ public class DeviceServiceTest
             .WithMessage("Invalid session or token.");
     }
 
+    [TestMethod]
+    public void GetFilteredDevices_WithSessionNotFound_ShouldThrowException()
+    {
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken("token"))
+            .Returns((Session?)null);
+
+        var act = () => _deviceService.GetFilteredDevices("token", new DeviceFilters());
+
+        act.Should().Throw<AuthenticationException>()
+            .WithMessage("Invalid session or token.");
+    }
+
     #endregion
 
     [TestMethod]
@@ -340,16 +353,62 @@ public class DeviceServiceTest
 
         _deviceRepository
             .Setup(i => i.GetAll())
-            .Returns(new List<Device> { camera, sensor });
+            .Returns([camera, sensor]);
         _sessionRepository
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, user));
 
-        var filteredDevices = _deviceService.GetFilteredDevices(token, name, model, companyName, deviceType);
+        var filteredDevices =
+            _deviceService.GetFilteredDevices(token, new DeviceFilters(name, model, companyName, deviceType));
         filteredDevices.Should().HaveCount(1);
         filteredDevices[0].Name.Should().Be(camera.Name);
         filteredDevices[0].Model.Should().Be(camera.Model);
         filteredDevices[0].Photo.Should().Be(camera.Photos![0]);
         filteredDevices[0].CompanyName.Should().Be(company.Name);
+    }
+
+    [TestMethod]
+    public void GetPaginatedFilteredDevices_ShouldReturnPaginatedFilteredDevices()
+    {
+        var token = Guid.NewGuid().ToString();
+        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var company = new Company("compania", user, "./logo", 123456789);
+        var company2 = new Company("company2", user, "./logo", 123456789);
+        var camera = new Camera("nombre", "modelo", "descripcion", new List<string> { "./photo1", "./photo2" },
+            company, true, true);
+        company.AddDevice(camera);
+        var sensor = new Sensor("nome", "model", "description", company2, new List<string> { "./photo1", "./photo2" });
+        company.AddDevice(sensor);
+
+        _deviceRepository
+            .Setup(i => i.GetAll())
+            .Returns([camera, sensor]);
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, user));
+
+        var paginatedFilteredDevices =
+            _deviceService.GetPaginatedFilteredDevices(token, new DeviceFilters(), 1, 1);
+        paginatedFilteredDevices.Records.Should().HaveCount(1);
+        paginatedFilteredDevices.Records[0].Name.Should().Be(camera.Name);
+        paginatedFilteredDevices.Records[0].Model.Should().Be(camera.Model);
+        paginatedFilteredDevices.Records[0].Photo.Should().Be(camera.Photos![0]);
+        paginatedFilteredDevices.Records[0].CompanyName.Should().Be(company.Name);
+        paginatedFilteredDevices.PageNumber.Should().Be(1);
+        paginatedFilteredDevices.PageSize.Should().Be(1);
+        paginatedFilteredDevices.TotalRecords.Should().Be(2);
+        paginatedFilteredDevices.TotalPages.Should().Be(2);
+
+        paginatedFilteredDevices = _deviceService.GetPaginatedFilteredDevices(token, new DeviceFilters(), 2, 1);
+
+        paginatedFilteredDevices.Records.Should().HaveCount(1);
+        paginatedFilteredDevices.Records[0].Name.Should().Be(sensor.Name);
+        paginatedFilteredDevices.Records[0].Model.Should().Be(sensor.Model);
+        paginatedFilteredDevices.Records[0].Photo.Should().Be(sensor.Photos![0]);
+        paginatedFilteredDevices.Records[0].CompanyName.Should().Be(company2.Name);
+        paginatedFilteredDevices.PageNumber.Should().Be(2);
+        paginatedFilteredDevices.PageSize.Should().Be(1);
+        paginatedFilteredDevices.TotalRecords.Should().Be(2);
+        paginatedFilteredDevices.TotalPages.Should().Be(2);
     }
 }
