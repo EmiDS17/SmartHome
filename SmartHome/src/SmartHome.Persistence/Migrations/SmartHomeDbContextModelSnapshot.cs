@@ -133,12 +133,12 @@ namespace SmartHome.Persistence.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("65a47b0a-9d0e-439f-8dca-b3591e2845ce"),
+                            Id = new Guid("c54f51e4-9960-44bf-8802-0c796d1ed8d8"),
                             Type = "Camera"
                         },
                         new
                         {
-                            Id = new Guid("1dba94cd-8f1b-431b-a7c0-e37ff31b0c35"),
+                            Id = new Guid("8ba9f38b-93d8-4abd-a9e6-021b4eab33e2"),
                             Type = "Sensor"
                         });
                 });
@@ -413,7 +413,6 @@ namespace SmartHome.Persistence.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Photo")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("RoleId")
