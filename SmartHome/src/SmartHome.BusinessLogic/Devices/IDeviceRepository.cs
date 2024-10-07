@@ -6,4 +6,8 @@ public interface IDeviceRepository
 {
     public Device GetById(Guid id);
     public void AddDevice(Device camera);
+
+    public List<Device> GetAll();
+
+    public List<DeviceType> GetDeviceTypes();
 }
