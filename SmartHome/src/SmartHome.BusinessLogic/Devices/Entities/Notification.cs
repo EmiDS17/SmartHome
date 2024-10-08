@@ -16,7 +16,9 @@ public record Notification
 
     public DateTime CreateAt { get; init; } = DateTime.Now;
 
-    public Notification() { }
+    public Notification()
+    {
+    }
 
     public Notification(Home home, NotificationTypes notificationType, AssociatedDevice? device = null)
     {
