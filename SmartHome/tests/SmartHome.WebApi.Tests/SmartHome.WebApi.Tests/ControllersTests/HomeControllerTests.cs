@@ -171,7 +171,7 @@ public class HomeControllerTests
     }
 
     [TestMethod]
-    public void CreateHome_WithEmptyNumber_ShouldReturnFail()
+    public void CreateHome_WithLargeNumber_ShouldReturnFail()
     {
         // Arrange
         var token = "token";
@@ -196,6 +196,95 @@ public class HomeControllerTests
         {
             // Assert
             Assert.AreEqual("The adress number is too long (Parameter '" + 1212222 + "')", ex.Message);
+        }
+    }
+
+    [TestMethod]
+    public void CreateHome_WithLargeLatitude_ShouldReturnFail()
+    {
+        // Arrange
+        var token = "token";
+        var latitude = "calleaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        var homeArgs = new CreateHomeArgs("calle", 121, latitude, "21.32131", 2, Guid.NewGuid().ToString());
+        var loggedUser = new User("Juan", "Perez",
+            "email@email.com",
+            "password",
+            new Role("HomeOwner"));
+        loggedUser.IsIncomplete = false;
+        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        try
+        {
+            // Act
+            var result = _homeController.Create(token, homeArgs) as OkObjectResult;
+        }
+        catch (ArgumentException ex)
+        {
+            // Assert
+            Assert.AreEqual("The latitude is too long (Parameter '" + latitude + "')", ex.Message);
+        }
+    }
+
+    [TestMethod]
+    public void CreateHome_WithLargeLongitude_ShouldReturnFail()
+    {
+        // Arrange
+        var token = "token";
+        var longitude = "calleaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        var homeArgs = new CreateHomeArgs("calle", 121, "34.3232", longitude, 2, Guid.NewGuid().ToString());
+        var loggedUser = new User("Juan", "Perez",
+            "email@email.com",
+            "password",
+            new Role("HomeOwner"));
+        loggedUser.IsIncomplete = false;
+        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        try
+        {
+            // Act
+            var result = _homeController.Create(token, homeArgs) as OkObjectResult;
+        }
+        catch (ArgumentException ex)
+        {
+            // Assert
+            Assert.AreEqual("The longitude is too long (Parameter '" + longitude + "')", ex.Message);
+        }
+    }
+
+    [TestMethod]
+    public void CreateHome_WithInvalidNumberOfHabitants_ShouldReturnFail()
+    {
+        // Arrange
+        var token = "token";
+        var homeArgs = new CreateHomeArgs("calle", 121, "34.3232", "22.54", 0, Guid.NewGuid().ToString());
+        var loggedUser = new User("Juan", "Perez",
+            "email@email.com",
+            "password",
+            new Role("HomeOwner"));
+        loggedUser.IsIncomplete = false;
+        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        try
+        {
+            // Act
+            var result = _homeController.Create(token, homeArgs) as OkObjectResult;
+        }
+        catch (ArgumentException ex)
+        {
+            // Assert
+            Assert.AreEqual("The number of residents must be greater than 0", ex.Message);
         }
     }
 
