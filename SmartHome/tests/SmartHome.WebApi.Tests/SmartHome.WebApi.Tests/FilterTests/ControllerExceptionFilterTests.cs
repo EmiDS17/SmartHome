@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.Data.SqlClient;
 using Moq;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Filters;
