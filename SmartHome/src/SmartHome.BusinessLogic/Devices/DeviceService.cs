@@ -1,4 +1,5 @@
 using System.Security.Authentication;
+using Microsoft.IdentityModel.Tokens;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
