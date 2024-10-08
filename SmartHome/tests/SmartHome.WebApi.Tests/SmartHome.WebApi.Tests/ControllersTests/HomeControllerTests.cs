@@ -787,7 +787,7 @@ public class HomeControllerTests
             // Act
             var result = _homeController.GetDevices(homeGuid.ToString(), token) as OkObjectResult;
         }
-        catch(PermissionDeniedException err)
+        catch (PermissionDeniedException err)
         {
             // Assert
             Assert.AreEqual("You dont have permission to do this", err.Message);
