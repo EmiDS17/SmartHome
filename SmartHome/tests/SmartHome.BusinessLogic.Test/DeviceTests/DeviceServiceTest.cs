@@ -475,30 +475,9 @@ public class DeviceServiceTest
 
         _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(() => null!);
 
-        var act = () => _deviceService.SendMovementNotification(hardwareId.ToString(), "message");
+        var act = () => _deviceService.SendMovementNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
 
         act.Should().Throw<ArgumentException>("The device is not associated with any home");
-    }
-
-    [TestMethod]
-    [ExpectedException(typeof(ArgumentNullException))]
-    public void SendMovementNotification_WhenMessageIsNull_ShouldThrowException()
-    {
-        var camera = new Camera("name", "model", "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
-            new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-                "./logo", 123456789), true, true);
-        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
-        var homeid = Guid.NewGuid();
-        var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
-            new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
-        var associatedDevice = new AssociatedDevice(camera.Id, homeid);
-        associatedDevice.IsConnected = true;
-        var hardwareId = associatedDevice.HardwareId;
-        home.AssociatedDevices.Add(associatedDevice);
-
-        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
-
-        _deviceService.SendMovementNotification(hardwareId.ToString(), null!);
     }
 
     [TestMethod]
@@ -520,7 +499,7 @@ public class DeviceServiceTest
         _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user);
         _userRepository.Setup(x => x.UpdateUser(It.IsAny<User>())).Verifiable();
 
-        var act = () => _deviceService.SendMovementNotification(hardwareId.ToString(), "Movement detected");
+        var act = () => _deviceService.SendMovementNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
 
         act.Should().Throw<Exception>("The device is offline");
     }
@@ -544,12 +523,12 @@ public class DeviceServiceTest
         _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user);
         _userRepository.Setup(x => x.UpdateUser(It.IsAny<User>())).Verifiable();
 
-        _deviceService.SendMovementNotification(hardwareId.ToString(), "Movement detected");
+        _deviceService.SendMovementNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
 
         user.Notifications.Should().HaveCount(1);
         user.Notifications[0].Home.Should().Be(home);
         user.Notifications[0].Device.Should().Be(associatedDevice);
-        user.Notifications[0].NotificationType.Should().Be("Movement detected");
+        user.Notifications[0].NotificationType.Should().Be(NotificationTypes.MovementDetected);
         user.Notifications[0].IsRead.Should().BeFalse();
     }
 }
