@@ -531,6 +531,7 @@ public class HomeServiceTest
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var notMember = new User("Manuel", "Silva", "email@b", "password", new Role("HomeOwner"));
+        notMember.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         var userGuid = user.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
@@ -575,6 +576,7 @@ public class HomeServiceTest
     public void AddDevice_WhenUserDoesNotHavePermission_ShouldThrowException()
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         var userGuid = user.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
@@ -617,6 +619,7 @@ public class HomeServiceTest
     public void AddDevice_WhenDeviceDoesNotExist_ShouldThrowException()
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         var userGuid = user.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
@@ -654,6 +657,7 @@ public class HomeServiceTest
     public void AddDevice_WhenHomeDoesNotExist_ShouldThrowException()
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         var homeGuid = Guid.NewGuid().ToString();
         var userToken = Guid.NewGuid().ToString();
 
@@ -1277,6 +1281,7 @@ public class HomeServiceTest
     public void AddDevice_WhenDeviceDataIsValid_ShouldAddDevice()
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         var userGuid = user.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(

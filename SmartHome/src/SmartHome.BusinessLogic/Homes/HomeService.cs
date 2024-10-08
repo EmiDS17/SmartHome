@@ -126,9 +126,14 @@ public class HomeService :
 
     public void AddDevice(string homeGuid, string deviceGuid, string token)
     {
+        var user = GetUserByToken(token);
+        if (!LoggedUserHasPermission(user, Permit.ManageDevices))
+        {
+            throw new PermissionDeniedException("You do not have permission to add devices to homes");
+        }
+
         var device = _deviceRepository.GetById(Guid.Parse(deviceGuid));
         var home = IsHomeValid(homeGuid);
-        var user = GetUserByToken(token);
 
         if (!ItsAMember(home, user))
         {
