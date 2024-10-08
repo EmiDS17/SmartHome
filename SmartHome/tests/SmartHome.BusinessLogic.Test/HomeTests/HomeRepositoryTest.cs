@@ -59,4 +59,19 @@ public class HomeRepositoryTest
         homeFound.Should().NotBeNull();
         homeFound.Id.Should().Be(home.Id);
     }
+
+    [TestMethod]
+    public void GetById_WhenHomeDoesNotExist_ShouldReturnNull()
+    {
+        // Arrange
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, new List<AssociatedHome>());
+        _context.Add(home);
+        _context.SaveChanges();
+
+        // Act
+        var homeFound = _homeRepository.GetById(Guid.NewGuid());
+
+        // Assert
+        homeFound.Should().BeNull();
+    }
 }
