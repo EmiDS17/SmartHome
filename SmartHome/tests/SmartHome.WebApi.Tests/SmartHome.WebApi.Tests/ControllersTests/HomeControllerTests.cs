@@ -572,11 +572,13 @@ public class HomeControllerTests
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
+        var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
+
         try
         {
             // Act
             var result =
-                _homeController.AddMember(homeGuid.ToString(), token, loggedUser.Id.ToString(), false, true, false) as
+                _homeController.AddMember(homeGuid.ToString(), token, loggedUser.Id.ToString(), args) as
                     OkResult;
         }
         catch (Exception err)
@@ -611,9 +613,11 @@ public class HomeControllerTests
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
+        var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
+
         // Act
         var result =
-            _homeController.AddMember(string.Empty, token, loggedUser.Id.ToString(), true, false, true) as
+            _homeController.AddMember(string.Empty, token, loggedUser.Id.ToString(), args) as
                 BadRequestObjectResult;
 
         // Assert
@@ -645,9 +649,11 @@ public class HomeControllerTests
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
+        var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
+
         // Act
         var result =
-            _homeController.AddMember(homeGuid.ToString(), string.Empty, loggedUser.Id.ToString(), false, false, false)
+            _homeController.AddMember(homeGuid.ToString(), string.Empty, loggedUser.Id.ToString(), args)
                 as BadRequestObjectResult;
 
         // Assert
@@ -683,9 +689,11 @@ public class HomeControllerTests
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
+        var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
+
         // Act
         var result =
-            _homeController.AddMember(homeGuid.ToString(), token, user.Id.ToString(), true, true, true) as OkResult;
+            _homeController.AddMember(homeGuid.ToString(), token, user.Id.ToString(), args) as OkResult;
 
         // Assert
         Assert.IsNotNull(result);
@@ -720,11 +728,13 @@ public class HomeControllerTests
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
+        var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
+
         try
         {
             // Act
             var result =
-                _homeController.AddMember(homeGuid.ToString(), token, user.Id.ToString(), false, false, false) as
+                _homeController.AddMember(homeGuid.ToString(), token, user.Id.ToString(), args) as
                     OkResult;
         }
         catch (Exception ex)

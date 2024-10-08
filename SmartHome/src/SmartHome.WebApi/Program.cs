@@ -26,10 +26,11 @@ if (string.IsNullOrEmpty(smartHomeConnectionString))
     throw new InvalidOperationException("SmartHome connection string is missing");
 }
 
-services.AddDbContext<SmartHomeDbContext>(options =>
+services.AddDbContext<DbContext, SmartHomeDbContext>(options =>
 {
     options.UseLazyLoadingProxies();
-    options.UseSqlServer(smartHomeConnectionString);
+    options.UseSqlServer(smartHomeConnectionString,
+        sqlOptions => sqlOptions.EnableRetryOnFailure());
 });
 
 // Register repositories
@@ -45,6 +46,12 @@ services.AddScoped<IHomeService, HomeService>();
 services.AddScoped<IUserService, UserService>();
 services.AddScoped<IDeviceService, DeviceService>();
 services.AddScoped<ICompanyService, CompanyService>();
+
+// Register filters
+services.AddScoped<ControllerExceptionFilter>();
+
+// Register MemoryCache
+services.AddMemoryCache();
 
 var app = builder.Build();
 
