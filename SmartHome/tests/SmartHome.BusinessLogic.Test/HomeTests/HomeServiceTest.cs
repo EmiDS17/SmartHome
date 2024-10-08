@@ -1108,7 +1108,7 @@ public class HomeServiceTest
     #region SendNotification
 
     [TestMethod]
-    public void SendNotifications_WhenHomeGuidIsInvalid_ShouldThrowException()
+    public void ReceiveNotifications_WhenHomeGuidIsInvalid_ShouldThrowException()
     {
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
@@ -1125,7 +1125,7 @@ public class HomeServiceTest
     }
 
     [TestMethod]
-    public void SendNotifications_WhenUserIsNotLogged_ShouldThrowException()
+    public void ReceiveNotifications_WhenUserIsNotLogged_ShouldThrowException()
     {
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user1Guid = user1.Id;
@@ -1166,7 +1166,7 @@ public class HomeServiceTest
     }
 
     [TestMethod]
-    public void SendNotifications_WhenUserIsNotAMember_ShouldThrowException()
+    public void ReceiveNotifications_WhenUserIsNotAMember_ShouldThrowException()
     {
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user1Guid = user1.Id;
@@ -1201,7 +1201,7 @@ public class HomeServiceTest
     }
 
     [TestMethod]
-    public void SendNotifications_WhenUserIsNotTheOwner_ShouldThrowException()
+    public void ReceiveNotifications_WhenUserIsNotTheOwner_ShouldThrowException()
     {
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user1Guid = user1.Id;
@@ -1238,6 +1238,42 @@ public class HomeServiceTest
         var act = () => _homeService.ReceivesNotifications(homeGuid, token, user2Guid.ToString());
 
         act.Should().Throw<PermissionDeniedException>().WithMessage("You must be the owner to do this");
+    }
+
+    [TestMethod]
+    public void ReceiveNotifications_WithInsufficientPermissions_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("Carlos", "Silva", "email@a", "password", new Role("NotHomeOwner"));
+
+        var token = Guid.NewGuid().ToString();
+        var homeGuid = Guid.NewGuid().ToString();
+        var userGuid = Guid.NewGuid().ToString();
+
+        var home = new Home(
+            Guid.NewGuid(),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            2,
+            [
+                new AssociatedHome(
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    [],
+                    true)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _homeService.ReceivesNotifications(homeGuid, token, userGuid);
+
+        // Assert
+        act.Should().Throw<PermissionDeniedException>("You do not have permission to configure notifications for homes");
+        _sessionRepository.VerifyAll();
     }
 
     #endregion
