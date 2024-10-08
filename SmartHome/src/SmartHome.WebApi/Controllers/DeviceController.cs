@@ -36,14 +36,15 @@ public class DeviceController : ControllerBase
         return Ok();
     }
 
-
     public object SendNotification([FromBody] string hardwareId, [FromBody] NotificationTypes notificationType)
     {
         _deviceService.SendNotification(hardwareId, notificationType);
         return Ok();
+    }
 
     [HttpGet("pdevices")]
-    public IActionResult GetPaginatedFilteredDevices([FromHeader] string token, [FromQuery] DeviceFilters filters, [FromQuery] int page, [FromQuery] int pageSize)
+    public IActionResult GetPaginatedFilteredDevices([FromHeader] string token, [FromQuery] DeviceFilters filters,
+        [FromQuery] int page, [FromQuery] int pageSize)
     {
         var result = _deviceService.GetPaginatedFilteredDevices(token, filters, page, pageSize);
 
@@ -74,6 +75,5 @@ public class DeviceController : ControllerBase
         }
 
         return Ok(deviceTypes);
-
     }
 }

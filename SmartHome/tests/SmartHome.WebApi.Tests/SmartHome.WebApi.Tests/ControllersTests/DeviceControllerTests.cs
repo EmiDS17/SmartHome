@@ -1,8 +1,6 @@
 ﻿using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
-
 using Microsoft.Extensions.Caching.Memory;
-
 using Moq;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.Entities;
@@ -13,11 +11,8 @@ using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
-
 using SmartHome.BusinessLogic.Users.Repositories;
-
 using SmartHome.BusinessLogic.Utility;
-
 using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Controllers;
 
@@ -49,7 +44,6 @@ public class DeviceControllerTests
         _userRepositoryMock = new Mock<IUserRepository>();
         _deviceService = new DeviceService(_deviceRepositoryMock.Object, _sessionRepositoryMock.Object,
             _companyRepositoryMock.Object, _homeRepositoryMock.Object, _userRepositoryMock.Object);
-        _controller = new DeviceController(_deviceService);
         _cacheMock = new Mock<IMemoryCache>();
         _controller = new DeviceController(_deviceService, _cacheMock.Object);
     }
@@ -311,7 +305,6 @@ public class DeviceControllerTests
     }
 
     [TestMethod]
-
     public void SendNotification_ShouldReturnError_WhenHardwareIsnRegistered()
     {
         var camera = new Camera("name", "model", "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
@@ -378,6 +371,7 @@ public class DeviceControllerTests
         var act = () => _controller.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
 
         act.Should().NotThrow<Exception>();
+    }
 
     public void GetPaginatedFilteredDevices_ShouldReturnOk_WhenDevicesFound()
     {
@@ -393,10 +387,12 @@ public class DeviceControllerTests
             .Returns(new Session(token, loggedUser));
 
         List<Device> devices =
-            [
-                new Camera("Camera 1", "Model 1", "Description 1", new DeviceType("camera"), ["photo1"], new Company("company", loggedUser, "path", 123), true, true),
-                new Camera("Camera 2", "Model 1", "Description 1", new DeviceType("camera"), ["photo2"], new Company("company", loggedUser, "path", 123), true, true),
-            ];
+        [
+            new Camera("Camera 1", "Model 1", "Description 1", new DeviceType("camera"), ["photo1"],
+                new Company("company", loggedUser, "path", 123), true, true),
+            new Camera("Camera 2", "Model 1", "Description 1", new DeviceType("camera"), ["photo2"],
+                new Company("company", loggedUser, "path", 123), true, true),
+        ];
         _deviceRepositoryMock.Setup(s => s.GetAll()).Returns(devices);
 
         // Act
@@ -489,6 +485,5 @@ public class DeviceControllerTests
         Assert.IsNotNull(result);
         Assert.AreEqual(404, result.StatusCode);
         Assert.AreEqual("No device types found.", result.Value);
-
     }
 }
