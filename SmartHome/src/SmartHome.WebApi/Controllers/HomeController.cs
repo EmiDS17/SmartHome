@@ -35,7 +35,7 @@ public class HomeController : ControllerBase
     }
 
     [HttpPost("{homeGuid}/members/{userGuid}")]
-    public IActionResult AddMember(string homeGuid, [FromHeader] string token, string userGuid)
+    public IActionResult AddMember(string homeGuid, [FromHeader] string token, string userGuid, [FromBody] bool notifications, [FromBody] bool addDevices, [FromBody] bool listDevices)
     {
         if (string.IsNullOrEmpty(homeGuid))
         {
@@ -47,7 +47,7 @@ public class HomeController : ControllerBase
             return BadRequest("Token is required.");
         }
 
-        _homeService.AddMember(homeGuid, token, userGuid);
+        _homeService.AddMember(homeGuid, token, userGuid, notifications, addDevices, listDevices);
         return Ok();
     }
 

@@ -490,7 +490,7 @@ public class HomeControllerTests
             .Returns(new Session(token, loggedUser));
 
         // Act
-        var result = _homeController.AddMember(homeGuid.ToString(), token, user.Id.ToString()) as OkResult;
+        var result = _homeController.AddMember(homeGuid.ToString(), token, user.Id.ToString(), true, true, true) as OkResult;
 
         // Assert
         Assert.IsNotNull(result);
