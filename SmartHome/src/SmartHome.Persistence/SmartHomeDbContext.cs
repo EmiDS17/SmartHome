@@ -198,7 +198,7 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
                 RoleId = Guid.Parse("c0fb97d8-e445-42df-8add-16fd240e8b53"),
                 PermitId = Guid.Parse("d8e931a7-8784-440e-a32f-d49ea8303f28")
             });
-}
+    }
 
     private static void HomePermitSeedData(ModelBuilder modelBuilder)
     {
