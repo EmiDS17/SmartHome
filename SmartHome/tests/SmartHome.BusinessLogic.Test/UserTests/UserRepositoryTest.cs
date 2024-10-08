@@ -109,13 +109,14 @@ public class UserRepositoryTest
         var user = new User("Dummy", "Dummy",
             "email@email.com", "password",
             new Role("HomeOwner") { Id = Role.HomeOwner });
+        var company = new Company("Dummy Company", user, "testPath", 1234);
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.Users.Add(user);
+        otherContext.Companies.Add(company);
         otherContext.SaveChanges();
 
-        var Company = new Company("Dummy Company", user, "testPath", 1234);
-        user.OwnedCompany = Company;
+        user.OwnedCompany = company;
         user.IsIncomplete = false;
 
         // Act
@@ -127,9 +128,9 @@ public class UserRepositoryTest
             .First();
 
         updatedUser.OwnedCompany.Should().NotBeNull();
-        updatedUser.OwnedCompany.Name.Should().Be(Company.Name);
-        updatedUser.OwnedCompany.LogoPath.Should().Be(Company.LogoPath);
-        updatedUser.OwnedCompany.Rut.Should().Be(Company.Rut);
+        updatedUser.OwnedCompany.Name.Should().Be(company.Name);
+        updatedUser.OwnedCompany.LogoPath.Should().Be(company.LogoPath);
+        updatedUser.OwnedCompany.Rut.Should().Be(company.Rut);
         updatedUser.IsIncomplete.Should().BeFalse();
     }
 }
