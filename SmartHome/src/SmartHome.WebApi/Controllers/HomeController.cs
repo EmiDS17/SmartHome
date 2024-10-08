@@ -90,6 +90,6 @@ public class HomeController : ControllerBase
     public IActionResult SendNotifications(string homeGuid, [FromHeader] string token, [FromBody] string userGuid)
     {
         _homeService.SendNotifications(homeGuid, token, userGuid);
-        return NoContent();
+        return Ok();
     }
 }
