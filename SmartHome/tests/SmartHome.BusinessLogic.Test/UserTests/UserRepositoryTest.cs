@@ -101,4 +101,35 @@ public class UserRepositoryTest
         userFromDb.Email.Should().Be(user.Email);
         userFromDb.Password.Should().Be(user.Password);
     }
+
+    [TestMethod]
+    public void UpdateUser_WhenUserExists_ShouldUpdateUser()
+    {
+        // Arrange
+        var user = new User("Dummy", "Dummy",
+            "email@email.com", "password",
+            new Role("HomeOwner") { Id = Role.HomeOwner });
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Users.Add(user);
+        otherContext.SaveChanges();
+
+        var Company = new Company("Dummy Company", user, "testPath", 1234);
+        user.OwnedCompany = Company;
+        user.IsIncomplete = false;
+
+        // Act
+        _userRepository.UpdateUser(user);
+
+        // Assert
+        var updatedUser = otherContext.Users
+            .Include(u => u.OwnedCompany)
+            .First();
+
+        updatedUser.OwnedCompany.Should().NotBeNull();
+        updatedUser.OwnedCompany.Name.Should().Be(Company.Name);
+        updatedUser.OwnedCompany.LogoPath.Should().Be(Company.LogoPath);
+        updatedUser.OwnedCompany.Rut.Should().Be(Company.Rut);
+        updatedUser.IsIncomplete.Should().BeFalse();
+    }
 }
