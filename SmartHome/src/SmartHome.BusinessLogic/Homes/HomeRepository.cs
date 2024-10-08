@@ -28,7 +28,8 @@ public class HomeRepository : IHomeRepository
 
     public bool Exists(Guid homeGuid)
     {
-        throw new NotImplementedException();
+        return _context.Set<Home>()
+            .Any(h => h.Id == homeGuid);
     }
 
     public void Delete(Guid home)
