@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Companies;
-using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Sessions;
