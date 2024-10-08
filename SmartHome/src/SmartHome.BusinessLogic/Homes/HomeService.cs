@@ -186,6 +186,10 @@ public class HomeService :
     public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token)
     {
         var loggedUser = GetUserByToken(token);
+        if(!loggedUser.Role.HasPermission(Permit.ManageDevices))
+        {
+            throw new PermissionDeniedException("You do not have permission to view devices of homes");
+        }
 
         var home = IsHomeValid(homeGuid);
 

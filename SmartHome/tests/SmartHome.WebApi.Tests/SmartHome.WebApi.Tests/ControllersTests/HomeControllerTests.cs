@@ -854,8 +854,7 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
 
         _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
 
@@ -901,6 +900,7 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
+        loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
@@ -928,6 +928,8 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
+        loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
+
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
         var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true),
@@ -962,6 +964,7 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
+        loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
         var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true),
