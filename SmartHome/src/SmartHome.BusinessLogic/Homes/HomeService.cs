@@ -195,7 +195,7 @@ public class HomeService :
         return devices;
     }
 
-    public void SendNotifications(string homeGuid, string token, string userGuid)
+    public void ReceivesNotifications(string homeGuid, string token, string userGuid)
     {
         var home = IsHomeValid(homeGuid);
 

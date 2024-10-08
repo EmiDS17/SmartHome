@@ -973,7 +973,7 @@ public class HomeControllerTests
     }
 
     [TestMethod]
-    public void SendNotifications_ReturnsFail_WithUserNotRegistered()
+    public void ReceivesNotifications_ReturnsFail_WithUserNotRegistered()
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
@@ -995,7 +995,7 @@ public class HomeControllerTests
         try
         {
             // Act
-            var result = _homeController.SendNotifications(homeGuid.ToString(), token, userGuid) as OkResult;
+            var result = _homeController.ReceivesNotifications(homeGuid.ToString(), token, userGuid) as OkResult;
         }
         catch (ArgumentException err)
         {
@@ -1005,7 +1005,7 @@ public class HomeControllerTests
     }
 
     [TestMethod]
-    public void SendNotifications_ReturnsOk_WithOkData()
+    public void ReceivesNotifications_ReturnsOk_WithOkData()
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
@@ -1030,14 +1030,14 @@ public class HomeControllerTests
             Returns(user);
 
         // Act
-        var result = _homeController.SendNotifications(homeGuid.ToString(), token, user.Id.ToString()) as OkResult;
+        var result = _homeController.ReceivesNotifications(homeGuid.ToString(), token, user.Id.ToString()) as OkResult;
 
         // Assert
         Assert.IsNotNull(result);
     }
 
     [TestMethod]
-    public void SendNotifications_ReturnsFail_WithUserNotMember()
+    public void ReceivesNotifications_ReturnsFail_WithUserNotMember()
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
@@ -1063,7 +1063,7 @@ public class HomeControllerTests
         try
         {
             // Act
-            var result = _homeController.SendNotifications(homeGuid.ToString(), token, user.Id.ToString()) as OkResult;
+            var result = _homeController.ReceivesNotifications(homeGuid.ToString(), token, user.Id.ToString()) as OkResult;
         }
         catch (Exception ex)
         {

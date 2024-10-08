@@ -87,9 +87,9 @@ public class HomeController : ControllerBase
     }
 
     [HttpPost("{homeGuid}/notifications")]
-    public IActionResult SendNotifications(string homeGuid, [FromHeader] string token, [FromBody] string userGuid)
+    public IActionResult ReceivesNotifications(string homeGuid, [FromHeader] string token, [FromBody] string userGuid)
     {
-        _homeService.SendNotifications(homeGuid, token, userGuid);
+        _homeService.ReceivesNotifications(homeGuid, token, userGuid);
         return Ok();
     }
 }
