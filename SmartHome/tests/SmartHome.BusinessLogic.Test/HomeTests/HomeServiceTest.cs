@@ -760,7 +760,7 @@ public class HomeServiceTest
         _sessionRepository.VerifyAll();
     }
 
-#endregion
+    #endregion
 
     #region GetMembers
 
@@ -848,7 +848,7 @@ public class HomeServiceTest
     }
 
     [TestMethod]
-    public void GetMemers_WhenUserIsNotTheOwner_ShouldThrowException()
+    public void GetMembers_WhenUserIsNotTheOwner_ShouldThrowException()
     {
         var token = Guid.NewGuid().ToString();
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
@@ -888,6 +888,41 @@ public class HomeServiceTest
         var act = () => _homeService.GetMembers(homeGuid, token);
 
         act.Should().Throw<PermissionDeniedException>().WithMessage("You must be the owner to do this");
+    }
+
+    [TestMethod]
+    public void GetMembers_WithInsufficientPermissions_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("Carlos", "Silva", "email@a", "password", new Role("NotHomeOwner"));
+
+        var token = Guid.NewGuid().ToString();
+        var homeGuid = Guid.NewGuid().ToString();
+
+        var home = new Home(
+            Guid.NewGuid(),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            2,
+            [
+                new AssociatedHome(
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    [],
+                    true)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _homeService.GetMembers(homeGuid, token);
+
+        // Assert
+        act.Should().Throw<PermissionDeniedException>("You do not have permission to view members of homes");
+        _sessionRepository.VerifyAll();
     }
 
     #endregion
