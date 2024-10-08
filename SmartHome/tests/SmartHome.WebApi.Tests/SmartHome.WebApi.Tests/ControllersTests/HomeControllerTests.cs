@@ -471,7 +471,7 @@ public class HomeControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
         var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
-        var AssociatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [AssociatedHome];
 
         var user = new User("Pedro", "Sanchez",
