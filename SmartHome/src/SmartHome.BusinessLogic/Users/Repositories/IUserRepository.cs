@@ -12,5 +12,5 @@ public interface IUserRepository
     public List<User> GetAllUsers();
 
     public User? GetById(Guid id);
-    public void DeleteUser(User isAny);
+    public void DeleteUser(User user);
 }

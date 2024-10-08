@@ -49,8 +49,9 @@ public class UserRepository : IUserRepository
             .FirstOrDefault(u => u.Id == id);
     }
 
-    public void DeleteUser(User isAny)
+    public void DeleteUser(User user)
     {
-        throw new NotImplementedException();
+        _context.Remove(user);
+        _context.SaveChanges();
     }
 }
