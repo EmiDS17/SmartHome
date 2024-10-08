@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Test.Utility;
 using SmartHome.BusinessLogic.Users.Entities;
@@ -29,7 +30,7 @@ public class HomeRepositoryTest
     public void Add_WhenInfoIsProvided_ShouldReturnHome()
     {
         // Arrange
-        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, new List<AssociatedHome>());
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
 
         // Act
         _homeRepository.Add(home);
@@ -49,7 +50,7 @@ public class HomeRepositoryTest
     public void GetById_WhenHomeExists_ShouldReturnHome()
     {
         // Arrange
-        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, new List<AssociatedHome>());
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
         _context.Add(home);
         _context.SaveChanges();
 
@@ -65,7 +66,7 @@ public class HomeRepositoryTest
     public void GetById_WhenHomeDoesNotExist_ShouldReturnNull()
     {
         // Arrange
-        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, new List<AssociatedHome>());
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
         _context.Add(home);
         _context.SaveChanges();
 
@@ -80,7 +81,7 @@ public class HomeRepositoryTest
     public void Exists_WhenHomeExists_ShouldReturnTrue()
     {
         // Arrange
-        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, new List<AssociatedHome>());
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
         _context.Add(home);
         _context.SaveChanges();
 
@@ -95,7 +96,7 @@ public class HomeRepositoryTest
     public void Exists_WhenHomeDoesNotExist_ShouldReturnFalse()
     {
         // Arrange
-        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, new List<AssociatedHome>());
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
         _context.Add(home);
         _context.SaveChanges();
 
@@ -110,7 +111,7 @@ public class HomeRepositoryTest
     public void Delete_WhenHomeExists_ShouldDeleteHome()
     {
         // Arrange
-        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, new List<AssociatedHome>());
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
         _context.Add(home);
         _context.SaveChanges();
 
@@ -127,7 +128,7 @@ public class HomeRepositoryTest
     public void Update_WhenHomeExists_ShouldUpdateHome()
     {
         // Arrange
-        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, new List<AssociatedHome>());
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
         _context.Add(home);
         _context.SaveChanges();
         var user = new User("User", "Test", "Test@Test", "12345678", new Role("HomeOwner"));
