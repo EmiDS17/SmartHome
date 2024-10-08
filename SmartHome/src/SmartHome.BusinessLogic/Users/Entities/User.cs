@@ -83,7 +83,7 @@ public record User()
         set => _photo = value;
     }
 
-    public List<Notification> Notifications { get; } = [];
+    public virtual List<Notification> Notifications { get; } = [];
 
     #region Auxiliary Validation Methods
 

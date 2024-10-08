@@ -18,6 +18,7 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
     public DbSet<Session> Sessions { get; init; }
     public DbSet<Home> Homes { get; init; }
     public DbSet<AssociatedHome> AssociatedHomes { get; init; }
+    public DbSet<Notification> Notifications { get; init; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -46,6 +47,7 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
         modelBuilder.Entity<AssociatedHome>().HasKey(ah => new { ah.UserId, ah.HomeId });
         modelBuilder.Entity<HomePermit>().HasKey(hp => hp.Id);
         modelBuilder.Entity<AssociatedDevice>().HasKey(ad => new { ad.DeviceId, ad.HomeId });
+        modelBuilder.Entity<Notification>().HasKey(nt => nt.Id);
     }
 
     private static void NavigationConfigs(ModelBuilder modelBuilder)
@@ -110,10 +112,27 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
             .WithOne()
             .IsRequired(false);
 
+        modelBuilder.Entity<AssociatedDevice>()
+            .HasOne<Device>()
+            .WithMany()
+            .HasForeignKey(ad => ad.DeviceId);
+
         modelBuilder.Entity<Home>()
             .HasMany(h => h.AssociatedDevices)
             .WithOne()
             .HasForeignKey(ad => ad.HomeId);
+
+        modelBuilder.Entity<User>()
+            .HasMany(u => u.Notifications)
+            .WithOne();
+
+        modelBuilder.Entity<Notification>()
+            .HasOne(nt => nt.Home)
+            .WithMany();
+
+        modelBuilder.Entity<Notification>()
+            .HasOne(nt => nt.Device)
+            .WithMany();
     }
 
     private static void RoleAndPermitSeedData(ModelBuilder modelBuilder)

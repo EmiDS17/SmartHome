@@ -6,9 +6,9 @@ public record Notification
 {
     public Guid Id { get; init; } = Guid.NewGuid();
 
-    public Home Home { get; init; } = null!;
+    public virtual Home Home { get; init; } = null!;
 
-    public AssociatedDevice? Device { get; init; } = null!;
+    public virtual AssociatedDevice? Device { get; init; } = null!;
 
     public string Message { get; init; } = null!;
 
