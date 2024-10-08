@@ -50,4 +50,21 @@ public class UserRepositoryTest
         addedUser.Password.Should().Be(user.Password);
         addedUser.Role.Id.Should().Be(user.Role.Id);
     }
+
+    [TestMethod]
+    public void Exists_WhenUserExists_ShouldReturnTrue()
+    {
+        // Arrange
+        var user = new User("Dummy", "Dummy",
+            "email@email.com", "password",
+            new Role("HomeOwner") { Id = Role.HomeOwner });
+
+        _userRepository.AddUser(user);
+
+        // Act
+        var exists = _userRepository.Exists(u => u.Email == user.Email);
+
+        // Assert
+        exists.Should().BeTrue();
+    }
 }
