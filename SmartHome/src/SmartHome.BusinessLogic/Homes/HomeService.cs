@@ -37,7 +37,7 @@ public class HomeService :
         IsValidNumberOfResidents(args.NumberOfResidents);
 
         var user = GetUserByToken(token);
-        if (!user.Role.HasPermission(Permit.CreateHome))
+        if (!LoggedUserHasPermission(user))
         {
             throw new PermissionDeniedException("You do not have permission to create a home");
         }
@@ -64,6 +64,11 @@ public class HomeService :
         _homeRepository.Add(home);
 
         return home;
+    }
+
+    private static bool LoggedUserHasPermission(User user)
+    {
+        return user.Role.HasPermission(Permit.CreateHome);
     }
 
     public Home? GetById(string homeGuid)
