@@ -46,8 +46,7 @@ public class HomeControllerTests
             "email@email.com",
             "password",
             new Role("HomeOwner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        loggedUser.Role.AddPermission(new Permit("CreateHome") { Id = Permit.CreateHome });
 
         _sessionRepository
             .Setup(i => i.GetSessionByToken(token))

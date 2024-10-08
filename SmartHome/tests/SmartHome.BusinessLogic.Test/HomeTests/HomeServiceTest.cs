@@ -140,6 +140,7 @@ public class HomeServiceTest
     public void Create_WhenUserGuidIsNullOrEmpty_ShouldThrowException()
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Role.AddPermission(new Permit("CreateHome") { Id = Permit.CreateHome });
         var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
@@ -1086,6 +1087,7 @@ public class HomeServiceTest
     public void Create_WhenArgumentsAreValid_ShouldReturnHome()
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Role.AddPermission(new Permit("CreateHome") { Id = Permit.CreateHome });
         var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",

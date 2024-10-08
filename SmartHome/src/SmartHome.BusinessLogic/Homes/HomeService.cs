@@ -37,6 +37,10 @@ public class HomeService :
         IsValidNumberOfResidents(args.NumberOfResidents);
 
         var user = GetUserByToken(token);
+        if (!user.Role.HasPermission(Permit.CreateHome))
+        {
+            throw new PermissionDeniedException("You do not have permission to create a home");
+        }
 
         var newHomeGuid = Guid.NewGuid();
 
