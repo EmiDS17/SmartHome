@@ -117,7 +117,7 @@ public class DeviceService
         return var.Select(x => x.Type).ToList();
     }
 
-    public void SendMovementNotification(string hardware, NotificationTypes notificationType)
+    public void SendNotification(string hardware, NotificationTypes notificationType)
     {
         var home = _homeRepository.GetHomeByHardware(Guid.Parse(hardware));
         if (home is null)

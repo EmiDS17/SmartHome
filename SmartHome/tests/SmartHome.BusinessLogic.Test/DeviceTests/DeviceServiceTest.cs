@@ -458,7 +458,7 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
-    public void SendMovementNotification_WhenHardwareIdDoesntExist_ShouldThrowException()
+    public void SendNotification_WhenHardwareIdDoesntExist_ShouldThrowException()
     {
         var camera = new Camera("name", "model", "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
             new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
@@ -475,13 +475,13 @@ public class DeviceServiceTest
 
         _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(() => null!);
 
-        var act = () => _deviceService.SendMovementNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
+        var act = () => _deviceService.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
 
         act.Should().Throw<ArgumentException>("The device is not associated with any home");
     }
 
     [TestMethod]
-    public void SendMovementNotification_WhenDeviceIsOffline_ShouldThrowException()
+    public void SendNotification_WhenDeviceIsOffline_ShouldThrowException()
     {
         var camera = new Camera("name", "model", "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
             new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
@@ -499,13 +499,13 @@ public class DeviceServiceTest
         _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user);
         _userRepository.Setup(x => x.UpdateUser(It.IsAny<User>())).Verifiable();
 
-        var act = () => _deviceService.SendMovementNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
+        var act = () => _deviceService.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
 
         act.Should().Throw<Exception>("The device is offline");
     }
 
     [TestMethod]
-    public void SendMovementNotification_WhenAllIsCorrect_ShouldSendNotification()
+    public void SendNotification_WhenAllIsCorrect_ShouldSendNotification()
     {
         var camera = new Camera("name", "model", "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
             new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
@@ -523,7 +523,7 @@ public class DeviceServiceTest
         _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user);
         _userRepository.Setup(x => x.UpdateUser(It.IsAny<User>())).Verifiable();
 
-        _deviceService.SendMovementNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
+        _deviceService.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
 
         user.Notifications.Should().HaveCount(1);
         user.Notifications[0].Home.Should().Be(home);
