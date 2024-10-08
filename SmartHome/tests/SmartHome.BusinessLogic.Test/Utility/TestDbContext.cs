@@ -14,6 +14,8 @@ internal sealed class TestDbContext(DbContextOptions options)
     public DbSet<Device> Devices { get; set; }
     public DbSet<DeviceType> DeviceTypes { get; set; }
 
+    public DbSet<Home> Homes { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         PrimaryKeyConfigs(modelBuilder);

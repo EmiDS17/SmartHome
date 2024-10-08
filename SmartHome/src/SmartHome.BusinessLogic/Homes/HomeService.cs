@@ -63,7 +63,7 @@ public class HomeService :
         return home;
     }
 
-    public Home GetById(string homeGuid)
+    public Home? GetById(string homeGuid)
     {
         if (homeRepository.Exists(Guid.Parse(homeGuid)) == false)
         {
