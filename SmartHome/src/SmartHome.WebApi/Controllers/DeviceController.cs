@@ -12,11 +12,11 @@ namespace SmartHome.WebApi.Controllers;
 [Route("api/[controller]")]
 public class DeviceController : ControllerBase
 {
-    private readonly DeviceService _deviceService;
+    private readonly IDeviceService _deviceService;
     private readonly IMemoryCache _cache;
     private static readonly string DeviceTypesCacheKey = "deviceTypes";
 
-    public DeviceController(DeviceService deviceService, IMemoryCache cache)
+    public DeviceController(IDeviceService deviceService, IMemoryCache cache)
     {
         _deviceService = deviceService;
         _cache = cache;

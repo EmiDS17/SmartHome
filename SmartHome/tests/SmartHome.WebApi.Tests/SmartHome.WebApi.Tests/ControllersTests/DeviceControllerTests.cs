@@ -22,7 +22,7 @@ public class DeviceControllerTests
     private Mock<ISessionRepository> _sessionRepositoryMock = null;
     private Mock<ICompanyRepository> _companyRepositoryMock = null;
     private Mock<IMemoryCache>? _cacheMock;
-    private DeviceService? _deviceService;
+    private IDeviceService? _deviceService;
 
     [TestInitialize]
     public void Setup()

@@ -18,9 +18,12 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
     public DbSet<Session> Sessions { get; init; }
     public DbSet<Home> Homes { get; init; }
     public DbSet<AssociatedHome> AssociatedHomes { get; init; }
+    public DbSet<HomePermit> HomePermits { get; init; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        TableConfigs(modelBuilder);
+
         PrimaryKeyConfigs(modelBuilder);
 
         NavigationConfigs(modelBuilder);
@@ -30,6 +33,20 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
         HomePermitSeedData(modelBuilder);
 
         DeviceTypeSeedData(modelBuilder);
+    }
+
+    private static void TableConfigs(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Permit>().ToTable("Permits");
+        modelBuilder.Entity<Role>().ToTable("Roles");
+        modelBuilder.Entity<User>().ToTable("Users");
+        modelBuilder.Entity<Company>().ToTable("Companies");
+        modelBuilder.Entity<DeviceType>().ToTable("DeviceTypes");
+        modelBuilder.Entity<Device>().ToTable("Devices");
+        modelBuilder.Entity<Session>().ToTable("Sessions");
+        modelBuilder.Entity<Home>().ToTable("Homes");
+        modelBuilder.Entity<AssociatedHome>().ToTable("AssociatedHomes");
+        modelBuilder.Entity<HomePermit>().ToTable("HomePermits");
     }
 
     private static void PrimaryKeyConfigs(ModelBuilder modelBuilder)
