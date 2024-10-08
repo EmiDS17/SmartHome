@@ -284,17 +284,20 @@ public class HomeService :
 
         if (notifications)
         {
-            permits.Add(new HomePermit(Guid.Parse("3aed758a-a421-40a0-8d99-58b6abb385a5"), "ReceiveNotifications"));
+            var receiveNotificationsPermit = homeRepository.GetHomePermitById(HomePermit.ReceiveNotifications);
+            permits.Add(receiveNotificationsPermit);
         }
 
         if (addDevices)
         {
-            permits.Add(new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevices"));
+            var addDevicesPermit = homeRepository.GetHomePermitById(HomePermit.AddDevices);
+            permits.Add(addDevicesPermit);
         }
 
         if (listDevices)
         {
-            permits.Add(new HomePermit(Guid.Parse("58be7da9-316c-4c05-97b4-c39b84b3d245"), "ListDevices"));
+            var listDevicesPermit = homeRepository.GetHomePermitById(HomePermit.ListDevices);
+            permits.Add(listDevicesPermit);
         }
 
         return permits;
