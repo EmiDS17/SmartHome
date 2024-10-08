@@ -129,7 +129,7 @@ public class ControllerExceptionFilterTests
             new Microsoft.AspNetCore.Routing.RouteData(),
             new Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor());
 
-        var context = new ExceptionContext(actionContext, new List<IFilterMetadata>())
+        var context = new ExceptionContext(actionContext, [])
         {
             Exception = exception
         };

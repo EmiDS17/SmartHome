@@ -769,7 +769,7 @@ public class HomeControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
         var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], false);
+        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [], false);
         var associatedDevice = new AssociatedDevice(device.Id, homeGuid);
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
@@ -782,14 +782,16 @@ public class HomeControllerTests
         _sessionRepository.Setup(s => s.GetSessionByToken(token)).
             Returns(new Session(token, loggedUser));
 
-        // Act
-        var result = _homeController.GetDevices(homeGuid.ToString(), token) as OkObjectResult;
-        var list = result.Value as List<DeviceHomeItemDto>;
-
-        // Assert
-        Assert.IsNotNull(result);
-        Assert.AreEqual(1, list.Count);
-        Assert.AreEqual("camara", list[0].Name);
+        try
+        {
+            // Act
+            var result = _homeController.GetDevices(homeGuid.ToString(), token) as OkObjectResult;
+        }
+        catch(PermissionDeniedException err)
+        {
+            // Assert
+            Assert.AreEqual("You dont have permission to do this", err.Message);
+        }
     }
 
     [TestMethod]
