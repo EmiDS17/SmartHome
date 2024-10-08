@@ -514,5 +514,6 @@ public class DeviceServiceTest
         user.Notifications[0].Home.Should().Be(home);
         user.Notifications[0].Device.Should().Be(associatedDevice);
         user.Notifications[0].Message.Should().Be("Movement detected");
+        user.Notifications[0].IsRead.Should().BeFalse();
     }
 }
