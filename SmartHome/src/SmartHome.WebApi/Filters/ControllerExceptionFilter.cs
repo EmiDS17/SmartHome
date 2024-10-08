@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.WebApi.Filters;
@@ -40,7 +42,7 @@ public class ControllerExceptionFilter : IExceptionFilter
                 StatusCode = 409
             };
         }
-        else if (exceptionType == typeof(DataAccessException))
+        else if (exceptionType == typeof(SqlException) || exceptionType == typeof(DbUpdateException))
         {
             context.Result = new ObjectResult(new ErrorResponse
             {
