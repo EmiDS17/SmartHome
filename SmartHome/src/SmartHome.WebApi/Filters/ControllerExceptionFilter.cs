@@ -12,7 +12,7 @@ public class ControllerExceptionFilter : IExceptionFilter
 
         if (exceptionType == typeof(ArgumentException))
         {
-            context.Result = new BadRequestObjectResult(new
+            context.Result = new BadRequestObjectResult(new ErrorResponse
             {
                 Message = "One of the parameters is null or incorrect.",
                 Details = context.Exception.Message
@@ -21,7 +21,7 @@ public class ControllerExceptionFilter : IExceptionFilter
         }
         else if (exceptionType == typeof(PermissionDeniedException))
         {
-            context.Result = new ObjectResult(new
+            context.Result = new ObjectResult(new ErrorResponse
             {
                 Message = "You are not authorized to perform this action."
             })
@@ -31,7 +31,7 @@ public class ControllerExceptionFilter : IExceptionFilter
         }
         else if (exceptionType == typeof(InvalidOperationException))
         {
-            context.Result = new ObjectResult(new
+            context.Result = new ObjectResult(new ErrorResponse
             {
                 Message = "The requested operation is not valid.",
                 Details = context.Exception.Message
@@ -42,7 +42,7 @@ public class ControllerExceptionFilter : IExceptionFilter
         }
         else if (exceptionType == typeof(DataAccessException))
         {
-            context.Result = new ObjectResult(new
+            context.Result = new ObjectResult(new ErrorResponse
             {
                 Message = "Error with database.",
                 Details = context.Exception.Message
@@ -53,7 +53,7 @@ public class ControllerExceptionFilter : IExceptionFilter
         }
         else
         {
-            context.Result = new ObjectResult(new
+            context.Result = new ObjectResult(new ErrorResponse
             {
                 Message = "An unexpected error occurred.",
                 Details = context.Exception.Message
@@ -65,4 +65,10 @@ public class ControllerExceptionFilter : IExceptionFilter
 
         context.ExceptionHandled = true;
     }
+}
+
+public class ErrorResponse
+{
+    public string? Message { get; set; }
+    public string? Details { get; set; }
 }
