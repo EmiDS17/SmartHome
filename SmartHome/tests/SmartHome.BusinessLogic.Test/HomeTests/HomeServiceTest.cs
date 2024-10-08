@@ -1065,6 +1065,41 @@ public class HomeServiceTest
         act.Should().Throw<PermissionDeniedException>().WithMessage("You dont have permission to do this");
     }
 
+    [TestMethod]
+    public void GetDevices_WithInsufficientPermissions_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("Carlos", "Silva", "email@a", "password", new Role("NotHomeOwner"));
+
+        var token = Guid.NewGuid().ToString();
+        var homeGuid = Guid.NewGuid().ToString();
+
+        var home = new Home(
+            Guid.NewGuid(),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            2,
+            [
+                new AssociatedHome(
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    [],
+                    true)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _homeService.GetDevices(homeGuid, token);
+
+        // Assert
+        act.Should().Throw<PermissionDeniedException>("You do not have permission to view devices of homes");
+        _sessionRepository.VerifyAll();
+    }
+
     #endregion
 
     #region SendNotification
