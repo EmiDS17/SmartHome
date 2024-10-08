@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.Entities;
@@ -7,6 +8,7 @@ using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Utility;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Controllers;
 
@@ -19,6 +21,7 @@ public class DeviceControllerTests
     private Mock<IDeviceRepository> _deviceRepositoryMock = null;
     private Mock<ISessionRepository> _sessionRepositoryMock = null;
     private Mock<ICompanyRepository> _companyRepositoryMock = null;
+    private Mock<IMemoryCache>? _cacheMock;
     private DeviceService? _deviceService;
 
     [TestInitialize]
@@ -28,7 +31,8 @@ public class DeviceControllerTests
         _sessionRepositoryMock = new Mock<ISessionRepository>();
         _companyRepositoryMock = new Mock<ICompanyRepository>();
         _deviceService = new DeviceService(_deviceRepositoryMock.Object, _sessionRepositoryMock.Object, _companyRepositoryMock.Object);
-        _controller = new DeviceController(_deviceService);
+        _cacheMock = new Mock<IMemoryCache>();
+        _controller = new DeviceController(_deviceService, _cacheMock.Object);
     }
 
     [TestMethod]
@@ -285,5 +289,118 @@ public class DeviceControllerTests
             // Assert
             Assert.AreEqual("You need to complete your account in order to register a sensor", err.Message);
         }
+    }
+
+    [TestMethod]
+    public void GetPaginatedFilteredDevices_ShouldReturnOk_WhenDevicesFound()
+    {
+        // Arrange
+        var token = "valid_token";
+        var loggedUser = new User("Juan", "Perez",
+            "juan@test.com", "1234", new Role("CompanyOwner"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateSensor" });
+        loggedUser.IsIncomplete = true;
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        List<Device> devices =
+            [
+                new Camera("Camera 1", "Model 1", "Description 1", new DeviceType("camera"), ["photo1"], new Company("company", loggedUser, "path", 123), true, true),
+                new Camera("Camera 2", "Model 1", "Description 1", new DeviceType("camera"), ["photo2"], new Company("company", loggedUser, "path", 123), true, true),
+            ];
+        _deviceRepositoryMock.Setup(s => s.GetAll()).Returns(devices);
+
+        // Act
+        var result = _controller.GetPaginatedFilteredDevices(token, new DeviceFilters(), 1, 10) as OkObjectResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.AreEqual(200, result.StatusCode);
+        var returnedDevices = result.Value as PaginatedResult<DeviceItemDto>;
+        Assert.AreEqual(2, returnedDevices.Records.Count);
+    }
+
+    [TestMethod]
+    public void GetPaginatedFilteredDevices_ShouldReturnNotFound_WhenNoDevicesFound()
+    {
+        // Arrange
+        var token = "valid_token";
+        var loggedUser = new User("Juan", "Perez",
+            "juan@test.com", "1234", new Role("CompanyOwner"));
+        _sessionRepositoryMock.Setup(u => u.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
+        _deviceRepositoryMock.Setup(s => s.GetAll()).Returns([]);
+
+        // Act
+        var result = _controller.GetPaginatedFilteredDevices(token, new DeviceFilters(), 1, 10) as NotFoundObjectResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.AreEqual(404, result.StatusCode);
+        Assert.AreEqual("No devices found for the given filters and pagination.", result.Value);
+    }
+
+    [TestMethod]
+    public void GetDeviceTypes_ShouldReturnOk_WhenDeviceTypesFound()
+    {
+        // Arrange
+        var deviceTypes = new List<DeviceType> { new DeviceType("Sensor"), new DeviceType("Camera") };
+        _deviceRepositoryMock.Setup(s => s.GetDeviceTypes()).Returns(deviceTypes);
+
+        object cacheValue;
+        _cacheMock.Setup(c => c.TryGetValue(It.IsAny<object>(), out cacheValue)).Returns(false);
+
+        var cacheEntryMock = new Mock<ICacheEntry>();
+        _cacheMock.Setup(c => c.CreateEntry(It.IsAny<object>())).Returns(cacheEntryMock.Object);
+
+        // Act
+        var result = _controller.GetDeviceTypes() as OkObjectResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.AreEqual(200, result.StatusCode);
+        var returnedDeviceTypes = result.Value as List<string>;
+        Assert.AreEqual(2, returnedDeviceTypes.Count);
+    }
+
+    [TestMethod]
+    public void GetDeviceTypes_ShouldReturnFromCache_WhenCacheIsNotEmpty()
+    {
+        // Arrange
+        var deviceTypes = new List<string> { "Sensor", "Camera" };
+
+        object cachedDeviceTypes = deviceTypes;
+
+        _cacheMock.Setup(c => c.TryGetValue("deviceTypes", out cachedDeviceTypes)).Returns(true);
+
+        // Act
+        var result = _controller.GetDeviceTypes() as OkObjectResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.AreEqual(200, result.StatusCode);
+        var returnedDeviceTypes = result.Value as List<string>;
+        Assert.AreEqual(2, returnedDeviceTypes.Count);
+
+        _deviceRepositoryMock.Verify(s => s.GetDeviceTypes(), Times.Never);
+    }
+
+    [TestMethod]
+    public void GetDeviceTypes_ShouldReturnNotFound_WhenNoDeviceTypesFound()
+    {
+        // Arrange
+        _deviceRepositoryMock.Setup(s => s.GetDeviceTypes()).Returns([]);
+
+        object cacheValue;
+        _cacheMock.Setup(c => c.TryGetValue(It.IsAny<object>(), out cacheValue)).Returns(false);
+
+        // Act
+        var result = _controller.GetDeviceTypes() as NotFoundObjectResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.AreEqual(404, result.StatusCode);
+        Assert.AreEqual("No device types found.", result.Value);
     }
 }
