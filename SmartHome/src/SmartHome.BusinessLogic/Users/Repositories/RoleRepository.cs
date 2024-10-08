@@ -14,6 +14,6 @@ public class RoleRepository : IRoleRepository
 
     public Role GetRoleById(Guid id)
     {
-        throw new NotImplementedException();
+        return _context.Set<Role>().FirstOrDefault(r => r.Id == id)!;
     }
 }
