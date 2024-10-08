@@ -1,6 +1,5 @@
 using System.Security.Authentication;
 using SmartHome.BusinessLogic.Devices;
-using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
@@ -195,7 +194,7 @@ public class HomeService :
         return devices;
     }
 
-    public void SendNotifications(string homeGuid, string token, string userGuid)
+    public void ReceivesNotifications(string homeGuid, string token, string userGuid)
     {
         var home = IsHomeValid(homeGuid);
 

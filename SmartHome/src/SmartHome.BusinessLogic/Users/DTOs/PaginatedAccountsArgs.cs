@@ -7,7 +7,7 @@ public record PaginatedAccountsArgs
     public string? Role { get; }
     public string? FullName { get; }
 
-    public PaginatedAccountsArgs(int pageNumber, int pageSize, string? role = null, string? fullName = null)
+    public PaginatedAccountsArgs(int pageNumber = 1, int pageSize = 10, string? role = null, string? fullName = null)
     {
         PageNumber = pageNumber;
         PageSize = pageSize;

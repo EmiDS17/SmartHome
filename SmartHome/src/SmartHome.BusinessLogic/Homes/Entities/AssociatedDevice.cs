@@ -1,4 +1,4 @@
-namespace SmartHome.BusinessLogic.Devices.Entities;
+namespace SmartHome.BusinessLogic.Homes.Entities;
 
 public class AssociatedDevice
 {

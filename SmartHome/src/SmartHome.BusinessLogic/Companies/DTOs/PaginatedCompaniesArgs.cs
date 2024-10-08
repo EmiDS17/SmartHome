@@ -7,7 +7,7 @@ public record PaginatedCompaniesArgs
     public string? CompanyName { get; }
     public string? OwnerFullName { get; }
 
-    public PaginatedCompaniesArgs(int pageNumber, int pageSize, string? companyName = null,
+    public PaginatedCompaniesArgs(int pageNumber = 1, int pageSize = 10, string? companyName = null,
         string? ownerFullName = null)
     {
         PageNumber = pageNumber;

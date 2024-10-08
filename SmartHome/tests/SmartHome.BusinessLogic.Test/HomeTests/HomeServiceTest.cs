@@ -928,7 +928,7 @@ public class HomeServiceTest
             .Returns(new Session(token, user1));
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(() => null!);
 
-        var act = () => _homeService.SendNotifications(homeGuid, token, user2.Id.ToString());
+        var act = () => _homeService.ReceivesNotifications(homeGuid, token, user2.Id.ToString());
 
         act.Should().Throw<ArgumentException>().WithMessage("The home does not exist");
     }
@@ -968,7 +968,7 @@ public class HomeServiceTest
             .Returns(true);
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(home);
 
-        var act = () => _homeService.SendNotifications(homeGuid, token, user2Guid.ToString());
+        var act = () => _homeService.ReceivesNotifications(homeGuid, token, user2Guid.ToString());
 
         act.Should().Throw<AuthenticationException>()
             .WithMessage("You are not logged in or your token have expired");
@@ -1003,7 +1003,7 @@ public class HomeServiceTest
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(home);
         _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(() => null!);
 
-        var act = () => _homeService.SendNotifications(homeGuid, token, Guid.NewGuid().ToString());
+        var act = () => _homeService.ReceivesNotifications(homeGuid, token, Guid.NewGuid().ToString());
 
         act.Should().Throw<ArgumentException>()
             .WithMessage("The user is not registered");
@@ -1044,7 +1044,7 @@ public class HomeServiceTest
             .Returns(true);
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(home);
 
-        var act = () => _homeService.SendNotifications(homeGuid, token, user2Guid.ToString());
+        var act = () => _homeService.ReceivesNotifications(homeGuid, token, user2Guid.ToString());
 
         act.Should().Throw<PermissionDeniedException>().WithMessage("You must be the owner to do this");
     }
@@ -1326,7 +1326,7 @@ public class HomeServiceTest
             .Returns(home);
         _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user2);
 
-        _homeService.SendNotifications(homeGuid, token, user2Guid.ToString());
+        _homeService.ReceivesNotifications(homeGuid, token, user2Guid.ToString());
 
         home.Members[1].Permits.Exists(x => x.Name == "ReceiveNotifications").Should().BeTrue();
     }

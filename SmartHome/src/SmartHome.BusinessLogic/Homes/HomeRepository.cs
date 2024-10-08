@@ -19,16 +19,9 @@ public class HomeRepository : IHomeRepository
         _context.SaveChanges();
     }
 
-    Home? IHomeRepository.GetById(Guid homeGuid)
-    {
-        return GetById(homeGuid);
-    }
-
     public Home? GetById(Guid homeGuid)
     {
         return _context.Set<Home>()
-            .Include(h => h.Members)
-            .Include(h => h.AssociatedDevices)
             .FirstOrDefault(h => h.Id == homeGuid);
     }
 
@@ -43,11 +36,6 @@ public class HomeRepository : IHomeRepository
         var home = _context.Set<Home>().FirstOrDefault(h => h.Id == homeGuid);
         _context.Remove(home!);
         _context.SaveChanges();
-    }
-
-    void IHomeRepository.Update(Home home)
-    {
-        Update(home);
     }
 
     public void Update(Home home)
