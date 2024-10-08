@@ -89,4 +89,19 @@ public class HomeRepositoryTest
         // Assert
         exists.Should().BeTrue();
     }
+
+    [TestMethod]
+    public void Exists_WhenHomeDoesNotExist_ShouldReturnFalse()
+    {
+        // Arrange
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, new List<AssociatedHome>());
+        _context.Add(home);
+        _context.SaveChanges();
+
+        // Act
+        var exists = _homeRepository.Exists(Guid.NewGuid());
+
+        // Assert
+        exists.Should().BeFalse();
+    }
 }
