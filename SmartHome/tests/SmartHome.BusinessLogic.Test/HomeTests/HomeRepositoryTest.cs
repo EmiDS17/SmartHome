@@ -121,4 +121,23 @@ public class HomeRepositoryTest
         var homeFound = otherContext.Homes.FirstOrDefault(h => h.Id == home.Id);
         homeFound.Should().BeNull();
     }
+
+    [TestMethod]
+    public void Update_WhenHomeExists_ShouldUpdateHome()
+    {
+        // Arrange
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, new List<AssociatedHome>());
+        _context.Add(home);
+        _context.SaveChanges();
+        var userGuid = Guid.NewGuid();
+
+        // Act
+        home.Members.Add(new AssociatedHome(userGuid, home.Id, [], false));
+        _homeRepository.Update(home);
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+
+        // Assert
+        var homeFound = otherContext.Homes.Include(home => home.Members).FirstOrDefault(h => h.Id == home.Id);
+        homeFound?.Members[0].UserId.Should().Be(userGuid);
+    }
 }
