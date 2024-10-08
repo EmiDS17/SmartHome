@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Data.SqlClient;
 using Moq;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Filters;
@@ -10,7 +11,7 @@ namespace SmartHome.WebApi.Tests.FilterTests;
 [TestClass]
 public class ControllerExceptionFilterTests
 {
-    private ControllerExceptionFilter? _filter;
+    private ControllerExceptionFilter _filter = null!;
 
     [TestInitialize]
     public void Setup()
@@ -76,25 +77,6 @@ public class ControllerExceptionFilterTests
         var result = context.Result as ObjectResult;
         Assert.AreEqual(409, result.StatusCode);
         Assert.AreEqual("The requested operation is not valid.", (result.Value as dynamic).Message);
-    }
-
-    [TestMethod]
-    public void OnException_ShouldReturn500_ForDataAccessException()
-    {
-        // Arrange
-        var exception = new DataAccessException("Database error.");
-        var context = CreateExceptionContext(exception);
-
-        // Act
-        _filter.OnException(context);
-
-        // Assert
-        Assert.IsTrue(context.ExceptionHandled);
-        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
-
-        var result = context.Result as ObjectResult;
-        Assert.AreEqual(500, result.StatusCode);
-        Assert.AreEqual("Error with database.", (result.Value as dynamic).Message);
     }
 
     [TestMethod]

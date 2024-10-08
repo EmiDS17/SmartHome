@@ -16,8 +16,8 @@ namespace SmartHome.WebApi.Tests.ControllersTests;
 [TestClass]
 public class UserControllerTests
 {
-    private UserService? _userService;
-    private UserController? _controller;
+    private UserService _userService = null!;
+    private UserController _controller = null!;
     private Mock<IRoleRepository> _roleRepositoryMock = null!;
     private Mock<ISessionRepository> _sessionRepositoryMock = null!;
     private Mock<IUserRepository> _userRepositoryMock = null!;
