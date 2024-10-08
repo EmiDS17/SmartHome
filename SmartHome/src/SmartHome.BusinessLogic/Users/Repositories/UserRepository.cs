@@ -15,7 +15,8 @@ public class UserRepository : IUserRepository
 
     public void AddUser(User user)
     {
-        throw new NotImplementedException();
+        _context.Add(user);
+        _context.SaveChanges();
     }
 
     public bool Exists(Expression<Func<User, bool>> predicate)

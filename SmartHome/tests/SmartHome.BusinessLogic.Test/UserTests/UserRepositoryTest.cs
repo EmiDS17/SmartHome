@@ -38,7 +38,9 @@ public class UserRepositoryTest
 
         // Assert
         using var otherContext = DbContextBuilder.BuildTestDbContext();
-        var users = otherContext.Set<User>().ToList();
+        var users = otherContext.Set<User>()
+            .Include(u => u.Role)
+            .ToList();
 
         users.Should().HaveCount(1);
         var addedUser = users.First();
