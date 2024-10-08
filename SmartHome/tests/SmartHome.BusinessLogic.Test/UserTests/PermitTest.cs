@@ -1,5 +1,4 @@
-﻿using SmartHome.BusinessLogic.Homes.Entities;
-using SmartHome.BusinessLogic.Users.Entities;
+﻿using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.BusinessLogic.Test.UserTests;
 
