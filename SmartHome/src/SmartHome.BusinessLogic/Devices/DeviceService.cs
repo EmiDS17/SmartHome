@@ -37,7 +37,9 @@ public class DeviceService
             throw new InvalidOperationException("You need to complete your account in order to register a camera");
         }
 
-        var camera = new Camera(args, loggedUser.OwnedCompany!);
+        var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.Camera);
+
+        var camera = new Camera(args, deviceType!, loggedUser.OwnedCompany!);
         loggedUser.OwnedCompany!.AddDevice(camera);
 
         _deviceRepository.AddDevice(camera);
@@ -59,7 +61,9 @@ public class DeviceService
             throw new InvalidOperationException("You need to complete your account in order to register a sensor");
         }
 
-        var sensor = new Sensor(args, loggedUser.OwnedCompany!);
+        var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.Sensor);
+
+        var sensor = new Sensor(args, deviceType!, loggedUser.OwnedCompany!);
         loggedUser.OwnedCompany?.AddDevice(sensor);
 
         _deviceRepository.AddDevice(sensor);

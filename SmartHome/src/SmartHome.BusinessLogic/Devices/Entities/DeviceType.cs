@@ -4,15 +4,15 @@ public record DeviceType
 {
     #region seeded types
 
-    public static readonly DeviceType Camera = new DeviceType("Camera");
-    public static readonly DeviceType Sensor = new DeviceType("Sensor");
+    public static readonly Guid Camera = Guid.Parse("c54f51e4-9960-44bf-8802-0c796d1ed8d8");
+    public static readonly Guid Sensor = Guid.Parse("8ba9f38b-93d8-4abd-a9e6-021b4eab33e2");
 
     #endregion
 
-    public Guid Id { get; } = Guid.NewGuid();
+    public Guid Id { get; init; } = Guid.NewGuid();
     private readonly string _type = null!;
 
-    private DeviceType(string type)
+    public DeviceType(string type)
     {
         Type = type;
     }
