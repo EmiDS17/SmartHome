@@ -1,7 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.WebApi.Filters;
