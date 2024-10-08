@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Test.Utility;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
@@ -38,7 +39,7 @@ public class UserRepositoryTest
 
         // Assert
         using var otherContext = DbContextBuilder.BuildTestDbContext();
-        var users = otherContext.Set<User>()
+        var users = otherContext.Users
             .Include(u => u.Role)
             .ToList();
 
@@ -59,7 +60,9 @@ public class UserRepositoryTest
             "email@email.com", "password",
             new Role("HomeOwner") { Id = Role.HomeOwner });
 
-        _userRepository.AddUser(user);
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Users.Add(user);
+        otherContext.SaveChanges();
 
         // Act
         var exists = _userRepository.Exists(u => u.Email == user.Email);
