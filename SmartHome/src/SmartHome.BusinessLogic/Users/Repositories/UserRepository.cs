@@ -37,7 +37,9 @@ public class UserRepository : IUserRepository
 
     public List<User> GetAllUsers()
     {
-        throw new NotImplementedException();
+        return _context.Set<User>()
+            .Include(u => u.Role)
+            .ToList();
     }
 
     public User GetById(Guid id)

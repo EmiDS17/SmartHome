@@ -138,15 +138,19 @@ public class UserRepositoryTest
     public void GetAllUsers_WhenUsersExist_ShouldReturnAllUsers()
     {
         // Arrange
+        var role1 = new Role("HomeOwner") { Id = Role.HomeOwner };
         var user1 = new User("Dummy", "Dummy",
             "email@email.com", "password",
-            new Role("HomeOwner") { Id = Role.HomeOwner });
+            role1);
 
+        var role2 = new Role("CompanyOwner") { Id = Role.CompanyOwner };
         var user2 = new User("Dummy2", "Dummy2",
             "email2@email.com", "password2",
-            new Role("CompanyOwner") { Id = Role.CompanyOwner });
+            role2);
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Roles.Add(role1);
+        otherContext.Roles.Add(role2);
         otherContext.Users.Add(user1);
         otherContext.Users.Add(user2);
         otherContext.SaveChanges();
@@ -156,7 +160,16 @@ public class UserRepositoryTest
 
         // Assert
         users.Should().HaveCount(2);
-        users.Should().Contain(user1);
-        users.Should().Contain(user2);
+        users[0].FirstName.Should().Be(user2.FirstName);
+        users[0].LastName.Should().Be(user2.LastName);
+        users[0].Email.Should().Be(user2.Email);
+        users[0].Password.Should().Be(user2.Password);
+        users[0].Role.Id.Should().Be(user2.Role.Id);
+
+        users[1].FirstName.Should().Be(user1.FirstName);
+        users[1].LastName.Should().Be(user1.LastName);
+        users[1].Email.Should().Be(user1.Email);
+        users[1].Password.Should().Be(user1.Password);
+        users[1].Role.Id.Should().Be(user1.Role.Id);
     }
 }
