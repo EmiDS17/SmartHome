@@ -4,7 +4,7 @@ using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.BusinessLogic.Companies.Entities;
 
-public sealed record Company()
+public record Company()
 {
     public Guid Id { get; } = Guid.NewGuid();
     private readonly string _name = null!;
@@ -12,9 +12,9 @@ public sealed record Company()
     private readonly List<Device> _devices = [];
     public int Rut { get; init; }
 
-    public IReadOnlyList<Device> Devices => _devices;
+    public virtual IReadOnlyList<Device> Devices => _devices;
 
-    public User Owner { get; init; } = null!;
+    public virtual User Owner { get; init; } = null!;
     public Guid OwnerId { get; init; }
 
     public Company(string? name, User user, string? logoPath, int rut)

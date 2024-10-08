@@ -4,7 +4,7 @@ public class AssociatedHome
 {
     public Guid UserId { get; init; }
     public Guid HomeId { get; init; }
-    public List<HomePermit> Permits { get; set; } = null!;
+    public virtual List<HomePermit> Permits { get; set; } = null!;
     public bool IsOwner { get; init; }
 
     public AssociatedHome()

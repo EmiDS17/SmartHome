@@ -2,7 +2,7 @@ using SmartHome.BusinessLogic.Devices.Entities;
 
 namespace SmartHome.BusinessLogic.Homes.Entities;
 
-public sealed record class Home
+public record Home
 {
     public Guid Id { get; init; }
 
@@ -16,9 +16,9 @@ public sealed record class Home
 
     public int NumberOfResidents { get; init; }
 
-    public List<AssociatedHome> Members { get; set; } = null!;
+    public virtual List<AssociatedHome> Members { get; set; } = null!;
 
-    public List<AssociatedDevice> AssociatedDevices { get; set; } = null!;
+    public virtual List<AssociatedDevice> AssociatedDevices { get; set; } = null!;
 
     public Home()
     {

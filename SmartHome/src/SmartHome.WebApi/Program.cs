@@ -22,6 +22,7 @@ if (string.IsNullOrEmpty(smartHomeConnectionString))
 
 services.AddDbContext<SmartHomeDbContext>(options =>
 {
+    options.UseLazyLoadingProxies();
     options.UseSqlServer(smartHomeConnectionString);
 });
 

@@ -1,6 +1,6 @@
 namespace SmartHome.BusinessLogic.Users.Entities;
 
-public sealed record Role
+public record Role
 {
     #region seeded roles
 
@@ -11,7 +11,7 @@ public sealed record Role
     #endregion
 
     public Guid Id { get; init; } = Guid.NewGuid();
-    public List<RolePermit> RolePermits { get; init; }
+    public virtual List<RolePermit> RolePermits { get; init; }
 
     private readonly string? _name;
 

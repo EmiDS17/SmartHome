@@ -5,7 +5,7 @@ using SmartHome.BusinessLogic.Users.DTOs;
 
 namespace SmartHome.BusinessLogic.Users.Entities;
 
-public sealed record User()
+public record User()
 {
     public Guid Id { get; } = Guid.NewGuid();
     private readonly string _firstName = null!;
@@ -13,15 +13,14 @@ public sealed record User()
     private readonly string _email = null!;
     private readonly string _password = null!;
 
-    public Role Role { get; private init; } = null!;
+    public virtual Role Role { get; private init; } = null!;
     public Guid RoleId { get; private init; }
 
     private string? _photo;
-
-    private List<AssociatedHome> _associatedHomes = [];
+    public virtual List<AssociatedHome> AssociatedHomes { get; init; } = [];
 
     public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow.Date;
-    public Company? OwnedCompany { get; set; }
+    public virtual Company? OwnedCompany { get; set; }
     public bool? IsIncomplete = null;
 
     public User(string? firstName, string? lastName, string? email, string? password, Role role)
@@ -80,12 +79,6 @@ public sealed record User()
     {
         get => _photo;
         set => _photo = value;
-    }
-
-    public List<AssociatedHome> AssociatedHomes
-    {
-        get => _associatedHomes;
-        set => _associatedHomes = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     #region Auxiliary Validation Methods

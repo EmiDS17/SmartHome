@@ -1,6 +1,6 @@
 namespace SmartHome.BusinessLogic.Users.Entities;
 
-public sealed record Permit()
+public record Permit()
 {
     #region seeded permits
 
