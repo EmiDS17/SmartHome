@@ -500,6 +500,30 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
+    public void SendMovementNotification_WhenDeviceIsOffline_ShouldThrowException()
+    {
+        var camera = new Camera("name", "model", "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
+            new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+                "./logo", 123456789), true, true);
+        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var homeid = Guid.NewGuid();
+        var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
+            new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
+        var associatedDevice = new AssociatedDevice(camera.Id, homeid);
+        associatedDevice.IsConnected = false;
+        var hardwareId = associatedDevice.HardwareId;
+        home.AssociatedDevices.Add(associatedDevice);
+
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
+        _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user);
+        _userRepository.Setup(x => x.UpdateUser(It.IsAny<User>())).Verifiable();
+
+        var act = () => _deviceService.SendMovementNotification(hardwareId.ToString(), "Movement detected");
+
+        act.Should().Throw<Exception>("The device is offline");
+    }
+
+    [TestMethod]
     public void SendMovementNotification_WhenAllIsCorrect_ShouldSendNotification()
     {
         var camera = new Camera("name", "model", "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
