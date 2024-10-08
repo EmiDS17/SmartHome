@@ -720,7 +720,43 @@ public class HomeServiceTest
             .WithMessage("You are not logged in or your token have expired");
     }
 
-    #endregion
+    [TestMethod]
+    public void AddDevice_WithInsufficientPermissions_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("Carlos", "Silva", "email@a", "password", new Role("NotHomeOwner"));
+
+        var token = Guid.NewGuid().ToString();
+        var homeGuid = Guid.NewGuid().ToString();
+        var deviceGuid = Guid.NewGuid().ToString();
+
+        var home = new Home(
+            Guid.NewGuid(),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new AssociatedHome(
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    [],
+                    true)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _homeService.AddDevice(homeGuid, deviceGuid, token);
+
+        // Assert
+        act.Should().Throw<PermissionDeniedException>("You do not have permission to add devices to homes");
+        _sessionRepository.VerifyAll();
+    }
+
+#endregion
 
     #region GetMembers
 
