@@ -545,14 +545,10 @@ public class HomeControllerTests
             "email@email.com",
             "password",
             new Role("HomeOwner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
+        loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
 
         _userRepository.Setup(u => u.GetById(loggedUser.Id)).Returns(loggedUser);
 
@@ -645,9 +641,7 @@ public class HomeControllerTests
             "email@email.com",
             "password",
             new Role("HomeOwner") { Id = Role.HomeOwner });
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
+        loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
 
@@ -655,8 +649,6 @@ public class HomeControllerTests
             "pedro@test.com", "4321", new Role("Member"));
 
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
 
         _userRepository.Setup(u => u.GetById(loggedUser.Id)).Returns(loggedUser);
 
@@ -684,9 +676,7 @@ public class HomeControllerTests
             "email@email.com",
             "password",
             new Role("HomeOwner") { Id = Role.HomeOwner });
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
+        loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
 
@@ -694,8 +684,6 @@ public class HomeControllerTests
             "pedro@test.com", "4321", new Role("Member"));
 
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
 
         _userRepository.Setup(u => u.GetById(loggedUser.Id)).Returns(loggedUser);
 

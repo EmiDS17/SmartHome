@@ -255,6 +255,8 @@ public class HomeServiceTest
     public void AddMember_WhenHomeGuidIsNull_ShouldThrowException(string homeGuid)
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("Home Owner"));
+        owner.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+
         var token = Guid.NewGuid().ToString();
 
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
@@ -269,6 +271,8 @@ public class HomeServiceTest
     public void AddMember_WhenUserGuidIsNull_ShouldThrowException(string userGuid)
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        owner.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+
         var ownerGuid = owner.Id.ToString();
         var token = Guid.NewGuid().ToString();
         var home = new Home(
@@ -301,6 +305,7 @@ public class HomeServiceTest
     public void AddMember_WhenHomeGuidDoesntExist_ShouldThrowException()
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        owner.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var token = Guid.NewGuid().ToString();
 
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
@@ -315,6 +320,7 @@ public class HomeServiceTest
     public void AddMember_WhenUserGuidDoesntExist_ShouldThrowException()
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        owner.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var ownerGuid = owner.Id.ToString();
         var token = Guid.NewGuid().ToString();
         var home = new Home(
@@ -344,6 +350,7 @@ public class HomeServiceTest
     public void AddMember_ThatIsAlreadyMember_ShouldThrowException()
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        owner.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var ownerGuid = owner.Id.ToString();
         var token = Guid.NewGuid().ToString();
         var home = new Home(
@@ -379,6 +386,7 @@ public class HomeServiceTest
     public void AddMember_WhenHouseIsFull_ShouldThrowException()
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        owner.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var ownerGuid = owner.Id.ToString();
         var token = Guid.NewGuid().ToString();
         var home = new Home(
@@ -447,6 +455,7 @@ public class HomeServiceTest
     public void AddMember_WhenUserIsNotTheOwner_ShouldThrowException()
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        owner.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var ownerGuid = owner.Id.ToString();
         var token = Guid.NewGuid().ToString();
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
@@ -1197,6 +1206,7 @@ public class HomeServiceTest
     public void AddMember_WhenHomeGuidAndUserGuidAreValid_ShouldAddMember()
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        owner.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var ownerGuid = owner.Id.ToString();
         var token = Guid.NewGuid().ToString();
         var user = new User("Manuel", "Silva", "email@b", "password", new Role("HomeOwner"));

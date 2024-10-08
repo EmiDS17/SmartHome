@@ -37,7 +37,7 @@ public class HomeService :
         IsValidNumberOfResidents(args.NumberOfResidents);
 
         var user = GetUserByToken(token);
-        if (!LoggedUserHasPermission(user))
+        if (!LoggedUserHasPermission(user, Permit.CreateHome))
         {
             throw new PermissionDeniedException("You do not have permission to create a home");
         }
@@ -91,6 +91,10 @@ public class HomeService :
         bool listDevices = false)
     {
         var owner = GetUserByToken(token);
+        if (!LoggedUserHasPermission(owner, Permit.ManageMembers))
+        {
+            throw new PermissionDeniedException("You do not have permission to add members to homes");
+        }
 
         var home = IsHomeValid(homeGuid);
 
@@ -229,9 +233,9 @@ public class HomeService :
         return user.User;
     }
 
-    private static bool LoggedUserHasPermission(User user)
+    private static bool LoggedUserHasPermission(User user, Guid permitId)
     {
-        return user.Role.HasPermission(Permit.CreateHome);
+        return user.Role.HasPermission(permitId);
     }
 
     private User IsUserValid(string userGuid)
