@@ -42,9 +42,11 @@ public class UserRepository : IUserRepository
             .ToList();
     }
 
-    public User GetById(Guid id)
+    public User? GetById(Guid id)
     {
-        throw new NotImplementedException();
+        return _context.Set<User>()
+            .Include(u => u.Role)
+            .FirstOrDefault(u => u.Id == id);
     }
 
     public void DeleteUser(User isAny)
