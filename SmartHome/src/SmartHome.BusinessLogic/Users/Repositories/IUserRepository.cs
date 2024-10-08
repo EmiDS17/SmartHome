@@ -11,6 +11,6 @@ public interface IUserRepository
     void UpdateUser(User user);
     public List<User> GetAllUsers();
 
-    public User GetById(Guid id);
-    public void DeleteUser(User isAny);
+    public User? GetById(Guid id);
+    public void DeleteUser(User user);
 }

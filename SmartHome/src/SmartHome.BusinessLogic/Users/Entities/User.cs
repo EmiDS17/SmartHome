@@ -20,7 +20,7 @@ public sealed record User()
 
     private List<AssociatedHome> _associatedHomes = [];
 
-    public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow.Date;
     public Company? OwnedCompany { get; set; }
     public bool? IsIncomplete = null;
 
