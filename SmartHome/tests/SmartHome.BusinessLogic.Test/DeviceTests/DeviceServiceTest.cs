@@ -492,4 +492,27 @@ public class DeviceServiceTest
 
         _deviceService.SendMovementNotification(camera.Id.ToString(), null!);
     }
+
+    [TestMethod]
+    public void SendMovementNotification_WhenAllIsCorrect_ShouldSendNotification()
+    {
+        var camera = new Camera("name", "model", "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
+            new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+                "./logo", 123456789), true, true);
+        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var homeid = Guid.NewGuid();
+        var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
+            new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
+        var associatedDevice = new AssociatedDevice(camera.Id, homeid);
+        home.AssociatedDevices.Add(associatedDevice);
+
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
+
+        _deviceService.SendMovementNotification(camera.Id.ToString(), "Movement detected");
+
+        user.Notifications.Should().HaveCount(1);
+        user.Notifications[0].Home.Should().Be(home);
+        user.Notifications[0].Device.Should().Be(associatedDevice);
+        user.Notifications[0].Message.Should().Be("Movement detected");
+    }
 }
