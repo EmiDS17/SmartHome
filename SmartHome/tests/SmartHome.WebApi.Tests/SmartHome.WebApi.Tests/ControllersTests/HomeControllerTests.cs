@@ -776,4 +776,40 @@ public class HomeControllerTests
         // Assert
         Assert.IsNotNull(result);
     }
+
+    [TestMethod]
+    public void SendNotifications_ReturnsFail_WithUserNotMember()
+    {
+        // Arrange
+        var homeGuid = Guid.NewGuid();
+        var token = "test_token";
+        var loggedUser = new User("Juan", "Perez",
+            "juan@test.com", "1234", new Role("Owner"));
+        loggedUser.IsIncomplete = false;
+        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        var user = new User("Pedro", "Sanchez",
+            "pedro@test.com", "4321", new Role("Member"));
+        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+        home.Members = [associatedHome];
+        _homeRepository.Setup(h => h.GetById(homeGuid)).
+            Returns(home);
+
+        _sessionRepository.Setup(s => s.GetSessionByToken(token)).
+            Returns(new Session(token, loggedUser));
+
+        _userRepository.Setup(u => u.GetById(user.Id)).
+            Returns(user);
+
+        try
+        {
+            // Act
+            var result = _homeController.SendNotifications(homeGuid.ToString(), token, user.Id.ToString()) as OkResult;
+        }
+        catch (Exception ex)
+        {
+            // Assert
+            Assert.AreEqual("You are not a member of this home", ex.Message);
+        }
+    }
 }
