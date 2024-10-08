@@ -42,7 +42,7 @@ public class ControllerExceptionFilter : IExceptionFilter
                 StatusCode = 409
             };
         }
-        else if (exceptionType == typeof(SqlException) || exceptionType == typeof(DbUpdateException))
+        else if (exceptionType == typeof(DataAccessException))
         {
             context.Result = new ObjectResult(new ErrorResponse
             {
