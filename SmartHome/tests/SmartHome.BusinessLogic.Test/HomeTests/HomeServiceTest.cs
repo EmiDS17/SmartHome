@@ -298,7 +298,7 @@ public class HomeServiceTest
 
     [TestMethod]
     [ExpectedException(typeof(ArgumentException))]
-    public void AddMember_WhenHomeGuidDoesentExist_ShouldThrowException()
+    public void AddMember_WhenHomeGuidDoesntExist_ShouldThrowException()
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var token = Guid.NewGuid().ToString();
@@ -312,7 +312,7 @@ public class HomeServiceTest
 
     [TestMethod]
     [ExpectedException(typeof(ArgumentException))]
-    public void AddMember_WhenUserGuidDoesentExist_ShouldThrowException()
+    public void AddMember_WhenUserGuidDoesntExist_ShouldThrowException()
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var ownerGuid = owner.Id.ToString();
@@ -475,6 +475,42 @@ public class HomeServiceTest
         var act = () => _homeService.AddMember(home.Id.ToString(), token, Guid.NewGuid().ToString());
 
         act.Should().Throw<PermissionDeniedException>().WithMessage("You must be the owner to do this");
+    }
+
+    [TestMethod]
+    public void AddMember_WithInsufficientPermissions_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("Carlos", "Silva", "email@a", "password", new Role("NotHomeOwner"));
+
+        var token = Guid.NewGuid().ToString();
+        var homeGuid = Guid.NewGuid().ToString();
+        var userGuid = Guid.NewGuid().ToString();
+
+        var home = new Home(
+            Guid.NewGuid(),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            2,
+            [
+                new(
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    [],
+                    true)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _homeService.AddMember(homeGuid, token, userGuid);
+
+        // Assert
+        act.Should().Throw<PermissionDeniedException>("You do not have permission to add members to homes");
+        _sessionRepository.VerifyAll();
     }
 
     #endregion

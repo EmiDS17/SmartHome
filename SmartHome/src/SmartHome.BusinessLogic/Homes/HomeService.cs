@@ -66,11 +66,6 @@ public class HomeService :
         return home;
     }
 
-    private static bool LoggedUserHasPermission(User user)
-    {
-        return user.Role.HasPermission(Permit.CreateHome);
-    }
-
     public Home? GetById(string homeGuid)
     {
         if (_homeRepository.Exists(Guid.Parse(homeGuid)) == false)
@@ -186,7 +181,8 @@ public class HomeService :
             throw new PermissionDeniedException("You are not a member of this home");
         }
 
-        if (!home.Members.Exists(x => x.UserId == loggedUser.Id && (x.Permits.Exists(y => y.Name == "ListDevices") || x.IsOwner)))
+        if (!home.Members.Exists(x =>
+                x.UserId == loggedUser.Id && (x.Permits.Exists(y => y.Name == "ListDevices") || x.IsOwner)))
         {
             throw new PermissionDeniedException("You dont have permission to do this");
         }
@@ -231,6 +227,11 @@ public class HomeService :
         }
 
         return user.User;
+    }
+
+    private static bool LoggedUserHasPermission(User user)
+    {
+        return user.Role.HasPermission(Permit.CreateHome);
     }
 
     private User IsUserValid(string userGuid)
