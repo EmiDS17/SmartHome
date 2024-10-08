@@ -52,4 +52,31 @@ public class SessionRepositoryTest
         dbSession.User.Password.Should().Be(user.Password);
         dbSession.User.Id.Should().Be(user.Id);
     }
+
+    [TestMethod]
+    public void GetSessionByToken_WhenSessionExists_ShouldReturnSession()
+    {
+        // Arrange
+        var token = Guid.NewGuid().ToString();
+        var user = new User("Dummy", "Dummy",
+            "email@dummy.com", "password",
+            new Role("HomeOwner") { Id = Role.HomeOwner });
+
+        var session = new Session(token, user);
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Sessions.Add(session);
+        otherContext.SaveChanges();
+
+        // Act
+        var dbSession = _sessionRepository.GetSessionByToken(token);
+
+        // Assert
+        dbSession.Should().NotBeNull();
+        dbSession.Token.Should().Be(token);
+        dbSession.User.FullName.Should().Be(user.FullName);
+        dbSession.User.Email.Should().Be(user.Email);
+        dbSession.User.Password.Should().Be(user.Password);
+        dbSession.User.Id.Should().Be(user.Id);
+    }
 }
