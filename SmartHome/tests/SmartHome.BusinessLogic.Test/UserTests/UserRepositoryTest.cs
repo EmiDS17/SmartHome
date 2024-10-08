@@ -175,4 +175,28 @@ public class UserRepositoryTest
         userAdded2.Password.Should().Be(user2.Password);
         userAdded2.Role.Id.Should().Be(user2.Role.Id);
     }
+
+    [TestMethod]
+    public void GetById_WhenUserExists_ShouldReturnUser()
+    {
+        // Arrange
+        var user = new User("Dummy", "Dummy",
+            "email@email.com", "password",
+            new Role("HomeOwner") { Id = Role.HomeOwner });
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Users.Add(user);
+        otherContext.SaveChanges();
+
+        // Act
+        var userFromDb = _userRepository.GetById(user.Id);
+
+        // Assert
+        userFromDb.Should().NotBeNull();
+        userFromDb.FirstName.Should().Be(user.FirstName);
+        userFromDb.LastName.Should().Be(user.LastName);
+        userFromDb.Email.Should().Be(user.Email);
+        userFromDb.Password.Should().Be(user.Password);
+        userFromDb.Role.Id.Should().Be(user.Role.Id);
+    }
 }
