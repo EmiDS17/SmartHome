@@ -18,6 +18,7 @@ public class SessionRepository : ISessionRepository
 
     public void AddSession(Session session)
     {
-        throw new NotImplementedException();
+        _context.Add(session);
+        _context.SaveChanges();
     }
 }
