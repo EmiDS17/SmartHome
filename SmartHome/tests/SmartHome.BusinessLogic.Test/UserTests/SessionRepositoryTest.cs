@@ -1,0 +1,55 @@
+using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
+using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Test.Utility;
+using SmartHome.BusinessLogic.Users.Entities;
+
+namespace SmartHome.BusinessLogic.Test.UserTests;
+
+[TestClass]
+public class SessionRepositoryTest
+{
+    private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
+    private SessionRepository _sessionRepository = null!;
+
+    [TestInitialize]
+    public void Initialize()
+    {
+        _sessionRepository = new SessionRepository(_context);
+        _context.Database.EnsureCreated();
+    }
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+        _context.Database.EnsureDeleted();
+    }
+
+    [TestMethod]
+    public void AddSession_WhenInfoIsProvided_ShouldAddSessionToDatabase()
+    {
+        // Arrange
+        var token = Guid.NewGuid().ToString();
+        var user = new User("Dummy", "Dummy",
+            "email@dummy.com", "password",
+            new Role("HomeOwner") { Id = Role.HomeOwner });
+
+        var session = new Session(token, user);
+
+        // Act
+        _sessionRepository.AddSession(session);
+
+        // Assert
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        var dbSession = otherContext.Sessions
+            .Include(s => s.User)
+            .ToList().Find(s => s.Token == token);
+
+        dbSession.Should().NotBeNull();
+        dbSession.Token.Should().Be(token);
+        dbSession.User.FullName.Should().Be(user.FullName);
+        dbSession.User.Email.Should().Be(user.Email);
+        dbSession.User.Password.Should().Be(user.Password);
+        dbSession.User.Id.Should().Be(user.Id);
+    }
+}
