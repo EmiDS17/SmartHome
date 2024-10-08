@@ -9,7 +9,7 @@ using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Companies;
 
-public class CompanyService
+public class CompanyService : ICompanyService
 {
     private readonly ICompanyRepository _companyRepository;
     private readonly ISessionRepository _sessionRepository;

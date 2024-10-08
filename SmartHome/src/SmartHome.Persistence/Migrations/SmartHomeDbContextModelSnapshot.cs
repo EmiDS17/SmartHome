@@ -341,6 +341,26 @@ namespace SmartHome.Persistence.Migrations
                         {
                             Id = new Guid("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b"),
                             Name = "CreateSensor"
+                        },
+                        new
+                        {
+                            Id = new Guid("9e02de83-de1b-436f-821c-b85f666bb519"),
+                            Name = "CreateHome"
+                        },
+                        new
+                        {
+                            Id = new Guid("a701ee33-558c-449d-b284-fde151084bb7"),
+                            Name = "ManageMembers"
+                        },
+                        new
+                        {
+                            Id = new Guid("474ea71e-0be6-4d1d-85c7-6439345ef41c"),
+                            Name = "ManageDevices"
+                        },
+                        new
+                        {
+                            Id = new Guid("d8e931a7-8784-440e-a32f-d49ea8303f28"),
+                            Name = "ConfigureNotifications"
                         });
                 });
 
@@ -429,6 +449,26 @@ namespace SmartHome.Persistence.Migrations
                         {
                             RoleId = new Guid("05f7d0ea-6983-43e5-868f-2d210cc6830b"),
                             PermitId = new Guid("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("c0fb97d8-e445-42df-8add-16fd240e8b53"),
+                            PermitId = new Guid("9e02de83-de1b-436f-821c-b85f666bb519")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("c0fb97d8-e445-42df-8add-16fd240e8b53"),
+                            PermitId = new Guid("a701ee33-558c-449d-b284-fde151084bb7")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("c0fb97d8-e445-42df-8add-16fd240e8b53"),
+                            PermitId = new Guid("474ea71e-0be6-4d1d-85c7-6439345ef41c")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("c0fb97d8-e445-42df-8add-16fd240e8b53"),
+                            PermitId = new Guid("d8e931a7-8784-440e-a32f-d49ea8303f28")
                         });
                 });
 
@@ -517,6 +557,7 @@ namespace SmartHome.Persistence.Migrations
                     b.Navigation("Type");
                 });
 
+
             modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.Notification", b =>
                 {
                     b.HasOne("SmartHome.BusinessLogic.Homes.Entities.Home", "Home")
@@ -545,6 +586,7 @@ namespace SmartHome.Persistence.Migrations
                         .HasForeignKey("DeviceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
 
                     b.HasOne("SmartHome.BusinessLogic.Homes.Entities.Home", null)
                         .WithMany("AssociatedDevices")

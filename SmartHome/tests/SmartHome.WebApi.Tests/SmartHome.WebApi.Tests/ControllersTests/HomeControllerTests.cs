@@ -32,7 +32,8 @@ public class HomeControllerTests
         _userRepository = new Mock<IUserRepository>();
         _deviceRepository = new Mock<IDeviceRepository>();
         _sessionRepository = new Mock<ISessionRepository>();
-        _homeService = new HomeService(_homeRepository.Object, _userRepository.Object, _deviceRepository.Object, _sessionRepository.Object);
+        _homeService = new HomeService(_homeRepository.Object, _userRepository.Object, _deviceRepository.Object,
+            _sessionRepository.Object);
         _homeController = new HomeController(_homeService);
     }
 
@@ -46,8 +47,7 @@ public class HomeControllerTests
             "email@email.com",
             "password",
             new Role("HomeOwner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        loggedUser.Role.AddPermission(new Permit("CreateHome") { Id = Permit.CreateHome });
 
         _sessionRepository
             .Setup(i => i.GetSessionByToken(token))
@@ -370,6 +370,15 @@ public class HomeControllerTests
         var homeGuid = Guid.NewGuid();
         var deviceGuid = Guid.NewGuid();
         var token = "test_token";
+        var loggedUser = new User("Juan", "Perez",
+            "email@email.com",
+            "password",
+            new Role("HomeOwner"));
+        loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
 
         try
         {
@@ -412,17 +421,18 @@ public class HomeControllerTests
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
         var deviceGuid = Guid.NewGuid();
         var token = "test_token";
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
+
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
             new Role("HomeOwner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
 
         _sessionRepository
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
+
+        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
         try
         {
@@ -448,8 +458,8 @@ public class HomeControllerTests
             "email@email.com",
             "password",
             new Role("HomeOwner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
+
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [], false);
         home.Members = [associatedHome];
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
@@ -482,9 +492,9 @@ public class HomeControllerTests
             "email@email.com",
             "password",
             new Role("HomeOwner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+        loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
+        var associatedHome =
+            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
@@ -515,10 +525,14 @@ public class HomeControllerTests
             "email@email.com",
             "password",
             new Role("HomeOwner"));
+        loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
+
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true),
+            new DeviceType("camera"), loggedUser.OwnedCompany);
+        var associatedHome =
+            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
@@ -546,14 +560,11 @@ public class HomeControllerTests
             "email@email.com",
             "password",
             new Role("HomeOwner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+        loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+        var associatedHome =
+            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
 
         _userRepository.Setup(u => u.GetById(loggedUser.Id)).Returns(loggedUser);
 
@@ -564,7 +575,9 @@ public class HomeControllerTests
         try
         {
             // Act
-            var result = _homeController.AddMember(homeGuid.ToString(), token, loggedUser.Id.ToString(), false, true, false) as OkResult;
+            var result =
+                _homeController.AddMember(homeGuid.ToString(), token, loggedUser.Id.ToString(), false, true, false) as
+                    OkResult;
         }
         catch (Exception err)
         {
@@ -586,7 +599,8 @@ public class HomeControllerTests
             new Role("HomeOwner") { Id = Role.HomeOwner });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
+        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true),
+            new DeviceType("camera"), loggedUser.OwnedCompany);
         _homeRepository.Setup(h => h.GetById(Guid.NewGuid())).Returns(home);
 
         _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
@@ -598,7 +612,9 @@ public class HomeControllerTests
             .Returns(new Session(token, loggedUser));
 
         // Act
-        var result = _homeController.AddMember(string.Empty, token, loggedUser.Id.ToString(), true, false, true) as BadRequestObjectResult;
+        var result =
+            _homeController.AddMember(string.Empty, token, loggedUser.Id.ToString(), true, false, true) as
+                BadRequestObjectResult;
 
         // Assert
         Assert.AreEqual("Home GUID is required.", result.Value);
@@ -617,7 +633,8 @@ public class HomeControllerTests
             new Role("HomeOwner") { Id = Role.HomeOwner });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
+        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true),
+            new DeviceType("camera"), loggedUser.OwnedCompany);
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
         _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
@@ -629,7 +646,9 @@ public class HomeControllerTests
             .Returns(new Session(token, loggedUser));
 
         // Act
-        var result = _homeController.AddMember(homeGuid.ToString(), string.Empty, loggedUser.Id.ToString(), false, false, false) as BadRequestObjectResult;
+        var result =
+            _homeController.AddMember(homeGuid.ToString(), string.Empty, loggedUser.Id.ToString(), false, false, false)
+                as BadRequestObjectResult;
 
         // Assert
         Assert.AreEqual("Token is required.", result.Value);
@@ -646,18 +665,15 @@ public class HomeControllerTests
             "email@email.com",
             "password",
             new Role("HomeOwner") { Id = Role.HomeOwner });
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+        loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+        var associatedHome =
+            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
 
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
 
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
 
         _userRepository.Setup(u => u.GetById(loggedUser.Id)).Returns(loggedUser);
 
@@ -668,7 +684,8 @@ public class HomeControllerTests
             .Returns(new Session(token, loggedUser));
 
         // Act
-        var result = _homeController.AddMember(homeGuid.ToString(), token, user.Id.ToString(), true, true, true) as OkResult;
+        var result =
+            _homeController.AddMember(homeGuid.ToString(), token, user.Id.ToString(), true, true, true) as OkResult;
 
         // Assert
         Assert.IsNotNull(result);
@@ -685,18 +702,15 @@ public class HomeControllerTests
             "email@email.com",
             "password",
             new Role("HomeOwner") { Id = Role.HomeOwner });
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+        loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+        var associatedHome =
+            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
 
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
 
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
 
         _userRepository.Setup(u => u.GetById(loggedUser.Id)).Returns(loggedUser);
 
@@ -709,7 +723,9 @@ public class HomeControllerTests
         try
         {
             // Act
-            var result = _homeController.AddMember(homeGuid.ToString(), token, user.Id.ToString(), false, false, false) as OkResult;
+            var result =
+                _homeController.AddMember(homeGuid.ToString(), token, user.Id.ToString(), false, false, false) as
+                    OkResult;
         }
         catch (Exception ex)
         {
@@ -724,6 +740,13 @@ public class HomeControllerTests
         // Arrange
         var homeGuid = Guid.NewGuid();
         var token = "test_token";
+        var loggedUser = new User("Juan", "Perez",
+            "email@email.com",
+            "password", new Role("HomeOwner"));
+        loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+
+        _sessionRepository.Setup(s => s.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
 
         try
         {
@@ -767,13 +790,11 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        _homeRepository.Setup(h => h.GetById(homeGuid)).
-            Returns(home);
+        loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
 
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).
-            Returns(new Session(token, loggedUser));
+        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
+
+        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
 
         try
         {
@@ -798,21 +819,22 @@ public class HomeControllerTests
             "juan@test.com", "1234", new Role("Owner"));
         var otherUser = new User("Pedor", "Perez",
             "Pedor@test.com", "1234", new Role("Member"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "ownwe")], true);
-        home.Members = [associatedHome, new AssociatedHome(otherUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "member")], false)];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).
-            Returns(home);
+        loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
 
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).
-            Returns(new Session(token, loggedUser));
+        var associatedHome =
+            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "ownwe")], true);
+        home.Members =
+        [
+            associatedHome,
+            new AssociatedHome(otherUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "member")], false)
+        ];
+        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
-        _userRepository.Setup(u => u.GetById(loggedUser.Id)).
-            Returns(loggedUser);
+        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
 
-        _userRepository.Setup(u => u.GetById(otherUser.Id)).
-            Returns(otherUser);
+        _userRepository.Setup(u => u.GetById(loggedUser.Id)).Returns(loggedUser);
+
+        _userRepository.Setup(u => u.GetById(otherUser.Id)).Returns(otherUser);
 
         // Act
         var result = _homeController.GetMembers(homeGuid.ToString(), token) as OkObjectResult;
@@ -832,11 +854,9 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
 
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).
-            Returns(new Session(token, loggedUser));
+        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
 
         try
         {
@@ -880,13 +900,12 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
+        loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        _homeRepository.Setup(h => h.GetById(homeGuid)).
-            Returns(home);
+        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).
-            Returns(new Session(token, loggedUser));
+        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
 
         try
         {
@@ -909,21 +928,22 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
+        loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
+
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true),
+            new DeviceType("camera"), loggedUser.OwnedCompany);
+        var associatedHome =
+            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         var associatedDevice = new AssociatedDevice(device.Id, homeGuid);
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).
-            Returns(home);
+        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
-        _deviceRepository.Setup(d => d.GetById(device.Id)).
-            Returns(device);
+        _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
 
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).
-            Returns(new Session(token, loggedUser));
+        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
 
         // Act
         var result = _homeController.GetDevices(homeGuid.ToString(), token) as OkObjectResult;
@@ -944,21 +964,20 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
+        loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
+        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true),
+            new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [], false);
         var associatedDevice = new AssociatedDevice(device.Id, homeGuid);
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).
-            Returns(home);
+        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
-        _deviceRepository.Setup(d => d.GetById(device.Id)).
-            Returns(device);
+        _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
 
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).
-            Returns(new Session(token, loggedUser));
+        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
 
         try
         {
@@ -980,17 +999,15 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        loggedUser.Role.AddPermission(new Permit("ConfigureNotifications") { Id = Permit.ConfigureNotifications });
         var userGuid = Guid.NewGuid().ToString();
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+        var associatedHome =
+            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).
-            Returns(home);
+        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).
-            Returns(new Session(token, loggedUser));
+        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
 
         try
         {
@@ -1012,22 +1029,20 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        loggedUser.Role.AddPermission(new Permit("ConfigureNotifications") { Id = Permit.ConfigureNotifications });
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
-        var associateHomeUser = new AssociatedHome(user.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], false);
+        var associatedHome =
+            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+        var associateHomeUser =
+            new AssociatedHome(user.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], false);
         home.Members = [associateHomeUser, associatedHome];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).
-            Returns(home);
+        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).
-            Returns(new Session(token, loggedUser));
+        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
 
-        _userRepository.Setup(u => u.GetById(user.Id)).
-            Returns(user);
+        _userRepository.Setup(u => u.GetById(user.Id)).Returns(user);
 
         // Act
         var result = _homeController.ReceivesNotifications(homeGuid.ToString(), token, user.Id.ToString()) as OkResult;
@@ -1044,26 +1059,25 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        loggedUser.Role.AddPermission(new Permit("ConfigureNotifications") { Id = Permit.ConfigureNotifications });
+
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+        var associatedHome =
+            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).
-            Returns(home);
+        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).
-            Returns(new Session(token, loggedUser));
+        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
 
-        _userRepository.Setup(u => u.GetById(user.Id)).
-            Returns(user);
+        _userRepository.Setup(u => u.GetById(user.Id)).Returns(user);
 
         try
         {
             // Act
-            var result = _homeController.ReceivesNotifications(homeGuid.ToString(), token, user.Id.ToString()) as OkResult;
+            var result =
+                _homeController.ReceivesNotifications(homeGuid.ToString(), token, user.Id.ToString()) as OkResult;
         }
         catch (Exception ex)
         {
