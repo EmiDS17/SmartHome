@@ -221,19 +221,6 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
-    public void GetFilteredDevices_WithSessionNotFound_ShouldThrowException()
-    {
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken("token"))
-            .Returns((Session?)null);
-
-        var act = () => _deviceService.GetFilteredDevices("token", new DeviceFilters());
-
-        act.Should().Throw<AuthenticationException>()
-            .WithMessage("Invalid session or token.");
-    }
-
-    [TestMethod]
     public void GetPaginatedFilteredDevices_WithSessionNotFound_ShouldThrowException()
     {
         _sessionRepository
@@ -391,7 +378,8 @@ public class DeviceServiceTest
             .Returns(new Session(token, user));
 
         var filteredDevices =
-            _deviceService.GetFilteredDevices(token, new DeviceFilters(name, model, companyName, deviceType));
+            _deviceService.GetPaginatedFilteredDevices(token, new DeviceFilters(name, model, companyName, deviceType))
+                .Records;
         filteredDevices.Should().HaveCount(1);
         filteredDevices[0].Name.Should().Be(camera.Name);
         filteredDevices[0].Model.Should().Be(camera.Model);

@@ -71,7 +71,7 @@ public class DeviceService
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
-    public List<DeviceItemDto> GetFilteredDevices(string token, DeviceFilters filters)
+    private List<DeviceItemDto> GetFilteredDevices(string token, DeviceFilters filters)
     {
         GetUserFromSession(token);
 
