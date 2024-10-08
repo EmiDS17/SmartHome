@@ -10,6 +10,7 @@ using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Test.DeviceTests;
@@ -21,6 +22,7 @@ public class DeviceServiceTest
     private Mock<ISessionRepository> _sessionRepository = null!;
     private Mock<ICompanyRepository> _companyRepository = null!;
     private Mock<IHomeRepository> _homeRepository = null!;
+    private Mock<IUserRepository> _userRepository = null!;
     private DeviceService _deviceService = null!;
 
     [TestInitialize]
@@ -30,9 +32,10 @@ public class DeviceServiceTest
         _sessionRepository = new Mock<ISessionRepository>(MockBehavior.Strict);
         _companyRepository = new Mock<ICompanyRepository>(MockBehavior.Strict);
         _homeRepository = new Mock<IHomeRepository>(MockBehavior.Strict);
+        _userRepository = new Mock<IUserRepository>(MockBehavior.Strict);
         _deviceService =
             new DeviceService(_deviceRepository.Object, _sessionRepository.Object, _companyRepository.Object,
-                _homeRepository.Object);
+                _homeRepository.Object, _userRepository.Object);
     }
 
     #region error cases
@@ -465,11 +468,13 @@ public class DeviceServiceTest
         var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
             new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
         var associatedDevice = new AssociatedDevice(camera.Id, homeid);
+        var hardwareId = associatedDevice.HardwareId;
+
         home.AssociatedDevices.Add(associatedDevice);
 
         _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(() => null!);
 
-        var act = () => _deviceService.SendMovementNotification(camera.Id.ToString(), "message");
+        var act = () => _deviceService.SendMovementNotification(hardwareId.ToString(), "message");
 
         act.Should().Throw<ArgumentException>("The device is not associated with any home");
     }
@@ -486,11 +491,12 @@ public class DeviceServiceTest
         var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
             new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
         var associatedDevice = new AssociatedDevice(camera.Id, homeid);
+        var hardwareId = associatedDevice.HardwareId;
         home.AssociatedDevices.Add(associatedDevice);
 
         _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
 
-        _deviceService.SendMovementNotification(camera.Id.ToString(), null!);
+        _deviceService.SendMovementNotification(hardwareId.ToString(), null!);
     }
 
     [TestMethod]
@@ -504,11 +510,14 @@ public class DeviceServiceTest
         var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
             new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
         var associatedDevice = new AssociatedDevice(camera.Id, homeid);
+        var hardwareId = associatedDevice.HardwareId;
         home.AssociatedDevices.Add(associatedDevice);
 
         _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
+        _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user);
+        _userRepository.Setup(x => x.UpdateUser(It.IsAny<User>())).Verifiable();
 
-        _deviceService.SendMovementNotification(camera.Id.ToString(), "Movement detected");
+        _deviceService.SendMovementNotification(hardwareId.ToString(), "Movement detected");
 
         user.Notifications.Should().HaveCount(1);
         user.Notifications[0].Home.Should().Be(home);

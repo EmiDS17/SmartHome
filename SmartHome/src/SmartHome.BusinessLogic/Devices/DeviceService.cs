@@ -6,6 +6,7 @@ using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 
@@ -17,14 +18,16 @@ public class DeviceService
     private readonly ISessionRepository _sessionRepository;
     private readonly ICompanyRepository _companyRepository;
     private readonly IHomeRepository _homeRepository;
+    private readonly IUserRepository _userRepository;
 
     public DeviceService(IDeviceRepository deviceRepository, ISessionRepository sessionRepository,
-        ICompanyRepository companyRepository, IHomeRepository homeRepository)
+        ICompanyRepository companyRepository, IHomeRepository homeRepository, IUserRepository userRepository)
     {
         _deviceRepository = deviceRepository;
         _sessionRepository = sessionRepository;
         _companyRepository = companyRepository;
         _homeRepository = homeRepository;
+        _userRepository = userRepository;
     }
 
     public void RegisterCamera(string token, CreateCameraArgs args)
@@ -123,7 +126,16 @@ public class DeviceService
             throw new ArgumentException("The device is not associated with any home");
         }
 
+        var associatedDevice = home.AssociatedDevices.FirstOrDefault(x => x.HardwareId == Guid.Parse(hardware));
+
         ArgumentNullException.ThrowIfNull(message);
+        foreach (var ah in home.Members)
+        {
+            var user = _userRepository.GetById(ah.UserId);
+            var notification = new Notification(home, message, associatedDevice);
+            user?.Notifications.Add(notification);
+            _userRepository.UpdateUser(user!);
+        }
     }
 
     #region auxiliary validation methods
