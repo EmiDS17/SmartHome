@@ -472,7 +472,7 @@ public class HomeControllerTests
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
         var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
-        home.Members = [AssociatedHome];
+        home.Members = [associatedHome];
 
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
