@@ -38,7 +38,10 @@ public class ControllerExceptionFilter : IExceptionFilter
             {
                 Message = "The requested operation is not valid.",
                 Details = context.Exception.Message
-            }) { StatusCode = 409 };
+            })
+            {
+                StatusCode = 409
+            };
         }
         else if (exceptionType == typeof(SqlException) || exceptionType == typeof(DbUpdateException))
         {
@@ -46,7 +49,10 @@ public class ControllerExceptionFilter : IExceptionFilter
             {
                 Message = "Error with database.",
                 Details = context.Exception.Message
-            }) { StatusCode = 500 };
+            })
+            {
+                StatusCode = 500
+            };
         }
         else
         {
@@ -54,7 +60,10 @@ public class ControllerExceptionFilter : IExceptionFilter
             {
                 Message = "An unexpected error occurred.",
                 Details = context.Exception.Message
-            }) { StatusCode = 500 };
+            })
+            {
+                StatusCode = 500
+            };
         }
 
         context.ExceptionHandled = true;
