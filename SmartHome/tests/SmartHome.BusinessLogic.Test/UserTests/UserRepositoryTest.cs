@@ -160,16 +160,19 @@ public class UserRepositoryTest
 
         // Assert
         users.Should().HaveCount(2);
-        users[0].FirstName.Should().Be(user2.FirstName);
-        users[0].LastName.Should().Be(user2.LastName);
-        users[0].Email.Should().Be(user2.Email);
-        users[0].Password.Should().Be(user2.Password);
-        users[0].Role.Id.Should().Be(user2.Role.Id);
 
-        users[1].FirstName.Should().Be(user1.FirstName);
-        users[1].LastName.Should().Be(user1.LastName);
-        users[1].Email.Should().Be(user1.Email);
-        users[1].Password.Should().Be(user1.Password);
-        users[1].Role.Id.Should().Be(user1.Role.Id);
+        var userAdded1 = users.First(u => u.Email == user1.Email);
+        userAdded1.FirstName.Should().Be(user1.FirstName);
+        userAdded1.LastName.Should().Be(user1.LastName);
+        userAdded1.Email.Should().Be(user1.Email);
+        userAdded1.Password.Should().Be(user1.Password);
+        userAdded1.Role.Id.Should().Be(user1.Role.Id);
+
+        var userAdded2 = users.First(u => u.Email == user2.Email);
+        userAdded2.FirstName.Should().Be(user2.FirstName);
+        userAdded2.LastName.Should().Be(user2.LastName);
+        userAdded2.Email.Should().Be(user2.Email);
+        userAdded2.Password.Should().Be(user2.Password);
+        userAdded2.Role.Id.Should().Be(user2.Role.Id);
     }
 }
