@@ -25,7 +25,6 @@ public class HomeRepositoryTest
     }
 
     [TestMethod]
-
     public void Add_WhenInfoIsProvided_ShouldReturnHome()
     {
         // Arrange
@@ -43,5 +42,21 @@ public class HomeRepositoryTest
         var homeSaved = homes[0];
         homeSaved.Id.Should().Be(home.Id);
         homeSaved.AddressNumber.Should().Be(home.AddressNumber);
+    }
+
+    [TestMethod]
+    public void GetById_WhenHomeExists_ShouldReturnHome()
+    {
+        // Arrange
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, new List<AssociatedHome>());
+        _context.Add(home);
+        _context.SaveChanges();
+
+        // Act
+        var homeFound = _homeRepository.GetById(home.Id);
+
+        // Assert
+        homeFound.Should().NotBeNull();
+        homeFound.Id.Should().Be(home.Id);
     }
 }
