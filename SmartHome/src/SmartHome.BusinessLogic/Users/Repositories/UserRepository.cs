@@ -21,7 +21,7 @@ public class UserRepository : IUserRepository
 
     public bool Exists(Expression<Func<User, bool>> predicate)
     {
-        throw new NotImplementedException();
+        return _context.Set<User>().Any(predicate);
     }
 
     public User? GetUserBy(Expression<Func<User, bool>> predicate)
