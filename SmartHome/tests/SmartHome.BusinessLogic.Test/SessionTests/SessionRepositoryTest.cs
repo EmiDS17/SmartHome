@@ -4,7 +4,7 @@ using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Test.Utility;
 using SmartHome.BusinessLogic.Users.Entities;
 
-namespace SmartHome.BusinessLogic.Test.UserTests;
+namespace SmartHome.BusinessLogic.Test.SessionTests;
 
 [TestClass]
 public class SessionRepositoryTest
