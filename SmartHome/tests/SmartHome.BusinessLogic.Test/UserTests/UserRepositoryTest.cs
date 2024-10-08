@@ -133,4 +133,30 @@ public class UserRepositoryTest
         updatedUser.OwnedCompany.Rut.Should().Be(company.Rut);
         updatedUser.IsIncomplete.Should().BeFalse();
     }
+
+    [TestMethod]
+    public void GetAllUsers_WhenUsersExist_ShouldReturnAllUsers()
+    {
+        // Arrange
+        var user1 = new User("Dummy", "Dummy",
+            "email@email.com", "password",
+            new Role("HomeOwner") { Id = Role.HomeOwner });
+
+        var user2 = new User("Dummy2", "Dummy2",
+            "email2@email.com", "password2",
+            new Role("CompanyOwner") { Id = Role.CompanyOwner });
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Users.Add(user1);
+        otherContext.Users.Add(user2);
+        otherContext.SaveChanges();
+
+        // Act
+        var users = _userRepository.GetAllUsers();
+
+        // Assert
+        users.Should().HaveCount(2);
+        users.Should().Contain(user1);
+        users.Should().Contain(user2);
+    }
 }
