@@ -386,7 +386,7 @@ public class HomeControllerTests
         try
         {
             // Act
-            var result = _homeController.AddMember(homeGuid.ToString(), token, loggedUser.Id.ToString()) as OkResult;
+            var result = _homeController.AddMember(homeGuid.ToString(), token, loggedUser.Id.ToString(), false, true, false) as OkResult;
         }
         catch (Exception err)
         {
@@ -420,7 +420,7 @@ public class HomeControllerTests
             .Returns(new Session(token, loggedUser));
 
         // Act
-        var result = _homeController.AddMember(string.Empty, token, loggedUser.Id.ToString()) as BadRequestObjectResult;
+        var result = _homeController.AddMember(string.Empty, token, loggedUser.Id.ToString(), true, false, true) as BadRequestObjectResult;
 
         // Assert
         Assert.AreEqual("Home GUID is required.", result.Value);
@@ -451,7 +451,7 @@ public class HomeControllerTests
             .Returns(new Session(token, loggedUser));
 
         // Act
-        var result = _homeController.AddMember(homeGuid.ToString(), string.Empty, loggedUser.Id.ToString()) as BadRequestObjectResult;
+        var result = _homeController.AddMember(homeGuid.ToString(), string.Empty, loggedUser.Id.ToString(), false, false, false) as BadRequestObjectResult;
 
         // Assert
         Assert.AreEqual("Token is required.", result.Value);
@@ -531,7 +531,7 @@ public class HomeControllerTests
         try
         {
             // Act
-            var result = _homeController.AddMember(homeGuid.ToString(), token, user.Id.ToString()) as OkResult;
+            var result = _homeController.AddMember(homeGuid.ToString(), token, user.Id.ToString(), false, false, false) as OkResult;
         }
         catch (Exception ex)
         {
@@ -735,6 +735,41 @@ public class HomeControllerTests
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
         var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+        var associatedDevice = new AssociatedDevice(device.Id, homeGuid);
+        home.AssociatedDevices = [associatedDevice];
+        home.Members = [associatedHome];
+        _homeRepository.Setup(h => h.GetById(homeGuid)).
+            Returns(home);
+
+        _deviceRepository.Setup(d => d.GetById(device.Id)).
+            Returns(device);
+
+        _sessionRepository.Setup(s => s.GetSessionByToken(token)).
+            Returns(new Session(token, loggedUser));
+
+        // Act
+        var result = _homeController.GetDevices(homeGuid.ToString(), token) as OkObjectResult;
+        var list = result.Value as List<DeviceHomeItemDto>;
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual("camara", list[0].Name);
+    }
+
+    [TestMethod]
+    public void GetDevices_ShouldReturnFail_WhenUserNotHaveCorrectPermits()
+    {
+        // Arrange
+        var homeGuid = Guid.NewGuid();
+        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var token = "test_token";
+        var loggedUser = new User("Juan", "Perez",
+            "juan@test.com", "1234", new Role("Owner"));
+        loggedUser.IsIncomplete = false;
+        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
+        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], false);
         var associatedDevice = new AssociatedDevice(device.Id, homeGuid);
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
