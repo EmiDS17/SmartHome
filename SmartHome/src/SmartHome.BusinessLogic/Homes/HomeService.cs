@@ -186,7 +186,7 @@ public class HomeService :
     public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token)
     {
         var loggedUser = GetUserByToken(token);
-        if(!loggedUser.Role.HasPermission(Permit.ManageDevices))
+        if (!loggedUser.Role.HasPermission(Permit.ManageDevices))
         {
             throw new PermissionDeniedException("You do not have permission to view devices of homes");
         }
@@ -218,9 +218,13 @@ public class HomeService :
 
     public void ReceivesNotifications(string homeGuid, string token, string userGuid)
     {
-        var home = IsHomeValid(homeGuid);
-
         var owner = GetUserByToken(token);
+        if (!LoggedUserHasPermission(owner, Permit.ConfigureNotifications))
+        {
+            throw new PermissionDeniedException("You do not have permission to configure notifications for homes");
+        }
+
+        var home = IsHomeValid(homeGuid);
 
         ItsTheOwner(home, owner);
 

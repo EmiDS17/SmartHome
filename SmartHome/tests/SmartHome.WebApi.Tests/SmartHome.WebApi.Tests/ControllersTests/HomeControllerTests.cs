@@ -999,8 +999,7 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        loggedUser.Role.AddPermission(new Permit("ConfigureNotifications") { Id = Permit.ConfigureNotifications });
         var userGuid = Guid.NewGuid().ToString();
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
         var associatedHome =
@@ -1030,8 +1029,7 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        loggedUser.Role.AddPermission(new Permit("ConfigureNotifications") { Id = Permit.ConfigureNotifications });
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
@@ -1061,8 +1059,8 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        loggedUser.Role.AddPermission(new Permit("ConfigureNotifications") { Id = Permit.ConfigureNotifications });
+
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);

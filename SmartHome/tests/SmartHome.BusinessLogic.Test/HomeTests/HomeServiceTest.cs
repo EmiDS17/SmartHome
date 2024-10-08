@@ -1111,6 +1111,7 @@ public class HomeServiceTest
     public void ReceiveNotifications_WhenHomeGuidIsInvalid_ShouldThrowException()
     {
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        user1.Role.AddPermission(new Permit("ConfigureNotifications") { Id = Permit.ConfigureNotifications });
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
         var token = Guid.NewGuid().ToString();
         var homeGuid = Guid.NewGuid().ToString();
@@ -1169,6 +1170,7 @@ public class HomeServiceTest
     public void ReceiveNotifications_WhenUserIsNotAMember_ShouldThrowException()
     {
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        user1.Role.AddPermission(new Permit("ConfigureNotifications") { Id = Permit.ConfigureNotifications });
         var user1Guid = user1.Id;
         var token = Guid.NewGuid().ToString();
         var homeGuid = Guid.NewGuid().ToString();
@@ -1206,6 +1208,7 @@ public class HomeServiceTest
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user1Guid = user1.Id;
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
+        user2.Role.AddPermission(new Permit("ConfigureNotifications") { Id = Permit.ConfigureNotifications });
         var user2Guid = user2.Id;
         var token = Guid.NewGuid().ToString();
         var homeGuid = Guid.NewGuid().ToString();
@@ -1535,6 +1538,7 @@ public class HomeServiceTest
     public void SendNotifications_WhenDataIsValid_ShouldSendNotifications()
     {
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        user1.Role.AddPermission(new Permit("ConfigureNotifications") { Id = Permit.ConfigureNotifications });
         var user1Guid = user1.Id;
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
         var user2Guid = user2.Id;
