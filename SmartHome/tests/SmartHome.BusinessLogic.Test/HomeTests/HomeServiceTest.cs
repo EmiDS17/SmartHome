@@ -769,6 +769,7 @@ public class HomeServiceTest
     {
         var token = Guid.NewGuid().ToString();
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        user1.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
 
         var homeGuid = Guid.NewGuid().ToString();
 
@@ -817,6 +818,8 @@ public class HomeServiceTest
         var token = Guid.NewGuid().ToString();
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
+        user2.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+
         var user1Guid = user1.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
@@ -853,6 +856,8 @@ public class HomeServiceTest
         var token = Guid.NewGuid().ToString();
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
+        user2.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+
         var user1Guid = user1.Id;
         var user2Guid = user2.Id;
         var homeGuid = Guid.NewGuid().ToString();
@@ -1363,6 +1368,8 @@ public class HomeServiceTest
     {
         var token = Guid.NewGuid().ToString();
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        user1.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
         var user1Guid = user1.Id;
         var user2Guid = user2.Id;

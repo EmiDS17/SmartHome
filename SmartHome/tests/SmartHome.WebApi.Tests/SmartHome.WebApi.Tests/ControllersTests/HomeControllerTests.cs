@@ -740,6 +740,13 @@ public class HomeControllerTests
         // Arrange
         var homeGuid = Guid.NewGuid();
         var token = "test_token";
+        var loggedUser = new User("Juan", "Perez",
+            "email@email.com",
+            "password", new Role("HomeOwner"));
+        loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+
+        _sessionRepository.Setup(s => s.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
 
         try
         {
@@ -783,8 +790,8 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+
         _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
         _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
@@ -812,8 +819,8 @@ public class HomeControllerTests
             "juan@test.com", "1234", new Role("Owner"));
         var otherUser = new User("Pedor", "Perez",
             "Pedor@test.com", "1234", new Role("Member"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "ownwe")], true);
         home.Members =

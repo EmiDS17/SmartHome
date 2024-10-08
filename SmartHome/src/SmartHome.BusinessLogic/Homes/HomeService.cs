@@ -161,9 +161,13 @@ public class HomeService :
 
     public List<MemberInfoDto> GetMembers(string homeGuid, string token)
     {
-        var home = IsHomeValid(homeGuid);
-
         var loggedUser = GetUserByToken(token);
+        if (!LoggedUserHasPermission(loggedUser, Permit.ManageMembers))
+        {
+            throw new PermissionDeniedException("You do not have permission to view members of homes");
+        }
+
+        var home = IsHomeValid(homeGuid);
 
         ItsTheOwner(home, loggedUser);
 
