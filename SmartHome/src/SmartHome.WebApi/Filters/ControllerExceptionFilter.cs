@@ -16,7 +16,8 @@ public class ControllerExceptionFilter : IExceptionFilter
         {
             context.Result = new BadRequestObjectResult(new ErrorResponse
             {
-                Message = "One of the parameters is null or incorrect.", Details = context.Exception.Message
+                Message = "One of the parameters is null or incorrect.",
+                Details = context.Exception.Message
             });
             context.HttpContext.Response.StatusCode = 400;
         }
@@ -26,7 +27,10 @@ public class ControllerExceptionFilter : IExceptionFilter
             {
                 Message = "You are not authorized to perform this action.",
                 Details = context.Exception.Message
-            }) { StatusCode = 401 };
+            })
+            {
+                StatusCode = 401
+            };
         }
         else if (exceptionType == typeof(InvalidOperationException))
         {
