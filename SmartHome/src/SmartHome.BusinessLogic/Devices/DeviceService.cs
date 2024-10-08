@@ -122,6 +122,8 @@ public class DeviceService
         {
             throw new ArgumentException("The device is not associated with any home");
         }
+
+        ArgumentNullException.ThrowIfNull(message);
     }
 
     #region auxiliary validation methods
