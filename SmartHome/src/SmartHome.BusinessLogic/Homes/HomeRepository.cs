@@ -44,4 +44,9 @@ public class HomeRepository : IHomeRepository
 
         _context.SaveChanges();
     }
+
+    public HomePermit GetHomePermitById(Guid permitGuid)
+    {
+        throw new NotImplementedException();
+    }
 }
