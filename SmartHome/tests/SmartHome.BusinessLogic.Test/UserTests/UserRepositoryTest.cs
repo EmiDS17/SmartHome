@@ -1,0 +1,51 @@
+using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
+using SmartHome.BusinessLogic.Test.Utility;
+using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Users.Repositories;
+
+namespace SmartHome.BusinessLogic.Test.UserTests;
+
+[TestClass]
+public class UserRepositoryTest
+{
+    private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
+    private UserRepository _userRepository = null!;
+
+    [TestInitialize]
+    public void Initialize()
+    {
+        _userRepository = new UserRepository(_context);
+        _context.Database.EnsureCreated();
+    }
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+        _context.Database.EnsureDeleted();
+    }
+
+    [TestMethod]
+    public void AddUser_WhenInfoIsProvided_ShouldAddUserToDatabase()
+    {
+        // Arrange
+        var user = new User("Dummy", "Dummy",
+            "email@email.com", "password",
+            new Role("HomeOwner") { Id = Role.HomeOwner });
+
+        // Act
+        _userRepository.AddUser(user);
+
+        // Assert
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        var users = otherContext.Set<User>().ToList();
+
+        users.Should().HaveCount(1);
+        var addedUser = users.First();
+        addedUser.FirstName.Should().Be(user.FirstName);
+        addedUser.LastName.Should().Be(user.LastName);
+        addedUser.Email.Should().Be(user.Email);
+        addedUser.Password.Should().Be(user.Password);
+        addedUser.Role.Id.Should().Be(user.Role.Id);
+    }
+}

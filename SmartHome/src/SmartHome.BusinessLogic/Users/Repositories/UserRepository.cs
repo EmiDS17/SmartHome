@@ -1,0 +1,50 @@
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using SmartHome.BusinessLogic.Users.Entities;
+
+namespace SmartHome.BusinessLogic.Users.Repositories;
+
+public class UserRepository : IUserRepository
+{
+    private readonly DbContext _context;
+
+    public UserRepository(DbContext context)
+    {
+        _context = context;
+    }
+
+    public void AddUser(User user)
+    {
+        throw new NotImplementedException();
+    }
+
+    public bool Exists(Expression<Func<User, bool>> predicate)
+    {
+        throw new NotImplementedException();
+    }
+
+    public User? GetUserBy(Expression<Func<User, bool>> predicate)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void UpdateUser(User user)
+    {
+        throw new NotImplementedException();
+    }
+
+    public List<User> GetAllUsers()
+    {
+        throw new NotImplementedException();
+    }
+
+    public User GetById(Guid id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void DeleteUser(User isAny)
+    {
+        throw new NotImplementedException();
+    }
+}
