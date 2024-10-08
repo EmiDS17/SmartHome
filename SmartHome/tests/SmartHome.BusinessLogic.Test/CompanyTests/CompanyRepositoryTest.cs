@@ -1,12 +1,10 @@
 using FluentAssertions;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Test.Utility;
 using SmartHome.BusinessLogic.Users.Entities;
-using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Test.CompanyTests;
 
