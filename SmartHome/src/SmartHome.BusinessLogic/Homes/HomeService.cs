@@ -11,10 +11,10 @@ namespace SmartHome.BusinessLogic.Homes;
 public class HomeService :
     IHomeService
 {
-    private readonly IHomeRepository homeRepository;
-    private readonly IUserRepository userRepository;
-    private readonly IDeviceRepository deviceRepository;
-    private readonly ISessionRepository sessionRepository;
+    private readonly IHomeRepository _homeRepository;
+    private readonly IUserRepository _userRepository;
+    private readonly IDeviceRepository _deviceRepository;
+    private readonly ISessionRepository _sessionRepository;
 
     public HomeService(
         IHomeRepository homeRepository,
@@ -22,10 +22,10 @@ public class HomeService :
         IDeviceRepository deviceRepository,
         ISessionRepository sessionRepository)
     {
-        this.homeRepository = homeRepository;
-        this.userRepository = userRepository;
-        this.deviceRepository = deviceRepository;
-        this.sessionRepository = sessionRepository;
+        _homeRepository = homeRepository;
+        _userRepository = userRepository;
+        _deviceRepository = deviceRepository;
+        _sessionRepository = sessionRepository;
     }
 
     public Home Create(CreateHomeArgs args, string token)
@@ -57,29 +57,29 @@ public class HomeService :
 
         user.AssociatedHomes.Add(associatedHome);
 
-        homeRepository.Add(home);
+        _homeRepository.Add(home);
 
         return home;
     }
 
     public Home? GetById(string homeGuid)
     {
-        if (homeRepository.Exists(Guid.Parse(homeGuid)) == false)
+        if (_homeRepository.Exists(Guid.Parse(homeGuid)) == false)
         {
             throw new ArgumentException(nameof(homeGuid));
         }
 
-        return homeRepository.GetById(Guid.Parse(homeGuid));
+        return _homeRepository.GetById(Guid.Parse(homeGuid));
     }
 
     public void DeleteById(string homeGuid)
     {
-        if (homeRepository.Exists(Guid.Parse(homeGuid)) == false)
+        if (_homeRepository.Exists(Guid.Parse(homeGuid)) == false)
         {
             throw new ArgumentException(nameof(homeGuid));
         }
 
-        homeRepository.Delete(Guid.Parse(homeGuid));
+        _homeRepository.Delete(Guid.Parse(homeGuid));
     }
 
     public void AddMember(string homeGuid, string token, string userGuid, bool notifications = false,
@@ -113,12 +113,12 @@ public class HomeService :
 
         home.Members.Add(associatedHome);
 
-        homeRepository.Update(home);
+        _homeRepository.Update(home);
     }
 
     public void AddDevice(string homeGuid, string deviceGuid, string token)
     {
-        var device = deviceRepository.GetById(Guid.Parse(deviceGuid));
+        var device = _deviceRepository.GetById(Guid.Parse(deviceGuid));
         var home = IsHomeValid(homeGuid);
         var user = GetUserByToken(token);
 
@@ -143,7 +143,7 @@ public class HomeService :
 
         home.AssociatedDevices.Add(associatedDevice);
 
-        homeRepository.Update(home);
+        _homeRepository.Update(home);
     }
 
     public List<MemberInfoDto> GetMembers(string homeGuid, string token)
@@ -158,7 +158,7 @@ public class HomeService :
 
         foreach (var member in home.Members)
         {
-            var user = userRepository.GetById(member.UserId);
+            var user = _userRepository.GetById(member.UserId);
             var permits = member.Permits;
             result.Add(new MemberInfoDto(user, permits));
         }
@@ -186,7 +186,7 @@ public class HomeService :
 
         foreach (var device in home.AssociatedDevices)
         {
-            var deviceEntity = deviceRepository.GetById(device.DeviceId);
+            var deviceEntity = _deviceRepository.GetById(device.DeviceId);
             devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model!, deviceEntity.Photos![0],
                 device.IsConnected));
         }
@@ -214,7 +214,7 @@ public class HomeService :
 
     private User GetUserByToken(string token)
     {
-        var user = sessionRepository.GetSessionByToken(token);
+        var user = _sessionRepository.GetSessionByToken(token);
 
         if (user == null)
         {
@@ -226,7 +226,7 @@ public class HomeService :
 
     private User IsUserValid(string userGuid)
     {
-        var user = userRepository.GetById(Guid.Parse(userGuid));
+        var user = _userRepository.GetById(Guid.Parse(userGuid));
 
         if (user == null)
         {
@@ -238,7 +238,7 @@ public class HomeService :
 
     private Home IsHomeValid(string homeGuid)
     {
-        var home = homeRepository.GetById(Guid.Parse(homeGuid));
+        var home = _homeRepository.GetById(Guid.Parse(homeGuid));
 
         if (home == null)
         {
@@ -284,19 +284,19 @@ public class HomeService :
 
         if (notifications)
         {
-            var receiveNotificationsPermit = homeRepository.GetHomePermitById(HomePermit.ReceiveNotifications);
+            var receiveNotificationsPermit = _homeRepository.GetHomePermitById(HomePermit.ReceiveNotifications);
             permits.Add(receiveNotificationsPermit);
         }
 
         if (addDevices)
         {
-            var addDevicesPermit = homeRepository.GetHomePermitById(HomePermit.AddDevices);
+            var addDevicesPermit = _homeRepository.GetHomePermitById(HomePermit.AddDevices);
             permits.Add(addDevicesPermit);
         }
 
         if (listDevices)
         {
-            var listDevicesPermit = homeRepository.GetHomePermitById(HomePermit.ListDevices);
+            var listDevicesPermit = _homeRepository.GetHomePermitById(HomePermit.ListDevices);
             permits.Add(listDevicesPermit);
         }
 

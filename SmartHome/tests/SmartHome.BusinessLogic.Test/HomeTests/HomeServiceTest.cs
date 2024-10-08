@@ -41,7 +41,7 @@ public class HomeServiceTest
     [DataRow(null)]
     [DataRow("")]
     [ExpectedException(typeof(ArgumentNullException))]
-    public void Create_WhenAdressIsNullOrEmpty_ShouldThrowException(string street)
+    public void Create_WhenAddressIsNullOrEmpty_ShouldThrowException(string street)
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var token = Guid.NewGuid().ToString();
@@ -168,6 +168,33 @@ public class HomeServiceTest
             .Returns(() => null!);
         var act = () => _homeService.Create(args, token);
         act.Should().Throw<AuthenticationException>("You are not logged in or your token have expired");
+    }
+
+    [TestMethod]
+    public void CreateHome_WithInsufficientPermissions_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("Carlos", "Silva", "email@email.com",
+            "password", new Role("NotHomeOwner"));
+
+        var token = Guid.NewGuid().ToString();
+        var args = new CreateHomeArgs(
+            addressStreet: "street",
+            addressNumber: 1,
+            latitude: "17.566",
+            longitude: "16.245",
+            numberOfResidents: 1,
+            userGuid: Guid.NewGuid().ToString());
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _homeService.Create(args, token);
+
+        // Assert
+        act.Should().Throw<PermissionDeniedException>("You do not have permission to create a home");
+        _sessionRepository.VerifyAll();
     }
 
     #endregion
