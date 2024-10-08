@@ -116,7 +116,11 @@ public class DeviceService
 
     public void SendMovementNotification(string hardware, string message)
     {
-        throw new NotImplementedException();
+        var home = _homeRepository.GetHomeByHardware(Guid.Parse(hardware));
+        if (home is null)
+        {
+            throw new ArgumentException("The device is not associated with any home");
+        }
     }
 
     #region auxiliary validation methods
