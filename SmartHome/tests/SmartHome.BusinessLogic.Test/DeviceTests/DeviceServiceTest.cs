@@ -468,6 +468,7 @@ public class DeviceServiceTest
         var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
             new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
         var associatedDevice = new AssociatedDevice(camera.Id, homeid);
+        associatedDevice.IsConnected = true;
         var hardwareId = associatedDevice.HardwareId;
 
         home.AssociatedDevices.Add(associatedDevice);
@@ -491,6 +492,7 @@ public class DeviceServiceTest
         var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
             new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
         var associatedDevice = new AssociatedDevice(camera.Id, homeid);
+        associatedDevice.IsConnected= true;
         var hardwareId = associatedDevice.HardwareId;
         home.AssociatedDevices.Add(associatedDevice);
 
@@ -534,6 +536,7 @@ public class DeviceServiceTest
         var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
             new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
         var associatedDevice = new AssociatedDevice(camera.Id, homeid);
+        associatedDevice.IsConnected = true;
         var hardwareId = associatedDevice.HardwareId;
         home.AssociatedDevices.Add(associatedDevice);
 
