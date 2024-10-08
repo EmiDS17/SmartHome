@@ -111,6 +111,95 @@ public class HomeControllerTests
     }
 
     [TestMethod]
+    public void CreateHome_WithLargeAddress_ShouldReturnFail()
+    {
+        // Arrange
+        var token = "token";
+        var street = "calleaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        var homeArgs = new CreateHomeArgs(street, 121, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
+        var loggedUser = new User("Juan", "Perez",
+            "email@email.com",
+            "password",
+            new Role("HomeOwner"));
+        loggedUser.IsIncomplete = false;
+        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        try
+        {
+            // Act
+            var result = _homeController.Create(token, homeArgs) as OkObjectResult;
+        }
+        catch (ArgumentException ex)
+        {
+            // Assert
+            Assert.AreEqual("The adress street is too long (Parameter '" + street + "')", ex.Message);
+        }
+    }
+
+    [TestMethod]
+    public void CreateHome_WithEmptyStreet_ShouldReturnFail()
+    {
+        // Arrange
+        var token = "token";
+        var street = string.Empty;
+        var homeArgs = new CreateHomeArgs(street, 121, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
+        var loggedUser = new User("Juan", "Perez",
+            "email@email.com",
+            "password",
+            new Role("HomeOwner"));
+        loggedUser.IsIncomplete = false;
+        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        try
+        {
+            // Act
+            var result = _homeController.Create(token, homeArgs) as OkObjectResult;
+        }
+        catch (ArgumentNullException ex)
+        {
+            // Assert
+            Assert.AreEqual("The adress street is null or empty", ex.Message);
+        }
+    }
+
+    [TestMethod]
+    public void CreateHome_WithEmptyNumber_ShouldReturnFail()
+    {
+        // Arrange
+        var token = "token";
+        var homeArgs = new CreateHomeArgs("calle", 1212222, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
+        var loggedUser = new User("Juan", "Perez",
+            "email@email.com",
+            "password",
+            new Role("HomeOwner"));
+        loggedUser.IsIncomplete = false;
+        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        try
+        {
+            // Act
+            var result = _homeController.Create(token, homeArgs) as OkObjectResult;
+        }
+        catch (ArgumentException ex)
+        {
+            // Assert
+            Assert.AreEqual("The adress number is too long (Parameter '" + 1212222 + "')", ex.Message);
+        }
+    }
+
+    [TestMethod]
     public void GetById_WithValidArgument_ShouldReturnHome()
     {
         // Arrange
