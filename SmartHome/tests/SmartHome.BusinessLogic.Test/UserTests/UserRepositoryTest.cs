@@ -67,4 +67,14 @@ public class UserRepositoryTest
         // Assert
         exists.Should().BeTrue();
     }
+
+    [TestMethod]
+    public void Exists_WhenUserDoesNotExist_ShouldReturnFalse()
+    {
+        // Act
+        var exists = _userRepository.Exists(u => u.Email == "nonexistent@email.com");
+
+        // Assert
+        exists.Should().BeFalse();
+    }
 }
