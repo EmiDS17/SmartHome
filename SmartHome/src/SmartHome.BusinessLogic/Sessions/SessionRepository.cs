@@ -13,7 +13,10 @@ public class SessionRepository : ISessionRepository
 
     public Session? GetSessionByToken(string token)
     {
-        throw new NotImplementedException();
+        return _context.Set<Session>()
+            .Include(s => s.User)
+            .Include(u => u.User.Role)
+            .FirstOrDefault(s => s.Token == token);
     }
 
     public void AddSession(Session session)

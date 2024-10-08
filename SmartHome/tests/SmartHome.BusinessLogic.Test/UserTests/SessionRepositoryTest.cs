@@ -78,5 +78,6 @@ public class SessionRepositoryTest
         dbSession.User.Email.Should().Be(user.Email);
         dbSession.User.Password.Should().Be(user.Password);
         dbSession.User.Id.Should().Be(user.Id);
+        dbSession.User.Role.Id.Should().Be(user.Role.Id);
     }
 }
