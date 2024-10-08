@@ -6,7 +6,6 @@ using SmartHome.WebApi.Filters;
 
 namespace SmartHome.WebApi.Controllers;
 
-[ServiceFilter(typeof(ControllerExceptionFilter))]
 [ApiController]
 [Route("api/[controller]")]
 public class CompanyController : ControllerBase

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Devices.DTOs;
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.WebApi.Filters;
 
 namespace SmartHome.WebApi.Controllers;
@@ -29,5 +30,10 @@ public class DeviceController : ControllerBase
     {
         _deviceService.RegisterSensor(token, deviceArgs);
         return Ok();
+    }
+
+    public object SendNotification(Guid hardwareId, NotificationTypes movementDetected)
+    {
+        throw new NotImplementedException();
     }
 }

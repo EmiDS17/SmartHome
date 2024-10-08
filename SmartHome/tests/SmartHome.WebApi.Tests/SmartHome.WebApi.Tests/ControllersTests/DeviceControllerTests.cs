@@ -1,12 +1,16 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using FluentAssertions;
+using Microsoft.AspNetCore.Mvc;
 using Moq;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
+using SmartHome.BusinessLogic.Homes;
+using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Controllers;
 
@@ -19,6 +23,8 @@ public class DeviceControllerTests
     private Mock<IDeviceRepository> _deviceRepositoryMock = null;
     private Mock<ISessionRepository> _sessionRepositoryMock = null;
     private Mock<ICompanyRepository> _companyRepositoryMock = null;
+    private Mock<IHomeRepository> _homeRepositoryMock = null;
+    private Mock<IUserRepository> _userRepositoryMock = null;
     private DeviceService? _deviceService;
 
     [TestInitialize]
@@ -27,7 +33,10 @@ public class DeviceControllerTests
         _deviceRepositoryMock = new Mock<IDeviceRepository>();
         _sessionRepositoryMock = new Mock<ISessionRepository>();
         _companyRepositoryMock = new Mock<ICompanyRepository>();
-        _deviceService = new DeviceService(_deviceRepositoryMock.Object, _sessionRepositoryMock.Object, _companyRepositoryMock.Object);
+        _homeRepositoryMock = new Mock<IHomeRepository>();
+        _userRepositoryMock = new Mock<IUserRepository>();
+        _deviceService = new DeviceService(_deviceRepositoryMock.Object, _sessionRepositoryMock.Object,
+            _companyRepositoryMock.Object, _homeRepositoryMock.Object, _userRepositoryMock.Object);
         _controller = new DeviceController(_deviceService);
     }
 
@@ -285,5 +294,28 @@ public class DeviceControllerTests
             // Assert
             Assert.AreEqual("You need to complete your account in order to register a sensor", err.Message);
         }
+    }
+
+    [TestMethod]
+    public void SendNotification_ShouldReturnError_WhenHardwareIsnRegistered()
+    {
+        var camera = new Camera("name", "model", "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
+            new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+                "./logo", 123456789), true, true);
+        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var homeid = Guid.NewGuid();
+        var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
+            new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
+        var associatedDevice = new AssociatedDevice(camera.Id, homeid);
+        associatedDevice.IsConnected = true;
+        var hardwareId = associatedDevice.HardwareId;
+
+        home.AssociatedDevices.Add(associatedDevice);
+
+        _homeRepositoryMock.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(() => null!);
+
+        var act = () => _controller.SendNotification(hardwareId, NotificationTypes.MovementDetected);
+
+        act.Should().Throw<Exception>("The device is not associated with any home");
     }
 }
