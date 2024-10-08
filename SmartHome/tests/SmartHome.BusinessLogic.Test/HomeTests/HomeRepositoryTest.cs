@@ -2,6 +2,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Test.Utility;
+using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.BusinessLogic.Test.HomeTests;
 
@@ -129,15 +130,21 @@ public class HomeRepositoryTest
         var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, new List<AssociatedHome>());
         _context.Add(home);
         _context.SaveChanges();
-        var userGuid = Guid.NewGuid();
+        var user = new User("User", "Test", "Test@Test", "12345678", new Role("HomeOwner"));
+        var userGuid = user.Id;
 
         // Act
-        home.Members.Add(new AssociatedHome(userGuid, home.Id, [], false));
+        var associatedHome = new AssociatedHome(userGuid, home.Id, [], false);
+        _context.Add(user);
+        _context.Add(associatedHome);
+        _context.SaveChanges();
+        home.Members.Add(associatedHome);
+
         _homeRepository.Update(home);
         var otherContext = DbContextBuilder.BuildTestDbContext();
 
         // Assert
-        var homeFound = otherContext.Homes.Include(home => home.Members).FirstOrDefault(h => h.Id == home.Id);
+        var homeFound = otherContext.Homes.Include(x => x.Members).FirstOrDefault(h => h.Id == home.Id);
         homeFound?.Members[0].UserId.Should().Be(userGuid);
     }
 }

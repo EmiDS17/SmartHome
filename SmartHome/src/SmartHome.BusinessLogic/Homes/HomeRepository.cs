@@ -35,12 +35,14 @@ public class HomeRepository : IHomeRepository
     public void Delete(Guid homeGuid)
     {
         var home = _context.Set<Home>().FirstOrDefault(h => h.Id == homeGuid);
-        _context.Remove(home);
+        _context.Remove(home!);
         _context.SaveChanges();
     }
 
     public void Update(Home home)
     {
-        throw new NotImplementedException();
+        _context.Update(home);
+
+        _context.SaveChanges();
     }
 }
