@@ -1,3 +1,4 @@
+using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.BusinessLogic.Test.UserTests;
@@ -156,11 +157,13 @@ public class UserTest
         var lastName = "lastname";
         var email = "email@email.com";
         var password = "password";
+        var photo = "photo1";
 
         var role = new Role("role");
 
         // Act
         var user = new User(firstName, lastName, email, password, role);
+        user.Photo = photo;
 
         // Assert
         Assert.AreEqual(firstName, user.FirstName);
@@ -168,5 +171,6 @@ public class UserTest
         Assert.AreEqual(email, user.Email);
         Assert.AreEqual(password, user.Password);
         Assert.AreEqual(role, user.Role);
+        Assert.AreEqual(photo, user.Photo);
     }
 }
