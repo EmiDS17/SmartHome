@@ -1,5 +1,4 @@
 using System.Security.Authentication;
-using Microsoft.IdentityModel.Tokens;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
@@ -118,7 +117,7 @@ public class DeviceService
         return var.Select(x => x.Type).ToList();
     }
 
-    public void SendMovementNotification(string hardware, string message)
+    public void SendMovementNotification(string hardware, NotificationTypes notificationType)
     {
         var home = _homeRepository.GetHomeByHardware(Guid.Parse(hardware));
         if (home is null)
@@ -133,11 +132,11 @@ public class DeviceService
             throw new Exception("The device is offline");
         }
 
-        ArgumentNullException.ThrowIfNull(message);
+        ArgumentNullException.ThrowIfNull(notificationType);
         foreach (var ah in home.Members)
         {
             var user = _userRepository.GetById(ah.UserId);
-            var notification = new Notification(home, message, associatedDevice);
+            var notification = new Notification(home, notificationType, associatedDevice);
             user?.Notifications.Add(notification);
             _userRepository.UpdateUser(user!);
         }

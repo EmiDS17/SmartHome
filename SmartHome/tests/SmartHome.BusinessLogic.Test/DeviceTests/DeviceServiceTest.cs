@@ -492,7 +492,7 @@ public class DeviceServiceTest
         var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
             new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
         var associatedDevice = new AssociatedDevice(camera.Id, homeid);
-        associatedDevice.IsConnected= true;
+        associatedDevice.IsConnected = true;
         var hardwareId = associatedDevice.HardwareId;
         home.AssociatedDevices.Add(associatedDevice);
 
@@ -549,7 +549,7 @@ public class DeviceServiceTest
         user.Notifications.Should().HaveCount(1);
         user.Notifications[0].Home.Should().Be(home);
         user.Notifications[0].Device.Should().Be(associatedDevice);
-        user.Notifications[0].Message.Should().Be("Movement detected");
+        user.Notifications[0].NotificationType.Should().Be("Movement detected");
         user.Notifications[0].IsRead.Should().BeFalse();
     }
 }

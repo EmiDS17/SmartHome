@@ -10,7 +10,7 @@ public record Notification
 
     public virtual AssociatedDevice? Device { get; init; } = null!;
 
-    public string Message { get; init; } = null!;
+    public NotificationTypes NotificationType { get; init; }
 
     public bool IsRead { get; set; } = false;
 
@@ -18,10 +18,10 @@ public record Notification
 
     public Notification() { }
 
-    public Notification(Home home, string message, AssociatedDevice? device = null)
+    public Notification(Home home, NotificationTypes notificationType, AssociatedDevice? device = null)
     {
         Home = home;
-        Message = message;
+        NotificationType = notificationType;
         Device = device;
     }
 }
