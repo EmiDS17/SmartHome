@@ -497,6 +497,50 @@ public class HomeControllerTests
     }
 
     [TestMethod]
+    public void AddMember_ShouldReturnFail_WhenHomeIsFull()
+    {
+        // Arrange
+        var homeGuid = Guid.NewGuid();
+        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 1, []);
+        var token = "test_token";
+        var loggedUser = new User("Juan", "Perez",
+            "email@email.com",
+            "password",
+            new Role("HomeOwner") { Id = Role.HomeOwner });
+        loggedUser.IsIncomplete = false;
+        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true), new DeviceType("camera"), loggedUser.OwnedCompany);
+        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+        home.Members = [associatedHome];
+
+        var user = new User("Pedro", "Sanchez",
+            "pedro@test.com", "4321", new Role("Member"));
+
+        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
+
+        _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
+
+        _userRepository.Setup(u => u.GetById(loggedUser.Id)).Returns(loggedUser);
+
+        _userRepository.Setup(u => u.GetById(user.Id)).Returns(user);
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        try
+        {
+            // Act
+            var result = _homeController.AddMember(homeGuid.ToString(), token, user.Id.ToString()) as OkResult;
+        }
+        catch (Exception ex)
+        {
+            // Assert
+            Assert.AreEqual("Home is full", ex.Message);
+        }
+    }
+
+    [TestMethod]
     public void GetMembers_ShouldReturnFail_WhenHomeNotExist()
     {
         // Arrange
