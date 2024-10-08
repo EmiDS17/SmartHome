@@ -199,4 +199,24 @@ public class UserRepositoryTest
         userFromDb.Password.Should().Be(user.Password);
         userFromDb.Role.Id.Should().Be(user.Role.Id);
     }
+
+    [TestMethod]
+    public void DeleteUser_WhenUserExists_ShouldDeleteUser()
+    {
+        // Arrange
+        var user = new User("Dummy", "Dummy",
+            "email@email.com", "password",
+            new Role("Admin") { Id = Role.Admin });
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Users.Add(user);
+        otherContext.SaveChanges();
+
+        // Act
+        _userRepository.DeleteUser(user);
+
+        // Assert
+        var userFromDb = otherContext.Users.FirstOrDefault(u => u.Id == user.Id);
+        userFromDb.Should().BeNull();
+    }
 }
