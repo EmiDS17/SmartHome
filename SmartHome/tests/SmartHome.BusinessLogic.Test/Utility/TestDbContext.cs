@@ -19,6 +19,8 @@ internal sealed class TestDbContext(DbContextOptions options)
     public DbSet<Session> Sessions { get; set; }
     public DbSet<RolePermit> RolePermits { get; set; }
 
+    public DbSet<Home> Homes { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         PrimaryKeyConfigs(modelBuilder);
