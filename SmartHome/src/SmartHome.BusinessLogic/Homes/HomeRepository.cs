@@ -32,9 +32,11 @@ public class HomeRepository : IHomeRepository
             .Any(h => h.Id == homeGuid);
     }
 
-    public void Delete(Guid home)
+    public void Delete(Guid homeGuid)
     {
-        throw new NotImplementedException();
+        var home = _context.Set<Home>().FirstOrDefault(h => h.Id == homeGuid);
+        _context.Remove(home);
+        _context.SaveChanges();
     }
 
     public void Update(Home home)
