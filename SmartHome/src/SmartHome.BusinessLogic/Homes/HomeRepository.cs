@@ -18,9 +18,12 @@ public class HomeRepository : IHomeRepository
         _context.SaveChanges();
     }
 
-    public Home GetById(Guid homeGuid)
+    public Home? GetById(Guid homeGuid)
     {
-        throw new NotImplementedException();
+        return _context.Set<Home>()
+            .Include(h => h.Members)
+            .Include(h => h.AssociatedDevices)
+            .FirstOrDefault(h => h.Id == homeGuid);
     }
 
     public bool Exists(Guid homeGuid)

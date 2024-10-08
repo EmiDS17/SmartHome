@@ -5,7 +5,7 @@ namespace SmartHome.BusinessLogic.Homes;
 public interface IHomeService
 {
     public Home Create(CreateHomeArgs args, string token);
-    public Home GetById(string homeGuid);
+    public Home? GetById(string homeGuid);
     public void DeleteById(string homeGuid);
     public void AddDevice(string homeGuid, string deviceGuid, string token);
 
