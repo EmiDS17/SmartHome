@@ -6,6 +6,8 @@ using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
+using SmartHome.BusinessLogic.Homes;
+using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Utility.Exceptions;
@@ -18,6 +20,7 @@ public class DeviceServiceTest
     private Mock<IDeviceRepository> _deviceRepository = null!;
     private Mock<ISessionRepository> _sessionRepository = null!;
     private Mock<ICompanyRepository> _companyRepository = null!;
+    private Mock<IHomeRepository> _homeRepository = null!;
     private DeviceService _deviceService = null!;
 
     [TestInitialize]
@@ -26,8 +29,10 @@ public class DeviceServiceTest
         _deviceRepository = new Mock<IDeviceRepository>(MockBehavior.Strict);
         _sessionRepository = new Mock<ISessionRepository>(MockBehavior.Strict);
         _companyRepository = new Mock<ICompanyRepository>(MockBehavior.Strict);
+        _homeRepository = new Mock<IHomeRepository>(MockBehavior.Strict);
         _deviceService =
-            new DeviceService(_deviceRepository.Object, _sessionRepository.Object, _companyRepository.Object);
+            new DeviceService(_deviceRepository.Object, _sessionRepository.Object, _companyRepository.Object,
+                _homeRepository.Object);
     }
 
     #region error cases
@@ -447,5 +452,25 @@ public class DeviceServiceTest
 
         var result = _deviceService.GetDeviceTypes();
         result.Should().BeEquivalentTo(deviceTypes.Select(x => x.Type));
+    }
+
+    [TestMethod]
+    public void SendMovementNotification_WhenHardwareIdDoesntExist_ShouldThrowException()
+    {
+        var camera = new Camera("name", "model", "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
+            new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+                "./logo", 123456789), true, true);
+        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var homeid = Guid.NewGuid();
+        var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
+            new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
+        var associatedDevice = new AssociatedDevice(camera.Id, homeid);
+        home.AssociatedDevices.Add(associatedDevice);
+
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(() => null!);
+
+        var act = () => _deviceService.SendMovementNotification(camera.Id.ToString(), "message");
+
+        act.Should().Throw<ArgumentException>("The device is not associated with any home");
     }
 }
