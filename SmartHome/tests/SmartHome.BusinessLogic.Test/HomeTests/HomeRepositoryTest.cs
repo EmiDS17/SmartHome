@@ -1,0 +1,47 @@
+using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
+using SmartHome.BusinessLogic.Homes.Entities;
+using SmartHome.BusinessLogic.Test.Utility;
+
+namespace SmartHome.BusinessLogic.Test.HomeTests;
+
+[TestClass]
+public class HomeRepositoryTest
+{
+    private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
+    private HomeRepository _homeRepository = null!;
+
+    [TestInitialize]
+    public void Initilize()
+    {
+        _homeRepository = new HomeRepository(_context);
+        _context.Database.EnsureCreated();
+    }
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+        _context.Database.EnsureDeleted();
+    }
+
+    [TestMethod]
+
+    public void Add_WhenInfoIsProvided_ShouldReturnHome()
+    {
+        // Arrange
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, new List<AssociatedHome>());
+
+        // Act
+        _homeRepository.Add(home);
+
+        // Assert
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+
+        var homes = otherContext.Homes.ToList();
+
+        homes.Should().HaveCount(1);
+        var homeSaved = homes[0];
+        homeSaved.Id.Should().Be(home.Id);
+        homeSaved.AddressNumber.Should().Be(home.AddressNumber);
+    }
+}
