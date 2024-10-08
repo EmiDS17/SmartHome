@@ -77,4 +77,25 @@ public class UserRepositoryTest
         // Assert
         exists.Should().BeFalse();
     }
+
+    [TestMethod]
+    public void GetUserBy_WhenUserExists_ShouldReturnUser()
+    {
+        // Arrange
+        var user = new User("Dummy", "Dummy",
+            "email@email.com", "password",
+            new Role("HomeOwner") { Id = Role.HomeOwner });
+
+        _userRepository.AddUser(user);
+
+        // Act
+        var userFromDb = _userRepository.GetUserBy(u => u.Email == user.Email);
+
+        // Assert
+        userFromDb.Should().NotBeNull();
+        userFromDb.FirstName.Should().Be(user.FirstName);
+        userFromDb.LastName.Should().Be(user.LastName);
+        userFromDb.Email.Should().Be(user.Email);
+        userFromDb.Password.Should().Be(user.Password);
+    }
 }
