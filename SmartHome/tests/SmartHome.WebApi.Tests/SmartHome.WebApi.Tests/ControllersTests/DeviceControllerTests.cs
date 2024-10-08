@@ -314,9 +314,9 @@ public class DeviceControllerTests
 
         _homeRepositoryMock.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(() => null!);
 
-        var act = () => _controller.SendNotification(hardwareId, NotificationTypes.MovementDetected);
+        var act = () => _controller.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
 
-        act.Should().Throw<Exception>("The device is not associated with any home");
+        act.Should().Throw<ArgumentException>("Theeee device is not associated with any home");
     }
 
     [TestMethod]
@@ -337,8 +337,31 @@ public class DeviceControllerTests
 
         _homeRepositoryMock.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
 
-        var act = () => _controller.SendNotification(hardwareId, NotificationTypes.MovementDetected);
+        var act = () => _controller.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
 
         act.Should().Throw<Exception>("The device is not connected");
+    }
+
+    [TestMethod]
+    public void SendNotification_ShouldReturOk_WhenNotificationIsSended()
+    {
+        var camera = new Camera("name", "model", "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
+            new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+                "./logo", 123456789), true, true);
+        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var homeid = Guid.NewGuid();
+        var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
+            new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
+        var associatedDevice = new AssociatedDevice(camera.Id, homeid);
+        associatedDevice.IsConnected = true;
+        var hardwareId = associatedDevice.HardwareId;
+
+        home.AssociatedDevices.Add(associatedDevice);
+
+        _homeRepositoryMock.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
+
+        var act = () => _controller.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
+
+        act.Should().NotThrow<Exception>();
     }
 }

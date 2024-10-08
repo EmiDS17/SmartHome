@@ -32,8 +32,9 @@ public class DeviceController : ControllerBase
         return Ok();
     }
 
-    public object SendNotification(Guid hardwareId, NotificationTypes movementDetected)
+    public object SendNotification([FromBody] string hardwareId, [FromBody] NotificationTypes notificationType)
     {
-        throw new NotImplementedException();
+        _deviceService.SendNotification(hardwareId, notificationType);
+        return Ok();
     }
 }
