@@ -104,4 +104,21 @@ public class HomeRepositoryTest
         // Assert
         exists.Should().BeFalse();
     }
+
+    [TestMethod]
+    public void Delete_WhenHomeExists_ShouldDeleteHome()
+    {
+        // Arrange
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, new List<AssociatedHome>());
+        _context.Add(home);
+        _context.SaveChanges();
+
+        // Act
+        _homeRepository.Delete(home.Id);
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+
+        // Assert
+        var homeFound = otherContext.Homes.FirstOrDefault(h => h.Id == home.Id);
+        homeFound.Should().BeNull();
+    }
 }
