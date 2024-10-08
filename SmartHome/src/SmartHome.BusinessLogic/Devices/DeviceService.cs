@@ -9,7 +9,7 @@ using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Devices;
 
-public class DeviceService
+public class DeviceService : IDeviceService
 {
     private readonly IDeviceRepository _deviceRepository;
     private readonly ISessionRepository _sessionRepository;
