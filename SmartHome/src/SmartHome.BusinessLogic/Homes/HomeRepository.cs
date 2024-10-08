@@ -13,7 +13,9 @@ public class HomeRepository : IHomeRepository
 
     public void Add(Home home)
     {
-        throw new NotImplementedException();
+        _context.Add(home);
+
+        _context.SaveChanges();
     }
 
     public Home GetById(Guid homeGuid)
