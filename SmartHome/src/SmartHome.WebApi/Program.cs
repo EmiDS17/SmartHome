@@ -1,4 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using SmartHome.BusinessLogic.Companies;
+using SmartHome.BusinessLogic.Devices;
+using SmartHome.BusinessLogic.Homes;
+using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Users.Repositories;
+using SmartHome.BusinessLogic.Users.Services;
 using SmartHome.Persistence;
 using SmartHome.WebApi.Filters;
 
@@ -25,6 +31,20 @@ services.AddDbContext<SmartHomeDbContext>(options =>
     options.UseLazyLoadingProxies();
     options.UseSqlServer(smartHomeConnectionString);
 });
+
+// Register repositories
+services.AddScoped<IHomeRepository, HomeRepository>();
+services.AddScoped<IUserRepository, UserRepository>();
+services.AddScoped<IDeviceRepository, DeviceRepository>();
+services.AddScoped<ISessionRepository, SessionRepository>();
+services.AddScoped<ICompanyRepository, CompanyRepository>();
+services.AddScoped<IRoleRepository, RoleRepository>();
+
+// Register services
+services.AddScoped<IHomeService, HomeService>();
+services.AddScoped<IUserService, UserService>();
+services.AddScoped<IDeviceService, DeviceService>();
+services.AddScoped<ICompanyService, CompanyService>();
 
 var app = builder.Build();
 
