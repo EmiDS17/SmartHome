@@ -1,0 +1,151 @@
+using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
+using SmartHome.BusinessLogic.Homes;
+using SmartHome.BusinessLogic.Homes.Entities;
+using SmartHome.BusinessLogic.Test.Utility;
+using SmartHome.BusinessLogic.Users.Entities;
+
+namespace SmartHome.BusinessLogic.Test.HomeTests;
+
+[TestClass]
+public class HomeRepositoryTest
+{
+    private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
+    private HomeRepository _homeRepository = null!;
+
+    [TestInitialize]
+    public void Initilize()
+    {
+        _homeRepository = new HomeRepository(_context);
+        _context.Database.EnsureCreated();
+    }
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+        _context.Database.EnsureDeleted();
+    }
+
+    [TestMethod]
+    public void Add_WhenInfoIsProvided_ShouldReturnHome()
+    {
+        // Arrange
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+
+        // Act
+        _homeRepository.Add(home);
+
+        // Assert
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+
+        var homes = otherContext.Homes.ToList();
+
+        homes.Should().HaveCount(1);
+        var homeSaved = homes[0];
+        homeSaved.Id.Should().Be(home.Id);
+        homeSaved.AddressNumber.Should().Be(home.AddressNumber);
+    }
+
+    [TestMethod]
+    public void GetById_WhenHomeExists_ShouldReturnHome()
+    {
+        // Arrange
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+        _context.Add(home);
+        _context.SaveChanges();
+
+        // Act
+        var homeFound = _homeRepository.GetById(home.Id);
+
+        // Assert
+        homeFound.Should().NotBeNull();
+        homeFound.Id.Should().Be(home.Id);
+    }
+
+    [TestMethod]
+    public void GetById_WhenHomeDoesNotExist_ShouldReturnNull()
+    {
+        // Arrange
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+        _context.Add(home);
+        _context.SaveChanges();
+
+        // Act
+        var homeFound = _homeRepository.GetById(Guid.NewGuid());
+
+        // Assert
+        homeFound.Should().BeNull();
+    }
+
+    [TestMethod]
+    public void Exists_WhenHomeExists_ShouldReturnTrue()
+    {
+        // Arrange
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+        _context.Add(home);
+        _context.SaveChanges();
+
+        // Act
+        var exists = _homeRepository.Exists(home.Id);
+
+        // Assert
+        exists.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void Exists_WhenHomeDoesNotExist_ShouldReturnFalse()
+    {
+        // Arrange
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+        _context.Add(home);
+        _context.SaveChanges();
+
+        // Act
+        var exists = _homeRepository.Exists(Guid.NewGuid());
+
+        // Assert
+        exists.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void Delete_WhenHomeExists_ShouldDeleteHome()
+    {
+        // Arrange
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+        _context.Add(home);
+        _context.SaveChanges();
+
+        // Act
+        _homeRepository.Delete(home.Id);
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+
+        // Assert
+        var homeFound = otherContext.Homes.FirstOrDefault(h => h.Id == home.Id);
+        homeFound.Should().BeNull();
+    }
+
+    [TestMethod]
+    public void Update_WhenHomeExists_ShouldUpdateHome()
+    {
+        // Arrange
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+        _context.Add(home);
+        _context.SaveChanges();
+        var user = new User("User", "Test", "Test@Test", "12345678", new Role("HomeOwner"));
+        var userGuid = user.Id;
+
+        // Act
+        var associatedHome = new AssociatedHome(userGuid, home.Id, [], false);
+        _context.Add(user);
+        _context.Add(associatedHome);
+        _context.SaveChanges();
+        home.Members.Add(associatedHome);
+
+        _homeRepository.Update(home);
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+
+        // Assert
+        var homeFound = otherContext.Homes.Include(x => x.Members).FirstOrDefault(h => h.Id == home.Id);
+        homeFound?.Members[0].UserId.Should().Be(userGuid);
+    }
+}

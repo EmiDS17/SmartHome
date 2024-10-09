@@ -1,0 +1,194 @@
+using System.Security.Authentication;
+using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Users.DTOs;
+using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Users.Repositories;
+using SmartHome.BusinessLogic.Utility;
+using SmartHome.BusinessLogic.Utility.Exceptions;
+
+namespace SmartHome.BusinessLogic.Users.Services;
+
+public sealed class UserService : IUserService
+{
+    private readonly IUserRepository _userRepository;
+    private readonly ISessionRepository _sessionRepository;
+    private readonly IRoleRepository _roleRepository;
+
+    public UserService(IUserRepository userRepository, ISessionRepository sessionRepository,
+        IRoleRepository roleRepository)
+    {
+        _userRepository = userRepository;
+        _sessionRepository = sessionRepository;
+        _roleRepository = roleRepository;
+    }
+
+    public void RegisterAsHomeOwner(CreateUserArgs userArgs)
+    {
+        UserAlreadyExists(userArgs);
+
+        var role = _roleRepository.GetRoleById(Role.HomeOwner);
+        var user = new User(userArgs, role);
+
+        _userRepository.AddUser(user);
+    }
+
+    public string LogInAsHomeOwner(string email, string password)
+    {
+        var user = _userRepository
+            .GetUserBy(u => u.Email == email
+                            && u.Password == password);
+
+        if (user is null)
+        {
+            throw new AuthenticationException("Invalid email or password");
+        }
+
+        var token = Guid.NewGuid().ToString();
+        var session = new Session(token, user);
+        _sessionRepository.AddSession(session);
+
+        return token;
+    }
+
+    #region Admin Methods
+
+    public void CreateAdminAccount(string token, CreateUserArgs userArgs)
+    {
+        var hasPermission = LoggedUserHasPermission(token, Permit.CreateAdmin);
+        if (!hasPermission)
+        {
+            throw new PermissionDeniedException("You do not have permission to register an admin user");
+        }
+
+        UserAlreadyExists(userArgs);
+
+        var adminRole = _roleRepository.GetRoleById(Role.Admin);
+        var newUser = new User(userArgs, adminRole);
+        _userRepository.AddUser(newUser);
+    }
+
+    public void DeleteAdminAccount(string token, string email)
+    {
+        var hasPermission = LoggedUserHasPermission(token, Permit.DeleteAdmin);
+        if (!hasPermission)
+        {
+            throw new PermissionDeniedException("You do not have permission to delete an admin account");
+        }
+
+        var user = _userRepository.GetUserBy(u => u.Email == email);
+        if (user is null)
+        {
+            throw new ArgumentException("User not found");
+        }
+
+        if (user.RoleId != Role.Admin)
+        {
+            throw new ArgumentException("This user is not an admin");
+        }
+
+        _userRepository.DeleteUser(user);
+    }
+
+    public void CreateCompanyOwnerAccount(string token, CreateUserArgs userArgs)
+    {
+        var hasPermission = LoggedUserHasPermission(token, Permit.CreateCompanyOwner);
+        if (!hasPermission)
+        {
+            throw new PermissionDeniedException("You do not have permission to register a company owner");
+        }
+
+        UserAlreadyExists(userArgs);
+
+        var companyOwnerRole = _roleRepository.GetRoleById(Role.CompanyOwner);
+        var newUser = new User(userArgs, companyOwnerRole) { IsIncomplete = true };
+
+        _userRepository.AddUser(newUser);
+    }
+
+    public PaginatedResult<UserListingDto> GetPaginatedAccounts(string token, PaginatedAccountsArgs args)
+    {
+        var accounts = GetAllAccounts(token).AsQueryable();
+
+        accounts = FilterByRole(args.Role, accounts);
+
+        accounts = FilterByFullName(args.FullName, accounts);
+
+        var totalRecords = accounts.Count();
+
+        var totalPages = (int)Math.Ceiling((double)totalRecords / args.PageSize);
+
+        var paginatedAccounts = accounts
+            .Skip((args.PageNumber - 1) * args.PageSize)
+            .Take(args.PageSize)
+            .Select(u => new UserListingDto(u))
+            .ToList();
+
+        return new PaginatedResult<UserListingDto>
+        {
+            Records = paginatedAccounts,
+            TotalRecords = paginatedAccounts.Count,
+            PageNumber = args.PageNumber,
+            PageSize = args.PageSize,
+            TotalPages = totalPages
+        };
+    }
+
+    #endregion
+
+    #region auxiliary methods
+
+    private bool LoggedUserHasPermission(string token, Guid permitId)
+    {
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session is null)
+        {
+            throw new AuthenticationException("Invalid session or token.");
+        }
+
+        var loggedUser = session.User;
+        return loggedUser.Role.HasPermission(permitId);
+    }
+
+    private void UserAlreadyExists(CreateUserArgs userArgs)
+    {
+        if (_userRepository.Exists(u => u.Email == userArgs.Email))
+        {
+            throw new ArgumentException("A user with this email already exists");
+        }
+    }
+
+    private List<User> GetAllAccounts(string token)
+    {
+        var hasPermission = LoggedUserHasPermission(token, Permit.ViewAllAccounts);
+        if (!hasPermission)
+        {
+            throw new PermissionDeniedException("You do not have permission to view all accounts");
+        }
+
+        return _userRepository.GetAllUsers();
+    }
+
+    private static IQueryable<User> FilterByFullName(string? fullName, IQueryable<User> accounts)
+    {
+        if (!string.IsNullOrEmpty(fullName))
+        {
+            accounts = accounts
+                .Where(u => u.FullName.Equals(fullName));
+        }
+
+        return accounts;
+    }
+
+    private static IQueryable<User> FilterByRole(string? role, IQueryable<User> accounts)
+    {
+        if (!string.IsNullOrEmpty(role))
+        {
+            accounts = accounts
+                .Where(u => u.Role.ToString().Equals(role));
+        }
+
+        return accounts;
+    }
+
+    #endregion
+}

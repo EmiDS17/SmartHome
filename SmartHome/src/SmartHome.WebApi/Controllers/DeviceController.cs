@@ -1,0 +1,72 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
+using SmartHome.BusinessLogic.Devices;
+using SmartHome.BusinessLogic.Devices.DTOs;
+using SmartHome.BusinessLogic.Devices.Entities;
+using SmartHome.WebApi.Filters;
+
+namespace SmartHome.WebApi.Controllers;
+
+[ServiceFilter(typeof(ControllerExceptionFilter))]
+[ApiController]
+[Route("api/[controller]")]
+public class DeviceController : ControllerBase
+{
+    private readonly IDeviceService _deviceService;
+    private readonly IMemoryCache _cache;
+    private static readonly string DeviceTypesCacheKey = "deviceTypes";
+
+    public DeviceController(IDeviceService deviceService, IMemoryCache cache)
+    {
+        _deviceService = deviceService;
+        _cache = cache;
+    }
+
+    [HttpPost("camera")]
+    public IActionResult RegisterCamera([FromHeader] string token, [FromBody] CreateCameraArgs deviceArgs)
+    {
+        _deviceService.RegisterCamera(token, deviceArgs);
+        return Ok();
+    }
+
+    [HttpPost("sensor")]
+    public IActionResult RegisterSensor([FromHeader] string token, [FromBody] CreateSensorArgs deviceArgs)
+    {
+        _deviceService.RegisterSensor(token, deviceArgs);
+        return Ok();
+    }
+
+    [HttpGet("pdevices")]
+    public IActionResult GetPaginatedFilteredDevices([FromHeader] string token, [FromQuery] DeviceFilters filters, [FromQuery] int page, [FromQuery] int pageSize)
+    {
+        var result = _deviceService.GetPaginatedFilteredDevices(token, filters, page, pageSize);
+
+        if (result == null || result.Records.Count == 0)
+        {
+            return NotFound("No devices found for the given filters and pagination.");
+        }
+
+        return Ok(result);
+    }
+
+    [HttpGet("deviceTypes")]
+    public IActionResult GetDeviceTypes()
+    {
+        if (!_cache.TryGetValue(DeviceTypesCacheKey, out List<string>? deviceTypes))
+        {
+            deviceTypes = _deviceService.GetDeviceTypes();
+
+            if (deviceTypes == null || deviceTypes.Count == 0)
+            {
+                return NotFound("No device types found.");
+            }
+
+            var cacheOptions = new MemoryCacheEntryOptions()
+                .SetAbsoluteExpiration(TimeSpan.FromMinutes(60));
+
+            _cache.Set(DeviceTypesCacheKey, deviceTypes, cacheOptions);
+        }
+
+        return Ok(deviceTypes);
+    }
+}
