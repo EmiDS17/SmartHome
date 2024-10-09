@@ -177,7 +177,7 @@ public class HomeService :
         {
             var user = _userRepository.GetById(member.UserId);
             var permits = member.Permits;
-            result.Add(new MemberInfoDto(user, permits));
+            result.Add(new MemberInfoDto(user!, permits));
         }
 
         return result;
