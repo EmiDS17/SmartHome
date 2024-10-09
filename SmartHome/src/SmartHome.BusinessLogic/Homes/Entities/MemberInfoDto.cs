@@ -11,9 +11,9 @@ public class MemberInfoDto
 
     public MemberInfoDto(User? user, List<HomePermit> permits)
     {
-        Name = user.FirstName;
-        Email = user.Email;
-        Photo = user.Photo;
+        Name = user!.FirstName!;
+        Email = user!.Email!;
+        Photo = user!.Photo!;
         Permits = permits.Select(x => x.Name).ToList();
     }
 }

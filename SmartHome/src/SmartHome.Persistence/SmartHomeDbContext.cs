@@ -23,7 +23,6 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
 
     public DbSet<HomePermit> HomePermits { get; init; }
 
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         TableConfigs(modelBuilder);
