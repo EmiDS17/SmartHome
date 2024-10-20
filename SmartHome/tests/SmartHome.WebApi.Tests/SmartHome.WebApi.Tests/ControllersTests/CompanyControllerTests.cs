@@ -15,21 +15,14 @@ namespace SmartHome.WebApi.Tests.ControllersTests;
 [TestClass]
 public class CompanyControllerTests
 {
-    private CompanyService? _companyService;
-    private CompanyController? _controller;
-    private Mock<ICompanyRepository> _companyRepositoryMock = null!;
-    private Mock<ISessionRepository> _sessionRepositoryMock = null!;
-    private Mock<IUserRepository> _userRepositoryMock = null!;
+    private Mock<ICompanyService> _companyServiceMock = null!;
+    private CompanyController _controller = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        _companyRepositoryMock = new Mock<ICompanyRepository>();
-        _sessionRepositoryMock = new Mock<ISessionRepository>();
-        _userRepositoryMock = new Mock<IUserRepository>();
-        _companyService = new CompanyService(_companyRepositoryMock.Object, _sessionRepositoryMock.Object, _userRepositoryMock.Object);
-
-        _controller = new CompanyController(_companyService);
+        _companyServiceMock = new Mock<ICompanyService>(MockBehavior.Strict);
+        _controller = new CompanyController(_companyServiceMock.Object);
     }
 
     [TestMethod]
@@ -44,12 +37,6 @@ public class CompanyControllerTests
             new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = true;
-
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _companyRepositoryMock.Setup(i => i.AddCompany(It.IsAny<Company>()));
 
         // Act
         var result = _controller.CreateCompany(token, newCompany);
@@ -70,14 +57,6 @@ public class CompanyControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = true;
 
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _companyRepositoryMock.Setup(i => i.AddCompany(It.IsAny<Company>()));
-
-        _userRepositoryMock.Setup(i => i.UpdateUser(It.IsAny<User>()));
-
         // Act
         var result = _controller.CreateCompany(token, null) as BadRequestObjectResult;
 
@@ -93,10 +72,6 @@ public class CompanyControllerTests
         var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
         var invalidToken = string.Empty;
 
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(invalidToken))
-            .Returns((Session?)null);
-
         // Act
         var result = _controller.CreateCompany(invalidToken, newCompany) as BadRequestObjectResult;
 
@@ -111,15 +86,9 @@ public class CompanyControllerTests
         // Arrange
         var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
         var token = "valid_token";
-        var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"))
-        {
-            IsIncomplete = false
-        };
+        var loggedUser =
+            new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner")) { IsIncomplete = false };
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
-
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
 
         try
         {
@@ -140,10 +109,6 @@ public class CompanyControllerTests
         var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
-
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
 
         try
         {
@@ -168,18 +133,7 @@ public class CompanyControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
         var company1 = new Company("Company 1", loggedUser, "logo_path", 1234);
         var company2 = new Company("Company 2", loggedUser, "logo_path", 4321);
-        var companies = new List<Company>
-        {
-            company1, company2
-        };
-
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _companyRepositoryMock
-            .Setup(repo => repo.GetAllCompanies())
-            .Returns(companies);
+        var companies = new List<Company> { company1, company2 };
 
         // Act
         var result = _controller.GetPaginatedCompanies(token, paginatedArgs) as OkObjectResult;
@@ -205,18 +159,7 @@ public class CompanyControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
         var company1 = new Company("Company 1", loggedUser, "logo_path", 1234);
         var company2 = new Company("Company 2", loggedUser, "logo_path", 4321);
-        var companies = new List<Company>
-        {
-            company1, company2
-        };
-
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _companyRepositoryMock
-            .Setup(repo => repo.GetAllCompanies())
-            .Returns(companies);
+        var companies = new List<Company> { company1, company2 };
 
         // Act
         var result = _controller.GetPaginatedCompanies(token, paginatedArgs) as OkObjectResult;
@@ -241,14 +184,7 @@ public class CompanyControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
         var company1 = new Company("Company 1", loggedUser, "logo_path", 1234);
         var company2 = new Company("Company 2", loggedUser, "logo_path", 4321);
-        var companies = new List<Company>
-        {
-            company1, company2
-        };
-
-        _companyRepositoryMock
-            .Setup(repo => repo.GetAllCompanies())
-            .Returns(companies);
+        var companies = new List<Company> { company1, company2 };
 
         // Act
         var result = _controller.GetPaginatedCompanies(token, paginatedArgs) as UnauthorizedResult;
@@ -266,14 +202,6 @@ public class CompanyControllerTests
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
-
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _companyRepositoryMock
-            .Setup(repo => repo.GetAllCompanies())
-            .Returns([]);
 
         // Act
         var result = _controller.GetPaginatedCompanies(token, paginatedArgs) as OkObjectResult;
