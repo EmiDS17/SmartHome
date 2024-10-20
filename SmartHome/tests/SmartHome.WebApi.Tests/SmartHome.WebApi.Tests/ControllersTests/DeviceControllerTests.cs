@@ -232,8 +232,12 @@ public class DeviceControllerTests
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("CompanyOwner"));
-        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateSensor" });
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateCamera" });
         loggedUser.IsIncomplete = true;
+
+        var page = 1;
+        var pageSize = 10;
+        var filters = new DeviceFilters();
 
         List<Device> devices =
         [
@@ -243,14 +247,25 @@ public class DeviceControllerTests
                 new Company("company", loggedUser, "path", 123), true, true),
         ];
 
+        var devicesToReturn = devices.Select(d => new DeviceItemDto(
+            d.Name!, d.Model!, d.Photos![0], d.Company!.Name!)).ToList();
+
+        var paginatedDevices = new PaginatedResult<DeviceItemDto>
+        {
+            PageNumber = page, PageSize = pageSize, Records = devicesToReturn
+        };
+
+        _deviceService.Setup(i => i.GetPaginatedFilteredDevices(token, filters, page, pageSize))
+            .Returns(paginatedDevices);
+
         // Act
-        var result = _controller.GetPaginatedFilteredDevices(token, new DeviceFilters(), 1, 10) as OkObjectResult;
+        var result = _controller.GetPaginatedFilteredDevices(token, filters, page, pageSize) as OkObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
         Assert.AreEqual(200, result.StatusCode);
         var returnedDevices = result.Value as PaginatedResult<DeviceItemDto>;
-        Assert.AreEqual(2, returnedDevices.Records.Count);
+        Assert.AreEqual(2, returnedDevices!.Records.Count);
     }
 
     [TestMethod]
