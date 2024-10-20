@@ -3,9 +3,7 @@ using Moq;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.DTOs;
 using SmartHome.BusinessLogic.Companies.Entities;
-using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
-using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Controllers;
@@ -15,18 +13,18 @@ namespace SmartHome.WebApi.Tests.ControllersTests;
 [TestClass]
 public class CompanyControllerTests
 {
-    private Mock<ICompanyService> _companyServiceMock = null!;
+    private Mock<ICompanyService> _companyService = null!;
     private CompanyController _controller = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        _companyServiceMock = new Mock<ICompanyService>(MockBehavior.Strict);
-        _controller = new CompanyController(_companyServiceMock.Object);
+        _companyService = new Mock<ICompanyService>(MockBehavior.Strict);
+        _controller = new CompanyController(_companyService.Object);
     }
 
     [TestMethod]
-    public void CreateCompany_OK_WhenValidTokenIsProvided()
+    public void CreateCompany_Ok_WhenValidTokenAndDataAreProvided()
     {
         // Arrange
         var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
@@ -38,15 +36,18 @@ public class CompanyControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = true;
 
+        _companyService.Setup(i => i.CreateCompany(token, newCompany));
+
         // Act
         var result = _controller.CreateCompany(token, newCompany);
 
         // Assert
         Assert.IsInstanceOfType(result, typeof(OkResult));
+        _companyService.VerifyAll();
     }
 
     [TestMethod]
-    public void CreateCompany_Fail_CompanyNameRequired_WhenValidTokenIsProvidedAndNotCompanyName()
+    public void CreateCompany_Fail_CompanyNameRequired_WhenValidTokenIsProvidedAndNotCompanyData()
     {
         // Arrange
         var token = "valid_token";
@@ -58,7 +59,7 @@ public class CompanyControllerTests
         loggedUser.IsIncomplete = true;
 
         // Act
-        var result = _controller.CreateCompany(token, null) as BadRequestObjectResult;
+        var result = _controller.CreateCompany(token, null!) as BadRequestObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
