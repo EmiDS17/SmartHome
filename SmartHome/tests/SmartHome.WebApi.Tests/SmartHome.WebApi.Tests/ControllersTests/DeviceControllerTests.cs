@@ -105,6 +105,7 @@ public class DeviceControllerTests
     [TestMethod]
     public void RegisterCamera_ShouldReturnError_WhenUserIsIncomplete()
     {
+        // ToDo: Test Filter Correctly
         // Arrange
         var createCameraArgs = new CreateCameraArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"], true, true);
         var token = "valid_token";
@@ -114,6 +115,8 @@ public class DeviceControllerTests
             new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCamera, Name = "CreateCamera" });
         loggedUser.IsIncomplete = true;
+
+        _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs));
 
         try
         {
