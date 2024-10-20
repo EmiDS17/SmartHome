@@ -274,13 +274,15 @@ public class DeviceControllerTests
     public void GetDeviceTypes_ShouldReturnOk_WhenDeviceTypesFound()
     {
         // Arrange
-        var deviceTypes = new List<DeviceType> { new DeviceType("Sensor"), new DeviceType("Camera") };
+        var deviceTypes = new List<string> { "Sensor", "Camera" };
 
         object cacheValue;
         _cacheMock.Setup(c => c.TryGetValue(It.IsAny<object>(), out cacheValue)).Returns(false);
 
         var cacheEntryMock = new Mock<ICacheEntry>();
         _cacheMock.Setup(c => c.CreateEntry(It.IsAny<object>())).Returns(cacheEntryMock.Object);
+        _deviceService.Setup(i => i.GetDeviceTypes())
+            .Returns(deviceTypes);
 
         // Act
         var result = _controller.GetDeviceTypes() as OkObjectResult;
@@ -289,7 +291,7 @@ public class DeviceControllerTests
         Assert.IsNotNull(result);
         Assert.AreEqual(200, result.StatusCode);
         var returnedDeviceTypes = result.Value as List<string>;
-        Assert.AreEqual(2, returnedDeviceTypes.Count);
+        Assert.AreEqual(deviceTypes.Count, returnedDeviceTypes!.Count);
     }
 
     [TestMethod]
