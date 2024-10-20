@@ -91,6 +91,8 @@ public class CompanyControllerTests
             new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner")) { IsIncomplete = false };
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
 
+        _companyService.Setup(i => i.CreateCompany(token, newCompany));
+
         try
         {
             // Act
@@ -101,6 +103,8 @@ public class CompanyControllerTests
             // Assert
             Assert.AreEqual("You already own a company", err.Message);
         }
+
+        _companyService.VerifyAll();
     }
 
     [TestMethod]
@@ -110,6 +114,8 @@ public class CompanyControllerTests
         var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
+
+        _companyService.Setup(i => i.CreateCompany(token, newCompany));
 
         try
         {
@@ -121,6 +127,8 @@ public class CompanyControllerTests
             // Assert
             Assert.AreEqual("You do not have permission to create a company", err.Message);
         }
+
+        _companyService.VerifyAll();
     }
 
     [TestMethod]
@@ -134,7 +142,20 @@ public class CompanyControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
         var company1 = new Company("Company 1", loggedUser, "logo_path", 1234);
         var company2 = new Company("Company 2", loggedUser, "logo_path", 4321);
-        var companies = new List<Company> { company1, company2 };
+
+        var companyDto1 = new CompanyListingDto(company1);
+        var companyDto2 = new CompanyListingDto(company2);
+        var expectedReturn = new PaginatedResult<CompanyListingDto>
+        {
+            TotalRecords = 2,
+            PageNumber = 1,
+            PageSize = 10,
+            Records = [companyDto1, companyDto2],
+            TotalPages = 1
+        };
+
+        _companyService.Setup(i => i.GetPaginatedCompanies(token, paginatedArgs))
+            .Returns(expectedReturn);
 
         // Act
         var result = _controller.GetPaginatedCompanies(token, paginatedArgs) as OkObjectResult;
@@ -160,7 +181,20 @@ public class CompanyControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
         var company1 = new Company("Company 1", loggedUser, "logo_path", 1234);
         var company2 = new Company("Company 2", loggedUser, "logo_path", 4321);
-        var companies = new List<Company> { company1, company2 };
+
+        var companyDto1 = new CompanyListingDto(company1);
+        var companyDto2 = new CompanyListingDto(company2);
+        var expectedReturn = new PaginatedResult<CompanyListingDto>
+        {
+            TotalRecords = 1,
+            PageNumber = 1,
+            PageSize = 1,
+            Records = [companyDto1],
+            TotalPages = 2
+        };
+
+        _companyService.Setup(i => i.GetPaginatedCompanies(token, paginatedArgs))
+            .Returns(expectedReturn);
 
         // Act
         var result = _controller.GetPaginatedCompanies(token, paginatedArgs) as OkObjectResult;
@@ -204,12 +238,15 @@ public class CompanyControllerTests
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
 
+        _companyService.Setup(i => i.GetPaginatedCompanies(token, paginatedArgs))
+            .Returns(new PaginatedResult<CompanyListingDto> { TotalRecords = 0 });
+
         // Act
         var result = _controller.GetPaginatedCompanies(token, paginatedArgs) as OkObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
         var returnedCompanies = result.Value as PaginatedResult<CompanyListingDto>;
-        Assert.AreEqual(0, returnedCompanies.TotalRecords);
+        Assert.AreEqual(0, returnedCompanies!.TotalRecords);
     }
 }
