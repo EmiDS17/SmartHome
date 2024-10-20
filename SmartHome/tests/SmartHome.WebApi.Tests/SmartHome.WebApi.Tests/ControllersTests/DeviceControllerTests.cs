@@ -54,6 +54,7 @@ public class DeviceControllerTests
     [TestMethod]
     public void RegisterCamera_ShouldReturnError_WhenUserNotHaveCompanyOwned()
     {
+        // ToDo: Test Filter Correctly
         // Arrange
         var createCameraArgs = new CreateCameraArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"], true, true);
         var token = "valid_token";
@@ -64,6 +65,8 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCamera, Name = "CreateCamera" });
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
+
+        _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs));
 
         try
         {
