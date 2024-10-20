@@ -258,11 +258,14 @@ public class DeviceControllerTests
     {
         // Arrange
         var token = "valid_token";
-        var loggedUser = new User("Juan", "Perez",
-            "juan@test.com", "1234", new Role("CompanyOwner"));
+        var filters = new DeviceFilters();
+        var page = 1;
+        var pageSize = 10;
+        _deviceService.Setup(i => i.GetPaginatedFilteredDevices(token, filters, page, pageSize))
+            .Returns(new PaginatedResult<DeviceItemDto> { Records = [] });
 
         // Act
-        var result = _controller.GetPaginatedFilteredDevices(token, new DeviceFilters(), 1, 10) as NotFoundObjectResult;
+        var result = _controller.GetPaginatedFilteredDevices(token, filters, page, pageSize) as NotFoundObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
