@@ -209,7 +209,7 @@ public class CompanyControllerTests
     }
 
     [TestMethod]
-    public void GetPaginatedCompanies_ShouldReturnErrorUnathorized_WhenInvalidToke()
+    public void GetPaginatedCompanies_ShouldReturnErrorUnauthorized_WhenInvalidToke()
     {
         // Arrange
         var paginatedArgs = new PaginatedCompaniesArgs(1, 1);
