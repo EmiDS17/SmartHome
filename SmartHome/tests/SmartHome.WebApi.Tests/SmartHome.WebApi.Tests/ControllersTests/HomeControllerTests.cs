@@ -347,6 +347,7 @@ public class HomeControllerTests
             "password",
             new Role("HomeOwner"));
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token));
 
         try
         {
@@ -367,6 +368,7 @@ public class HomeControllerTests
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
         var deviceGuid = Guid.NewGuid();
         var token = "test_token";
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token));
 
         try
         {
@@ -394,6 +396,7 @@ public class HomeControllerTests
             "password",
             new Role("HomeOwner"));
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token));
 
         try
         {
@@ -423,6 +426,7 @@ public class HomeControllerTests
 
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [], false);
         home.Members = [associatedHome];
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token));
 
         try
         {
@@ -452,6 +456,8 @@ public class HomeControllerTests
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
+
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token));
 
         try
         {
@@ -485,6 +491,7 @@ public class HomeControllerTests
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), device.Id.ToString(), token));
 
         // Act
         var result = _homeController.AddDevice(homeGuid.ToString(), device.Id.ToString(), token) as OkResult;
