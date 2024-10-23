@@ -67,8 +67,11 @@ jobs:
           fail-on-empty: true
           only-summary: false
 
-      - name: Generate Test Coverage
-        run: dotnet test SmartHome/SmartHome.sln --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage" --settings ./.runsettings --results-directory ./coverage
+      - name: Generate Test Coverage for BusinessLogic
+        run: dotnet test SmartHome/SmartHome.BusinessLogic.Tests/SmartHome.BusinessLogic.Tests.csproj --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage" --settings ./.runsettings --results-directory ./coverage
+
+      - name: Generate Test Coverage for WebApi (Exclude BusinessLogic)
+        run: dotnet test SmartHome/SmartHome.WebApi.Tests/SmartHome.WebApi.Tests.csproj --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage" --settings ./.runsettings --results-directory ./coverage --collect:"XPlat Code Coverage" /p:Exclude="[SmartHome.BusinessLogic]*"
 
       - name: Code Coverage Report
         uses: irongut/CodeCoverageSummary@v1.3.0
@@ -125,7 +128,7 @@ jobs:
             )
           fi
 
-           if echo $LATEST | egrep '^[0-9]+\.[0-9]+$'; then
+          if echo $LATEST | egrep '^[0-9]+\.[0-9]+$'; then
             BUMPED="${LATEST}.0"
           else
             BUMPED=$(echo $LATEST | awk -F. '{ print $1 "." $2 "." ($3 + 1) }')
