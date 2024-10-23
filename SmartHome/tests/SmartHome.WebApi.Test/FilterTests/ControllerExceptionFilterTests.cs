@@ -115,6 +115,27 @@ public class ControllerExceptionFilterTests
         GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
     }
 
+    [TestMethod]
+    public void OnException_WhenExceptionIsPermissionDeniedException_ShouldReturnForbidden()
+    {
+        // Arrange
+        var exception = new PermissionDeniedException("You don't have permission to perform this action.");
+        _context.Exception = exception;
+
+        // Act
+        _filter.OnException(_context);
+
+        // Assert
+        var response = _context.Result;
+
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse.Should().NotBeNull();
+        concreteResponse.StatusCode.Should().Be((int)HttpStatusCode.Forbidden);
+        GetMessage(concreteResponse.Value!).Should().Be("Permission denied.");
+        GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
+    }
+
     #region auxiliary methods
 
     private static string GetMessage(object response)
