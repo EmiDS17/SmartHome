@@ -136,7 +136,7 @@ public class DeviceControllerTests
     }
 
     [TestMethod]
-    public void RegisterSensor_ShouldReturnOk_WhenRegistrationIsSuccessfull()
+    public void RegisterSensor_ShouldReturnOk_WhenRegistrationIsSuccessful()
     {
         // Arrange
         var createSensorArgs = new CreateSensorArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"]);
@@ -149,6 +149,7 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        _deviceService.Setup(i => i.RegisterSensor(token, createSensorArgs));
 
         // Act
         var result = _controller.RegisterSensor(token, createSensorArgs) as OkResult;
