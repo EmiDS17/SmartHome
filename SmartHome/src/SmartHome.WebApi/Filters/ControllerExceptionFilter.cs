@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Data.SqlClient;
@@ -29,6 +30,17 @@ public class ControllerExceptionFilter : IExceptionFilter
             })
             {
                 StatusCode = (int)HttpStatusCode.BadRequest
+            }
+        },
+        {
+            typeof(AuthenticationException),
+            new ObjectResult(new ErrorResponse
+            {
+                Message = "Authentication failed.",
+                Details = string.Empty
+            })
+            {
+                StatusCode = (int)HttpStatusCode.Unauthorized
             }
         }
     };
