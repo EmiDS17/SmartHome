@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using System.Security.Authentication;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -90,6 +91,27 @@ public class ControllerExceptionFilterTests
         concreteResponse.Should().NotBeNull();
         concreteResponse.StatusCode.Should().Be((int)HttpStatusCode.BadRequest);
         GetMessage(concreteResponse.Value!).Should().Be("The requested operation is not valid.");
+        GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
+    }
+
+    [TestMethod]
+    public void OnException_WhenExceptionIsAuthenticationException_ShouldReturnUnauthorized()
+    {
+        // Arrange
+        var exception = new AuthenticationException("Invalid credentials or token");
+        _context.Exception = exception;
+
+        // Act
+        _filter.OnException(_context);
+
+        // Assert
+        var response = _context.Result;
+
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse.Should().NotBeNull();
+        concreteResponse.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
+        GetMessage(concreteResponse.Value!).Should().Be("Authentication failed.");
         GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
     }
 
