@@ -8,7 +8,7 @@ using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.WebApi.Filters;
 
-public class ControllerExceptionFilter : IExceptionFilter
+public class ControllerExceptionFilter : Attribute, IExceptionFilter
 {
     #region ObjectResults
 
@@ -63,6 +63,28 @@ public class ControllerExceptionFilter : IExceptionFilter
             })
             {
                 StatusCode = (int)HttpStatusCode.Forbidden
+            }
+        },
+        {
+            typeof(SqlException),
+            new ObjectResult(new ErrorResponse
+            {
+                Message = "An error occurred while processing your request.",
+                Details = string.Empty
+            })
+            {
+                StatusCode = (int)HttpStatusCode.InternalServerError
+            }
+        },
+        {
+            typeof(DbUpdateException),
+            new ObjectResult(new ErrorResponse
+            {
+                Message = "An error occurred while processing your request.",
+                Details = string.Empty
+            })
+            {
+                StatusCode = (int)HttpStatusCode.InternalServerError
             }
         }
     };

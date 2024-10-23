@@ -5,9 +5,9 @@ using SmartHome.WebApi.Filters;
 
 namespace SmartHome.WebApi.Controllers;
 
-[ServiceFilter(typeof(ControllerExceptionFilter))]
 [ApiController]
 [Route("api/[controller]")]
+[ControllerExceptionFilter]
 public class UserController : ControllerBase
 {
     private readonly IUserService _userService;
