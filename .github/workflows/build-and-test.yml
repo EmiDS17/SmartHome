@@ -68,10 +68,10 @@ jobs:
           only-summary: false
 
       - name: Generate Test Coverage for BusinessLogic
-        run: dotnet test SmartHome/tests/SmartHome.BusinessLogic.Test/SmartHome.BusinessLogic.Test.csproj --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage" --settings ./business-logic.runsettings --results-directory ./coverage
+        run: dotnet test SmartHome/tests/SmartHome.BusinessLogic.Test/SmartHome.BusinessLogic.Test.csproj --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage" --settings ./business-logic.runsettings --results-directory ./coverage /p:ExcludeByFile="**/SmartHome.Persistence/**/*.cs" /p:ExcludeByAssembly="SmartHome.Persistence"
 
       - name: Generate Test Coverage for WebApi (Exclude BusinessLogic)
-        run: dotnet test SmartHome/tests/SmartHome.WebApi.Test/SmartHome.WebApi.Test.csproj --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage" --settings ./web-api.runsettings --results-directory ./coverage /p:Exclude="[SmartHome.BusinessLogic]*"
+        run: dotnet test SmartHome/tests/SmartHome.WebApi.Test/SmartHome.WebApi.Test.csproj --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage" --settings ./web-api.runsettings --results-directory ./coverage /p:Exclude="[SmartHome.BusinessLogic]*" /p:ExcludeByFile="**/SmartHome.Persistence/**/*.cs" /p:ExcludeByAssembly="SmartHome.Persistence"
 
       - name: Code Coverage Report
         uses: irongut/CodeCoverageSummary@v1.3.0
