@@ -1,6 +1,11 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using System.Net;
+using System.Security.Authentication;
+using FluentAssertions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Routing;
 using Moq;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Filters;
@@ -10,111 +15,159 @@ namespace SmartHome.WebApi.Test.FilterTests;
 [TestClass]
 public class ControllerExceptionFilterTests
 {
+    private ExceptionContext _context = null!;
     private ControllerExceptionFilter _filter = null!;
 
     [TestInitialize]
     public void Setup()
     {
+        _context = new ExceptionContext(
+            new ActionContext(
+                new Mock<HttpContext>().Object,
+                new RouteData(),
+                new ActionDescriptor()),
+            new List<IFilterMetadata>());
+
         _filter = new ControllerExceptionFilter();
     }
 
     [TestMethod]
-    public void OnException_ShouldReturn400_ForArgumentException()
+    public void OnException_WhenExceptionIsNotRegistered_ShouldReturnInternalServerError()
     {
         // Arrange
-        var exception = new ArgumentException("Invalid parameter.");
-        var context = CreateExceptionContext(exception);
+        var exception = new Exception("Not registered");
+        _context.Exception = exception;
 
         // Act
-        _filter.OnException(context);
+        _filter.OnException(_context);
 
         // Assert
-        Assert.IsTrue(context.ExceptionHandled);
-        Assert.IsInstanceOfType(context.Result, typeof(BadRequestObjectResult));
+        var response = _context.Result;
 
-        var result = context.Result as BadRequestObjectResult;
-        Assert.AreEqual(400, context.HttpContext.Response.StatusCode);
-        var errorResponse = result.Value as ErrorResponse;
-        Assert.IsNotNull(errorResponse);
-        Assert.AreEqual("One of the parameters is null or incorrect.", errorResponse.Message);
-        Assert.AreEqual("Invalid parameter.", errorResponse.Details);
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse.Should().NotBeNull();
+        concreteResponse.StatusCode.Should().Be((int)HttpStatusCode.InternalServerError);
+        GetMessage(concreteResponse.Value!).Should().Be("An error occurred while processing your request.");
+        GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
     }
 
     [TestMethod]
-    public void OnException_ShouldReturn401_ForPermissionDeniedException()
+    public void OnException_WhenExceptionIsArgumentException_ShouldReturnBadRequest()
     {
         // Arrange
-        var exception = new PermissionDeniedException("Access denied.");
-        var context = CreateExceptionContext(exception);
+        var exception = new ArgumentException("Argument exception");
+        _context.Exception = exception;
 
         // Act
-        _filter.OnException(context);
+        _filter.OnException(_context);
 
         // Assert
-        Assert.IsTrue(context.ExceptionHandled);
-        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
+        var response = _context.Result;
 
-        var result = context.Result as ObjectResult;
-        Assert.AreEqual(401, result.StatusCode);
-        Assert.AreEqual("You are not authorized to perform this action.", (result.Value as dynamic).Message);
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse.Should().NotBeNull();
+        concreteResponse.StatusCode.Should().Be((int)HttpStatusCode.BadRequest);
+        GetMessage(concreteResponse.Value!).Should().Be("One of the arguments provided is invalid.");
+        GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
     }
 
     [TestMethod]
-    public void OnException_ShouldReturn409_ForInvalidOperationException()
+    public void OnException_WhenExceptionIsInvalidOperationException_ShouldReturnBadRequest()
     {
         // Arrange
-        var exception = new InvalidOperationException("Invalid operation.");
-        var context = CreateExceptionContext(exception);
+        var exception = new InvalidOperationException("Invalid operation");
+        _context.Exception = exception;
 
         // Act
-        _filter.OnException(context);
+        _filter.OnException(_context);
 
         // Assert
-        Assert.IsTrue(context.ExceptionHandled);
-        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
+        var response = _context.Result;
 
-        var result = context.Result as ObjectResult;
-        Assert.AreEqual(409, result.StatusCode);
-        Assert.AreEqual("The requested operation is not valid.", (result.Value as dynamic).Message);
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse.Should().NotBeNull();
+        concreteResponse.StatusCode.Should().Be((int)HttpStatusCode.BadRequest);
+        GetMessage(concreteResponse.Value!).Should().Be("The requested operation is not valid.");
+        GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
     }
 
     [TestMethod]
-    public void OnException_ShouldReturn500_ForUnexpectedException()
+    public void OnException_WhenExceptionIsAuthenticationException_ShouldReturnUnauthorized()
     {
         // Arrange
-        var exception = new Exception("Unexpected error.");
-        var context = CreateExceptionContext(exception);
+        var exception = new AuthenticationException("Invalid credentials or token");
+        _context.Exception = exception;
 
         // Act
-        _filter.OnException(context);
+        _filter.OnException(_context);
 
         // Assert
-        Assert.IsTrue(context.ExceptionHandled);
-        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
+        var response = _context.Result;
 
-        var result = context.Result as ObjectResult;
-        Assert.AreEqual(500, result.StatusCode);
-        Assert.AreEqual("An unexpected error occurred.", (result.Value as dynamic).Message);
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse.Should().NotBeNull();
+        concreteResponse.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
+        GetMessage(concreteResponse.Value!).Should().Be("Authentication failed.");
+        GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
     }
 
-    // Método auxiliar para crear el contexto de la excepción
-    private ExceptionContext CreateExceptionContext(Exception exception)
+    [TestMethod]
+    public void OnException_WhenExceptionIsPermissionDeniedException_ShouldReturnForbidden()
     {
-        var httpContextMock = new Mock<HttpContext>();
-        var responseMock = new Mock<HttpResponse>();
-        httpContextMock.SetupGet(c => c.Response).Returns(responseMock.Object);
-        responseMock.SetupProperty(r => r.StatusCode);
+        // Arrange
+        var exception = new PermissionDeniedException("You don't have permission to perform this action.");
+        _context.Exception = exception;
 
-        var actionContext = new ActionContext(
-            httpContextMock.Object,
-            new Microsoft.AspNetCore.Routing.RouteData(),
-            new Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor());
+        // Act
+        _filter.OnException(_context);
 
-        var context = new ExceptionContext(actionContext, [])
-        {
-            Exception = exception
-        };
+        // Assert
+        var response = _context.Result;
 
-        return context;
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse.Should().NotBeNull();
+        concreteResponse.StatusCode.Should().Be((int)HttpStatusCode.Forbidden);
+        GetMessage(concreteResponse.Value!).Should().Be("Permission denied.");
+        GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
     }
+
+    [TestMethod]
+    public void OnException_WhenExceptionIsArgumentNullException_ShouldReturnBadRequest()
+    {
+        // Arrange
+        var exception = new ArgumentNullException($"test param", "Argument is null");
+        _context.Exception = exception;
+
+        // Act
+        _filter.OnException(_context);
+
+        // Assert
+        var response = _context.Result;
+
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse.Should().NotBeNull();
+        concreteResponse.StatusCode.Should().Be((int)HttpStatusCode.BadRequest);
+        GetMessage(concreteResponse.Value!).Should().Be("One of the arguments provided is null.");
+        GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
+    }
+
+    #region auxiliary methods
+
+    private static string GetMessage(object response)
+    {
+        return response.GetType().GetProperty("Message")?.GetValue(response) as string ?? string.Empty;
+    }
+
+    private static string GetDetails(object response)
+    {
+        return response.GetType().GetProperty("Details")?.GetValue(response) as string ?? string.Empty;
+    }
+
+    #endregion
 }

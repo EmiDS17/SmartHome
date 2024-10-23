@@ -14,7 +14,7 @@ public class HomeRepositoryTest
     private HomeRepository _homeRepository = null!;
 
     [TestInitialize]
-    public void Initilize()
+    public void Initialize()
     {
         _homeRepository = new HomeRepository(_context);
         _context.Database.EnsureCreated();
@@ -147,5 +147,36 @@ public class HomeRepositoryTest
         // Assert
         var homeFound = otherContext.Homes.Include(x => x.Members).FirstOrDefault(h => h.Id == home.Id);
         homeFound?.Members[0].UserId.Should().Be(userGuid);
+    }
+
+    [TestMethod]
+    public void GetHomePermitById_WhenPermitExists_ShouldReturnPermit()
+    {
+        // Arrange
+        var permit = new HomePermit(Guid.NewGuid(), "TestPermit");
+        _context.Add(permit);
+        _context.SaveChanges();
+
+        // Act
+        var permitFound = _homeRepository.GetHomePermitById(permit.Id);
+
+        // Assert
+        permitFound.Should().NotBeNull();
+        permitFound.Id.Should().Be(permit.Id);
+    }
+
+    [TestMethod]
+    public void GetHomePermitById_WhenPermitDoesNotExist_ShouldReturnNull()
+    {
+        // Arrange
+        var permit = new HomePermit(Guid.NewGuid(), "TestPermit");
+        _context.Add(permit);
+        _context.SaveChanges();
+
+        // Act
+        var permitFound = _homeRepository.GetHomePermitById(Guid.NewGuid());
+
+        // Assert
+        permitFound.Should().BeNull();
     }
 }

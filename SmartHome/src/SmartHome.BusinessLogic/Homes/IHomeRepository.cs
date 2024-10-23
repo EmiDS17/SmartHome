@@ -9,5 +9,5 @@ public interface IHomeRepository
     bool Exists(Guid homeGuid);
     void Delete(Guid home);
     void Update(Home home);
-    HomePermit GetHomePermitById(Guid permitGuid);
+    HomePermit? GetHomePermitById(Guid permitGuid);
 }

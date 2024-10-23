@@ -19,7 +19,6 @@
   <Content Update="appsettings.Development.json">
     <CopyToPublishDirectory>Never</CopyToPublishDirectory>
   </Content>
-  <Folder Include="Filters\" />
 </ItemGroup>
 
   <PropertyGroup>

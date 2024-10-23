@@ -232,7 +232,7 @@ public class HomeService :
 
         if (!ItsAMember(home, IsUserValid(userGuid)))
         {
-            throw new Exception("You are not a member of this home");
+            throw new InvalidOperationException("You are not a member of this home");
         }
 
         user?.Permits.Add(new HomePermit(Guid.Parse("3aed758a-a421-40a0-8d99-58b6abb385a5"), "ReceiveNotifications"));
@@ -309,9 +309,9 @@ public class HomeService :
         return true;
     }
 
-    private List<HomePermit> CreatePermits(bool notifications, bool addDevices, bool listDevices)
+    private List<HomePermit?> CreatePermits(bool notifications, bool addDevices, bool listDevices)
     {
-        var permits = new List<HomePermit>();
+        var permits = new List<HomePermit?>();
 
         if (notifications)
         {
