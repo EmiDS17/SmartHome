@@ -51,6 +51,29 @@ public class ControllerExceptionFilterTests
         GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
     }
 
+    [TestMethod]
+    public void OnException_WhenExceptionIsArgumentException_ShouldReturnBadRequest()
+    {
+        // Arrange
+        var exception = new ArgumentException("Argument exception");
+        _context.Exception = exception;
+
+        // Act
+        _filter.OnException(_context);
+
+        // Assert
+        var response = _context.Result;
+
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse.Should().NotBeNull();
+        concreteResponse.StatusCode.Should().Be((int)HttpStatusCode.BadRequest);
+        GetMessage(concreteResponse.Value!).Should().Be("One of the parameters is null or incorrect.");
+        GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
+    }
+
+    #region auxiliary methods
+
     private static string GetMessage(object response)
     {
         return response.GetType().GetProperty("Message")?.GetValue(response) as string ?? string.Empty;
@@ -60,4 +83,6 @@ public class ControllerExceptionFilterTests
     {
         return response.GetType().GetProperty("Details")?.GetValue(response) as string ?? string.Empty;
     }
+
+    #endregion
 }
