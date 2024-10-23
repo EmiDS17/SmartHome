@@ -197,7 +197,21 @@ public class UserControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllAccounts, Name = "ViewAllAccounts" });
         var user1 = new User("Pedro", "Perez", "d@email.com", "password", new Role("CompanyOwner"));
         var user2 = new User("Ramon", "Perez", "ra@email.com", "password", new Role("CompanyOwner"));
-        var users = new List<User> { user1, user2 };
+
+        var userDto1 = new UserListingDto(user1);
+        var userDto2 = new UserListingDto(user2);
+        List<UserListingDto> records = [userDto1, userDto2];
+        var paginatedReturn = new PaginatedResult<UserListingDto>
+        {
+            PageNumber = paginatedArgs.PageNumber,
+            PageSize = paginatedArgs.PageSize,
+            Records = records,
+            TotalPages = 1,
+            TotalRecords = 2
+        };
+
+        _userService.Setup(i => i.GetPaginatedAccounts(token, paginatedArgs))
+            .Returns(paginatedReturn);
 
         // Act
         var result = _userController.GetPaginatedAccounts(token, paginatedArgs) as OkObjectResult;
@@ -223,7 +237,21 @@ public class UserControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllAccounts, Name = "ViewAllAccounts" });
         var user1 = new User("Pedro", "Perez", "d@email.com", "password", new Role("CompanyOwner"));
         var user2 = new User("Ramon", "Perez", "ra@email.com", "password", new Role("CompanyOwner"));
-        var users = new List<User> { user1, user2 };
+
+        var userDto1 = new UserListingDto(user1);
+        var userDto2 = new UserListingDto(user2);
+        List<UserListingDto> records = [userDto1, userDto2];
+        var paginatedReturn = new PaginatedResult<UserListingDto>
+        {
+            PageNumber = paginatedArgs.PageNumber,
+            PageSize = paginatedArgs.PageSize,
+            Records = records,
+            TotalPages = 2,
+            TotalRecords = 1
+        };
+
+        _userService.Setup(i => i.GetPaginatedAccounts(token, paginatedArgs))
+            .Returns(paginatedReturn);
 
         // Act
         var result = _userController.GetPaginatedAccounts(token, paginatedArgs) as OkObjectResult;
@@ -246,6 +274,18 @@ public class UserControllerTests
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllAccounts, Name = "ViewAllAccounts" });
+
+        var paginatedReturn = new PaginatedResult<UserListingDto>
+        {
+            PageNumber = paginatedArgs.PageNumber,
+            PageSize = paginatedArgs.PageSize,
+            Records = [],
+            TotalPages = 0,
+            TotalRecords = 0
+        };
+
+        _userService.Setup(i => i.GetPaginatedAccounts(token, paginatedArgs))
+            .Returns(paginatedReturn);
 
         // Act
         var result = _userController.GetPaginatedAccounts(token, paginatedArgs) as OkObjectResult;
