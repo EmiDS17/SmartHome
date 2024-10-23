@@ -30,7 +30,7 @@ public class DeviceControllerTests
     }
 
     [TestMethod]
-    public void RegisterCamera_ShouldReturnOk_WhenRegistrationIsSuccessfull()
+    public void RegisterCamera_ShouldReturnOk_WhenRegistrationIsSuccessful()
     {
         // Arrange
         var createCameraArgs = new CreateCameraArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"], true, true);
@@ -43,6 +43,7 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs));
 
         // Act
         var result = _controller.RegisterCamera(token, createCameraArgs) as OkResult;
