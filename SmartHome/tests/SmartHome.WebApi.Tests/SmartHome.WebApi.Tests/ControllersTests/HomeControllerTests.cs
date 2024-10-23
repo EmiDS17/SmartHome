@@ -309,10 +309,12 @@ public class HomeControllerTests
         var homeGuid = Guid.NewGuid();
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
 
+        _homeService.Setup(i => i.DeleteById(homeGuid.ToString()));
+
         try
         {
             // Act
-            var result = _homeController.GetById(homeGuid.ToString()) as OkObjectResult;
+            var result = _homeController.DeleteById(homeGuid.ToString()) as OkObjectResult;
         }
         catch (ArgumentException ex)
         {
@@ -322,11 +324,12 @@ public class HomeControllerTests
     }
 
     [TestMethod]
-    public void DeleteById_WithValidArgument_ShouldReturnHome()
+    public void DeleteById_WithValidArgument_ShouldReturnOk()
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        _homeService.Setup(i => i.DeleteById(homeGuid.ToString()));
 
         // Act
         var result = _homeController.DeleteById(homeGuid.ToString()) as OkResult;
