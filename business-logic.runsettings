@@ -6,7 +6,6 @@
         <Configuration>
           <ExcludeByAssembly>SmartHome.Persistence</ExcludeByAssembly>
           <ExcludeByFile>**/SmartHome.Persistence/**/*.cs</ExcludeByFile>
-          <IncludeByFile>**/SmartHome.BusinessLogic/**/*.cs</IncludeByFile>
           <ExcludeByAttribute>GeneratedCodeAttribute</ExcludeByAttribute>
         </Configuration>
       </DataCollector>
