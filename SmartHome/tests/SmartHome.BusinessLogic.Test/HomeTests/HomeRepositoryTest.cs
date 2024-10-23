@@ -164,4 +164,19 @@ public class HomeRepositoryTest
         permitFound.Should().NotBeNull();
         permitFound.Id.Should().Be(permit.Id);
     }
+
+    [TestMethod]
+    public void GetHomePermitById_WhenPermitDoesNotExist_ShouldReturnNull()
+    {
+        // Arrange
+        var permit = new HomePermit(Guid.NewGuid(), "TestPermit");
+        _context.Add(permit);
+        _context.SaveChanges();
+
+        // Act
+        var permitFound = _homeRepository.GetHomePermitById(Guid.NewGuid());
+
+        // Assert
+        permitFound.Should().BeNull();
+    }
 }
