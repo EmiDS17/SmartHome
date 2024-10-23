@@ -266,8 +266,11 @@ public class UserControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
         loggedUser.IsIncomplete = false;
 
+        var testEmail = "test@email.com";
+        _userService.Setup(i => i.DeleteAdminAccount(token, testEmail));
+
         // Act
-        var result = _userController.DeleteAdminAccount(token, "pedro@test.com") as OkResult;
+        var result = _userController.DeleteAdminAccount(token, testEmail) as OkResult;
 
         // Assert
         Assert.IsNotNull(result);
@@ -282,11 +285,13 @@ public class UserControllerTests
             "Juan", "Perez",
             "juan@test.com", "1234", new Role("Admin"));
         loggedUser.IsIncomplete = false;
+        var testEmail = "test@email.com";
+        _userService.Setup(i => i.DeleteAdminAccount(token, testEmail));
 
         try
         {
             // Act
-            var result = _userController.DeleteAdminAccount(token, "pedro@test.com") as OkResult;
+            var result = _userController.DeleteAdminAccount(token, testEmail) as OkResult;
         }
         catch (PermissionDeniedException err)
         {
@@ -306,10 +311,13 @@ public class UserControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
         loggedUser.IsIncomplete = false;
 
+        var testEmail = "test@email.com";
+        _userService.Setup(i => i.DeleteAdminAccount(token, testEmail));
+
         // Act
         try
         {
-            var result = _userController.DeleteAdminAccount(token, "jua@jua.com") as OkResult;
+            var result = _userController.DeleteAdminAccount(token, testEmail) as OkResult;
         }
         catch (ArgumentException err)
         {
@@ -328,11 +336,13 @@ public class UserControllerTests
             "juan@test.com", "1234", new Role("Admin"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
         loggedUser.IsIncomplete = false;
+        var testEmail = "test@email.com";
+        _userService.Setup(i => i.DeleteAdminAccount(token, testEmail));
 
         // Act
         try
         {
-            var result = _userController.DeleteAdminAccount(token, "pedro@test.com") as OkResult;
+            var result = _userController.DeleteAdminAccount(token, testEmail) as OkResult;
         }
         catch (ArgumentException err)
         {
