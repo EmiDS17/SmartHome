@@ -635,8 +635,8 @@ public class HomeControllerTests
             "pedro@test.com", "4321", new Role("Member"));
 
         var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
-        _homeService.Setup(i => i.AddMember(homeGuid.ToString(), token,
-            user.Id.ToString(), args.Notifications, args.AddDevices, args.ListDevices));
+        _homeService.Setup(i => i.AddMember(homeGuid.ToString(), user.Id.ToString(),
+            token, args.Notifications, args.AddDevices, args.ListDevices));
 
         try
         {
@@ -645,11 +645,10 @@ public class HomeControllerTests
                 _homeController.AddMember(homeGuid.ToString(), token, user.Id.ToString(), args) as
                     OkResult;
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex)
         {
             // Assert
-            // Assert.AreEqual("Home is full", ex.Message);
-            var a = ex;
+            Assert.AreEqual("Home is full", ex.Message);
         }
     }
 
