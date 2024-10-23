@@ -770,6 +770,9 @@ public class HomeControllerTests
             "juan@test.com", "1234", new Role("Owner"));
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
 
+        _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token))
+            .Returns([]);
+
         try
         {
             // Act
@@ -789,6 +792,8 @@ public class HomeControllerTests
         var homeGuid = Guid.NewGuid();
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
+        _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token))
+            .Returns([]);
 
         try
         {
@@ -814,6 +819,8 @@ public class HomeControllerTests
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token))
+            .Returns([]);
 
         try
         {
@@ -848,6 +855,12 @@ public class HomeControllerTests
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
 
+        var deviceDto =
+            new DeviceHomeItemDto(device.Name!, device.Model!, device.Photos![0], associatedDevice.IsConnected);
+
+        _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token))
+            .Returns([deviceDto]);
+
         // Act
         var result = _homeController.GetDevices(homeGuid.ToString(), token) as OkObjectResult;
         var list = result.Value as List<DeviceHomeItemDto>;
@@ -876,6 +889,8 @@ public class HomeControllerTests
         var associatedDevice = new AssociatedDevice(device.Id, homeGuid);
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
+        _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token))
+            .Returns([]);
 
         try
         {
