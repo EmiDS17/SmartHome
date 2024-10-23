@@ -11,7 +11,16 @@ public class ControllerExceptionFilter : IExceptionFilter
 {
     #region ObjectResults
 
-    private readonly Dictionary<Type, IActionResult> _errors = new();
+    private readonly Dictionary<Type, IActionResult> _errors = new()
+    {
+        {
+            typeof(ArgumentException),
+            new BadRequestObjectResult(new ErrorResponse
+            {
+                Message = "One of the arguments provided is invalid.", Details = string.Empty
+            }) { StatusCode = (int)HttpStatusCode.BadRequest }
+        }
+    };
 
     #endregion
 
@@ -29,7 +38,9 @@ public class ControllerExceptionFilter : IExceptionFilter
             return;
         }
 
-        response.GetType().GetProperty("Details")?.SetValue(response, exception.Message);
+        var errorResponse = response as ObjectResult;
+        errorResponse?.Value?.GetType().GetProperty("Details")?.SetValue(errorResponse.Value, exception.Message);
+
         context.Result = response;
     }
 }
