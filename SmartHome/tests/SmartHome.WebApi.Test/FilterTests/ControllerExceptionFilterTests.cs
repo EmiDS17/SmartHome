@@ -72,6 +72,27 @@ public class ControllerExceptionFilterTests
         GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
     }
 
+    [TestMethod]
+    public void OnException_WhenExceptionIsInvalidOperationException_ShouldReturnBadRequest()
+    {
+        // Arrange
+        var exception = new InvalidOperationException("Invalid operation");
+        _context.Exception = exception;
+
+        // Act
+        _filter.OnException(_context);
+
+        // Assert
+        var response = _context.Result;
+
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse.Should().NotBeNull();
+        concreteResponse.StatusCode.Should().Be((int)HttpStatusCode.BadRequest);
+        GetMessage(concreteResponse.Value!).Should().Be("The requested operation is not valid.");
+        GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
+    }
+
     #region auxiliary methods
 
     private static string GetMessage(object response)
