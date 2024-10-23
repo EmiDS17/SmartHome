@@ -217,9 +217,6 @@ public class CompanyControllerTests
         var token = string.Empty;
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
-        var company1 = new Company("Company 1", loggedUser, "logo_path", 1234);
-        var company2 = new Company("Company 2", loggedUser, "logo_path", 4321);
-        var companies = new List<Company> { company1, company2 };
 
         // Act
         var result = _controller.GetPaginatedCompanies(token, paginatedArgs) as UnauthorizedResult;
