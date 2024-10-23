@@ -18,23 +18,14 @@ namespace SmartHome.WebApi.Tests.ControllersTests;
 [TestClass]
 public class HomeControllerTests
 {
-    private Mock<IHomeRepository> _homeRepository = null;
-    private Mock<IUserRepository> _userRepository = null;
-    private Mock<IDeviceRepository> _deviceRepository = null;
-    private Mock<ISessionRepository> _sessionRepository = null;
-    private HomeController? _homeController;
-    private HomeService? _homeService;
+    private HomeController _homeController = null!;
+    private Mock<IHomeService> _homeService = null!;
 
     [TestInitialize]
     public void TestInitialize()
     {
-        _homeRepository = new Mock<IHomeRepository>();
-        _userRepository = new Mock<IUserRepository>();
-        _deviceRepository = new Mock<IDeviceRepository>();
-        _sessionRepository = new Mock<ISessionRepository>();
-        _homeService = new HomeService(_homeRepository.Object, _userRepository.Object, _deviceRepository.Object,
-            _sessionRepository.Object);
-        _homeController = new HomeController(_homeService);
+        _homeService = new Mock<IHomeService>(MockBehavior.Strict);
+        _homeController = new HomeController(_homeService.Object);
     }
 
     [TestMethod]
@@ -49,9 +40,8 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.Role.AddPermission(new Permit("CreateHome") { Id = Permit.CreateHome });
 
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
+        _homeService.Setup(i => i.Create(homeArgs, token))
+            .Returns(new Home());
 
         // Act
         var result = _homeController.Create(token, homeArgs) as OkObjectResult;
@@ -73,9 +63,7 @@ public class HomeControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
 
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
+        _homeService.Setup(i => i.Create(null, token));
 
         // Act
         var result = _homeController.Create(token, null) as BadRequestObjectResult;
@@ -98,10 +86,6 @@ public class HomeControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
 
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken("pru"))
-            .Returns(new Session(token, loggedUser));
-
         // Act
         var result = _homeController.Create(token, homeArgs) as BadRequestObjectResult;
 
@@ -115,7 +99,7 @@ public class HomeControllerTests
     {
         // Arrange
         var token = "token";
-        var street = "calleaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        var street = new string('a', 50);
         var homeArgs = new CreateHomeArgs(street, 121, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -124,9 +108,8 @@ public class HomeControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
 
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
+        _homeService.Setup(i => i.Create(homeArgs, token))
+            .Returns(new Home());
 
         try
         {
@@ -136,7 +119,7 @@ public class HomeControllerTests
         catch (ArgumentException ex)
         {
             // Assert
-            Assert.AreEqual("The adress street is too long (Parameter '" + street + "')", ex.Message);
+            Assert.AreEqual("The address street is too long (Parameter '" + street + "')", ex.Message);
         }
     }
 
@@ -154,9 +137,8 @@ public class HomeControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
 
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
+        _homeService.Setup(i => i.Create(homeArgs, token))
+            .Returns(new Home());
 
         try
         {
@@ -166,7 +148,7 @@ public class HomeControllerTests
         catch (ArgumentNullException ex)
         {
             // Assert
-            Assert.AreEqual("The adress street is null or empty", ex.Message);
+            Assert.AreEqual("The address street is null or empty", ex.Message);
         }
     }
 
@@ -183,9 +165,8 @@ public class HomeControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
 
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
+        _homeService.Setup(i => i.Create(homeArgs, token))
+            .Returns(new Home());
 
         try
         {
@@ -195,7 +176,7 @@ public class HomeControllerTests
         catch (ArgumentException ex)
         {
             // Assert
-            Assert.AreEqual("The adress number is too long (Parameter '" + 1212222 + "')", ex.Message);
+            Assert.AreEqual("The address number is too long (Parameter '" + 1212222 + "')", ex.Message);
         }
     }
 
@@ -213,9 +194,8 @@ public class HomeControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
 
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
+        _homeService.Setup(i => i.Create(homeArgs, token))
+            .Returns(new Home());
 
         try
         {
@@ -243,9 +223,8 @@ public class HomeControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
 
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
+        _homeService.Setup(i => i.Create(homeArgs, token))
+            .Returns(new Home());
 
         try
         {
@@ -272,9 +251,8 @@ public class HomeControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
 
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
+        _homeService.Setup(i => i.Create(homeArgs, token))
+            .Returns(new Home());
 
         try
         {
@@ -294,8 +272,6 @@ public class HomeControllerTests
         // Arrange
         var homeGuid = Guid.NewGuid();
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-        _homeRepository.Setup(h => h.Exists(homeGuid)).Returns(true);
 
         // Act
         var result = _homeController.GetById(homeGuid.ToString()) as OkObjectResult;
@@ -313,7 +289,6 @@ public class HomeControllerTests
         // Arrange
         var homeGuid = Guid.NewGuid();
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
-        _homeRepository.Setup(h => h.Exists(homeGuid)).Returns(false);
 
         try
         {
@@ -333,7 +308,6 @@ public class HomeControllerTests
         // Arrange
         var homeGuid = Guid.NewGuid();
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
-        _homeRepository.Setup(h => h.Exists(homeGuid)).Returns(false);
 
         try
         {
@@ -353,8 +327,6 @@ public class HomeControllerTests
         // Arrange
         var homeGuid = Guid.NewGuid();
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-        _homeRepository.Setup(h => h.Exists(homeGuid)).Returns(true);
 
         // Act
         var result = _homeController.DeleteById(homeGuid.ToString()) as OkResult;
@@ -376,10 +348,6 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
 
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
         try
         {
             // Act
@@ -399,7 +367,6 @@ public class HomeControllerTests
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
         var deviceGuid = Guid.NewGuid();
         var token = "test_token";
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
         try
         {
@@ -427,12 +394,6 @@ public class HomeControllerTests
             "password",
             new Role("HomeOwner"));
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
-
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
         try
         {
@@ -462,11 +423,6 @@ public class HomeControllerTests
 
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [], false);
         home.Members = [associatedHome];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
 
         try
         {
@@ -496,11 +452,6 @@ public class HomeControllerTests
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
 
         try
         {
@@ -534,13 +485,6 @@ public class HomeControllerTests
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
-
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
 
         // Act
         var result = _homeController.AddDevice(homeGuid.ToString(), device.Id.ToString(), token) as OkResult;
@@ -564,13 +508,6 @@ public class HomeControllerTests
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _userRepository.Setup(u => u.GetById(loggedUser.Id)).Returns(loggedUser);
-
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
 
         var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
 
@@ -603,15 +540,6 @@ public class HomeControllerTests
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
         var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true),
             new DeviceType("camera"), loggedUser.OwnedCompany);
-        _homeRepository.Setup(h => h.GetById(Guid.NewGuid())).Returns(home);
-
-        _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
-
-        _userRepository.Setup(u => u.GetById(loggedUser.Id)).Returns(loggedUser);
-
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
 
         var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
 
@@ -639,15 +567,6 @@ public class HomeControllerTests
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
         var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true),
             new DeviceType("camera"), loggedUser.OwnedCompany);
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
-
-        _userRepository.Setup(u => u.GetById(loggedUser.Id)).Returns(loggedUser);
-
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
 
         var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
 
@@ -679,16 +598,6 @@ public class HomeControllerTests
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
 
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _userRepository.Setup(u => u.GetById(loggedUser.Id)).Returns(loggedUser);
-
-        _userRepository.Setup(u => u.GetById(user.Id)).Returns(user);
-
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
         var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
 
         // Act
@@ -718,16 +627,6 @@ public class HomeControllerTests
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
 
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _userRepository.Setup(u => u.GetById(loggedUser.Id)).Returns(loggedUser);
-
-        _userRepository.Setup(u => u.GetById(user.Id)).Returns(user);
-
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
         var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
 
         try
@@ -755,9 +654,6 @@ public class HomeControllerTests
             "password", new Role("HomeOwner"));
         loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
 
-        _sessionRepository.Setup(s => s.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
         try
         {
             // Act
@@ -777,7 +673,6 @@ public class HomeControllerTests
         var homeGuid = Guid.NewGuid();
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
         try
         {
@@ -801,10 +696,6 @@ public class HomeControllerTests
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
         loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
-
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
 
         try
         {
@@ -838,13 +729,6 @@ public class HomeControllerTests
             associatedHome,
             new AssociatedHome(otherUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "member")], false)
         ];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
-
-        _userRepository.Setup(u => u.GetById(loggedUser.Id)).Returns(loggedUser);
-
-        _userRepository.Setup(u => u.GetById(otherUser.Id)).Returns(otherUser);
 
         // Act
         var result = _homeController.GetMembers(homeGuid.ToString(), token) as OkObjectResult;
@@ -866,8 +750,6 @@ public class HomeControllerTests
             "juan@test.com", "1234", new Role("Owner"));
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
 
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
-
         try
         {
             // Act
@@ -887,7 +769,6 @@ public class HomeControllerTests
         var homeGuid = Guid.NewGuid();
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
 
         try
         {
@@ -913,9 +794,6 @@ public class HomeControllerTests
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
 
         try
         {
@@ -949,11 +827,6 @@ public class HomeControllerTests
         var associatedDevice = new AssociatedDevice(device.Id, homeGuid);
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
-
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
 
         // Act
         var result = _homeController.GetDevices(homeGuid.ToString(), token) as OkObjectResult;
@@ -983,11 +856,6 @@ public class HomeControllerTests
         var associatedDevice = new AssociatedDevice(device.Id, homeGuid);
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _deviceRepository.Setup(d => d.GetById(device.Id)).Returns(device);
-
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
 
         try
         {
@@ -1015,9 +883,6 @@ public class HomeControllerTests
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
 
         try
         {
@@ -1048,11 +913,6 @@ public class HomeControllerTests
         var associateHomeUser =
             new AssociatedHome(user.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], false);
         home.Members = [associateHomeUser, associatedHome];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
-
-        _userRepository.Setup(u => u.GetById(user.Id)).Returns(user);
 
         // Act
         var result = _homeController.ReceivesNotifications(homeGuid.ToString(), token, user.Id.ToString()) as OkResult;
@@ -1077,11 +937,6 @@ public class HomeControllerTests
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
-        _homeRepository.Setup(h => h.GetById(homeGuid)).Returns(home);
-
-        _sessionRepository.Setup(s => s.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
-
-        _userRepository.Setup(u => u.GetById(user.Id)).Returns(user);
 
         try
         {
