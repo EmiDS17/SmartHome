@@ -283,7 +283,7 @@ public class HomeService :
     {
         if (home.Members.Count >= home.NumberOfResidents)
         {
-            throw new Exception("Home is full");
+            throw new InvalidOperationException("Home is full");
         }
 
         return false;
