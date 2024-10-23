@@ -23,10 +23,10 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Install dependencies
-        run: dotnet restore SmartHome/SmartHome.sln
+        run: dotnet restore
 
       - name: Run build
-        run: dotnet build SmartHome/SmartHome.sln --configuration Release
+        run: dotnet build --configuration Release
 
   test:
     name: Test
@@ -44,13 +44,13 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Install Dependencies
-        run: dotnet restore SmartHome/SmartHome.sln
+        run: dotnet restore
 
       - name: Run Build
-        run: dotnet build SmartHome/SmartHome.sln --configuration Release
+        run: dotnet build --configuration Release
 
       - name: Generate Test Results
-        run: dotnet test SmartHome/SmartHome.sln --configuration Release --no-build --verbosity normal --logger "trx;LogFilePrefix=test-results" --results-directory ./coverage
+        run: dotnet test --configuration Release --no-build --verbosity normal --logger "trx;LogFilePrefix=test-results" --results-directory ./coverage
 
       - name: Uploaded Test Results
         uses: dorny/test-reporter@v1
@@ -67,16 +67,20 @@ jobs:
           fail-on-empty: true
           only-summary: false
 
-      - name: Generate Test Coverage for BusinessLogic
-        run: dotnet test SmartHome/tests/SmartHome.BusinessLogic.Test/SmartHome.BusinessLogic.Test.csproj --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage" --settings ./business-logic.runsettings --results-directory ./coverage /p:ExcludeByFile="**/SmartHome.Persistence/**/*.cs" /p:ExcludeByAssembly="SmartHome.Persistence"
+      - name: Generate Test Coverage
+        run: dotnet test --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage" --results-directory ./coverage --settings .runsettings
 
-      - name: Generate Test Coverage for WebApi (Exclude BusinessLogic)
-        run: dotnet test SmartHome/tests/SmartHome.WebApi.Test/SmartHome.WebApi.Test.csproj --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage" --settings ./web-api.runsettings --results-directory ./coverage /p:Exclude="[SmartHome.BusinessLogic]*" /p:ExcludeByFile="**/SmartHome.Persistence/**/*.cs" /p:ExcludeByAssembly="SmartHome.Persistence"
+      - name: Join Coverage Reports
+        uses: danielpalme/ReportGenerator-GitHub-Action@5.3.9
+        with:
+          reports: coverage/**/coverage.cobertura.xml
+          targetdir: coverage
+          reporttypes: 'Cobertura'
 
       - name: Code Coverage Report
         uses: irongut/CodeCoverageSummary@v1.3.0
         with:
-          filename: coverage/**/coverage.cobertura.xml
+          filename: coverage/*.xml
           badge: true
           fail_below_min: true
           format: markdown
@@ -128,7 +132,7 @@ jobs:
             )
           fi
 
-          if echo $LATEST | egrep '^[0-9]+\.[0-9]+$'; then
+           if echo $LATEST | egrep '^[0-9]+\.[0-9]+$'; then
             BUMPED="${LATEST}.0"
           else
             BUMPED=$(echo $LATEST | awk -F. '{ print $1 "." $2 "." ($3 + 1) }')
