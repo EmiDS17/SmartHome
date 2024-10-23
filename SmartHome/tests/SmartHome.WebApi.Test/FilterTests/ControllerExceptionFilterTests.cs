@@ -47,7 +47,7 @@ public class ControllerExceptionFilterTests
         var concreteResponse = response as ObjectResult;
         concreteResponse.Should().NotBeNull();
         concreteResponse.StatusCode.Should().Be((int)HttpStatusCode.InternalServerError);
-        GetMessage(concreteResponse.Value!).Should().Be("Internal server error.");
+        GetMessage(concreteResponse.Value!).Should().Be("An error occurred while processing your request.");
         GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
     }
 
