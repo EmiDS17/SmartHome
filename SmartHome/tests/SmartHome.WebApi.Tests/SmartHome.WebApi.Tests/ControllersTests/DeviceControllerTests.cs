@@ -170,6 +170,7 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateCamera" });
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
+        _deviceService.Setup(i => i.RegisterSensor(token, createSensorArgs));
 
         try
         {
