@@ -100,8 +100,12 @@ public class ControllerExceptionFilter : Attribute, IExceptionFilter
         {
             context.Result = new ObjectResult(new ErrorResponse
             {
-                Message = "An error occurred while processing your request.", Details = exception.Message
-            }) { StatusCode = (int)HttpStatusCode.InternalServerError };
+                Message = "An error occurred while processing your request.",
+                Details = exception.Message
+            })
+            {
+                StatusCode = (int)HttpStatusCode.InternalServerError
+            };
             return;
         }
 
