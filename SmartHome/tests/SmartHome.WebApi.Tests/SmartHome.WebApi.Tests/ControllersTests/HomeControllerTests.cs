@@ -674,6 +674,9 @@ public class HomeControllerTests
             "password", new Role("HomeOwner"));
         loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
 
+        _homeService.Setup(i => i.GetMembers(homeGuid.ToString(), token))
+            .Returns([]);
+
         try
         {
             // Act
@@ -693,6 +696,8 @@ public class HomeControllerTests
         var homeGuid = Guid.NewGuid();
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
+        _homeService.Setup(i => i.GetMembers(homeGuid.ToString(), token))
+            .Returns([]);
 
         try
         {
@@ -716,6 +721,8 @@ public class HomeControllerTests
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
         loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+        _homeService.Setup(i => i.GetMembers(homeGuid.ToString(), token))
+            .Returns([]);
 
         try
         {
@@ -738,17 +745,22 @@ public class HomeControllerTests
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
-        var otherUser = new User("Pedor", "Perez",
-            "Pedor@test.com", "1234", new Role("Member"));
+        var otherUser = new User("Pedro", "Perez",
+            "Pedro@test.com", "1234", new Role("Member"));
         loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
 
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "ownwe")], true);
-        home.Members =
-        [
-            associatedHome,
-            new AssociatedHome(otherUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "member")], false)
-        ];
+
+        var associatedHome2 =
+            new AssociatedHome(otherUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "member")], false);
+        home.Members = [associatedHome, associatedHome2];
+
+        var memberDto1 = new MemberInfoDto(loggedUser, associatedHome.Permits);
+        var memberDto2 = new MemberInfoDto(otherUser, associatedHome2.Permits);
+
+        _homeService.Setup(i => i.GetMembers(homeGuid.ToString(), token))
+            .Returns([memberDto1, memberDto2]);
 
         // Act
         var result = _homeController.GetMembers(homeGuid.ToString(), token) as OkObjectResult;
@@ -757,7 +769,7 @@ public class HomeControllerTests
         Assert.IsNotNull(result);
         Assert.AreEqual(2, (result.Value as List<MemberInfoDto>).Count);
         Assert.AreEqual("Juan", (result.Value as List<MemberInfoDto>)[0].Name);
-        Assert.AreEqual("Pedor", (result.Value as List<MemberInfoDto>)[1].Name);
+        Assert.AreEqual("Pedro", (result.Value as List<MemberInfoDto>)[1].Name);
     }
 
     [TestMethod]
