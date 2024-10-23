@@ -53,7 +53,6 @@ public class DeviceControllerTests
     [TestMethod]
     public void RegisterCamera_ShouldReturnError_WhenUserNotHaveCompanyOwned()
     {
-        // ToDo: Test Filter Correctly
         // Arrange
         var createCameraArgs = new CreateCameraArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"], true, true);
         var token = "valid_token";
@@ -108,7 +107,6 @@ public class DeviceControllerTests
     [TestMethod]
     public void RegisterCamera_ShouldReturnError_WhenUserIsIncomplete()
     {
-        // ToDo: Test Filter Correctly
         // Arrange
         var createCameraArgs = new CreateCameraArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"], true, true);
         var token = "valid_token";
@@ -262,7 +260,9 @@ public class DeviceControllerTests
 
         var paginatedDevices = new PaginatedResult<DeviceItemDto>
         {
-            PageNumber = page, PageSize = pageSize, Records = devicesToReturn
+            PageNumber = page,
+            PageSize = pageSize,
+            Records = devicesToReturn
         };
 
         _deviceService.Setup(i => i.GetPaginatedFilteredDevices(token, filters, page, pageSize))
