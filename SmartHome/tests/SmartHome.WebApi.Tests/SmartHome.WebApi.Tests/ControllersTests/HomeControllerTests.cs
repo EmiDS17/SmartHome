@@ -517,6 +517,8 @@ public class HomeControllerTests
         home.Members = [associatedHome];
 
         var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
+        _homeService.Setup(i => i.AddMember(homeGuid.ToString(), loggedUser.Id.ToString(),
+            token, args.Notifications, args.AddDevices, args.ListDevices));
 
         try
         {
@@ -606,6 +608,8 @@ public class HomeControllerTests
             "pedro@test.com", "4321", new Role("Member"));
 
         var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
+        _homeService.Setup(i => i.AddMember(homeGuid.ToString(), user.Id.ToString(),
+            token, args.Notifications, args.AddDevices, args.ListDevices));
 
         // Act
         var result =
