@@ -4,7 +4,7 @@
     <DataCollectors>
       <DataCollector friendlyName="XPlat Code Coverage">
         <Configuration>
-          <ExcludeByFile>**/SmartHome.Persistence/**/*.cs</ExcludeByFile>
+          <ExcludeByAssembly>SmartHome.Persistence</ExcludeByAssembly>
           <IncludeByFile>**/SmartHome.BusinessLogic/**/*.cs</IncludeByFile>
           <ExcludeByAttribute>GeneratedCodeAttribute</ExcludeByAttribute>
         </Configuration>
