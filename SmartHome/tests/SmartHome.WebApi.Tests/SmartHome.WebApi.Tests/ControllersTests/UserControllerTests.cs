@@ -112,7 +112,7 @@ public class UserControllerTests
     }
 
     [TestMethod]
-    public void CreateAdminAccount_WhenCalledwithoutPermit_ReturnsFail()
+    public void CreateAdminAccount_WhenCalledWithoutPermit_ReturnsFail()
     {
         // Arrange
         var token = "valid_token";
@@ -151,6 +151,8 @@ public class UserControllerTests
 
         var userArgs = new CreateUserArgs("Pedro", "Perez", "pedro@test.com", "1234");
 
+        _userService.Setup(i => i.CreateCompanyOwnerAccount(token, userArgs));
+
         // Act
         var result = _userController.CreateCompanyOwnerAccount(token, userArgs);
 
@@ -159,7 +161,7 @@ public class UserControllerTests
     }
 
     [TestMethod]
-    public void CreateCompanyOwnerAccount_WhenCalledwithoutPermit_ReturnsFail()
+    public void CreateCompanyOwnerAccount_WhenCalledWithoutPermit_ReturnsFail()
     {
         // Arrange
         var token = "valid_token";
@@ -170,6 +172,7 @@ public class UserControllerTests
         loggedUser.IsIncomplete = false;
 
         var userArgs = new CreateUserArgs("Pedro", "Perez", "pedro@test.com", "1234");
+        _userService.Setup(i => i.CreateCompanyOwnerAccount(token, userArgs));
 
         try
         {
