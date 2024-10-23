@@ -309,9 +309,9 @@ public class HomeService :
         return true;
     }
 
-    private List<HomePermit> CreatePermits(bool notifications, bool addDevices, bool listDevices)
+    private List<HomePermit?> CreatePermits(bool notifications, bool addDevices, bool listDevices)
     {
-        var permits = new List<HomePermit>();
+        var permits = new List<HomePermit?>();
 
         if (notifications)
         {
