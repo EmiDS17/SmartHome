@@ -232,7 +232,7 @@ public class HomeService :
 
         if (!ItsAMember(home, IsUserValid(userGuid)))
         {
-            throw new Exception("You are not a member of this home");
+            throw new InvalidOperationException("You are not a member of this home");
         }
 
         user?.Permits.Add(new HomePermit(Guid.Parse("3aed758a-a421-40a0-8d99-58b6abb385a5"), "ReceiveNotifications"));

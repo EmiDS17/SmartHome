@@ -136,6 +136,27 @@ public class ControllerExceptionFilterTests
         GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
     }
 
+    [TestMethod]
+    public void OnException_WhenExceptionIsArgumentNullException_ShouldReturnBadRequest()
+    {
+        // Arrange
+        var exception = new ArgumentNullException($"test param", "Argument is null");
+        _context.Exception = exception;
+
+        // Act
+        _filter.OnException(_context);
+
+        // Assert
+        var response = _context.Result;
+
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse.Should().NotBeNull();
+        concreteResponse.StatusCode.Should().Be((int)HttpStatusCode.BadRequest);
+        GetMessage(concreteResponse.Value!).Should().Be("One of the arguments provided is invalid.");
+        GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
+    }
+
     #region auxiliary methods
 
     private static string GetMessage(object response)
