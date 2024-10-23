@@ -930,6 +930,7 @@ public class HomeControllerTests
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
+        _homeService.Setup(i => i.ReceivesNotifications(homeGuid.ToString(), token, userGuid));
 
         try
         {
@@ -960,6 +961,7 @@ public class HomeControllerTests
         var associateHomeUser =
             new AssociatedHome(user.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], false);
         home.Members = [associateHomeUser, associatedHome];
+        _homeService.Setup(i => i.ReceivesNotifications(homeGuid.ToString(), token, user.Id.ToString()));
 
         // Act
         var result = _homeController.ReceivesNotifications(homeGuid.ToString(), token, user.Id.ToString()) as OkResult;
@@ -984,6 +986,8 @@ public class HomeControllerTests
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
+
+        _homeService.Setup(i => i.ReceivesNotifications(homeGuid.ToString(), token, user.Id.ToString()));
 
         try
         {
