@@ -2,14 +2,11 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using SmartHome.BusinessLogic.Companies.Entities;
-using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Homes.Entities;
-using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
-using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Controllers;
 
