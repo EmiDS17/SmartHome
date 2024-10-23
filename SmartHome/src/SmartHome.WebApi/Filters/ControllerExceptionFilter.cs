@@ -19,6 +19,17 @@ public class ControllerExceptionFilter : IExceptionFilter
             {
                 Message = "One of the arguments provided is invalid.", Details = string.Empty
             }) { StatusCode = (int)HttpStatusCode.BadRequest }
+        },
+        {
+            typeof(InvalidOperationException),
+            new BadRequestObjectResult(new ErrorResponse
+            {
+                Message = "The requested operation is not valid.",
+                Details = string.Empty
+            })
+            {
+                StatusCode = (int)HttpStatusCode.BadRequest
+            }
         }
     };
 
