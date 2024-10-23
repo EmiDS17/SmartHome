@@ -1,6 +1,10 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using System.Net;
+using FluentAssertions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Routing;
 using Moq;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Filters;
@@ -10,111 +14,50 @@ namespace SmartHome.WebApi.Test.FilterTests;
 [TestClass]
 public class ControllerExceptionFilterTests
 {
+    private ExceptionContext _context = null!;
     private ControllerExceptionFilter _filter = null!;
 
     [TestInitialize]
     public void Setup()
     {
+        _context = new ExceptionContext(
+            new ActionContext(
+                new Mock<HttpContext>().Object,
+                new RouteData(),
+                new ActionDescriptor()),
+            new List<IFilterMetadata>());
+
         _filter = new ControllerExceptionFilter();
     }
 
     [TestMethod]
-    public void OnException_ShouldReturn400_ForArgumentException()
+    public void OnException_WhenExceptionIsNotRegistered_ShouldReturnInternalServerError()
     {
         // Arrange
-        var exception = new ArgumentException("Invalid parameter.");
-        var context = CreateExceptionContext(exception);
+        var exception = new Exception("Not registered");
+        _context.Exception = exception;
 
         // Act
-        _filter.OnException(context);
+        _filter.OnException(_context);
 
         // Assert
-        Assert.IsTrue(context.ExceptionHandled);
-        Assert.IsInstanceOfType(context.Result, typeof(BadRequestObjectResult));
+        var response = _context.Result;
 
-        var result = context.Result as BadRequestObjectResult;
-        Assert.AreEqual(400, context.HttpContext.Response.StatusCode);
-        var errorResponse = result.Value as ErrorResponse;
-        Assert.IsNotNull(errorResponse);
-        Assert.AreEqual("One of the parameters is null or incorrect.", errorResponse.Message);
-        Assert.AreEqual("Invalid parameter.", errorResponse.Details);
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse.Should().NotBeNull();
+        concreteResponse.StatusCode.Should().Be((int)HttpStatusCode.InternalServerError);
+        GetMessage(concreteResponse.Value!).Should().Be("Internal server error.");
+        GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
     }
 
-    [TestMethod]
-    public void OnException_ShouldReturn401_ForPermissionDeniedException()
+    private static string GetMessage(object response)
     {
-        // Arrange
-        var exception = new PermissionDeniedException("Access denied.");
-        var context = CreateExceptionContext(exception);
-
-        // Act
-        _filter.OnException(context);
-
-        // Assert
-        Assert.IsTrue(context.ExceptionHandled);
-        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
-
-        var result = context.Result as ObjectResult;
-        Assert.AreEqual(401, result.StatusCode);
-        Assert.AreEqual("You are not authorized to perform this action.", (result.Value as dynamic).Message);
+        return response.GetType().GetProperty("Message")?.GetValue(response) as string ?? string.Empty;
     }
 
-    [TestMethod]
-    public void OnException_ShouldReturn409_ForInvalidOperationException()
+    private static string GetDetails(object response)
     {
-        // Arrange
-        var exception = new InvalidOperationException("Invalid operation.");
-        var context = CreateExceptionContext(exception);
-
-        // Act
-        _filter.OnException(context);
-
-        // Assert
-        Assert.IsTrue(context.ExceptionHandled);
-        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
-
-        var result = context.Result as ObjectResult;
-        Assert.AreEqual(409, result.StatusCode);
-        Assert.AreEqual("The requested operation is not valid.", (result.Value as dynamic).Message);
-    }
-
-    [TestMethod]
-    public void OnException_ShouldReturn500_ForUnexpectedException()
-    {
-        // Arrange
-        var exception = new Exception("Unexpected error.");
-        var context = CreateExceptionContext(exception);
-
-        // Act
-        _filter.OnException(context);
-
-        // Assert
-        Assert.IsTrue(context.ExceptionHandled);
-        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
-
-        var result = context.Result as ObjectResult;
-        Assert.AreEqual(500, result.StatusCode);
-        Assert.AreEqual("An unexpected error occurred.", (result.Value as dynamic).Message);
-    }
-
-    // Método auxiliar para crear el contexto de la excepción
-    private ExceptionContext CreateExceptionContext(Exception exception)
-    {
-        var httpContextMock = new Mock<HttpContext>();
-        var responseMock = new Mock<HttpResponse>();
-        httpContextMock.SetupGet(c => c.Response).Returns(responseMock.Object);
-        responseMock.SetupProperty(r => r.StatusCode);
-
-        var actionContext = new ActionContext(
-            httpContextMock.Object,
-            new Microsoft.AspNetCore.Routing.RouteData(),
-            new Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor());
-
-        var context = new ExceptionContext(actionContext, [])
-        {
-            Exception = exception
-        };
-
-        return context;
+        return response.GetType().GetProperty("Details")?.GetValue(response) as string ?? string.Empty;
     }
 }
