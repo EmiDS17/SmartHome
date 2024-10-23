@@ -31,6 +31,7 @@ public class UserControllerTests
     {
         // Arrange
         var userArgs = new CreateUserArgs("Juan", "Perez", "juan@test.com", "1234");
+        _userService.Setup(i => i.RegisterAsHomeOwner(userArgs));
 
         // Act
         var result = _userController.RegisterAsHomeOwner(userArgs);
@@ -44,6 +45,8 @@ public class UserControllerTests
     {
         // Arrange
         var userArgs = new CreateUserArgs("Juan", "Perez", "juan@test.com", "1234");
+        _userService.Setup(i => i.RegisterAsHomeOwner(userArgs))
+            .Throws(new ArgumentException("A user with this email already exists"));
 
         try
         {
@@ -79,11 +82,15 @@ public class UserControllerTests
     public void LoginAsHomeOwner_WhenInvalidUser_ReturnsFail()
     {
         // Arrange
+        var nonRegisteredEmail = "test@nonRegisteredEmail.com";
+        var invalidPassword = "test-password";
+        _userService.Setup(i => i.LogInAsHomeOwner(nonRegisteredEmail, invalidPassword))
+            .Throws(new AuthenticationException("Invalid email or password"));
 
         try
         {
             // Act
-            var result = _userController.LogInAsHomeOwner("juan@test.", "1234") as OkObjectResult;
+            var result = _userController.LogInAsHomeOwner(nonRegisteredEmail, invalidPassword) as OkObjectResult;
         }
         catch (AuthenticationException err)
         {
