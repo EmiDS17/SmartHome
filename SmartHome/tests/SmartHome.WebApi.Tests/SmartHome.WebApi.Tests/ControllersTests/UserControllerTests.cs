@@ -61,14 +61,18 @@ public class UserControllerTests
     public void LoginAsHomeOwner_WhenCalled_ReturnsOk()
     {
         // Arrange
+        var generatedToken = Guid.NewGuid().ToString();
         var user = new User("Juan", "Perez", "juan@test.com", "1234", new Role("HomeOwner"));
+        _userService.Setup(i => i.LogInAsHomeOwner(user.Email!, user.Password!))
+            .Returns(generatedToken);
 
         // Act
-        var result = _userController.LogInAsHomeOwner("juan@test.com", "1234") as OkObjectResult;
+        var result = _userController.LogInAsHomeOwner(user.Email!, user.Password!) as OkObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
         Assert.IsNotNull(result.Value);
+        Assert.AreEqual(result.Value, generatedToken);
     }
 
     [TestMethod]
