@@ -22,6 +22,17 @@ public class ControllerExceptionFilter : IExceptionFilter
             }) { StatusCode = (int)HttpStatusCode.BadRequest }
         },
         {
+            typeof(ArgumentNullException),
+            new BadRequestObjectResult(new ErrorResponse
+            {
+                Message = "One of the arguments provided is null.",
+                Details = string.Empty
+            })
+            {
+                StatusCode = (int)HttpStatusCode.BadRequest
+            }
+        },
+        {
             typeof(InvalidOperationException),
             new BadRequestObjectResult(new ErrorResponse
             {

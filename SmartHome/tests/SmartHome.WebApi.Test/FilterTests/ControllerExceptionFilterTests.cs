@@ -153,7 +153,7 @@ public class ControllerExceptionFilterTests
         var concreteResponse = response as ObjectResult;
         concreteResponse.Should().NotBeNull();
         concreteResponse.StatusCode.Should().Be((int)HttpStatusCode.BadRequest);
-        GetMessage(concreteResponse.Value!).Should().Be("One of the arguments provided is invalid.");
+        GetMessage(concreteResponse.Value!).Should().Be("One of the arguments provided is null.");
         GetDetails(concreteResponse.Value!).Should().Be(exception.Message);
     }
 
