@@ -34,13 +34,24 @@ public class ControllerExceptionFilter : IExceptionFilter
         },
         {
             typeof(AuthenticationException),
-            new ObjectResult(new ErrorResponse
+            new UnauthorizedObjectResult(new ErrorResponse
             {
                 Message = "Authentication failed.",
                 Details = string.Empty
             })
             {
                 StatusCode = (int)HttpStatusCode.Unauthorized
+            }
+        },
+        {
+            typeof(PermissionDeniedException),
+            new ObjectResult(new ErrorResponse
+            {
+                Message = "Permission denied.",
+                Details = string.Empty
+            })
+            {
+                StatusCode = (int)HttpStatusCode.Forbidden
             }
         }
     };
