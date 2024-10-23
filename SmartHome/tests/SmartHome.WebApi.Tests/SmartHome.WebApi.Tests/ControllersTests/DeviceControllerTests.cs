@@ -92,6 +92,7 @@ public class DeviceControllerTests
             new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
+        _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs));
 
         try
         {
