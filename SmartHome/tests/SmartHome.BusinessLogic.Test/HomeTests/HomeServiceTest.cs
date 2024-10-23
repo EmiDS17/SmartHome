@@ -414,7 +414,7 @@ public class HomeServiceTest
 
         var act = () => _homeService.AddMember(home.Id.ToString(), token, Guid.NewGuid().ToString());
 
-        act.Should().Throw<Exception>().WithMessage("Home is full");
+        act.Should().Throw<InvalidOperationException>().WithMessage("Home is full");
     }
 
     [TestMethod]

@@ -1,42 +1,34 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Moq;
-using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
-using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Utility;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Controllers;
 
-namespace SmartHome.WebApi.Tests.ControllersTests;
+namespace SmartHome.WebApi.Test.ControllersTests;
 
 [TestClass]
 public class DeviceControllerTests
 {
-    private DeviceController? _controller;
-    private Mock<IDeviceRepository> _deviceRepositoryMock = null;
-    private Mock<ISessionRepository> _sessionRepositoryMock = null;
-    private Mock<ICompanyRepository> _companyRepositoryMock = null;
-    private Mock<IMemoryCache>? _cacheMock;
-    private IDeviceService? _deviceService;
+    private DeviceController _controller = null!;
+    private Mock<IMemoryCache> _cacheMock = null!;
+    private Mock<IDeviceService> _deviceService = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        _deviceRepositoryMock = new Mock<IDeviceRepository>();
-        _sessionRepositoryMock = new Mock<ISessionRepository>();
-        _companyRepositoryMock = new Mock<ICompanyRepository>();
-        _deviceService = new DeviceService(_deviceRepositoryMock.Object, _sessionRepositoryMock.Object, _companyRepositoryMock.Object);
         _cacheMock = new Mock<IMemoryCache>();
-        _controller = new DeviceController(_deviceService, _cacheMock.Object);
+        _deviceService = new Mock<IDeviceService>(MockBehavior.Strict);
+        _controller = new DeviceController(_deviceService.Object, _cacheMock.Object);
     }
 
     [TestMethod]
-    public void RegisterCamera_ShouldReturnOk_WhenRegistrationIsSuccessfull()
+    public void RegisterCamera_ShouldReturnOk_WhenRegistrationIsSuccessful()
     {
         // Arrange
         var createCameraArgs = new CreateCameraArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"], true, true);
@@ -49,14 +41,7 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _deviceRepositoryMock.Setup(i => i.AddDevice(It.IsAny<Device>()));
-        _deviceRepositoryMock.Setup(i => i.GetDeviceTypeById(DeviceType.Camera)).Returns(new DeviceType("Camera"));
-        _companyRepositoryMock.Setup(i => i.UpdateCompany(It.IsAny<Company>()));
+        _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs));
 
         // Act
         var result = _controller.RegisterCamera(token, createCameraArgs) as OkResult;
@@ -79,13 +64,7 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
 
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _deviceRepositoryMock.Setup(i => i.AddDevice(It.IsAny<Device>()));
-        _companyRepositoryMock.Setup(i => i.UpdateCompany(It.IsAny<Company>()));
-        _deviceRepositoryMock.Setup(i => i.GetDeviceTypeById(DeviceType.Camera)).Returns(new DeviceType("Camera"));
+        _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs));
 
         try
         {
@@ -111,13 +90,7 @@ public class DeviceControllerTests
             new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
-
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _deviceRepositoryMock.Setup(i => i.AddDevice(It.IsAny<Device>()));
-        _companyRepositoryMock.Setup(i => i.UpdateCompany(It.IsAny<Company>()));
+        _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs));
 
         try
         {
@@ -144,12 +117,7 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCamera, Name = "CreateCamera" });
         loggedUser.IsIncomplete = true;
 
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _deviceRepositoryMock.Setup(i => i.AddDevice(It.IsAny<Device>()));
-        _companyRepositoryMock.Setup(i => i.UpdateCompany(It.IsAny<Company>()));
+        _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs));
 
         try
         {
@@ -164,7 +132,7 @@ public class DeviceControllerTests
     }
 
     [TestMethod]
-    public void RegisterSensor_ShouldReturnOk_WhenRegistrationIsSuccessfull()
+    public void RegisterSensor_ShouldReturnOk_WhenRegistrationIsSuccessful()
     {
         // Arrange
         var createSensorArgs = new CreateSensorArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"]);
@@ -177,14 +145,7 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _deviceRepositoryMock.Setup(i => i.AddDevice(It.IsAny<Device>()));
-        _deviceRepositoryMock.Setup(i => i.GetDeviceTypeById(DeviceType.Sensor)).Returns(new DeviceType("Sensor"));
-        _companyRepositoryMock.Setup(i => i.UpdateCompany(It.IsAny<Company>()));
+        _deviceService.Setup(i => i.RegisterSensor(token, createSensorArgs));
 
         // Act
         var result = _controller.RegisterSensor(token, createSensorArgs) as OkResult;
@@ -206,14 +167,7 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateCamera" });
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
-
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _deviceRepositoryMock.Setup(i => i.AddDevice(It.IsAny<Device>()));
-        _deviceRepositoryMock.Setup(i => i.GetDeviceTypeById(DeviceType.Sensor)).Returns(new DeviceType("Sensor"));
-        _companyRepositoryMock.Setup(i => i.UpdateCompany(It.IsAny<Company>()));
+        _deviceService.Setup(i => i.RegisterSensor(token, createSensorArgs));
 
         try
         {
@@ -239,13 +193,7 @@ public class DeviceControllerTests
             new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
-
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _deviceRepositoryMock.Setup(i => i.AddDevice(It.IsAny<Device>()));
-        _companyRepositoryMock.Setup(i => i.UpdateCompany(It.IsAny<Company>()));
+        _deviceService.Setup(i => i.RegisterSensor(token, createSensorArgs));
 
         try
         {
@@ -271,13 +219,7 @@ public class DeviceControllerTests
             new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateSensor" });
         loggedUser.IsIncomplete = true;
-
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _deviceRepositoryMock.Setup(i => i.AddDevice(It.IsAny<Device>()));
-        _companyRepositoryMock.Setup(i => i.UpdateCompany(It.IsAny<Company>()));
+        _deviceService.Setup(i => i.RegisterSensor(token, createSensorArgs));
 
         try
         {
@@ -298,28 +240,42 @@ public class DeviceControllerTests
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("CompanyOwner"));
-        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateSensor" });
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateCamera" });
         loggedUser.IsIncomplete = true;
 
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
+        var page = 1;
+        var pageSize = 10;
+        var filters = new DeviceFilters();
 
         List<Device> devices =
-            [
-                new Camera("Camera 1", "Model 1", "Description 1", new DeviceType("camera"), ["photo1"], new Company("company", loggedUser, "path", 123), true, true),
-                new Camera("Camera 2", "Model 1", "Description 1", new DeviceType("camera"), ["photo2"], new Company("company", loggedUser, "path", 123), true, true),
-            ];
-        _deviceRepositoryMock.Setup(s => s.GetAll()).Returns(devices);
+        [
+            new Camera("Camera 1", "Model 1", "Description 1", new DeviceType("camera"), ["photo1"],
+                new Company("company", loggedUser, "path", 123), true, true),
+            new Camera("Camera 2", "Model 1", "Description 1", new DeviceType("camera"), ["photo2"],
+                new Company("company", loggedUser, "path", 123), true, true),
+        ];
+
+        var devicesToReturn = devices.Select(d => new DeviceItemDto(
+            d.Name!, d.Model!, d.Photos![0], d.Company!.Name!)).ToList();
+
+        var paginatedDevices = new PaginatedResult<DeviceItemDto>
+        {
+            PageNumber = page,
+            PageSize = pageSize,
+            Records = devicesToReturn
+        };
+
+        _deviceService.Setup(i => i.GetPaginatedFilteredDevices(token, filters, page, pageSize))
+            .Returns(paginatedDevices);
 
         // Act
-        var result = _controller.GetPaginatedFilteredDevices(token, new DeviceFilters(), 1, 10) as OkObjectResult;
+        var result = _controller.GetPaginatedFilteredDevices(token, filters, page, pageSize) as OkObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
         Assert.AreEqual(200, result.StatusCode);
         var returnedDevices = result.Value as PaginatedResult<DeviceItemDto>;
-        Assert.AreEqual(2, returnedDevices.Records.Count);
+        Assert.AreEqual(2, returnedDevices!.Records.Count);
     }
 
     [TestMethod]
@@ -327,13 +283,14 @@ public class DeviceControllerTests
     {
         // Arrange
         var token = "valid_token";
-        var loggedUser = new User("Juan", "Perez",
-            "juan@test.com", "1234", new Role("CompanyOwner"));
-        _sessionRepositoryMock.Setup(u => u.GetSessionByToken(token)).Returns(new Session(token, loggedUser));
-        _deviceRepositoryMock.Setup(s => s.GetAll()).Returns([]);
+        var filters = new DeviceFilters();
+        var page = 1;
+        var pageSize = 10;
+        _deviceService.Setup(i => i.GetPaginatedFilteredDevices(token, filters, page, pageSize))
+            .Returns(new PaginatedResult<DeviceItemDto> { Records = [] });
 
         // Act
-        var result = _controller.GetPaginatedFilteredDevices(token, new DeviceFilters(), 1, 10) as NotFoundObjectResult;
+        var result = _controller.GetPaginatedFilteredDevices(token, filters, page, pageSize) as NotFoundObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
@@ -345,14 +302,15 @@ public class DeviceControllerTests
     public void GetDeviceTypes_ShouldReturnOk_WhenDeviceTypesFound()
     {
         // Arrange
-        var deviceTypes = new List<DeviceType> { new DeviceType("Sensor"), new DeviceType("Camera") };
-        _deviceRepositoryMock.Setup(s => s.GetDeviceTypes()).Returns(deviceTypes);
+        var deviceTypes = new List<string> { "Sensor", "Camera" };
 
         object cacheValue;
         _cacheMock.Setup(c => c.TryGetValue(It.IsAny<object>(), out cacheValue)).Returns(false);
 
         var cacheEntryMock = new Mock<ICacheEntry>();
         _cacheMock.Setup(c => c.CreateEntry(It.IsAny<object>())).Returns(cacheEntryMock.Object);
+        _deviceService.Setup(i => i.GetDeviceTypes())
+            .Returns(deviceTypes);
 
         // Act
         var result = _controller.GetDeviceTypes() as OkObjectResult;
@@ -361,7 +319,7 @@ public class DeviceControllerTests
         Assert.IsNotNull(result);
         Assert.AreEqual(200, result.StatusCode);
         var returnedDeviceTypes = result.Value as List<string>;
-        Assert.AreEqual(2, returnedDeviceTypes.Count);
+        Assert.AreEqual(deviceTypes.Count, returnedDeviceTypes!.Count);
     }
 
     [TestMethod]
@@ -382,18 +340,17 @@ public class DeviceControllerTests
         Assert.AreEqual(200, result.StatusCode);
         var returnedDeviceTypes = result.Value as List<string>;
         Assert.AreEqual(2, returnedDeviceTypes.Count);
-
-        _deviceRepositoryMock.Verify(s => s.GetDeviceTypes(), Times.Never);
     }
 
     [TestMethod]
     public void GetDeviceTypes_ShouldReturnNotFound_WhenNoDeviceTypesFound()
     {
         // Arrange
-        _deviceRepositoryMock.Setup(s => s.GetDeviceTypes()).Returns([]);
-
         object cacheValue;
         _cacheMock.Setup(c => c.TryGetValue(It.IsAny<object>(), out cacheValue)).Returns(false);
+
+        _deviceService.Setup(i => i.GetDeviceTypes())
+            .Returns([]);
 
         // Act
         var result = _controller.GetDeviceTypes() as NotFoundObjectResult;

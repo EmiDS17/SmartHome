@@ -5,7 +5,7 @@ using Moq;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Filters;
 
-namespace SmartHome.WebApi.Tests.FilterTests;
+namespace SmartHome.WebApi.Test.FilterTests;
 
 [TestClass]
 public class ControllerExceptionFilterTests

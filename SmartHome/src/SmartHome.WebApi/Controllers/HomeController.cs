@@ -47,7 +47,7 @@ public class HomeController : ControllerBase
             return BadRequest("Token is required.");
         }
 
-        _homeService.AddMember(homeGuid, token, userGuid, args.Notifications, args.AddDevices, args.ListDevices);
+        _homeService.AddMember(homeGuid, userGuid, token, args.Notifications, args.AddDevices, args.ListDevices);
         return Ok();
     }
 

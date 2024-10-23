@@ -1,36 +1,26 @@
-﻿using System.Linq.Expressions;
-using System.Security.Authentication;
+﻿using System.Security.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
-using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Users.Entities;
-using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Users.Services;
 using SmartHome.BusinessLogic.Utility;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Controllers;
 
-namespace SmartHome.WebApi.Tests.ControllersTests;
+namespace SmartHome.WebApi.Test.ControllersTests;
 
 [TestClass]
 public class UserControllerTests
 {
-    private UserService _userService = null!;
-    private UserController _controller = null!;
-    private Mock<IRoleRepository> _roleRepositoryMock = null!;
-    private Mock<ISessionRepository> _sessionRepositoryMock = null!;
-    private Mock<IUserRepository> _userRepositoryMock = null!;
+    private Mock<IUserService> _userService = null!;
+    private UserController _userController = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        _roleRepositoryMock = new Mock<IRoleRepository>();
-        _sessionRepositoryMock = new Mock<ISessionRepository>();
-        _userRepositoryMock = new Mock<IUserRepository>();
-        _userService = new UserService(_userRepositoryMock.Object, _sessionRepositoryMock.Object, _roleRepositoryMock.Object);
-
-        _controller = new UserController(_userService);
+        _userService = new Mock<IUserService>(MockBehavior.Strict);
+        _userController = new UserController(_userService.Object);
     }
 
     [TestMethod]
@@ -38,10 +28,10 @@ public class UserControllerTests
     {
         // Arrange
         var userArgs = new CreateUserArgs("Juan", "Perez", "juan@test.com", "1234");
-        _roleRepositoryMock.Setup(r => r.GetRoleById(Role.HomeOwner)).Returns(new Role("HomeOwner"));
+        _userService.Setup(i => i.RegisterAsHomeOwner(userArgs));
 
         // Act
-        var result = _controller.RegisterAsHomeOwner(userArgs);
+        var result = _userController.RegisterAsHomeOwner(userArgs);
 
         // Assert
         Assert.IsInstanceOfType(result, typeof(OkResult));
@@ -52,13 +42,13 @@ public class UserControllerTests
     {
         // Arrange
         var userArgs = new CreateUserArgs("Juan", "Perez", "juan@test.com", "1234");
-        _userRepositoryMock.Setup(u => u.Exists(i => i.Email == userArgs.Email)).Returns(true);
-        _roleRepositoryMock.Setup(r => r.GetRoleById(Role.HomeOwner)).Returns(new Role("HomeOwner"));
+        _userService.Setup(i => i.RegisterAsHomeOwner(userArgs))
+            .Throws(new ArgumentException("A user with this email already exists"));
 
         try
         {
             // Act
-            var result = _controller.RegisterAsHomeOwner(userArgs);
+            var result = _userController.RegisterAsHomeOwner(userArgs);
         }
         catch (ArgumentException err)
         {
@@ -71,27 +61,33 @@ public class UserControllerTests
     public void LoginAsHomeOwner_WhenCalled_ReturnsOk()
     {
         // Arrange
+        var generatedToken = Guid.NewGuid().ToString();
         var user = new User("Juan", "Perez", "juan@test.com", "1234", new Role("HomeOwner"));
-        _userRepositoryMock.Setup(u => u.GetUserBy(It.IsAny<Expression<Func<User, bool>>>())).Returns(user);
+        _userService.Setup(i => i.LogInAsHomeOwner(user.Email!, user.Password!))
+            .Returns(generatedToken);
 
         // Act
-        var result = _controller.LogInAsHomeOwner("juan@test.com", "1234") as OkObjectResult;
+        var result = _userController.LogInAsHomeOwner(user.Email!, user.Password!) as OkObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
         Assert.IsNotNull(result.Value);
+        Assert.AreEqual(result.Value, generatedToken);
     }
 
     [TestMethod]
     public void LoginAsHomeOwner_WhenInvalidUser_ReturnsFail()
     {
         // Arrange
-        _userRepositoryMock.Setup(u => u.GetUserBy(It.IsAny<Expression<Func<User, bool>>>())).Returns((User?)null);
+        var nonRegisteredEmail = "test@nonRegisteredEmail.com";
+        var invalidPassword = "test-password";
+        _userService.Setup(i => i.LogInAsHomeOwner(nonRegisteredEmail, invalidPassword))
+            .Throws(new AuthenticationException("Invalid email or password"));
 
         try
         {
             // Act
-            var result = _controller.LogInAsHomeOwner("juan@test.", "1234") as OkObjectResult;
+            var result = _userController.LogInAsHomeOwner(nonRegisteredEmail, invalidPassword) as OkObjectResult;
         }
         catch (AuthenticationException err)
         {
@@ -112,23 +108,19 @@ public class UserControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateAdmin, Name = "CreateAdmin" });
         loggedUser.IsIncomplete = false;
 
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _roleRepositoryMock.Setup(r => r.GetRoleById(Role.Admin)).Returns(new Role("Admin"));
-
         var userArgs = new CreateUserArgs("Pedro", "Perez", "pedro@test.com", "1234");
 
+        _userService.Setup(i => i.CreateAdminAccount(token, userArgs));
+
         // Act
-        var result = _controller.CreateAdminAccount(token, userArgs);
+        var result = _userController.CreateAdminAccount(token, userArgs);
 
         // Assert
         Assert.IsInstanceOfType(result, typeof(OkResult));
     }
 
     [TestMethod]
-    public void CreateAdminAccount_WhenCalledwithoutPermit_ReturnsFail()
+    public void CreateAdminAccount_WhenCalledWithoutPermit_ReturnsFail()
     {
         // Arrange
         var token = "valid_token";
@@ -138,18 +130,13 @@ public class UserControllerTests
             new Role("CompanyOwner"));
         loggedUser.IsIncomplete = false;
 
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _roleRepositoryMock.Setup(r => r.GetRoleById(Role.Admin)).Returns(new Role("Admin"));
-
         var userArgs = new CreateUserArgs("Pedro", "Perez", "pedro@test.com", "1234");
+        _userService.Setup(i => i.CreateAdminAccount(token, userArgs));
 
         try
         {
             // Act
-            var result = _controller.CreateAdminAccount(token, userArgs);
+            var result = _userController.CreateAdminAccount(token, userArgs);
         }
         catch (PermissionDeniedException ex)
         {
@@ -170,23 +157,19 @@ public class UserControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompanyOwner, Name = "CreateCompanyOwner" });
         loggedUser.IsIncomplete = false;
 
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _roleRepositoryMock.Setup(r => r.GetRoleById(Role.CompanyOwner)).Returns(new Role("CompanyOwner"));
-
         var userArgs = new CreateUserArgs("Pedro", "Perez", "pedro@test.com", "1234");
 
+        _userService.Setup(i => i.CreateCompanyOwnerAccount(token, userArgs));
+
         // Act
-        var result = _controller.CreateCompanyOwnerAccount(token, userArgs);
+        var result = _userController.CreateCompanyOwnerAccount(token, userArgs);
 
         // Assert
         Assert.IsInstanceOfType(result, typeof(OkResult));
     }
 
     [TestMethod]
-    public void CreateCompanyOwnerAccount_WhenCalledwithoutPermit_ReturnsFail()
+    public void CreateCompanyOwnerAccount_WhenCalledWithoutPermit_ReturnsFail()
     {
         // Arrange
         var token = "valid_token";
@@ -196,18 +179,13 @@ public class UserControllerTests
             new Role("CompanyOwner"));
         loggedUser.IsIncomplete = false;
 
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _roleRepositoryMock.Setup(r => r.GetRoleById(Role.CompanyOwner)).Returns(new Role("CompanyOwner"));
-
         var userArgs = new CreateUserArgs("Pedro", "Perez", "pedro@test.com", "1234");
+        _userService.Setup(i => i.CreateCompanyOwnerAccount(token, userArgs));
 
         try
         {
             // Act
-            var result = _controller.CreateCompanyOwnerAccount(token, userArgs);
+            var result = _userController.CreateCompanyOwnerAccount(token, userArgs);
         }
         catch (PermissionDeniedException ex)
         {
@@ -227,21 +205,24 @@ public class UserControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllAccounts, Name = "ViewAllAccounts" });
         var user1 = new User("Pedro", "Perez", "d@email.com", "password", new Role("CompanyOwner"));
         var user2 = new User("Ramon", "Perez", "ra@email.com", "password", new Role("CompanyOwner"));
-        var users = new List<User>
+
+        var userDto1 = new UserListingDto(user1);
+        var userDto2 = new UserListingDto(user2);
+        List<UserListingDto> records = [userDto1, userDto2];
+        var paginatedReturn = new PaginatedResult<UserListingDto>
         {
-            user1, user2
+            PageNumber = paginatedArgs.PageNumber,
+            PageSize = paginatedArgs.PageSize,
+            Records = records,
+            TotalPages = 1,
+            TotalRecords = 2
         };
 
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _userRepositoryMock
-            .Setup(repo => repo.GetAllUsers())
-            .Returns(users);
+        _userService.Setup(i => i.GetPaginatedAccounts(token, paginatedArgs))
+            .Returns(paginatedReturn);
 
         // Act
-        var result = _controller.GetPaginatedAccounts(token, paginatedArgs) as OkObjectResult;
+        var result = _userController.GetPaginatedAccounts(token, paginatedArgs) as OkObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
@@ -264,21 +245,24 @@ public class UserControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllAccounts, Name = "ViewAllAccounts" });
         var user1 = new User("Pedro", "Perez", "d@email.com", "password", new Role("CompanyOwner"));
         var user2 = new User("Ramon", "Perez", "ra@email.com", "password", new Role("CompanyOwner"));
-        var users = new List<User>
+
+        var userDto1 = new UserListingDto(user1);
+        var userDto2 = new UserListingDto(user2);
+        List<UserListingDto> records = [userDto1, userDto2];
+        var paginatedReturn = new PaginatedResult<UserListingDto>
         {
-            user1, user2
+            PageNumber = paginatedArgs.PageNumber,
+            PageSize = paginatedArgs.PageSize,
+            Records = records,
+            TotalPages = 2,
+            TotalRecords = 1
         };
 
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _userRepositoryMock
-            .Setup(repo => repo.GetAllUsers())
-            .Returns(users);
+        _userService.Setup(i => i.GetPaginatedAccounts(token, paginatedArgs))
+            .Returns(paginatedReturn);
 
         // Act
-        var result = _controller.GetPaginatedAccounts(token, paginatedArgs) as OkObjectResult;
+        var result = _userController.GetPaginatedAccounts(token, paginatedArgs) as OkObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
@@ -299,16 +283,20 @@ public class UserControllerTests
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllAccounts, Name = "ViewAllAccounts" });
 
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
+        var paginatedReturn = new PaginatedResult<UserListingDto>
+        {
+            PageNumber = paginatedArgs.PageNumber,
+            PageSize = paginatedArgs.PageSize,
+            Records = [],
+            TotalPages = 0,
+            TotalRecords = 0
+        };
 
-        _userRepositoryMock
-            .Setup(repo => repo.GetAllUsers())
-            .Returns([]);
+        _userService.Setup(i => i.GetPaginatedAccounts(token, paginatedArgs))
+            .Returns(paginatedReturn);
 
         // Act
-        var result = _controller.GetPaginatedAccounts(token, paginatedArgs) as OkObjectResult;
+        var result = _userController.GetPaginatedAccounts(token, paginatedArgs) as OkObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
@@ -326,20 +314,11 @@ public class UserControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
         loggedUser.IsIncomplete = false;
 
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        var user = new User("Pedro", "Ramirez", "pedro@test.com", "4321", new Role("Admin") { Id = Role.Admin });
-
-        _userRepositoryMock.Setup(r => r.GetUserBy(It.IsAny<Expression<Func<User, bool>>>())).Returns(user);
-
-        _userRepositoryMock
-            .Setup(i => i.Exists(u => u.Email == user.Email))
-            .Returns(true);
+        var testEmail = "test@email.com";
+        _userService.Setup(i => i.DeleteAdminAccount(token, testEmail));
 
         // Act
-        var result = _controller.DeleteAdminAccount(token, "pedro@test.com") as OkResult;
+        var result = _userController.DeleteAdminAccount(token, testEmail) as OkResult;
 
         // Assert
         Assert.IsNotNull(result);
@@ -354,23 +333,13 @@ public class UserControllerTests
             "Juan", "Perez",
             "juan@test.com", "1234", new Role("Admin"));
         loggedUser.IsIncomplete = false;
-
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        var user = new User("Pedro", "Ramirez", "pedro@test.com", "4321", new Role("Admin") { Id = Role.Admin });
-
-        _userRepositoryMock.Setup(r => r.GetUserBy(It.IsAny<Expression<Func<User, bool>>>())).Returns(user);
-
-        _userRepositoryMock
-            .Setup(i => i.Exists(u => u.Email == user.Email))
-            .Returns(true);
+        var testEmail = "test@email.com";
+        _userService.Setup(i => i.DeleteAdminAccount(token, testEmail));
 
         try
         {
             // Act
-            var result = _controller.DeleteAdminAccount(token, "pedro@test.com") as OkResult;
+            var result = _userController.DeleteAdminAccount(token, testEmail) as OkResult;
         }
         catch (PermissionDeniedException err)
         {
@@ -390,22 +359,13 @@ public class UserControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
         loggedUser.IsIncomplete = false;
 
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        var user = new User("Pedro", "Ramirez", "pedro@test.com", "4321", new Role("Admin") { Id = Role.Admin });
-
-        _userRepositoryMock.Setup(r => r.GetUserBy(It.IsAny<Expression<Func<User, bool>>>())).Returns(user);
-
-        _userRepositoryMock
-            .Setup(i => i.Exists(u => u.Email == user.Email))
-            .Returns(false);
+        var testEmail = "test@email.com";
+        _userService.Setup(i => i.DeleteAdminAccount(token, testEmail));
 
         // Act
         try
         {
-            var result = _controller.DeleteAdminAccount(token, "jua@jua.com") as OkResult;
+            var result = _userController.DeleteAdminAccount(token, testEmail) as OkResult;
         }
         catch (ArgumentException err)
         {
@@ -424,23 +384,13 @@ public class UserControllerTests
             "juan@test.com", "1234", new Role("Admin"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
         loggedUser.IsIncomplete = false;
-
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        var user = new User("Pedro", "Ramirez", "pedro@test.com", "4321", new Role("CompanyOwner"));
-
-        _userRepositoryMock.Setup(r => r.GetUserBy(It.IsAny<Expression<Func<User, bool>>>())).Returns(user);
-
-        _userRepositoryMock
-            .Setup(i => i.Exists(u => u.Email == user.Email))
-            .Returns(true);
+        var testEmail = "test@email.com";
+        _userService.Setup(i => i.DeleteAdminAccount(token, testEmail));
 
         // Act
         try
         {
-            var result = _controller.DeleteAdminAccount(token, "pedro@test.com") as OkResult;
+            var result = _userController.DeleteAdminAccount(token, testEmail) as OkResult;
         }
         catch (ArgumentException err)
         {

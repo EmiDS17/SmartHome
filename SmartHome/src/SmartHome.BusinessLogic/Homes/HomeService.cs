@@ -30,8 +30,8 @@ public class HomeService :
 
     public Home Create(CreateHomeArgs args, string token)
     {
-        IsValidAdressStreet(args.AddressStreet);
-        IsValidAdressNumber(args.AddressNumber.ToString());
+        IsValidAddressStreet(args.AddressStreet);
+        IsValidAddressNumber(args.AddressNumber.ToString());
         IsValidLatitude(args.Latitude);
         IsValidLongitude(args.Longitude);
         IsValidNumberOfResidents(args.NumberOfResidents);
@@ -283,7 +283,7 @@ public class HomeService :
     {
         if (home.Members.Count >= home.NumberOfResidents)
         {
-            throw new Exception("Home is full");
+            throw new InvalidOperationException("Home is full");
         }
 
         return false;
@@ -334,20 +334,20 @@ public class HomeService :
         return permits;
     }
 
-    private void IsValidAdressStreet(string addressStreet)
+    private void IsValidAddressStreet(string addressStreet)
     {
         if (string.IsNullOrWhiteSpace(addressStreet))
         {
-            throw new ArgumentNullException(addressStreet, "The adress street is null or empty");
+            throw new ArgumentNullException(addressStreet, "The address street is null or empty");
         }
 
         if (addressStreet.Length > 30)
         {
-            throw new ArgumentException("The adress street is too long", addressStreet);
+            throw new ArgumentException("The address street is too long", addressStreet);
         }
     }
 
-    private void IsValidAdressNumber(string addressNumber)
+    private void IsValidAddressNumber(string addressNumber)
     {
         if (string.IsNullOrWhiteSpace(addressNumber))
         {
