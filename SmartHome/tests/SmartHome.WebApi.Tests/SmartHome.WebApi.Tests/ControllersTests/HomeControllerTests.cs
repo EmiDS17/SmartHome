@@ -273,6 +273,9 @@ public class HomeControllerTests
         var homeGuid = Guid.NewGuid();
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
 
+        _homeService.Setup(i => i.GetById(homeGuid.ToString()))
+            .Returns(home);
+
         // Act
         var result = _homeController.GetById(homeGuid.ToString()) as OkObjectResult;
 
@@ -289,7 +292,8 @@ public class HomeControllerTests
         // Arrange
         var homeGuid = Guid.NewGuid();
         var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
-
+        _homeService.Setup(i => i.GetById(homeGuid.ToString()))
+            .Returns((Home?)null);
         try
         {
             // Act
