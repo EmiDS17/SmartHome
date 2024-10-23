@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\SmartHome.WebApi\SmartHome.WebApi.csproj" />
+    <ProjectReference Include="..\..\src\SmartHome.BusinessLogic\SmartHome.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\src\SmartHome.WebApi\SmartHome.WebApi.csproj" />
   </ItemGroup>
 
   <ItemGroup>

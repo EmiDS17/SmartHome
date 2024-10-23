@@ -8,7 +8,7 @@ using SmartHome.BusinessLogic.Utility;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 using SmartHome.WebApi.Controllers;
 
-namespace SmartHome.WebApi.Tests.ControllersTests;
+namespace SmartHome.WebApi.Test.ControllersTests;
 
 [TestClass]
 public class CompanyControllerTests
