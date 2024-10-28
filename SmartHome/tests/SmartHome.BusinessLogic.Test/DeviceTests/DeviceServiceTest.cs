@@ -7,6 +7,7 @@ using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes;
+using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Utility.Exceptions;
@@ -451,5 +452,25 @@ public class DeviceServiceTest
 
         var result = _deviceService.GetDeviceTypes();
         result.Should().BeEquivalentTo(deviceTypes.Select(x => x.Type));
+    }
+
+    [TestMethod]
+    public void SendNotification_WhenAllIsCorrect_ShouldSendNotification()
+    {
+        var camera = new Camera("name", "model", "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
+            new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+                "./logo", 123456789), true, true);
+        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var homeid = Guid.NewGuid();
+        var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
+            new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
+        var associatedDevice = new AssociatedDevice(camera.Id, homeid);
+        associatedDevice.IsConnected = true;
+        var hardwareId = associatedDevice.HardwareId;
+        home.AssociatedDevices.Add(associatedDevice);
+
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
+
+        _deviceService.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
     }
 }

@@ -49,4 +49,9 @@ public class HomeRepository : IHomeRepository
     {
         throw new NotImplementedException();
     }
+
+    public Home? GetHomeByHardware(Guid hardwareId)
+    {
+        throw new NotImplementedException();
+    }
 }
