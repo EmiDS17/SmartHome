@@ -177,7 +177,8 @@ public class HomeService :
             throw new PermissionDeniedException("You are not a member of this home");
         }
 
-        if (!home.Members.Exists(x => x.UserId == loggedUser.Id && (x.Permits.Exists(y => y.Name == "ListDevices") || x.IsOwner)))
+        if (!home.Members.Exists(x =>
+                x.UserId == loggedUser.Id && (x.Permits.Exists(y => y.Name == "ListDevices") || x.IsOwner)))
         {
             throw new PermissionDeniedException("You dont have permission to do this");
         }
@@ -285,19 +286,19 @@ public class HomeService :
         if (notifications)
         {
             var receiveNotificationsPermit = homeRepository.GetHomePermitById(HomePermit.ReceiveNotifications);
-            permits.Add(receiveNotificationsPermit);
+            permits.Add(receiveNotificationsPermit!);
         }
 
         if (addDevices)
         {
             var addDevicesPermit = homeRepository.GetHomePermitById(HomePermit.AddDevices);
-            permits.Add(addDevicesPermit);
+            permits.Add(addDevicesPermit!);
         }
 
         if (listDevices)
         {
             var listDevicesPermit = homeRepository.GetHomePermitById(HomePermit.ListDevices);
-            permits.Add(listDevicesPermit);
+            permits.Add(listDevicesPermit!);
         }
 
         return permits;

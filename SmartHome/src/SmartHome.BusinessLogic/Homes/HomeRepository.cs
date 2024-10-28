@@ -45,9 +45,10 @@ public class HomeRepository : IHomeRepository
         _context.SaveChanges();
     }
 
-    public HomePermit GetHomePermitById(Guid permitGuid)
+    public HomePermit? GetHomePermitById(Guid permitGuid)
     {
-        throw new NotImplementedException();
+        var permit = _context.Set<HomePermit>().FirstOrDefault(hp => hp.Id == permitGuid);
+        return permit;
     }
 
     public Home? GetHomeByHardware(Guid hardwareId)
