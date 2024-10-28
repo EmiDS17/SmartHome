@@ -52,6 +52,9 @@ public class HomeRepository : IHomeRepository
 
     public Home? GetHomeByHardware(Guid hardwareId)
     {
-        throw new NotImplementedException();
+        var home = _context
+            .Set<Home>()
+            .FirstOrDefault(h => h.AssociatedDevices.Any(d => d.HardwareId == hardwareId));
+        return home;
     }
 }
