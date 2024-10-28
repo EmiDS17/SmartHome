@@ -177,4 +177,12 @@ public class HomeRepositoryTest
         // Assert
         homeFound.Should().Be(home);
     }
+
+    [TestMethod]
+    public void GetHomePermitById_WhenPermitDoesNotExist_ShouldReturnNull()
+    {
+        var homepermit = Guid.NewGuid();
+        var permit = _homeRepository.GetHomePermitById(homepermit);
+        permit.Should().BeNull();
+    }
 }
