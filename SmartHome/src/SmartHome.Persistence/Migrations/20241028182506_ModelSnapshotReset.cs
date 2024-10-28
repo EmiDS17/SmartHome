@@ -6,194 +6,194 @@
 
 namespace SmartHome.Persistence.Migrations;
 
+/// <inheritdoc />
+public partial class ModelSnapshotReset : Migration
+{
     /// <inheritdoc />
-    public partial class ModelSnapshotReset : Migration
+    protected override void Up(MigrationBuilder migrationBuilder)
     {
-        /// <inheritdoc />
-        protected override void Up(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.CreateTable(
-                name: "DeviceTypes",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Type = table.Column<string>(type: "nvarchar(max)", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_DeviceTypes", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Homes",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    AddressStreet = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    AddressNumber = table.Column<int>(type: "int", nullable: false),
-                    Latitude = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Longitude = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    NumberOfResidents = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Homes", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Permits",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Permits", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Roles",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Roles", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "AssociatedDevice",
-                columns: table => new
-                {
-                    HomeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    DeviceId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    HardwareId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    IsConnected = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_AssociatedDevice", x => new { x.DeviceId, x.HomeId });
-                    table.ForeignKey(
-                        name: "FK_AssociatedDevice_Homes_HomeId",
-                        column: x => x.HomeId,
-                        principalTable: "Homes",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "RolePermit",
-                columns: table => new
-                {
-                    RoleId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    PermitId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_RolePermit", x => new { x.RoleId, x.PermitId });
-                    table.ForeignKey(
-                        name: "FK_RolePermit_Permits_PermitId",
-                        column: x => x.PermitId,
-                        principalTable: "Permits",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_RolePermit_Roles_RoleId",
-                        column: x => x.RoleId,
-                        principalTable: "Roles",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Users",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    RoleId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    FirstName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    LastName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    Email = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    Password = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    Photo = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Users", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Users_Roles_RoleId",
-                        column: x => x.RoleId,
-                        principalTable: "Roles",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "AssociatedHomes",
-                columns: table => new
-                {
-                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    HomeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    IsOwner = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_AssociatedHomes", x => new { x.UserId, x.HomeId });
-                    table.ForeignKey(
-                        name: "FK_AssociatedHomes_Homes_HomeId",
-                        column: x => x.HomeId,
-                        principalTable: "Homes",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_AssociatedHomes_Users_UserId",
-                        column: x => x.UserId,
-                        principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Companies",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Rut = table.Column<int>(type: "int", nullable: false),
-                    OwnerId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    LogoPath = table.Column<string>(type: "nvarchar(75)", maxLength: 75, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Companies", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Companies_Users_OwnerId",
-                        column: x => x.OwnerId,
-                        principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Sessions",
-                columns: table => new
-                {
-                    Token = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
-                },
-                constraints: table =>
+        migrationBuilder.CreateTable(
+            name: "DeviceTypes",
+            columns: table => new
             {
-                table.PrimaryKey("PK_Sessions", x => x.Token);
+                Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                Type = table.Column<string>(type: "nvarchar(max)", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_DeviceTypes", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "Homes",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                AddressStreet = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                AddressNumber = table.Column<int>(type: "int", nullable: false),
+                Latitude = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                Longitude = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                NumberOfResidents = table.Column<int>(type: "int", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Homes", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "Permits",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                Name = table.Column<string>(type: "nvarchar(max)", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Permits", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "Roles",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                Name = table.Column<string>(type: "nvarchar(max)", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Roles", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "AssociatedDevice",
+            columns: table => new
+            {
+                HomeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                DeviceId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                HardwareId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                IsConnected = table.Column<bool>(type: "bit", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_AssociatedDevice", x => new { x.DeviceId, x.HomeId });
                 table.ForeignKey(
-                    name: "FK_Sessions_Users_UserId",
+                    name: "FK_AssociatedDevice_Homes_HomeId",
+                    column: x => x.HomeId,
+                    principalTable: "Homes",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "RolePermit",
+            columns: table => new
+            {
+                RoleId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                PermitId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_RolePermit", x => new { x.RoleId, x.PermitId });
+                table.ForeignKey(
+                    name: "FK_RolePermit_Permits_PermitId",
+                    column: x => x.PermitId,
+                    principalTable: "Permits",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_RolePermit_Roles_RoleId",
+                    column: x => x.RoleId,
+                    principalTable: "Roles",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "Users",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                RoleId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                FirstName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                LastName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                Email = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                Password = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                Photo = table.Column<string>(type: "nvarchar(max)", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Users", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_Users_Roles_RoleId",
+                    column: x => x.RoleId,
+                    principalTable: "Roles",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "AssociatedHomes",
+            columns: table => new
+            {
+                UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                HomeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                IsOwner = table.Column<bool>(type: "bit", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_AssociatedHomes", x => new { x.UserId, x.HomeId });
+                table.ForeignKey(
+                    name: "FK_AssociatedHomes_Homes_HomeId",
+                    column: x => x.HomeId,
+                    principalTable: "Homes",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_AssociatedHomes_Users_UserId",
                     column: x => x.UserId,
                     principalTable: "Users",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
+
+        migrationBuilder.CreateTable(
+            name: "Companies",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                Rut = table.Column<int>(type: "int", nullable: false),
+                OwnerId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                LogoPath = table.Column<string>(type: "nvarchar(75)", maxLength: 75, nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Companies", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_Companies_Users_OwnerId",
+                    column: x => x.OwnerId,
+                    principalTable: "Users",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "Sessions",
+            columns: table => new
+            {
+                Token = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+            },
+            constraints: table =>
+        {
+            table.PrimaryKey("PK_Sessions", x => x.Token);
+            table.ForeignKey(
+                name: "FK_Sessions_Users_UserId",
+                column: x => x.UserId,
+                principalTable: "Users",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Cascade);
+        });
 
         migrationBuilder.CreateTable(
             name: "HomePermits",
@@ -453,4 +453,3 @@ namespace SmartHome.Persistence.Migrations;
             name: "Roles");
     }
 }
-

@@ -126,4 +126,3 @@ public partial class Notifications : Migration
             principalColumns: new[] { "UserId", "HomeId" });
     }
 }
-
