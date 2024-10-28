@@ -316,19 +316,19 @@ public class HomeService :
         if (notifications)
         {
             var receiveNotificationsPermit = _homeRepository.GetHomePermitById(HomePermit.ReceiveNotifications);
-            permits.Add(receiveNotificationsPermit);
+            permits.Add(receiveNotificationsPermit!);
         }
 
         if (addDevices)
         {
             var addDevicesPermit = _homeRepository.GetHomePermitById(HomePermit.AddDevices);
-            permits.Add(addDevicesPermit);
+            permits.Add(addDevicesPermit!);
         }
 
         if (listDevices)
         {
             var listDevicesPermit = _homeRepository.GetHomePermitById(HomePermit.ListDevices);
-            permits.Add(listDevicesPermit);
+            permits.Add(listDevicesPermit!);
         }
 
         return permits;

@@ -47,7 +47,15 @@ public class HomeRepository : IHomeRepository
 
     public HomePermit? GetHomePermitById(Guid permitGuid)
     {
-        return _context.Set<HomePermit>()
-            .FirstOrDefault(h => h.Id == permitGuid);
+        var permit = _context.Set<HomePermit>().FirstOrDefault(hp => hp.Id == permitGuid);
+        return permit;
+    }
+
+    public Home? GetHomeByHardware(Guid hardwareId)
+    {
+        var home = _context
+            .Set<Home>()
+            .FirstOrDefault(h => h.AssociatedDevices.Any(d => d.HardwareId == hardwareId));
+        return home;
     }
 }

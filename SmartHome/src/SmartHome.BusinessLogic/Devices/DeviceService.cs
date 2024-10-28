@@ -2,6 +2,7 @@ using System.Security.Authentication;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
+using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Utility;
@@ -14,13 +15,15 @@ public class DeviceService : IDeviceService
     private readonly IDeviceRepository _deviceRepository;
     private readonly ISessionRepository _sessionRepository;
     private readonly ICompanyRepository _companyRepository;
+    private readonly IHomeRepository _homeRepository;
 
     public DeviceService(IDeviceRepository deviceRepository, ISessionRepository sessionRepository,
-        ICompanyRepository companyRepository)
+        ICompanyRepository companyRepository, IHomeRepository homeRepository)
     {
         _deviceRepository = deviceRepository;
         _sessionRepository = sessionRepository;
         _companyRepository = companyRepository;
+        _homeRepository = homeRepository;
     }
 
     public void RegisterCamera(string token, CreateCameraArgs args)
@@ -109,6 +112,29 @@ public class DeviceService : IDeviceService
         }
 
         return var.Select(x => x.Type).ToList();
+    }
+
+    public void SendNotification(string hardware, NotificationTypes notificationType)
+    {
+        var home = _homeRepository.GetHomeByHardware(Guid.Parse(hardware));
+        if (home is null)
+        {
+            throw new ArgumentException("The device is not associated with any home");
+        }
+
+        var associatedDevice = home.AssociatedDevices.FirstOrDefault(x => x.HardwareId == Guid.Parse(hardware));
+        if (!associatedDevice!.IsConnected)
+        {
+            throw new Exception("The device is offline");
+        }
+
+        foreach (var ah in home.Members)
+        {
+            var notification = new Notification(home, notificationType, associatedDevice);
+            ah.Notifications.Add(notification);
+        }
+
+        _homeRepository.Update(home);
     }
 
     #region auxiliary validation methods

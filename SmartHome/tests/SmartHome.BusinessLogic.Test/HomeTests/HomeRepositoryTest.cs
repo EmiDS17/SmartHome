@@ -14,7 +14,7 @@ public class HomeRepositoryTest
     private HomeRepository _homeRepository = null!;
 
     [TestInitialize]
-    public void Initialize()
+    public void Initilize()
     {
         _homeRepository = new HomeRepository(_context);
         _context.Database.EnsureCreated();
@@ -150,33 +150,52 @@ public class HomeRepositoryTest
     }
 
     [TestMethod]
-    public void GetHomePermitById_WhenPermitExists_ShouldReturnPermit()
+    public void GetHomeByHardwareId_WhenHomeDoesNotExists_ShouldReturnNull()
     {
-        // Arrange
-        var permit = new HomePermit(Guid.NewGuid(), "TestPermit");
-        _context.Add(permit);
+        var hardwareId = Guid.NewGuid();
+
+        // Act
+        var homeFound = _homeRepository.GetHomeByHardware(hardwareId);
+
+        // Assert
+        homeFound.Should().BeNull();
+    }
+
+    [TestMethod]
+    public void GetHomeByHardwareId_WhenHomeExists_ShouldReturnHome()
+    {
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+        var associatedDevice = new AssociatedDevice(Guid.NewGuid(), home.Id);
+        var hardwareId = associatedDevice.HardwareId;
+        home.AssociatedDevices.Add(associatedDevice);
+        _context.Add(home);
         _context.SaveChanges();
 
         // Act
-        var permitFound = _homeRepository.GetHomePermitById(permit.Id);
+        var homeFound = _homeRepository.GetHomeByHardware(hardwareId);
 
         // Assert
-        permitFound.Should().NotBeNull();
-        permitFound.Id.Should().Be(permit.Id);
+        homeFound.Should().Be(home);
     }
 
     [TestMethod]
     public void GetHomePermitById_WhenPermitDoesNotExist_ShouldReturnNull()
     {
-        // Arrange
-        var permit = new HomePermit(Guid.NewGuid(), "TestPermit");
-        _context.Add(permit);
+        var homepermit = Guid.NewGuid();
+        var permit = _homeRepository.GetHomePermitById(homepermit);
+        permit.Should().BeNull();
+    }
+
+    [TestMethod]
+    public void GetHomePermitById_WhenPermitExist_ShouldReturnPermit()
+    {
+        var permitId = HomePermit.ReceiveNotifications;
+        var homePermit = new HomePermit(permitId, "RecieveNotifications");
+        _context.Add(homePermit);
         _context.SaveChanges();
 
-        // Act
-        var permitFound = _homeRepository.GetHomePermitById(Guid.NewGuid());
+        var permitFound = _homeRepository.GetHomePermitById(permitId);
 
-        // Assert
-        permitFound.Should().BeNull();
+        permitFound.Should().Be(homePermit);
     }
 }
