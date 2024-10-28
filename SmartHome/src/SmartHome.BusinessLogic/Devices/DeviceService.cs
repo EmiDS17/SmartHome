@@ -117,6 +117,10 @@ public class DeviceService
     public void SendNotification(string hardware, NotificationTypes notificationType)
     {
         var home = _homeRepository.GetHomeByHardware(Guid.Parse(hardware));
+        if (home is null)
+        {
+            throw new ArgumentException("The device is not associated with any home");
+        }
 
         var associatedDevice = home.AssociatedDevices.FirstOrDefault(x => x.HardwareId == Guid.Parse(hardware));
 
