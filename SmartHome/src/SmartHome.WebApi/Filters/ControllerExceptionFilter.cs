@@ -1,3 +1,5 @@
+using System.Net;
+using System.Security.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Data.SqlClient;
@@ -6,72 +8,110 @@ using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.WebApi.Filters;
 
-public class ControllerExceptionFilter : IExceptionFilter
+public class ControllerExceptionFilter : Attribute, IExceptionFilter
 {
-    public void OnException(ExceptionContext context)
-    {
-        var exceptionType = context.Exception.GetType();
+    #region ObjectResults
 
-        if (exceptionType == typeof(ArgumentException))
+    private readonly Dictionary<Type, IActionResult> _errors = new()
+    {
         {
-            context.Result = new BadRequestObjectResult(new ErrorResponse
+            typeof(ArgumentException),
+            new BadRequestObjectResult(new ErrorResponse
             {
-                Message = "One of the parameters is null or incorrect.",
-                Details = context.Exception.Message
-            });
-            context.HttpContext.Response.StatusCode = 400;
-        }
-        else if (exceptionType == typeof(PermissionDeniedException))
+                Message = "One of the arguments provided is invalid.", Details = string.Empty
+            }) { StatusCode = (int)HttpStatusCode.BadRequest }
+        },
         {
-            context.Result = new ObjectResult(new ErrorResponse
+            typeof(ArgumentNullException),
+            new BadRequestObjectResult(new ErrorResponse
             {
-                Message = "You are not authorized to perform this action.",
-                Details = context.Exception.Message
+                Message = "One of the arguments provided is null.",
+                Details = string.Empty
             })
             {
-                StatusCode = 401
-            };
-        }
-        else if (exceptionType == typeof(InvalidOperationException))
+                StatusCode = (int)HttpStatusCode.BadRequest
+            }
+        },
         {
-            context.Result = new ObjectResult(new ErrorResponse
+            typeof(InvalidOperationException),
+            new BadRequestObjectResult(new ErrorResponse
             {
                 Message = "The requested operation is not valid.",
-                Details = context.Exception.Message
+                Details = string.Empty
             })
             {
-                StatusCode = 409
-            };
+                StatusCode = (int)HttpStatusCode.BadRequest
+            }
+        },
+        {
+            typeof(AuthenticationException),
+            new UnauthorizedObjectResult(new ErrorResponse
+            {
+                Message = "Authentication failed.",
+                Details = string.Empty
+            })
+            {
+                StatusCode = (int)HttpStatusCode.Unauthorized
+            }
+        },
+        {
+            typeof(PermissionDeniedException),
+            new ObjectResult(new ErrorResponse
+            {
+                Message = "Permission denied.",
+                Details = string.Empty
+            })
+            {
+                StatusCode = (int)HttpStatusCode.Forbidden
+            }
+        },
+        {
+            typeof(SqlException),
+            new ObjectResult(new ErrorResponse
+            {
+                Message = "An error occurred while processing your request.",
+                Details = string.Empty
+            })
+            {
+                StatusCode = (int)HttpStatusCode.InternalServerError
+            }
+        },
+        {
+            typeof(DbUpdateException),
+            new ObjectResult(new ErrorResponse
+            {
+                Message = "An error occurred while processing your request.",
+                Details = string.Empty
+            })
+            {
+                StatusCode = (int)HttpStatusCode.InternalServerError
+            }
         }
-        else if (exceptionType == typeof(SqlException) || exceptionType == typeof(DbUpdateException))
+    };
+
+    #endregion
+
+    public void OnException(ExceptionContext context)
+    {
+        var exception = context.Exception;
+        var response = _errors.GetValueOrDefault(exception.GetType());
+
+        if (response == null)
         {
             context.Result = new ObjectResult(new ErrorResponse
             {
-                Message = "Error with database.",
-                Details = context.Exception.Message
+                Message = "An error occurred while processing your request.",
+                Details = exception.Message
             })
             {
-                StatusCode = 500
+                StatusCode = (int)HttpStatusCode.InternalServerError
             };
-        }
-        else
-        {
-            context.Result = new ObjectResult(new ErrorResponse
-            {
-                Message = "An unexpected error occurred.",
-                Details = context.Exception.Message
-            })
-            {
-                StatusCode = 500
-            };
+            return;
         }
 
-        context.ExceptionHandled = true;
+        var errorResponse = response as ObjectResult;
+        errorResponse?.Value?.GetType().GetProperty("Details")?.SetValue(errorResponse.Value, exception.Message);
+
+        context.Result = response;
     }
-}
-
-public class ErrorResponse
-{
-    public string? Message { get; set; }
-    public string? Details { get; set; }
 }

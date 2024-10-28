@@ -5,14 +5,14 @@ using SmartHome.WebApi.Filters;
 
 namespace SmartHome.WebApi.Controllers;
 
-[ServiceFilter(typeof(ControllerExceptionFilter))]
 [ApiController]
 [Route("api/[controller]")]
+[ControllerExceptionFilter]
 public class HomeController : ControllerBase
 {
-    private readonly HomeService _homeService;
+    private readonly IHomeService _homeService;
 
-    public HomeController(HomeService homeService)
+    public HomeController(IHomeService homeService)
     {
         _homeService = homeService;
     }
@@ -35,7 +35,7 @@ public class HomeController : ControllerBase
     }
 
     [HttpPost("{homeGuid}/members/{userGuid}")]
-    public IActionResult AddMember(string homeGuid, [FromHeader] string token, string userGuid, [FromBody] bool notifications, [FromBody] bool addDevices, [FromBody] bool listDevices)
+    public IActionResult AddMember(string homeGuid, [FromHeader] string token, string userGuid, [FromBody] AddMemberArgs args)
     {
         if (string.IsNullOrEmpty(homeGuid))
         {
@@ -47,7 +47,7 @@ public class HomeController : ControllerBase
             return BadRequest("Token is required.");
         }
 
-        _homeService.AddMember(homeGuid, token, userGuid, notifications, addDevices, listDevices);
+        _homeService.AddMember(homeGuid, userGuid, token, args.Notifications, args.AddDevices, args.ListDevices);
         return Ok();
     }
 

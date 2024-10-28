@@ -11,10 +11,10 @@ namespace SmartHome.BusinessLogic.Homes;
 public class HomeService :
     IHomeService
 {
-    private readonly IHomeRepository homeRepository;
-    private readonly IUserRepository userRepository;
-    private readonly IDeviceRepository deviceRepository;
-    private readonly ISessionRepository sessionRepository;
+    private readonly IHomeRepository _homeRepository;
+    private readonly IUserRepository _userRepository;
+    private readonly IDeviceRepository _deviceRepository;
+    private readonly ISessionRepository _sessionRepository;
 
     public HomeService(
         IHomeRepository homeRepository,
@@ -22,21 +22,25 @@ public class HomeService :
         IDeviceRepository deviceRepository,
         ISessionRepository sessionRepository)
     {
-        this.homeRepository = homeRepository;
-        this.userRepository = userRepository;
-        this.deviceRepository = deviceRepository;
-        this.sessionRepository = sessionRepository;
+        _homeRepository = homeRepository;
+        _userRepository = userRepository;
+        _deviceRepository = deviceRepository;
+        _sessionRepository = sessionRepository;
     }
 
     public Home Create(CreateHomeArgs args, string token)
     {
-        IsValidAdressStreet(args.AddressStreet);
-        IsValidAdressNumber(args.AddressNumber.ToString());
+        IsValidAddressStreet(args.AddressStreet);
+        IsValidAddressNumber(args.AddressNumber.ToString());
         IsValidLatitude(args.Latitude);
         IsValidLongitude(args.Longitude);
         IsValidNumberOfResidents(args.NumberOfResidents);
 
         var user = GetUserByToken(token);
+        if (!LoggedUserHasPermission(user, Permit.CreateHome))
+        {
+            throw new PermissionDeniedException("You do not have permission to create a home");
+        }
 
         var newHomeGuid = Guid.NewGuid();
 
@@ -57,29 +61,29 @@ public class HomeService :
 
         user.AssociatedHomes.Add(associatedHome);
 
-        homeRepository.Add(home);
+        _homeRepository.Add(home);
 
         return home;
     }
 
     public Home? GetById(string homeGuid)
     {
-        if (homeRepository.Exists(Guid.Parse(homeGuid)) == false)
+        if (_homeRepository.Exists(Guid.Parse(homeGuid)) == false)
         {
             throw new ArgumentException(nameof(homeGuid));
         }
 
-        return homeRepository.GetById(Guid.Parse(homeGuid));
+        return _homeRepository.GetById(Guid.Parse(homeGuid));
     }
 
     public void DeleteById(string homeGuid)
     {
-        if (homeRepository.Exists(Guid.Parse(homeGuid)) == false)
+        if (_homeRepository.Exists(Guid.Parse(homeGuid)) == false)
         {
             throw new ArgumentException(nameof(homeGuid));
         }
 
-        homeRepository.Delete(Guid.Parse(homeGuid));
+        _homeRepository.Delete(Guid.Parse(homeGuid));
     }
 
     public void AddMember(string homeGuid, string token, string userGuid, bool notifications = false,
@@ -87,6 +91,10 @@ public class HomeService :
         bool listDevices = false)
     {
         var owner = GetUserByToken(token);
+        if (!LoggedUserHasPermission(owner, Permit.ManageMembers))
+        {
+            throw new PermissionDeniedException("You do not have permission to add members to homes");
+        }
 
         var home = IsHomeValid(homeGuid);
 
@@ -113,14 +121,19 @@ public class HomeService :
 
         home.Members.Add(associatedHome);
 
-        homeRepository.Update(home);
+        _homeRepository.Update(home);
     }
 
     public void AddDevice(string homeGuid, string deviceGuid, string token)
     {
-        var device = deviceRepository.GetById(Guid.Parse(deviceGuid));
-        var home = IsHomeValid(homeGuid);
         var user = GetUserByToken(token);
+        if (!LoggedUserHasPermission(user, Permit.ManageDevices))
+        {
+            throw new PermissionDeniedException("You do not have permission to add devices to homes");
+        }
+
+        var device = _deviceRepository.GetById(Guid.Parse(deviceGuid));
+        var home = IsHomeValid(homeGuid);
 
         if (!ItsAMember(home, user))
         {
@@ -143,14 +156,18 @@ public class HomeService :
 
         home.AssociatedDevices.Add(associatedDevice);
 
-        homeRepository.Update(home);
+        _homeRepository.Update(home);
     }
 
     public List<MemberInfoDto> GetMembers(string homeGuid, string token)
     {
-        var home = IsHomeValid(homeGuid);
-
         var loggedUser = GetUserByToken(token);
+        if (!LoggedUserHasPermission(loggedUser, Permit.ManageMembers))
+        {
+            throw new PermissionDeniedException("You do not have permission to view members of homes");
+        }
+
+        var home = IsHomeValid(homeGuid);
 
         ItsTheOwner(home, loggedUser);
 
@@ -158,7 +175,7 @@ public class HomeService :
 
         foreach (var member in home.Members)
         {
-            var user = userRepository.GetById(member.UserId);
+            var user = _userRepository.GetById(member.UserId);
             var permits = member.Permits;
             result.Add(new MemberInfoDto(user, permits));
         }
@@ -169,6 +186,10 @@ public class HomeService :
     public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token)
     {
         var loggedUser = GetUserByToken(token);
+        if (!loggedUser.Role.HasPermission(Permit.ManageDevices))
+        {
+            throw new PermissionDeniedException("You do not have permission to view devices of homes");
+        }
 
         var home = IsHomeValid(homeGuid);
 
@@ -187,7 +208,7 @@ public class HomeService :
 
         foreach (var device in home.AssociatedDevices)
         {
-            var deviceEntity = deviceRepository.GetById(device.DeviceId);
+            var deviceEntity = _deviceRepository.GetById(device.DeviceId);
             devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model!, deviceEntity.Photos![0],
                 device.IsConnected));
         }
@@ -197,9 +218,13 @@ public class HomeService :
 
     public void ReceivesNotifications(string homeGuid, string token, string userGuid)
     {
-        var home = IsHomeValid(homeGuid);
-
         var owner = GetUserByToken(token);
+        if (!LoggedUserHasPermission(owner, Permit.ConfigureNotifications))
+        {
+            throw new PermissionDeniedException("You do not have permission to configure notifications for homes");
+        }
+
+        var home = IsHomeValid(homeGuid);
 
         ItsTheOwner(home, owner);
 
@@ -207,7 +232,7 @@ public class HomeService :
 
         if (!ItsAMember(home, IsUserValid(userGuid)))
         {
-            throw new Exception("You are not a member of this home");
+            throw new InvalidOperationException("You are not a member of this home");
         }
 
         user?.Permits.Add(new HomePermit(Guid.Parse("3aed758a-a421-40a0-8d99-58b6abb385a5"), "ReceiveNotifications"));
@@ -215,7 +240,7 @@ public class HomeService :
 
     private User GetUserByToken(string token)
     {
-        var user = sessionRepository.GetSessionByToken(token);
+        var user = _sessionRepository.GetSessionByToken(token);
 
         if (user == null)
         {
@@ -225,9 +250,14 @@ public class HomeService :
         return user.User;
     }
 
+    private static bool LoggedUserHasPermission(User user, Guid permitId)
+    {
+        return user.Role.HasPermission(permitId);
+    }
+
     private User IsUserValid(string userGuid)
     {
-        var user = userRepository.GetById(Guid.Parse(userGuid));
+        var user = _userRepository.GetById(Guid.Parse(userGuid));
 
         if (user == null)
         {
@@ -239,7 +269,7 @@ public class HomeService :
 
     private Home IsHomeValid(string homeGuid)
     {
-        var home = homeRepository.GetById(Guid.Parse(homeGuid));
+        var home = _homeRepository.GetById(Guid.Parse(homeGuid));
 
         if (home == null)
         {
@@ -253,7 +283,7 @@ public class HomeService :
     {
         if (home.Members.Count >= home.NumberOfResidents)
         {
-            throw new Exception("Home is full");
+            throw new InvalidOperationException("Home is full");
         }
 
         return false;
@@ -279,45 +309,45 @@ public class HomeService :
         return true;
     }
 
-    private List<HomePermit> CreatePermits(bool notifications, bool addDevices, bool listDevices)
+    private List<HomePermit?> CreatePermits(bool notifications, bool addDevices, bool listDevices)
     {
-        var permits = new List<HomePermit>();
+        var permits = new List<HomePermit?>();
 
         if (notifications)
         {
-            var receiveNotificationsPermit = homeRepository.GetHomePermitById(HomePermit.ReceiveNotifications);
+            var receiveNotificationsPermit = _homeRepository.GetHomePermitById(HomePermit.ReceiveNotifications);
             permits.Add(receiveNotificationsPermit!);
         }
 
         if (addDevices)
         {
-            var addDevicesPermit = homeRepository.GetHomePermitById(HomePermit.AddDevices);
+            var addDevicesPermit = _homeRepository.GetHomePermitById(HomePermit.AddDevices);
             permits.Add(addDevicesPermit!);
         }
 
         if (listDevices)
         {
-            var listDevicesPermit = homeRepository.GetHomePermitById(HomePermit.ListDevices);
+            var listDevicesPermit = _homeRepository.GetHomePermitById(HomePermit.ListDevices);
             permits.Add(listDevicesPermit!);
         }
 
         return permits;
     }
 
-    private void IsValidAdressStreet(string addressStreet)
+    private void IsValidAddressStreet(string addressStreet)
     {
         if (string.IsNullOrWhiteSpace(addressStreet))
         {
-            throw new ArgumentNullException(addressStreet, "The adress street is null or empty");
+            throw new ArgumentNullException(addressStreet, "The address street is null or empty");
         }
 
         if (addressStreet.Length > 30)
         {
-            throw new ArgumentException("The adress street is too long", addressStreet);
+            throw new ArgumentException("The address street is too long", addressStreet);
         }
     }
 
-    private void IsValidAdressNumber(string addressNumber)
+    private void IsValidAddressNumber(string addressNumber)
     {
         if (string.IsNullOrWhiteSpace(addressNumber))
         {

@@ -50,7 +50,7 @@ namespace SmartHome.Persistence.Migrations
                     b.HasIndex("OwnerId")
                         .IsUnique();
 
-                    b.ToTable("Companies");
+                    b.ToTable("Companies", (string)null);
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.Device", b =>
@@ -91,7 +91,7 @@ namespace SmartHome.Persistence.Migrations
 
                     b.HasIndex("TypeId");
 
-                    b.ToTable("Devices");
+                    b.ToTable("Devices", (string)null);
 
                     b.HasDiscriminator<string>("DeviceType").HasValue("Device");
 
@@ -110,7 +110,7 @@ namespace SmartHome.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("DeviceTypes");
+                    b.ToTable("DeviceTypes", (string)null);
 
                     b.HasData(
                         new
@@ -202,7 +202,7 @@ namespace SmartHome.Persistence.Migrations
 
                     b.HasIndex("HomeId");
 
-                    b.ToTable("AssociatedHomes");
+                    b.ToTable("AssociatedHomes", (string)null);
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.Home", b =>
@@ -231,7 +231,7 @@ namespace SmartHome.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Homes");
+                    b.ToTable("Homes", (string)null);
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.HomePermit", b =>
@@ -254,7 +254,7 @@ namespace SmartHome.Persistence.Migrations
 
                     b.HasIndex("AssociatedHomeUserId", "AssociatedHomeHomeId");
 
-                    b.ToTable("HomePermits");
+                    b.ToTable("HomePermits", (string)null);
 
                     b.HasData(
                         new
@@ -286,7 +286,7 @@ namespace SmartHome.Persistence.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Sessions");
+                    b.ToTable("Sessions", (string)null);
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.Permit", b =>
@@ -301,7 +301,7 @@ namespace SmartHome.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Permits");
+                    b.ToTable("Permits", (string)null);
 
                     b.HasData(
                         new
@@ -343,6 +343,26 @@ namespace SmartHome.Persistence.Migrations
                         {
                             Id = new Guid("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b"),
                             Name = "CreateSensor"
+                        },
+                        new
+                        {
+                            Id = new Guid("9e02de83-de1b-436f-821c-b85f666bb519"),
+                            Name = "CreateHome"
+                        },
+                        new
+                        {
+                            Id = new Guid("a701ee33-558c-449d-b284-fde151084bb7"),
+                            Name = "ManageMembers"
+                        },
+                        new
+                        {
+                            Id = new Guid("474ea71e-0be6-4d1d-85c7-6439345ef41c"),
+                            Name = "ManageDevices"
+                        },
+                        new
+                        {
+                            Id = new Guid("d8e931a7-8784-440e-a32f-d49ea8303f28"),
+                            Name = "ConfigureNotifications"
                         });
                 });
 
@@ -357,7 +377,7 @@ namespace SmartHome.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Roles");
+                    b.ToTable("Roles", (string)null);
 
                     b.HasData(
                         new
@@ -431,6 +451,26 @@ namespace SmartHome.Persistence.Migrations
                         {
                             RoleId = new Guid("05f7d0ea-6983-43e5-868f-2d210cc6830b"),
                             PermitId = new Guid("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("c0fb97d8-e445-42df-8add-16fd240e8b53"),
+                            PermitId = new Guid("9e02de83-de1b-436f-821c-b85f666bb519")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("c0fb97d8-e445-42df-8add-16fd240e8b53"),
+                            PermitId = new Guid("a701ee33-558c-449d-b284-fde151084bb7")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("c0fb97d8-e445-42df-8add-16fd240e8b53"),
+                            PermitId = new Guid("474ea71e-0be6-4d1d-85c7-6439345ef41c")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("c0fb97d8-e445-42df-8add-16fd240e8b53"),
+                            PermitId = new Guid("d8e931a7-8784-440e-a32f-d49ea8303f28")
                         });
                 });
 
@@ -466,7 +506,7 @@ namespace SmartHome.Persistence.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.Camera", b =>

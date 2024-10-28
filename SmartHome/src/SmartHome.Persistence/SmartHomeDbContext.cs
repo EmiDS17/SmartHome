@@ -24,6 +24,8 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        TableConfigs(modelBuilder);
+
         PrimaryKeyConfigs(modelBuilder);
 
         NavigationConfigs(modelBuilder);
@@ -33,6 +35,20 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
         HomePermitSeedData(modelBuilder);
 
         DeviceTypeSeedData(modelBuilder);
+    }
+
+    private static void TableConfigs(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Permit>().ToTable("Permits");
+        modelBuilder.Entity<Role>().ToTable("Roles");
+        modelBuilder.Entity<User>().ToTable("Users");
+        modelBuilder.Entity<Company>().ToTable("Companies");
+        modelBuilder.Entity<DeviceType>().ToTable("DeviceTypes");
+        modelBuilder.Entity<Device>().ToTable("Devices");
+        modelBuilder.Entity<Session>().ToTable("Sessions");
+        modelBuilder.Entity<Home>().ToTable("Homes");
+        modelBuilder.Entity<AssociatedHome>().ToTable("AssociatedHomes");
+        modelBuilder.Entity<HomePermit>().ToTable("HomePermits");
     }
 
     private static void PrimaryKeyConfigs(ModelBuilder modelBuilder)
@@ -142,7 +158,11 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
             new Permit { Id = Guid.Parse("a115b085-47dd-417c-b622-ac65cf852348"), Name = "ViewAllCompanies" },
             new Permit { Id = Guid.Parse("b08e0347-1085-4e10-a4a6-c5c2618dc0ce"), Name = "CreateCompany" },
             new Permit { Id = Guid.Parse("bed646c9-53d9-4141-84a5-046edb70c11c"), Name = "CreateCamera" },
-            new Permit { Id = Guid.Parse("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b"), Name = "CreateSensor" });
+            new Permit { Id = Guid.Parse("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b"), Name = "CreateSensor" },
+            new Permit { Id = Guid.Parse("9e02de83-de1b-436f-821c-b85f666bb519"), Name = "CreateHome" },
+            new Permit { Id = Guid.Parse("a701ee33-558c-449d-b284-fde151084bb7"), Name = "ManageMembers" },
+            new Permit { Id = Guid.Parse("474ea71e-0be6-4d1d-85c7-6439345ef41c"), Name = "ManageDevices" },
+            new Permit { Id = Guid.Parse("d8e931a7-8784-440e-a32f-d49ea8303f28"), Name = "ConfigureNotifications" });
 
         modelBuilder.Entity<Role>().HasData(
             new Role("Admin") { Id = Guid.Parse("9fff7cf5-ae76-4e2a-ade2-6c864937decf") },
@@ -189,6 +209,26 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
             {
                 RoleId = Guid.Parse("05f7d0ea-6983-43e5-868f-2d210cc6830b"),
                 PermitId = Guid.Parse("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b")
+            },
+            new RolePermit // HomeOwner has CreateHome permit
+            {
+                RoleId = Guid.Parse("c0fb97d8-e445-42df-8add-16fd240e8b53"),
+                PermitId = Guid.Parse("9e02de83-de1b-436f-821c-b85f666bb519")
+            },
+            new RolePermit // HomeOwner has ManageMembers permit
+            {
+                RoleId = Guid.Parse("c0fb97d8-e445-42df-8add-16fd240e8b53"),
+                PermitId = Guid.Parse("a701ee33-558c-449d-b284-fde151084bb7")
+            },
+            new RolePermit // HomeOwner has ManageDevices permit
+            {
+                RoleId = Guid.Parse("c0fb97d8-e445-42df-8add-16fd240e8b53"),
+                PermitId = Guid.Parse("474ea71e-0be6-4d1d-85c7-6439345ef41c")
+            },
+            new RolePermit // HomeOwner has ConfigureNotifications permit
+            {
+                RoleId = Guid.Parse("c0fb97d8-e445-42df-8add-16fd240e8b53"),
+                PermitId = Guid.Parse("d8e931a7-8784-440e-a32f-d49ea8303f28")
             });
     }
 

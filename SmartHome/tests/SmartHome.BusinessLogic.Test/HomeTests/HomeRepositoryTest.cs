@@ -189,7 +189,7 @@ public class HomeRepositoryTest
     [TestMethod]
     public void GetHomePermitById_WhenPermitExist_ShouldReturnPermit()
     {
-        var permitId = Homes.Entities.HomePermit.ReceiveNotifications;
+        var permitId = HomePermit.ReceiveNotifications;
         var homePermit = new HomePermit(permitId, "RecieveNotifications");
         _context.Add(homePermit);
         _context.SaveChanges();

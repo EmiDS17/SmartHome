@@ -41,7 +41,7 @@ public class HomeServiceTest
     [DataRow(null)]
     [DataRow("")]
     [ExpectedException(typeof(ArgumentNullException))]
-    public void Create_WhenAdressIsNullOrEmpty_ShouldThrowException(string street)
+    public void Create_WhenAddressIsNullOrEmpty_ShouldThrowException(string street)
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var token = Guid.NewGuid().ToString();
@@ -140,6 +140,7 @@ public class HomeServiceTest
     public void Create_WhenUserGuidIsNullOrEmpty_ShouldThrowException()
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Role.AddPermission(new Permit("CreateHome") { Id = Permit.CreateHome });
         var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
@@ -168,6 +169,33 @@ public class HomeServiceTest
             .Returns(() => null!);
         var act = () => _homeService.Create(args, token);
         act.Should().Throw<AuthenticationException>("You are not logged in or your token have expired");
+    }
+
+    [TestMethod]
+    public void CreateHome_WithInsufficientPermissions_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("Carlos", "Silva", "email@email.com",
+            "password", new Role("NotHomeOwner"));
+
+        var token = Guid.NewGuid().ToString();
+        var args = new CreateHomeArgs(
+            addressStreet: "street",
+            addressNumber: 1,
+            latitude: "17.566",
+            longitude: "16.245",
+            numberOfResidents: 1,
+            userGuid: Guid.NewGuid().ToString());
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _homeService.Create(args, token);
+
+        // Assert
+        act.Should().Throw<PermissionDeniedException>("You do not have permission to create a home");
+        _sessionRepository.VerifyAll();
     }
 
     #endregion
@@ -227,6 +255,8 @@ public class HomeServiceTest
     public void AddMember_WhenHomeGuidIsNull_ShouldThrowException(string homeGuid)
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("Home Owner"));
+        owner.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+
         var token = Guid.NewGuid().ToString();
 
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
@@ -241,6 +271,8 @@ public class HomeServiceTest
     public void AddMember_WhenUserGuidIsNull_ShouldThrowException(string userGuid)
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        owner.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+
         var ownerGuid = owner.Id.ToString();
         var token = Guid.NewGuid().ToString();
         var home = new Home(
@@ -270,9 +302,10 @@ public class HomeServiceTest
 
     [TestMethod]
     [ExpectedException(typeof(ArgumentException))]
-    public void AddMember_WhenHomeGuidDoesentExist_ShouldThrowException()
+    public void AddMember_WhenHomeGuidDoesntExist_ShouldThrowException()
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        owner.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var token = Guid.NewGuid().ToString();
 
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
@@ -284,9 +317,10 @@ public class HomeServiceTest
 
     [TestMethod]
     [ExpectedException(typeof(ArgumentException))]
-    public void AddMember_WhenUserGuidDoesentExist_ShouldThrowException()
+    public void AddMember_WhenUserGuidDoesntExist_ShouldThrowException()
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        owner.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var ownerGuid = owner.Id.ToString();
         var token = Guid.NewGuid().ToString();
         var home = new Home(
@@ -316,6 +350,7 @@ public class HomeServiceTest
     public void AddMember_ThatIsAlreadyMember_ShouldThrowException()
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        owner.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var ownerGuid = owner.Id.ToString();
         var token = Guid.NewGuid().ToString();
         var home = new Home(
@@ -351,6 +386,7 @@ public class HomeServiceTest
     public void AddMember_WhenHouseIsFull_ShouldThrowException()
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        owner.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var ownerGuid = owner.Id.ToString();
         var token = Guid.NewGuid().ToString();
         var home = new Home(
@@ -378,7 +414,7 @@ public class HomeServiceTest
 
         var act = () => _homeService.AddMember(home.Id.ToString(), token, Guid.NewGuid().ToString());
 
-        act.Should().Throw<Exception>().WithMessage("Home is full");
+        act.Should().Throw<InvalidOperationException>().WithMessage("Home is full");
     }
 
     [TestMethod]
@@ -419,6 +455,7 @@ public class HomeServiceTest
     public void AddMember_WhenUserIsNotTheOwner_ShouldThrowException()
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        owner.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var ownerGuid = owner.Id.ToString();
         var token = Guid.NewGuid().ToString();
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
@@ -449,6 +486,42 @@ public class HomeServiceTest
         act.Should().Throw<PermissionDeniedException>().WithMessage("You must be the owner to do this");
     }
 
+    [TestMethod]
+    public void AddMember_WithInsufficientPermissions_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("Carlos", "Silva", "email@a", "password", new Role("NotHomeOwner"));
+
+        var token = Guid.NewGuid().ToString();
+        var homeGuid = Guid.NewGuid().ToString();
+        var userGuid = Guid.NewGuid().ToString();
+
+        var home = new Home(
+            Guid.NewGuid(),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            2,
+            [
+                new(
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    [],
+                    true)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _homeService.AddMember(homeGuid, token, userGuid);
+
+        // Assert
+        act.Should().Throw<PermissionDeniedException>("You do not have permission to add members to homes");
+        _sessionRepository.VerifyAll();
+    }
+
     #endregion
 
     #region AddDevice
@@ -458,6 +531,7 @@ public class HomeServiceTest
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var notMember = new User("Manuel", "Silva", "email@b", "password", new Role("HomeOwner"));
+        notMember.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         var userGuid = user.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
@@ -502,6 +576,7 @@ public class HomeServiceTest
     public void AddDevice_WhenUserDoesNotHavePermission_ShouldThrowException()
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         var userGuid = user.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
@@ -544,6 +619,7 @@ public class HomeServiceTest
     public void AddDevice_WhenDeviceDoesNotExist_ShouldThrowException()
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         var userGuid = user.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
@@ -581,6 +657,7 @@ public class HomeServiceTest
     public void AddDevice_WhenHomeDoesNotExist_ShouldThrowException()
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         var homeGuid = Guid.NewGuid().ToString();
         var userToken = Guid.NewGuid().ToString();
 
@@ -647,6 +724,42 @@ public class HomeServiceTest
             .WithMessage("You are not logged in or your token have expired");
     }
 
+    [TestMethod]
+    public void AddDevice_WithInsufficientPermissions_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("Carlos", "Silva", "email@a", "password", new Role("NotHomeOwner"));
+
+        var token = Guid.NewGuid().ToString();
+        var homeGuid = Guid.NewGuid().ToString();
+        var deviceGuid = Guid.NewGuid().ToString();
+
+        var home = new Home(
+            Guid.NewGuid(),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new AssociatedHome(
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    [],
+                    true)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _homeService.AddDevice(homeGuid, deviceGuid, token);
+
+        // Assert
+        act.Should().Throw<PermissionDeniedException>("You do not have permission to add devices to homes");
+        _sessionRepository.VerifyAll();
+    }
+
     #endregion
 
     #region GetMembers
@@ -656,6 +769,7 @@ public class HomeServiceTest
     {
         var token = Guid.NewGuid().ToString();
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        user1.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
 
         var homeGuid = Guid.NewGuid().ToString();
 
@@ -704,6 +818,8 @@ public class HomeServiceTest
         var token = Guid.NewGuid().ToString();
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
+        user2.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+
         var user1Guid = user1.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
@@ -735,11 +851,13 @@ public class HomeServiceTest
     }
 
     [TestMethod]
-    public void GetMemers_WhenUserIsNotTheOwner_ShouldThrowException()
+    public void GetMembers_WhenUserIsNotTheOwner_ShouldThrowException()
     {
         var token = Guid.NewGuid().ToString();
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
+        user2.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+
         var user1Guid = user1.Id;
         var user2Guid = user2.Id;
         var homeGuid = Guid.NewGuid().ToString();
@@ -775,6 +893,41 @@ public class HomeServiceTest
         var act = () => _homeService.GetMembers(homeGuid, token);
 
         act.Should().Throw<PermissionDeniedException>().WithMessage("You must be the owner to do this");
+    }
+
+    [TestMethod]
+    public void GetMembers_WithInsufficientPermissions_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("Carlos", "Silva", "email@a", "password", new Role("NotHomeOwner"));
+
+        var token = Guid.NewGuid().ToString();
+        var homeGuid = Guid.NewGuid().ToString();
+
+        var home = new Home(
+            Guid.NewGuid(),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            2,
+            [
+                new AssociatedHome(
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    [],
+                    true)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _homeService.GetMembers(homeGuid, token);
+
+        // Assert
+        act.Should().Throw<PermissionDeniedException>("You do not have permission to view members of homes");
+        _sessionRepository.VerifyAll();
     }
 
     #endregion
@@ -821,6 +974,7 @@ public class HomeServiceTest
     {
         var token = Guid.NewGuid().ToString();
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        user1.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
 
         var homeGuid = Guid.NewGuid().ToString();
 
@@ -839,6 +993,7 @@ public class HomeServiceTest
         var token = Guid.NewGuid().ToString();
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
+        user2.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         var user1Guid = user1.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
@@ -875,6 +1030,7 @@ public class HomeServiceTest
         var token = Guid.NewGuid().ToString();
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
+        user2.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         var user1Guid = user1.Id;
         var user2Guid = user2.Id;
         var homeGuid = Guid.NewGuid().ToString();
@@ -912,14 +1068,50 @@ public class HomeServiceTest
         act.Should().Throw<PermissionDeniedException>().WithMessage("You dont have permission to do this");
     }
 
+    [TestMethod]
+    public void GetDevices_WithInsufficientPermissions_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("Carlos", "Silva", "email@a", "password", new Role("NotHomeOwner"));
+
+        var token = Guid.NewGuid().ToString();
+        var homeGuid = Guid.NewGuid().ToString();
+
+        var home = new Home(
+            Guid.NewGuid(),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            2,
+            [
+                new AssociatedHome(
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    [],
+                    true)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _homeService.GetDevices(homeGuid, token);
+
+        // Assert
+        act.Should().Throw<PermissionDeniedException>("You do not have permission to view devices of homes");
+        _sessionRepository.VerifyAll();
+    }
+
     #endregion
 
     #region SendNotification
 
     [TestMethod]
-    public void SendNotifications_WhenHomeGuidIsInvalid_ShouldThrowException()
+    public void ReceiveNotifications_WhenHomeGuidIsInvalid_ShouldThrowException()
     {
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        user1.Role.AddPermission(new Permit("ConfigureNotifications") { Id = Permit.ConfigureNotifications });
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
         var token = Guid.NewGuid().ToString();
         var homeGuid = Guid.NewGuid().ToString();
@@ -934,7 +1126,7 @@ public class HomeServiceTest
     }
 
     [TestMethod]
-    public void SendNotifications_WhenUserIsNotLogged_ShouldThrowException()
+    public void ReceiveNotifications_WhenUserIsNotLogged_ShouldThrowException()
     {
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user1Guid = user1.Id;
@@ -975,9 +1167,10 @@ public class HomeServiceTest
     }
 
     [TestMethod]
-    public void SendNotifications_WhenUserIsNotAMember_ShouldThrowException()
+    public void ReceiveNotifications_WhenUserIsNotAMember_ShouldThrowException()
     {
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        user1.Role.AddPermission(new Permit("ConfigureNotifications") { Id = Permit.ConfigureNotifications });
         var user1Guid = user1.Id;
         var token = Guid.NewGuid().ToString();
         var homeGuid = Guid.NewGuid().ToString();
@@ -1010,11 +1203,12 @@ public class HomeServiceTest
     }
 
     [TestMethod]
-    public void SendNotifications_WhenUserIsNotTheOwner_ShouldThrowException()
+    public void ReceiveNotifications_WhenUserIsNotTheOwner_ShouldThrowException()
     {
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
         var user1Guid = user1.Id;
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
+        user2.Role.AddPermission(new Permit("ConfigureNotifications") { Id = Permit.ConfigureNotifications });
         var user2Guid = user2.Id;
         var token = Guid.NewGuid().ToString();
         var homeGuid = Guid.NewGuid().ToString();
@@ -1049,6 +1243,42 @@ public class HomeServiceTest
         act.Should().Throw<PermissionDeniedException>().WithMessage("You must be the owner to do this");
     }
 
+    [TestMethod]
+    public void ReceiveNotifications_WithInsufficientPermissions_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("Carlos", "Silva", "email@a", "password", new Role("NotHomeOwner"));
+
+        var token = Guid.NewGuid().ToString();
+        var homeGuid = Guid.NewGuid().ToString();
+        var userGuid = Guid.NewGuid().ToString();
+
+        var home = new Home(
+            Guid.NewGuid(),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            2,
+            [
+                new AssociatedHome(
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    [],
+                    true)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _homeService.ReceivesNotifications(homeGuid, token, userGuid);
+
+        // Assert
+        act.Should().Throw<PermissionDeniedException>("You do not have permission to configure notifications for homes");
+        _sessionRepository.VerifyAll();
+    }
+
     #endregion
 
     #endregion
@@ -1059,6 +1289,7 @@ public class HomeServiceTest
     public void Create_WhenArgumentsAreValid_ShouldReturnHome()
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Role.AddPermission(new Permit("CreateHome") { Id = Permit.CreateHome });
         var token = Guid.NewGuid().ToString();
         var args = new CreateHomeArgs(
             addressStreet: "street",
@@ -1132,6 +1363,7 @@ public class HomeServiceTest
     public void AddMember_WhenHomeGuidAndUserGuidAreValid_ShouldAddMember()
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        owner.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var ownerGuid = owner.Id.ToString();
         var token = Guid.NewGuid().ToString();
         var user = new User("Manuel", "Silva", "email@b", "password", new Role("HomeOwner"));
@@ -1166,6 +1398,7 @@ public class HomeServiceTest
     public void AddDevice_WhenDeviceDataIsValid_ShouldAddDevice()
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         var userGuid = user.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
@@ -1212,6 +1445,8 @@ public class HomeServiceTest
     {
         var token = Guid.NewGuid().ToString();
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        user1.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
+
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
         var user1Guid = user1.Id;
         var user2Guid = user2.Id;
@@ -1258,6 +1493,8 @@ public class HomeServiceTest
     {
         var token = Guid.NewGuid().ToString();
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        user1.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
+
         var user1Guid = user1.Id;
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
@@ -1301,6 +1538,7 @@ public class HomeServiceTest
     public void SendNotifications_WhenDataIsValid_ShouldSendNotifications()
     {
         var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        user1.Role.AddPermission(new Permit("ConfigureNotifications") { Id = Permit.ConfigureNotifications });
         var user1Guid = user1.Id;
         var user2 = new User("name2", "surname2", "email2@a", "password2", new Role("HomeOwner"));
         var user2Guid = user2.Id;
