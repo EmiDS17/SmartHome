@@ -6,6 +6,7 @@ using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
+using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Utility.Exceptions;
@@ -18,6 +19,7 @@ public class DeviceServiceTest
     private Mock<IDeviceRepository> _deviceRepository = null!;
     private Mock<ISessionRepository> _sessionRepository = null!;
     private Mock<ICompanyRepository> _companyRepository = null!;
+    private Mock<IHomeRepository> _homeRepository = null!;
     private DeviceService _deviceService = null!;
 
     [TestInitialize]
@@ -26,8 +28,10 @@ public class DeviceServiceTest
         _deviceRepository = new Mock<IDeviceRepository>(MockBehavior.Strict);
         _sessionRepository = new Mock<ISessionRepository>(MockBehavior.Strict);
         _companyRepository = new Mock<ICompanyRepository>(MockBehavior.Strict);
+        _homeRepository = new Mock<IHomeRepository>(MockBehavior.Strict);
         _deviceService =
-            new DeviceService(_deviceRepository.Object, _sessionRepository.Object, _companyRepository.Object);
+            new DeviceService(_deviceRepository.Object, _sessionRepository.Object, _companyRepository.Object,
+                _homeRepository.Object);
     }
 
     #region error cases

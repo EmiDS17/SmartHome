@@ -5,6 +5,7 @@ using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
+using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Utility.Exceptions;
@@ -19,6 +20,7 @@ public class DeviceControllerTests
     private Mock<IDeviceRepository> _deviceRepositoryMock = null;
     private Mock<ISessionRepository> _sessionRepositoryMock = null;
     private Mock<ICompanyRepository> _companyRepositoryMock = null;
+    private Mock<IHomeRepository> _homeRepositoryMock = null;
     private DeviceService? _deviceService;
 
     [TestInitialize]
@@ -27,7 +29,9 @@ public class DeviceControllerTests
         _deviceRepositoryMock = new Mock<IDeviceRepository>();
         _sessionRepositoryMock = new Mock<ISessionRepository>();
         _companyRepositoryMock = new Mock<ICompanyRepository>();
-        _deviceService = new DeviceService(_deviceRepositoryMock.Object, _sessionRepositoryMock.Object, _companyRepositoryMock.Object);
+        _homeRepositoryMock = new Mock<IHomeRepository>();
+        _deviceService = new DeviceService(_deviceRepositoryMock.Object, _sessionRepositoryMock.Object,
+            _companyRepositoryMock.Object, _homeRepositoryMock.Object);
         _controller = new DeviceController(_deviceService);
     }
 
