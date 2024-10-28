@@ -123,6 +123,10 @@ public class DeviceService
         }
 
         var associatedDevice = home.AssociatedDevices.FirstOrDefault(x => x.HardwareId == Guid.Parse(hardware));
+        if (!associatedDevice!.IsConnected)
+        {
+            throw new Exception("The device is offline");
+        }
 
         foreach (var ah in home.Members)
         {
