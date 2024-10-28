@@ -160,4 +160,21 @@ public class HomeRepositoryTest
         // Assert
         homeFound.Should().BeNull();
     }
+
+    [TestMethod]
+    public void GetHomeByHardwareId_WhenHomeExists_ShouldReturnHome()
+    {
+        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+        var associatedDevice = new AssociatedDevice(Guid.NewGuid(), home.Id);
+        var hardwareId = associatedDevice.HardwareId;
+        home.AssociatedDevices.Add(associatedDevice);
+        _context.Add(home);
+        _context.SaveChanges();
+
+        // Act
+        var homeFound = _homeRepository.GetHomeByHardware(hardwareId);
+
+        // Assert
+        homeFound.Should().Be(home);
+    }
 }
