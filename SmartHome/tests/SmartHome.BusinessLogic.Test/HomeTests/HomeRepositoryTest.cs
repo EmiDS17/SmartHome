@@ -185,4 +185,17 @@ public class HomeRepositoryTest
         var permit = _homeRepository.GetHomePermitById(homepermit);
         permit.Should().BeNull();
     }
+
+    [TestMethod]
+    public void GetHomePermitById_WhenPermitExist_ShouldReturnPermit()
+    {
+        var permitId = Homes.Entities.HomePermit.ReceiveNotifications;
+        var homePermit = new HomePermit(permitId, "RecieveNotifications");
+        _context.Add(homePermit);
+        _context.SaveChanges();
+
+        var permitFound = _homeRepository.GetHomePermitById(permitId);
+
+        permitFound.Should().Be(homePermit);
+    }
 }
