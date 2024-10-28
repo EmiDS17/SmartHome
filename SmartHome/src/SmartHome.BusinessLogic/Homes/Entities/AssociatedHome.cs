@@ -9,7 +9,7 @@ public class AssociatedHome
     public virtual List<HomePermit> Permits { get; set; } = null!;
     public bool IsOwner { get; init; }
 
-    public List<Notification> Notifications { get; set; } = [];
+    public virtual List<Notification> Notifications { get; set; } = [];
 
     public AssociatedHome()
     {

@@ -148,4 +148,16 @@ public class HomeRepositoryTest
         var homeFound = otherContext.Homes.Include(x => x.Members).FirstOrDefault(h => h.Id == home.Id);
         homeFound?.Members[0].UserId.Should().Be(userGuid);
     }
+
+    [TestMethod]
+    public void GetHomeByHardwareId_WhenHomeDoesNotExists_ShouldReturnNull()
+    {
+        var hardwareId = Guid.NewGuid();
+
+        // Act
+        var homeFound = _homeRepository.GetHomeByHardware(hardwareId);
+
+        // Assert
+        homeFound.Should().BeNull();
+    }
 }
