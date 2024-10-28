@@ -1,3 +1,5 @@
+using SmartHome.BusinessLogic.Devices.Entities;
+
 namespace SmartHome.BusinessLogic.Homes.Entities;
 
 public class AssociatedHome
@@ -6,6 +8,8 @@ public class AssociatedHome
     public Guid HomeId { get; init; }
     public virtual List<HomePermit> Permits { get; set; } = null!;
     public bool IsOwner { get; init; }
+
+    public List<Notification> Notifications { get; set; } = [];
 
     public AssociatedHome()
     {

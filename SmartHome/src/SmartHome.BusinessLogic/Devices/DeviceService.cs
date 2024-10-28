@@ -116,7 +116,17 @@ public class DeviceService
 
     public void SendNotification(string hardware, NotificationTypes notificationType)
     {
-        throw new NotImplementedException();
+        var home = _homeRepository.GetHomeByHardware(Guid.Parse(hardware));
+
+        var associatedDevice = home.AssociatedDevices.FirstOrDefault(x => x.HardwareId == Guid.Parse(hardware));
+
+        foreach (var ah in home.Members)
+        {
+            var notification = new Notification(home, notificationType, associatedDevice);
+            ah.Notifications.Add(notification);
+        }
+
+        _homeRepository.Update(home);
     }
 
     #region auxiliary validation methods
