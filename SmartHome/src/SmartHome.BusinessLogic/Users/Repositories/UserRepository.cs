@@ -53,7 +53,8 @@ public class UserRepository : IUserRepository
 
     public int GetFilteredUsersCount(Expression<Func<User, bool>> predicate)
     {
-        throw new NotImplementedException();
+        return _context.Set<User>()
+            .Count(predicate);
     }
 
     public User? GetById(Guid id)
