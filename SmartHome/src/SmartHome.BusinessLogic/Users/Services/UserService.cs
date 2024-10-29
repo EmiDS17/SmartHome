@@ -117,7 +117,8 @@ public sealed class UserService : IUserService
 
         var filteredPaginatedUsers = GetFilteredPaginatedUsers(args);
 
-        var parsedAccounts = filteredPaginatedUsers.Select(u => new UserListingDto(u)).ToList();
+        var parsedAccounts = filteredPaginatedUsers
+            .Select(u => new UserListingDto(u)).ToList();
 
         var totalPages = (int)Math.Ceiling((double)totalRecords / args.PageSize);
 
