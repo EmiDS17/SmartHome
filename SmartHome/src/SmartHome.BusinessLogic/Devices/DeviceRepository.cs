@@ -30,7 +30,11 @@ public class DeviceRepository : IDeviceRepository
 
     public List<Device> GetFilteredPaginatedDevices(int page, int pageSize, Func<Device, bool> predicate)
     {
-        throw new NotImplementedException();
+        return _context.Set<Device>()
+            .Where(predicate)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
     }
 
     public DeviceType? GetDeviceTypeById(Guid id)
