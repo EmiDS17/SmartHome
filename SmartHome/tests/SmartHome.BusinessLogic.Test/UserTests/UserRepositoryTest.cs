@@ -248,7 +248,7 @@ public class UserRepositoryTest
 
         // Act
         var users = _userRepository.GetFilteredPaginatedUsers(1, 1,
-            u => u.Role.Id == Role.HomeOwner && u.Email!.Equals("Dummy"));
+            u => u.Role.Id == Role.HomeOwner && u.FullName.Contains("Dummy Dummy"));
 
         // Assert
         users.Should().HaveCount(1);
