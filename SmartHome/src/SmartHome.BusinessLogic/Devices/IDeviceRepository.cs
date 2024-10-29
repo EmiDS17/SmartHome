@@ -7,6 +7,7 @@ public interface IDeviceRepository
     public void AddDevice(Device device);
     public Device? GetById(Guid id);
     public List<Device> GetAll();
+    public List<Device> GetFilteredPaginatedDevices(int page, int pageSize, Func<Device, bool> predicate);
     public DeviceType? GetDeviceTypeById(Guid id);
     public List<DeviceType> GetDeviceTypes();
 }

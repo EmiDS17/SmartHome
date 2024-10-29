@@ -243,7 +243,7 @@ public class DeviceServiceTest
     {
         _deviceRepository
             .Setup(i => i.GetDeviceTypes())
-            .Returns(() => null!);
+            .Returns([]);
 
         var result = _deviceService.GetDeviceTypes();
         result.Should().BeEmpty();

@@ -106,10 +106,6 @@ public class DeviceService : IDeviceService
     public List<string> GetDeviceTypes()
     {
         List<DeviceType> var = _deviceRepository.GetDeviceTypes();
-        if (var == null)
-        {
-            return [];
-        }
 
         return var.Select(x => x.Type).ToList();
     }

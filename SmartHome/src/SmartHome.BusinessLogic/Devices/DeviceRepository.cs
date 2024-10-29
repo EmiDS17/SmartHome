@@ -28,6 +28,11 @@ public class DeviceRepository : IDeviceRepository
         return _context.Set<Device>().ToList();
     }
 
+    public List<Device> GetFilteredPaginatedDevices(int page, int pageSize, Func<Device, bool> predicate)
+    {
+        throw new NotImplementedException();
+    }
+
     public DeviceType? GetDeviceTypeById(Guid id)
     {
         return _context.Set<DeviceType>().Find(id);
