@@ -219,4 +219,44 @@ public class UserRepositoryTest
         var userFromDb = otherContext.Users.FirstOrDefault(u => u.Id == user.Id);
         userFromDb.Should().BeNull();
     }
+
+    [TestMethod]
+    public void GetFilteredPaginatedUsers_WhenUsersExist_ShouldReturnFilteredUsers()
+    {
+        // Arrange
+        var role1 = new Role("HomeOwner") { Id = Role.HomeOwner };
+        var user1 = new User("Dummy", "Dummy",
+            "dummy@email.com", "password",
+            role1);
+
+        var role2 = new Role("CompanyOwner") { Id = Role.CompanyOwner };
+        var user2 = new User("Dummy2", "Dummy2",
+            "dummy2@email.com", "password2",
+            role2);
+
+        var user3 = new User("Dummy3", "Dummy3",
+            "dummy3@email.com", "password3",
+            role1);
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Roles.Add(role1);
+        otherContext.Roles.Add(role2);
+        otherContext.Users.Add(user1);
+        otherContext.Users.Add(user2);
+        otherContext.Users.Add(user3);
+        otherContext.SaveChanges();
+
+        // Act
+        var users = _userRepository.GetFilteredPaginatedUsers(1, 1,
+            u => u.Role.Id == Role.HomeOwner && u.Email!.Equals("Dummy"));
+
+        // Assert
+        users.Should().HaveCount(1);
+        var userAdded = users.First();
+        userAdded.FirstName.Should().Be(user1.FirstName);
+        userAdded.LastName.Should().Be(user1.LastName);
+        userAdded.Email.Should().Be(user1.Email);
+        userAdded.Password.Should().Be(user1.Password);
+        userAdded.Role.Id.Should().Be(user1.Role.Id);
+    }
 }

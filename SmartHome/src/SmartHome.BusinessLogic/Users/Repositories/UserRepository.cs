@@ -42,6 +42,11 @@ public class UserRepository : IUserRepository
             .ToList();
     }
 
+    public List<User> GetFilteredPaginatedUsers(int page, int pageSize, Expression<Func<User, bool>> predicate)
+    {
+        throw new NotImplementedException();
+    }
+
     public User? GetById(Guid id)
     {
         return _context.Set<User>()
