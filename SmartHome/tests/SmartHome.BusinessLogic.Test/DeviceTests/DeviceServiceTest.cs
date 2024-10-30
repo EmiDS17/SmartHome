@@ -245,7 +245,7 @@ public class DeviceServiceTest
                 "./logo", 123456789), true, true);
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
         var homeid = Guid.NewGuid();
-        var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
+        var home = new Home(homeid,"Name", "AddressStret", 1512, "2152", "1234", 2,
             new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
         var associatedDevice = new AssociatedDevice(camera.Id, homeid);
         associatedDevice.IsConnected = true;
@@ -269,7 +269,7 @@ public class DeviceServiceTest
                 "./logo", 123456789), true, true);
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
         var homeid = Guid.NewGuid();
-        var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
+        var home = new Home(homeid,"Name", "AddressStret", 1512, "2152", "1234", 2,
             new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
         var associatedDevice = new AssociatedDevice(camera.Id, homeid);
         associatedDevice.IsConnected = false;
@@ -507,7 +507,7 @@ public class DeviceServiceTest
                 "./logo", 123456789), true, true);
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
         var homeid = Guid.NewGuid();
-        var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
+        var home = new Home(homeid,"Name", "AddressStret", 1512, "2152", "1234", 2,
             new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
         var associatedDevice = new AssociatedDevice(camera.Id, homeid);
         associatedDevice.IsConnected = true;
