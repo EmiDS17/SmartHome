@@ -461,11 +461,16 @@ public class DeviceServiceTest
         company.AddDevice(sensor);
 
         _deviceRepository
-            .Setup(i => i.GetAll())
-            .Returns([camera, sensor]);
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, user));
+            .Setup(i => i.GetFilteredDevicesCount(It.IsAny<Expression<Func<Device, bool>>>()))
+            .Returns(2);
+
+        _deviceRepository
+            .Setup(i => i.GetFilteredPaginatedDevices(1, 1, It.IsAny<Expression<Func<Device, bool>>>()))
+            .Returns([camera]);
+
+        _deviceRepository
+            .Setup(i => i.GetFilteredPaginatedDevices(2, 1, It.IsAny<Expression<Func<Device, bool>>>()))
+            .Returns([sensor]);
 
         var paginatedFilteredDevices =
             _deviceService.GetPaginatedDevices(token, new DeviceFilters(), 1, 1);
