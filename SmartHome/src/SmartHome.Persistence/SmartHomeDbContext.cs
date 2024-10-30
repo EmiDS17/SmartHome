@@ -7,7 +7,7 @@ using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.Persistence;
 
-public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(options)
+public sealed class SmartHomeDbContext : DbContext
 {
     public DbSet<Permit> Permits { get; init; }
     public DbSet<Role> Roles { get; init; }
@@ -21,6 +21,12 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
     public DbSet<Notification> Notifications { get; init; }
 
     public DbSet<HomePermit> HomePermits { get; init; }
+
+    public SmartHomeDbContext(DbContextOptions<SmartHomeDbContext> options)
+        : base(options)
+    {
+        Database.Migrate();
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
