@@ -1,7 +1,6 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Users.Entities;
-using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.Persistence.Repositories;
 using SmartHome.Persistence.Test.Utility;
 
