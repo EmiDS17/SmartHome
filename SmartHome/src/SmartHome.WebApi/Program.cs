@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Homes;
@@ -31,6 +32,8 @@ services.AddDbContext<DbContext, SmartHomeDbContext>(options =>
     options.UseLazyLoadingProxies();
     options.UseSqlServer(smartHomeConnectionString,
         sqlOptions => sqlOptions.EnableRetryOnFailure());
+
+    options.ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
 });
 
 // Register repositories
