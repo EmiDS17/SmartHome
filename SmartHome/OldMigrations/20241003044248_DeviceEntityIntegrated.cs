@@ -10,47 +10,6 @@ public partial class DeviceEntityIntegrated : Migration
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.DropForeignKey(
-            name: "FK_Users_Roles_RoleId",
-            table: "Users");
-
-        migrationBuilder.AlterColumn<Guid>(
-            name: "RoleId",
-            table: "Users",
-            type: "uniqueidentifier",
-            nullable: false,
-            defaultValue: new Guid("00000000-0000-0000-0000-000000000000"),
-            oldClrType: typeof(int),
-            oldType: "int",
-            oldNullable: true);
-
-        migrationBuilder.AlterColumn<Guid>(
-            name: "Id",
-            table: "Roles",
-            type: "uniqueidentifier",
-            nullable: false,
-            oldClrType: typeof(int),
-            oldType: "int")
-            .OldAnnotation("SqlServer:Identity", "1, 1");
-
-        migrationBuilder.AlterColumn<Guid>(
-            name: "RoleId",
-            table: "Permits",
-            type: "uniqueidentifier",
-            nullable: true,
-            oldClrType: typeof(int),
-            oldType: "int",
-            oldNullable: true);
-
-        migrationBuilder.AlterColumn<Guid>(
-            name: "Id",
-            table: "Permits",
-            type: "uniqueidentifier",
-            nullable: false,
-            oldClrType: typeof(int),
-            oldType: "int")
-            .OldAnnotation("SqlServer:Identity", "1, 1");
-
         migrationBuilder.CreateTable(
             name: "DeviceTypes",
             columns: table => new
@@ -104,69 +63,15 @@ public partial class DeviceEntityIntegrated : Migration
             name: "IX_Devices_TypeId",
             table: "Devices",
             column: "TypeId");
-
-        migrationBuilder.AddForeignKey(
-            name: "FK_Users_Roles_RoleId",
-            table: "Users",
-            column: "RoleId",
-            principalTable: "Roles",
-            principalColumn: "Id",
-            onDelete: ReferentialAction.Cascade);
     }
 
     /// <inheritdoc />
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.DropForeignKey(
-            name: "FK_Users_Roles_RoleId",
-            table: "Users");
-
         migrationBuilder.DropTable(
             name: "Devices");
 
         migrationBuilder.DropTable(
             name: "DeviceTypes");
-
-        migrationBuilder.AlterColumn<int>(
-            name: "RoleId",
-            table: "Users",
-            type: "int",
-            nullable: true,
-            oldClrType: typeof(Guid),
-            oldType: "uniqueidentifier");
-
-        migrationBuilder.AlterColumn<int>(
-            name: "Id",
-            table: "Roles",
-            type: "int",
-            nullable: false,
-            oldClrType: typeof(Guid),
-            oldType: "uniqueidentifier")
-            .Annotation("SqlServer:Identity", "1, 1");
-
-        migrationBuilder.AlterColumn<int>(
-            name: "RoleId",
-            table: "Permits",
-            type: "int",
-            nullable: true,
-            oldClrType: typeof(Guid),
-            oldType: "uniqueidentifier",
-            oldNullable: true);
-
-        migrationBuilder.AlterColumn<int>(
-            name: "Id",
-            table: "Permits",
-            type: "int",
-            nullable: false,
-            oldClrType: typeof(Guid),
-            oldType: "uniqueidentifier")
-            .Annotation("SqlServer:Identity", "1, 1");
-
-        migrationBuilder.AddForeignKey(
-            name: "FK_Users_Roles_RoleId",
-            table: "Users",
-            column: "RoleId",
-            principalTable: "Roles",
-            principalColumn: "Id");
     }
 }
