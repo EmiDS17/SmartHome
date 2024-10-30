@@ -232,6 +232,32 @@ public class HomeServiceTest
         act.Should().Throw<ArgumentNullException>();
     }
 
+    [TestMethod]
+    public void CreateHome_WhenNameIsEmpty_ShouldThrowException()
+    {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Role.AddPermission(new Permit("CreateHome") { Id = Permit.CreateHome });
+
+        var token = Guid.NewGuid().ToString();
+        var args = new CreateHomeArgs(
+            name: " ",
+            addressStreet: "street",
+            addressNumber: 1,
+            latitude: "17.566",
+            longitude: "14.675",
+            numberOfResidents: 1,
+            userGuid: Guid.NewGuid().ToString());
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, user));
+
+        _homeRepository.Setup(x => x.Add(It.IsAny<Home>()));
+
+        var act = () => _homeService.Create(args, token);
+
+        act.Should().Throw<ArgumentException>();
+    }
+
     #endregion
 
     #region Get
