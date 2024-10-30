@@ -29,7 +29,7 @@ public class HomeService :
         _sessionRepository = sessionRepository;
     }
 
-    public Home Create(CreateHomeArgs args, string token)
+    public HomeDataDto Create(CreateHomeArgs args, string token)
     {
         IsValidName(args.Name);
         IsValidAddressStreet(args.AddressStreet);
@@ -66,17 +66,17 @@ public class HomeService :
 
         _homeRepository.Add(home);
 
-        return home;
+        return new HomeDataDto(home);
     }
 
-    public Home? GetById(string homeGuid)
+    public HomeDataDto? GetById(string homeGuid)
     {
         if (_homeRepository.Exists(Guid.Parse(homeGuid)) == false)
         {
             throw new ArgumentException(nameof(homeGuid));
         }
 
-        return _homeRepository.GetById(Guid.Parse(homeGuid));
+        return new HomeDataDto(_homeRepository.GetById(Guid.Parse(homeGuid))!);
     }
 
     public void DeleteById(string homeGuid)

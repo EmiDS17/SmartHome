@@ -1396,10 +1396,6 @@ public class HomeServiceTest
         result.Latitude.Should().Be(args.Latitude);
         result.Longitude.Should().Be(args.Longitude);
         result.NumberOfResidents.Should().Be(args.NumberOfResidents);
-        result.Members.Should().NotBeNull();
-        result.Members.Should().HaveCount(1);
-        result.Members[0].HomeId.Should().Be(result.Id);
-        result.Members[0].UserId.Should().Be(Guid.Parse(args.UserGuid));
     }
 
     [TestMethod]
@@ -1424,14 +1420,12 @@ public class HomeServiceTest
         var result = _homeService.GetById(homeGuid);
 
         result.Should().NotBeNull();
-        result.Id.Should().Be(home.Id);
+        result.Id.Should().Be(home.Id.ToString());
         result.AddressStreet.Should().Be(home.AddressStreet);
         result.AddressNumber.Should().Be(home.AddressNumber);
         result.Latitude.Should().Be(home.Latitude);
         result.Longitude.Should().Be(home.Longitude);
         result.NumberOfResidents.Should().Be(home.NumberOfResidents);
-        result.Members.Should().NotBeNull();
-        result.Members.Should().HaveCount(0);
     }
 
     [TestMethod]
