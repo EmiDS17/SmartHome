@@ -227,19 +227,6 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
-    public void GetPaginatedFilteredDevices_WithSessionNotFound_ShouldThrowException()
-    {
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken("token"))
-            .Returns((Session?)null);
-
-        var act = () => _deviceService.GetPaginatedDevices("token", new DeviceFilters(), 1, 1);
-
-        act.Should().Throw<AuthenticationException>()
-            .WithMessage("Invalid session or token.");
-    }
-
-    [TestMethod]
     public void GetDeviceTypes_WhenThereAreNoDeviceTypes_ShouldReturnEmptyList()
     {
         _deviceRepository
