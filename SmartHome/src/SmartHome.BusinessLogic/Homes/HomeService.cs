@@ -1,4 +1,5 @@
 using System.Security.Authentication;
+using Microsoft.IdentityModel.Tokens;
 using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
@@ -30,6 +31,7 @@ public class HomeService :
 
     public Home Create(CreateHomeArgs args, string token)
     {
+        IsValidName(args.Name);
         IsValidAddressStreet(args.AddressStreet);
         IsValidAddressNumber(args.AddressNumber.ToString());
         IsValidLatitude(args.Latitude);
@@ -393,5 +395,11 @@ public class HomeService :
         {
             throw new ArgumentException("The number of residents must be greater than 0");
         }
+    }
+
+    private void IsValidName(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
     }
 }
