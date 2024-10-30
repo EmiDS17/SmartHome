@@ -39,7 +39,7 @@ public class DeviceController : ControllerBase
     [HttpGet("pdevices")]
     public IActionResult GetPaginatedFilteredDevices([FromHeader] string token, [FromQuery] DeviceFilters filters, [FromQuery] int page, [FromQuery] int pageSize)
     {
-        var result = _deviceService.GetPaginatedFilteredDevices(token, filters, page, pageSize);
+        var result = _deviceService.GetPaginatedDevices(token, filters, page, pageSize);
 
         if (result == null || result.Records.Count == 0)
         {

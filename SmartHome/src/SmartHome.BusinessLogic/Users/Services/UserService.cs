@@ -107,26 +107,25 @@ public sealed class UserService : IUserService
 
     public PaginatedResult<UserListingDto> GetPaginatedAccounts(string token, PaginatedAccountsArgs args)
     {
-        var accounts = GetAllAccounts(token).AsQueryable();
+        var hasPermission = LoggedUserHasPermission(token, Permit.ViewAllAccounts);
+        if (!hasPermission)
+        {
+            throw new PermissionDeniedException("You do not have permission to view all accounts");
+        }
 
-        accounts = FilterByRole(args.Role, accounts);
+        var totalRecords = GetTotalRecords(args);
 
-        accounts = FilterByFullName(args.FullName, accounts);
+        var filteredPaginatedUsers = GetFilteredPaginatedUsers(args);
 
-        var totalRecords = accounts.Count();
+        var parsedAccounts = filteredPaginatedUsers
+            .Select(u => new UserListingDto(u)).ToList();
 
         var totalPages = (int)Math.Ceiling((double)totalRecords / args.PageSize);
 
-        var paginatedAccounts = accounts
-            .Skip((args.PageNumber - 1) * args.PageSize)
-            .Take(args.PageSize)
-            .Select(u => new UserListingDto(u))
-            .ToList();
-
         return new PaginatedResult<UserListingDto>
         {
-            Records = paginatedAccounts,
-            TotalRecords = paginatedAccounts.Count,
+            Records = parsedAccounts,
+            TotalRecords = totalRecords,
             PageNumber = args.PageNumber,
             PageSize = args.PageSize,
             TotalPages = totalPages
@@ -136,6 +135,20 @@ public sealed class UserService : IUserService
     #endregion
 
     #region auxiliary methods
+
+    private int GetTotalRecords(PaginatedAccountsArgs args)
+    {
+        return _userRepository.GetFilteredUsersCount(u => (args.Role == null || u.Role.Name == args.Role)
+                                                          && (args.FullName == null ||
+                                                              u.FullName.Contains(args.FullName)));
+    }
+
+    private List<User> GetFilteredPaginatedUsers(PaginatedAccountsArgs args)
+    {
+        return _userRepository.GetFilteredPaginatedUsers(args.PageNumber, args.PageSize,
+            u => (args.Role == null || u.Role.Name == args.Role)
+                 && (args.FullName == null || u.FullName.Contains(args.FullName)));
+    }
 
     private bool LoggedUserHasPermission(string token, Guid permitId)
     {
@@ -155,39 +168,6 @@ public sealed class UserService : IUserService
         {
             throw new ArgumentException("A user with this email already exists");
         }
-    }
-
-    private List<User> GetAllAccounts(string token)
-    {
-        var hasPermission = LoggedUserHasPermission(token, Permit.ViewAllAccounts);
-        if (!hasPermission)
-        {
-            throw new PermissionDeniedException("You do not have permission to view all accounts");
-        }
-
-        return _userRepository.GetAllUsers();
-    }
-
-    private static IQueryable<User> FilterByFullName(string? fullName, IQueryable<User> accounts)
-    {
-        if (!string.IsNullOrEmpty(fullName))
-        {
-            accounts = accounts
-                .Where(u => u.FullName.Equals(fullName));
-        }
-
-        return accounts;
-    }
-
-    private static IQueryable<User> FilterByRole(string? role, IQueryable<User> accounts)
-    {
-        if (!string.IsNullOrEmpty(role))
-        {
-            accounts = accounts
-                .Where(u => u.Role.ToString().Equals(role));
-        }
-
-        return accounts;
     }
 
     #endregion

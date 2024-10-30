@@ -10,7 +10,7 @@ public abstract record Device()
     private readonly string _model = null!;
     private readonly string _description = null!;
     private readonly List<string> _photos = [];
-    public DeviceType Type { get; init; } = null!;
+    public virtual DeviceType Type { get; init; } = null!;
     public Guid TypeId { get; init; }
 
     private readonly Company _company = null!;
@@ -57,7 +57,7 @@ public abstract record Device()
         init => _photos = value ?? [];
     }
 
-    public Company? Company
+    public virtual Company? Company
     {
         get => _company;
         init => _company = ValidCompany(value);

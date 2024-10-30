@@ -17,4 +17,12 @@ public class DeviceItemDto
         Photo = photo;
         CompanyName = companyName;
     }
+
+    public DeviceItemDto(Device device)
+    {
+        Name = device.Name!;
+        Model = device.Model!;
+        Photo = device.Photos!.First();
+        CompanyName = device.Company!.Name!;
+    }
 }

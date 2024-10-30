@@ -385,7 +385,12 @@ public class UserServiceTest
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session("token", loggedUser));
 
-        _userRepositoryMock.Setup(i => i.GetAllUsers())
+        _userRepositoryMock
+            .Setup(i => i.GetFilteredUsersCount(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(1);
+
+        _userRepositoryMock
+            .Setup(i => i.GetFilteredPaginatedUsers(1, 10, It.IsAny<Expression<Func<User, bool>>>()))
             .Returns([loggedUser]);
 
         // Act

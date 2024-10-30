@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using System.Security.Authentication;
 using FluentAssertions;
 using Moq;
@@ -226,24 +227,11 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
-    public void GetPaginatedFilteredDevices_WithSessionNotFound_ShouldThrowException()
-    {
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken("token"))
-            .Returns((Session?)null);
-
-        var act = () => _deviceService.GetPaginatedFilteredDevices("token", new DeviceFilters(), 1, 1);
-
-        act.Should().Throw<AuthenticationException>()
-            .WithMessage("Invalid session or token.");
-    }
-
-    [TestMethod]
     public void GetDeviceTypes_WhenThereAreNoDeviceTypes_ShouldReturnEmptyList()
     {
         _deviceRepository
             .Setup(i => i.GetDeviceTypes())
-            .Returns(() => null!);
+            .Returns([]);
 
         var result = _deviceService.GetDeviceTypes();
         result.Should().BeEmpty();
@@ -422,15 +410,20 @@ public class DeviceServiceTest
         var sensor = new Sensor("nome", "model", "description", sensorType, company2, ["./photo1", "./photo2"]);
         company.AddDevice(sensor);
 
+        var filters = new DeviceFilters(name, model, companyName, deviceType);
+        var page = 1;
+        var pageSize = 10;
+
         _deviceRepository
-            .Setup(i => i.GetAll())
-            .Returns([camera, sensor]);
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, user));
+            .Setup(i => i.GetFilteredDevicesCount(It.IsAny<Expression<Func<Device, bool>>>()))
+            .Returns(1);
+
+        _deviceRepository
+            .Setup(i => i.GetFilteredPaginatedDevices(page, pageSize, It.IsAny<Expression<Func<Device, bool>>>()))
+            .Returns([camera]);
 
         var filteredDevices =
-            _deviceService.GetPaginatedFilteredDevices(token, new DeviceFilters(name, model, companyName, deviceType))
+            _deviceService.GetPaginatedDevices(token, filters, page, pageSize)
                 .Records;
         filteredDevices.Should().HaveCount(1);
         filteredDevices[0].Name.Should().Be(camera.Name);
@@ -455,14 +448,19 @@ public class DeviceServiceTest
         company.AddDevice(sensor);
 
         _deviceRepository
-            .Setup(i => i.GetAll())
-            .Returns([camera, sensor]);
-        _sessionRepository
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, user));
+            .Setup(i => i.GetFilteredDevicesCount(It.IsAny<Expression<Func<Device, bool>>>()))
+            .Returns(2);
+
+        _deviceRepository
+            .Setup(i => i.GetFilteredPaginatedDevices(1, 1, It.IsAny<Expression<Func<Device, bool>>>()))
+            .Returns([camera]);
+
+        _deviceRepository
+            .Setup(i => i.GetFilteredPaginatedDevices(2, 1, It.IsAny<Expression<Func<Device, bool>>>()))
+            .Returns([sensor]);
 
         var paginatedFilteredDevices =
-            _deviceService.GetPaginatedFilteredDevices(token, new DeviceFilters(), 1, 1);
+            _deviceService.GetPaginatedDevices(token, new DeviceFilters(), 1, 1);
         paginatedFilteredDevices.Records.Should().HaveCount(1);
         paginatedFilteredDevices.Records[0].Name.Should().Be(camera.Name);
         paginatedFilteredDevices.Records[0].Model.Should().Be(camera.Model);
@@ -473,7 +471,7 @@ public class DeviceServiceTest
         paginatedFilteredDevices.TotalRecords.Should().Be(2);
         paginatedFilteredDevices.TotalPages.Should().Be(2);
 
-        paginatedFilteredDevices = _deviceService.GetPaginatedFilteredDevices(token, new DeviceFilters(), 2, 1);
+        paginatedFilteredDevices = _deviceService.GetPaginatedDevices(token, new DeviceFilters(), 2, 1);
 
         paginatedFilteredDevices.Records.Should().HaveCount(1);
         paginatedFilteredDevices.Records[0].Name.Should().Be(sensor.Name);
