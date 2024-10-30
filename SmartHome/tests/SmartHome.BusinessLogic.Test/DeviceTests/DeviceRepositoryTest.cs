@@ -239,4 +239,50 @@ public class DeviceRepositoryTest
         device.Company!.Name.Should().Be(filters.CompanyName);
         device.Type.Type.Should().Be(filters.DeviceType);
     }
+
+    [TestMethod]
+    public void GetFilteredDevicesCount_WhenCalled_ShouldReturnFilteredDevicesCount()
+    {
+        // Arrange
+        var role = new Role("CompanyOwner") { Id = Role.CompanyOwner };
+        var owner1 = new User("Dummy", "Dummy",
+            "dummy@email.com", "password",
+            role);
+        var company1 = new Company("Dummy Company", owner1, "path", 1234);
+
+        var owner2 = new User("Dummy", "Dummy",
+            "email2@dummy.com", "password",
+            role);
+        var company2 = new Company("Dummy Company 2", owner2, "path", 4321);
+
+        var cameraArgs = new CreateCameraArgs
+        {
+            Name = "Camera",
+            Model = "Model",
+            Description = "Description",
+            Photos = [],
+            SupportsMotionDetection = true,
+            SupportsPersonDetection = true
+        };
+
+        var cameraType = new DeviceType("Camera") { Id = DeviceType.Camera };
+
+        var camera1 = new Camera(cameraArgs, cameraType, company1);
+        var camera2 = new Camera(cameraArgs, cameraType, company2);
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Devices.Add(camera1);
+        otherContext.Devices.Add(camera2);
+        otherContext.SaveChanges();
+
+        var filters = new DeviceFilters(companyName: "Dummy Company 2", deviceType: "Camera");
+
+        // Act
+        var count = _deviceRepository.GetFilteredDevicesCount(
+            d => d.Company!.Name == filters.CompanyName
+                 && d.Type.Type == filters.DeviceType);
+
+        // Assert
+        count.Should().Be(1);
+    }
 }

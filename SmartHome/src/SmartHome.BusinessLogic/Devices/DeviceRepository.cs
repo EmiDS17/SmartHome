@@ -37,6 +37,11 @@ public class DeviceRepository : IDeviceRepository
             .ToList();
     }
 
+    public int GetFilteredDevicesCount(Func<Device, bool> predicate)
+    {
+        throw new NotImplementedException();
+    }
+
     public DeviceType? GetDeviceTypeById(Guid id)
     {
         return _context.Set<DeviceType>().Find(id);
