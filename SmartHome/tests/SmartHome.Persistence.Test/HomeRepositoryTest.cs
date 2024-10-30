@@ -2,10 +2,11 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Homes.Entities;
-using SmartHome.BusinessLogic.Test.Utility;
 using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.Persistence.Repositories;
+using SmartHome.Persistence.Test.Utility;
 
-namespace SmartHome.BusinessLogic.Test.HomeTests;
+namespace SmartHome.Persistence.Test;
 
 [TestClass]
 public class HomeRepositoryTest

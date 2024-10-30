@@ -7,6 +7,7 @@ using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Users.Services;
 using SmartHome.Persistence;
+using SmartHome.Persistence.Repositories;
 using SmartHome.WebApi.Filters;
 
 var builder = WebApplication.CreateBuilder(args);

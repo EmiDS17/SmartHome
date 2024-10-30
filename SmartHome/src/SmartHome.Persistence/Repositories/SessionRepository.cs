@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using SmartHome.BusinessLogic.Sessions;
 
-namespace SmartHome.BusinessLogic.Sessions;
+namespace SmartHome.Persistence.Repositories;
 
 public class SessionRepository : ISessionRepository
 {

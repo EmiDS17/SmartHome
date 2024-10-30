@@ -1,8 +1,9 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Users.Repositories;
 
-namespace SmartHome.BusinessLogic.Users.Repositories;
+namespace SmartHome.Persistence.Repositories;
 
 public class UserRepository : IUserRepository
 {
