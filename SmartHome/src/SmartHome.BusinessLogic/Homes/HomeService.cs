@@ -52,6 +52,7 @@ public class HomeService :
 
         var home = new Home(
             newHomeGuid,
+            args.Name,
             args.AddressStreet,
             args.AddressNumber,
             args.Latitude,
