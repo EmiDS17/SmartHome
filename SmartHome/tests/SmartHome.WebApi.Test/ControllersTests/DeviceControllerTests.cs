@@ -265,7 +265,7 @@ public class DeviceControllerTests
             Records = devicesToReturn
         };
 
-        _deviceService.Setup(i => i.GetPaginatedFilteredDevices(token, filters, page, pageSize))
+        _deviceService.Setup(i => i.GetPaginatedDevices(token, filters, page, pageSize))
             .Returns(paginatedDevices);
 
         // Act
@@ -286,7 +286,7 @@ public class DeviceControllerTests
         var filters = new DeviceFilters();
         var page = 1;
         var pageSize = 10;
-        _deviceService.Setup(i => i.GetPaginatedFilteredDevices(token, filters, page, pageSize))
+        _deviceService.Setup(i => i.GetPaginatedDevices(token, filters, page, pageSize))
             .Returns(new PaginatedResult<DeviceItemDto> { Records = [] });
 
         // Act
