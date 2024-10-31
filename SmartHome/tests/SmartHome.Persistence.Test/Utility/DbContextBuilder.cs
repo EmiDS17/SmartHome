@@ -1,7 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
-namespace SmartHome.BusinessLogic.Test.Utility;
+namespace SmartHome.Persistence.Test.Utility;
 
 internal sealed class DbContextBuilder
 {

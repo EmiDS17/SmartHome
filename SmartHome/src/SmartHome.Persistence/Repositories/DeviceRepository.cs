@@ -1,8 +1,9 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Devices.Entities;
 
-namespace SmartHome.BusinessLogic.Devices;
+namespace SmartHome.Persistence.Repositories;
 
 public class DeviceRepository : IDeviceRepository
 {

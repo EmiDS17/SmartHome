@@ -1,13 +1,13 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Companies.Entities;
-using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
-using SmartHome.BusinessLogic.Test.Utility;
 using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.Persistence.Repositories;
+using SmartHome.Persistence.Test.Utility;
 
-namespace SmartHome.BusinessLogic.Test.DeviceTests;
+namespace SmartHome.Persistence.Test;
 
 [TestClass]
 public class DeviceRepositoryTest

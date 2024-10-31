@@ -5,7 +5,7 @@ using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 
-namespace SmartHome.BusinessLogic.Test.Utility;
+namespace SmartHome.Persistence.Test.Utility;
 
 internal sealed class TestDbContext(DbContextOptions options)
     : DbContext(options)
