@@ -13,9 +13,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SmartHome.WebApi", "src\Sma
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.WebApi.Test", "tests\SmartHome.WebApi.Test\SmartHome.WebApi.Test.csproj", "{46522549-70B9-4DD2-952C-1FB7078200B5}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{A8B91802-E380-4D8A-A0BE-44A167ADF90C}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.Persistence.Test", "tests\SmartHome.Persistence.Test\SmartHome.Persistence.Test.csproj", "{BDDB87F8-1B62-4C13-83D4-14569D86E7A2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.Persistence.Test", "tests\SmartHome.Persistence.Test\SmartHome.Persistence.Test.csproj", "{52EFD00B-79D3-4CB8-A805-70AB7183C68E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -43,10 +41,10 @@ Global
 		{46522549-70B9-4DD2-952C-1FB7078200B5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{46522549-70B9-4DD2-952C-1FB7078200B5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{46522549-70B9-4DD2-952C-1FB7078200B5}.Release|Any CPU.Build.0 = Release|Any CPU
-		{BDDB87F8-1B62-4C13-83D4-14569D86E7A2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{BDDB87F8-1B62-4C13-83D4-14569D86E7A2}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{BDDB87F8-1B62-4C13-83D4-14569D86E7A2}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{BDDB87F8-1B62-4C13-83D4-14569D86E7A2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{52EFD00B-79D3-4CB8-A805-70AB7183C68E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{52EFD00B-79D3-4CB8-A805-70AB7183C68E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{52EFD00B-79D3-4CB8-A805-70AB7183C68E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{52EFD00B-79D3-4CB8-A805-70AB7183C68E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -55,6 +53,5 @@ Global
 		SolutionGuid = {CF669493-C850-4D42-919D-C0A43AB4A9AC}
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
-		{BDDB87F8-1B62-4C13-83D4-14569D86E7A2} = {A8B91802-E380-4D8A-A0BE-44A167ADF90C}
 	EndGlobalSection
 EndGlobal
