@@ -1,4 +1,5 @@
 using System.Security.Authentication;
+using Microsoft.IdentityModel.Tokens;
 using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
@@ -124,7 +125,7 @@ public class HomeService :
         _homeRepository.Update(home);
     }
 
-    public void AddDevice(string homeGuid, string deviceGuid, string token)
+    public void AddDevice(string homeGuid, string deviceGuid, string token, string alias = "")
     {
         var user = GetUserByToken(token);
         if (!LoggedUserHasPermission(user, Permit.ManageDevices))
@@ -150,9 +151,15 @@ public class HomeService :
             throw new ArgumentException("Device does not exist");
         }
 
+        if (alias.IsNullOrEmpty())
+        {
+            alias = device.Name;
+        }
+
         var associatedDevice = new AssociatedDevice(
             device.Id,
-            home.Id);
+            home.Id,
+            alias!);
 
         home.AssociatedDevices.Add(associatedDevice);
 
@@ -209,7 +216,8 @@ public class HomeService :
         foreach (var device in home.AssociatedDevices)
         {
             var deviceEntity = _deviceRepository.GetById(device.DeviceId);
-            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model!, deviceEntity.Photos![0],
+            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model!, device.Alias,
+                deviceEntity.Photos![0],
                 device.IsConnected));
         }
 

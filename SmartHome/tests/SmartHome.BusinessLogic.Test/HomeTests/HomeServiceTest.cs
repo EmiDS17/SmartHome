@@ -1517,7 +1517,7 @@ public class HomeServiceTest
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", "C320", "Camera360", deviceType, ["photo1"], company, true, true);
-        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id));
+        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id,device.Name!));
 
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
             .Returns(new Session(token, user1));

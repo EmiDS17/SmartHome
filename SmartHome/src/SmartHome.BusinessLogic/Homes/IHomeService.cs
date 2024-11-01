@@ -7,7 +7,7 @@ public interface IHomeService
     public Home Create(CreateHomeArgs args, string token);
     public Home? GetById(string homeGuid);
     public void DeleteById(string homeGuid);
-    public void AddDevice(string homeGuid, string deviceGuid, string token);
+    public void AddDevice(string homeGuid, string deviceGuid, string token, string alias);
 
     public void AddMember(string homeGuid, string userGuid, string token, bool notifications, bool addDevices,
         bool listDevices);
