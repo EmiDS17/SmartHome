@@ -9,6 +9,8 @@ public interface IHomeService
     public void DeleteById(string homeGuid);
     public void AddDevice(string homeGuid, string deviceGuid, string token, string alias);
 
+    public void ChangeAlias(string hardwareId, string token, string alias);
+
     public void AddMember(string homeGuid, string userGuid, string token, bool notifications, bool addDevices,
         bool listDevices);
 

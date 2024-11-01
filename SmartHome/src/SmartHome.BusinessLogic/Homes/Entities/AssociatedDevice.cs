@@ -6,7 +6,7 @@ public class AssociatedDevice
     public Guid DeviceId { get; init; }
     public Guid HardwareId { get; init; }
 
-    public string Alias { get; init; } = null!;
+    public string Alias { get; set; } = null!;
     public bool IsConnected { get; set; }
 
     public AssociatedDevice()

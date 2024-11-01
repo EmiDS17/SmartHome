@@ -166,6 +166,11 @@ public class HomeService :
         _homeRepository.Update(home);
     }
 
+    public void ChangeAlias(string hardwareId, string token, string alias = "")
+    {
+        throw new NotImplementedException();
+    }
+
     public List<MemberInfoDto> GetMembers(string homeGuid, string token)
     {
         var loggedUser = GetUserByToken(token);
