@@ -1619,6 +1619,54 @@ public class HomeServiceTest
         home.AssociatedDevices[0].Alias.Should().Be(device.Name);
     }
 
+    [TestMethod]
+    public void ChangeAlias_WhenAliasIsFilled_ShouldUseAlias()
+    {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
+        var userGuid = user.Id;
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new AssociatedHome(
+                    userGuid,
+                    Guid.Parse(homeGuid),
+                    [
+                        new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevices")
+                    ],
+                    true)
+            ]);
+        var userToken = Guid.NewGuid().ToString();
+
+        var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+            "path", 1000);
+
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
+        var device = new Camera("Camera", "C320", "Camera360", deviceType, [], company, true, true);
+
+        var deviceGuid = Guid.NewGuid().ToString();
+
+        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, "test"));
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session(userToken, user));
+        _deviceRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(device);
+        _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>()))
+            .Returns(home);
+
+        var newAlias = "Garden";
+        _homeService.ChangeAlias(home.AssociatedDevices[0].HardwareId.ToString(), userToken, newAlias);
+        _homeRepository.VerifyAll();
+        _userRepository.VerifyAll();
+        home.AssociatedDevices[0].Alias.Should().Be(newAlias);
+    }
 
     #endregion
 }
