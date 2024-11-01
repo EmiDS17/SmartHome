@@ -1609,7 +1609,7 @@ public class HomeServiceTest
             .Returns(new Session(userToken, user));
         _deviceRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(device);
         _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
-        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>()))
             .Returns(home);
 
         _homeService.ChangeAlias(home.AssociatedDevices[0].HardwareId.ToString(), userToken, string.Empty);
@@ -1618,6 +1618,7 @@ public class HomeServiceTest
         _userRepository.VerifyAll();
         home.AssociatedDevices[0].Alias.Should().Be(device.Name);
     }
+
 
     #endregion
 }

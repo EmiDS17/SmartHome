@@ -168,7 +168,39 @@ public class HomeService :
 
     public void ChangeAlias(string hardwareId, string token, string alias = "")
     {
-        throw new NotImplementedException();
+        var user = GetUserByToken(token);
+        if (!LoggedUserHasPermission(user, Permit.ManageDevices))
+        {
+            throw new PermissionDeniedException("You do not have permission to change device alias");
+        }
+
+        var home = _homeRepository.GetHomeByHardware(Guid.Parse(hardwareId));
+
+        if (home == null)
+        {
+            throw new ArgumentException("The device is not part of any home");
+        }
+
+        if (!ItsAMember(home, user))
+        {
+            throw new PermissionDeniedException("You are not a member of this home");
+        }
+
+        if (!home.Members.Exists(x => x.UserId == user.Id && x.Permits.Exists(y => y.Name == "AddDevices")))
+        {
+            throw new PermissionDeniedException("You does not have permission to add devices");
+        }
+
+        if (alias.IsNullOrEmpty())
+        {
+            var deviceId = home.AssociatedDevices.FirstOrDefault(x => x.HardwareId.ToString() == hardwareId)!.DeviceId;
+            var device = _deviceRepository.GetById(deviceId);
+            alias = device.Name;
+        }
+
+        home.AssociatedDevices.FirstOrDefault(x => x.HardwareId == Guid.Parse(hardwareId))!.Alias = alias;
+
+        _homeRepository.Update(home);
     }
 
     public List<MemberInfoDto> GetMembers(string homeGuid, string token)
