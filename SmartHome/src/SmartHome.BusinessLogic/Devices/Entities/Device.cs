@@ -39,7 +39,7 @@ public abstract record Device()
     }
 
     [MaxLength(50)]
-    public Modelo? Model
+    public Modelo Model
     {
         get => _model;
         init => _model = ValidModel(value);
