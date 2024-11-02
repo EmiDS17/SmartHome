@@ -26,6 +26,6 @@ public class AlphanumericalValidationService : IModeloValidador
             return false;
         }
 
-        throw new NotImplementedException();
+        return true;
     }
 }
