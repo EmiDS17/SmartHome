@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using ModeloValidador.Abstracciones;
 using SmartHome.BusinessLogic.Companies.Entities;
 
 namespace SmartHome.BusinessLogic.Devices.Entities;
@@ -7,7 +8,7 @@ public abstract record Device()
 {
     public Guid Id { get; } = Guid.NewGuid();
     private readonly string _name = null!;
-    private readonly string _model = null!;
+    private readonly Modelo _model;
     private readonly string _description = null!;
     private readonly List<string> _photos = [];
     public virtual DeviceType Type { get; init; } = null!;
@@ -16,7 +17,7 @@ public abstract record Device()
     private readonly Company _company = null!;
     public Guid CompanyId { get; init; }
 
-    protected Device(string? name, string? model, string? description, DeviceType type,
+    protected Device(string? name, Modelo model, string? description, DeviceType type,
         Company? company, List<string>? photos = null)
         : this()
     {
@@ -38,7 +39,7 @@ public abstract record Device()
     }
 
     [MaxLength(50)]
-    public string? Model
+    public Modelo? Model
     {
         get => _model;
         init => _model = ValidModel(value);
@@ -80,19 +81,14 @@ public abstract record Device()
         return name.Trim();
     }
 
-    private static string ValidModel(string? model)
+    private static Modelo ValidModel(Modelo? model)
     {
-        if (string.IsNullOrEmpty(model?.Trim()))
+        if(model is null)
         {
-            throw new ArgumentNullException(nameof(model), "Device model cannot be null or empty");
+            throw new ArgumentNullException(nameof(model), "Device model cannot be null");
         }
 
-        if (model.Trim().Length > 50)
-        {
-            throw new ArgumentException("Device model cannot be longer than 50 characters", nameof(model));
-        }
-
-        return model.Trim();
+        return (Modelo)model;
     }
 
     private static string ValidDescription(string? description)
