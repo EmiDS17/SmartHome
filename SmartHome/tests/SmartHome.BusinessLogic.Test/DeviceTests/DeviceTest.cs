@@ -1,3 +1,4 @@
+using ModeloValidador.Abstracciones;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
@@ -29,7 +30,7 @@ public class DeviceTest
     public void DeviceNameNullOrEmpty_ShouldThrowException(string? name)
     {
         // Arrange
-        var model = "model";
+        var model = new Modelo("modelo");
         var description = "description";
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
@@ -40,9 +41,8 @@ public class DeviceTest
 
     [TestMethod]
     [DataRow(null)]
-    [DataRow("")]
     [ExpectedException(typeof(ArgumentNullException))]
-    public void DeviceModelNullOrEmpty_ShouldThrowException(string? model)
+    public void DeviceModelNull_ShouldThrowException(Modelo model)
     {
         // Arrange
         var name = "name";
@@ -62,7 +62,7 @@ public class DeviceTest
     {
         // Arrange
         var name = "name";
-        var model = "model";
+        var model = new Modelo("modelo");
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
         // Act
@@ -76,7 +76,7 @@ public class DeviceTest
     {
         // Arrange
         var name = "name";
-        var model = "model";
+        var model = new Modelo("modelo");
         var description = "description";
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
@@ -91,22 +91,7 @@ public class DeviceTest
     {
         // Arrange
         var name = new string('a', 51);
-        var model = "model";
-        var description = "description";
-        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
-
-        // Act
-        _ = new Camera(name, model, description, deviceType, [],
-            _company, true, true);
-    }
-
-    [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
-    public void DeviceModel_LongerThan50Chars_ShouldThrowException()
-    {
-        // Arrange
-        var name = "name";
-        var model = new string('a', 51);
+        var model = new Modelo("modelo");
         var description = "description";
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
@@ -121,7 +106,7 @@ public class DeviceTest
     {
         // Arrange
         var name = "name";
-        var model = "model";
+        var model = new Modelo("modelo");
         var description = new string('a', 501);
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
@@ -137,7 +122,7 @@ public class DeviceTest
     {
         // Arrange
         var name = "name";
-        var model = "model";
+        var model = new Modelo("modelo");
         var description = "description";
         var photos = new List<string>();
         var supportsMotionDetection = true;
