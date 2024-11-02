@@ -67,4 +67,17 @@ public class AlphanumericalValidationServiceTest
         // Assert
         act.Should().BeFalse();
     }
+
+    [TestMethod]
+    public void EsValido_WhenModelHasDesiredFormat_ReturnsTrue()
+    {
+        // Arrange
+        var model = new Modelo("abc123");
+
+        // Act
+        var act = _alphanumericalValidationService.EsValido(model);
+
+        // Assert
+        act.Should().BeTrue();
+    }
 }
