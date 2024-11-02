@@ -3,10 +3,13 @@ using ModeloValidador.Abstracciones;
 
 namespace AlphanumericalModelValidation;
 
-public class AlphanumericalValidationService : IModeloValidador
+public partial class AlphanumericalValidationService : IModeloValidador
 {
+    [GeneratedRegex(@"^[A-Za-z]{3}\d{3}$")]
+    private static partial Regex MyRegex();
+
     public bool EsValido(Modelo modelo)
     {
-        return Regex.IsMatch(modelo.Value, @"^[A-Za-z]{3}\d{3}$");
+        return MyRegex().IsMatch(modelo.Value);
     }
 }
