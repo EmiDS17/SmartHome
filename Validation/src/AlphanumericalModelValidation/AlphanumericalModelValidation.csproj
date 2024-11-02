@@ -8,7 +8,7 @@
 
     <ItemGroup>
       <Reference Include="ModeloValidador.Abstracciones">
-        <HintPath>..\..\Assemblies\ModeloValidador.Abstracciones.dll</HintPath>
+        <HintPath>..\..\..\Assemblies\ModeloValidador.Abstracciones.dll</HintPath>
       </Reference>
     </ItemGroup>
 

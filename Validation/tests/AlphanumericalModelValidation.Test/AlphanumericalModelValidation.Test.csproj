@@ -22,12 +22,12 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\AlphanumericalModelValidation\AlphanumericalModelValidation.csproj" />
+      <ProjectReference Include="..\..\src\AlphanumericalModelValidation\AlphanumericalModelValidation.csproj" />
     </ItemGroup>
 
     <ItemGroup>
       <Reference Include="ModeloValidador.Abstracciones">
-        <HintPath>..\..\Assemblies\ModeloValidador.Abstracciones.dll</HintPath>
+        <HintPath>..\..\..\Assemblies\ModeloValidador.Abstracciones.dll</HintPath>
       </Reference>
     </ItemGroup>
 
