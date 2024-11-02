@@ -16,6 +16,6 @@ public class AlphabeticalValidationService : IModeloValidador
             return false;
         }
 
-        throw new NotImplementedException();
+        return true;
     }
 }
