@@ -8,7 +8,7 @@ public abstract record Device()
 {
     public Guid Id { get; } = Guid.NewGuid();
     private readonly string _name = null!;
-    public Modelo Model { get; }
+    public ModeloWrapper Model { get; } = null!;
     private readonly string _description = null!;
     private readonly List<string> _photos = [];
     public virtual DeviceType Type { get; init; } = null!;
@@ -22,7 +22,7 @@ public abstract record Device()
         : this()
     {
         Name = name;
-        Model = model;
+        Model = new ModeloWrapper(model);
         Description = description;
         Type = type;
         TypeId = type.Id;

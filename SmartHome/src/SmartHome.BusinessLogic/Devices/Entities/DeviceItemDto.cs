@@ -23,7 +23,7 @@ public class DeviceItemDto
     public DeviceItemDto(Device device)
     {
         Name = device.Name!;
-        Model = device.Model;
+        Model = device.Model.Modelo;
         Photo = device.Photos!.First();
         CompanyName = device.Company!.Name!;
     }
