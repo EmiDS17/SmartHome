@@ -26,4 +26,17 @@ public class AlphanumericalValidationServiceTest
         // Assert
         act.Should().BeFalse();
     }
+
+    [TestMethod]
+    public void EsValido_WhenModelHasOnlyNumbers_ReturnsFalse()
+    {
+        // Arrange
+        var model = new Modelo("123456");
+
+        // Act
+        var act = _alphanumericalValidationService.EsValido(model);
+
+        // Assert
+        act.Should().BeFalse();
+    }
 }
