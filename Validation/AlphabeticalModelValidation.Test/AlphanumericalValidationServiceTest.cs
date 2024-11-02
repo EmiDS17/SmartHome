@@ -26,4 +26,19 @@ public class AlphanumericalValidationServiceTest
         // Assert
         act.Should().BeFalse();
     }
+
+    [TestMethod]
+    [DataRow("abcdefg", DisplayName = "WhenModelHasMoreThan6Letters_ReturnsFalse")]
+    [DataRow("abcde", DisplayName = "WhenModelHasLessThan6Letters_ReturnsFalse")]
+    public void EsValido_WhenModelDoesNotHaveExactly6Letters_ReturnsFalse(string value)
+    {
+        // Arrange
+        var model = new Modelo(value);
+
+        // Act
+        var act = _alphabeticalValidationService.EsValido(model);
+
+        // Assert
+        act.Should().BeFalse();
+    }
 }
