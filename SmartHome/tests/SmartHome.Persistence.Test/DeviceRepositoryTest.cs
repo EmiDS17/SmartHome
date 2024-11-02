@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using ModeloValidador.Abstracciones;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
@@ -38,11 +39,11 @@ public class DeviceRepositoryTest
 
         var company = new Company("Dummy Company", owner,
             "testPath", 1234);
-
+        var model = new Modelo("Model");
         var cameraArgs = new CreateCameraArgs
         {
             Name = "Camera",
-            Model = "Model",
+            Model = model,
             Description = "Description",
             Photos = [],
             SupportsMotionDetection = true,
@@ -68,7 +69,7 @@ public class DeviceRepositoryTest
         var deviceSaved = (Camera)devices[0];
         deviceSaved.Id.Should().Be(deviceToAdd.Id);
         deviceSaved.Name.Should().Be(deviceToAdd.Name);
-        deviceSaved.Model.Should().Be(deviceToAdd.Model);
+        deviceSaved.Model.Should().BeEquivalentTo(deviceToAdd.Model);
         deviceSaved.Description.Should().Be(deviceToAdd.Description);
         deviceSaved.Photos.Should().BeEmpty();
         deviceSaved.SupportsMotionDetection.Should().BeTrue();
@@ -85,7 +86,8 @@ public class DeviceRepositoryTest
         var company = new Company("Dummy Company", owner,
             "testPath", 1234);
 
-        var sensorArgs = new CreateSensorArgs("Sensor", "Model",
+        var model = new Modelo("Model");
+        var sensorArgs = new CreateSensorArgs("Sensor", model,
             "Description", []);
 
         var deviceType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
@@ -102,7 +104,7 @@ public class DeviceRepositoryTest
         device.Should().NotBeNull();
         device.Id.Should().Be(deviceToAdd.Id);
         device.Name.Should().Be(deviceToAdd.Name);
-        device.Model.Should().Be(deviceToAdd.Model);
+        device.Model.Should().BeEquivalentTo(deviceToAdd.Model);
         device.Description.Should().Be(deviceToAdd.Description);
         device.Photos.Should().BeEmpty();
     }
@@ -118,10 +120,11 @@ public class DeviceRepositoryTest
         var company = new Company("Dummy Company", owner,
             "testPath", 1234);
 
+        var model = new Modelo("Model");
         var cameraArgs = new CreateCameraArgs
         {
             Name = "Camera",
-            Model = "Model",
+            Model = model,
             Description = "Description",
             Photos = [],
             SupportsMotionDetection = true,
@@ -131,7 +134,7 @@ public class DeviceRepositoryTest
         var cameraType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var camera = new Camera(cameraArgs, cameraType, company);
 
-        var sensorArgs = new CreateSensorArgs("Sensor", "Model",
+        var sensorArgs = new CreateSensorArgs("Sensor", model,
             "Description", []);
 
         var sensorType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
@@ -205,10 +208,11 @@ public class DeviceRepositoryTest
             role);
         var company2 = new Company("Dummy Company 2", owner2, "path", 4321);
 
+        var model = new Modelo("Model");
         var cameraArgs = new CreateCameraArgs
         {
             Name = "Camera",
-            Model = "Model",
+            Model = model,
             Description = "Description",
             Photos = [],
             SupportsMotionDetection = true,
@@ -255,10 +259,11 @@ public class DeviceRepositoryTest
             role);
         var company2 = new Company("Dummy Company 2", owner2, "path", 4321);
 
+        var model = new Modelo("Model");
         var cameraArgs = new CreateCameraArgs
         {
             Name = "Camera",
-            Model = "Model",
+            Model = model,
             Description = "Description",
             Photos = [],
             SupportsMotionDetection = true,

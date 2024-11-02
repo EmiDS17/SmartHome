@@ -120,7 +120,7 @@ public class DeviceTest
 
         // Assert
         Assert.AreEqual(name, camera.Name);
-        Assert.AreEqual(model, camera.Model);
+        Assert.AreEqual(model, camera.Model.Modelo);
         Assert.AreEqual(description, camera.Description);
         Assert.AreEqual(photos, camera.Photos);
         Assert.AreEqual(_company, camera.Company);
