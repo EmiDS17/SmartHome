@@ -41,4 +41,17 @@ public class AlphanumericalValidationServiceTest
         // Assert
         act.Should().BeFalse();
     }
+
+    [TestMethod]
+    public void EsValido_WhenModelHasExactly6Letters_ReturnsTrue()
+    {
+        // Arrange
+        var model = new Modelo("abcdef");
+
+        // Act
+        var act = _alphabeticalValidationService.EsValido(model);
+
+        // Assert
+        act.Should().BeTrue();
+    }
 }
