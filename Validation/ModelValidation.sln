@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AlphanumericalModelValidati
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AlphabeticalModelValidation", "AlphabeticalModelValidation\AlphabeticalModelValidation.csproj", "{C6C7A3C5-782C-428B-AE5F-873AD35511FC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AlphabeticalModelValidation.Test", "AlphabeticalModelValidation.Test\AlphabeticalModelValidation.Test.csproj", "{F4B6C410-95A8-4FB5-A49F-3C4B5952F796}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +32,9 @@ Global
 		{C6C7A3C5-782C-428B-AE5F-873AD35511FC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C6C7A3C5-782C-428B-AE5F-873AD35511FC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C6C7A3C5-782C-428B-AE5F-873AD35511FC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F4B6C410-95A8-4FB5-A49F-3C4B5952F796}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F4B6C410-95A8-4FB5-A49F-3C4B5952F796}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F4B6C410-95A8-4FB5-A49F-3C4B5952F796}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F4B6C410-95A8-4FB5-A49F-3C4B5952F796}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
