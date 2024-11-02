@@ -3,10 +3,13 @@ using ModeloValidador.Abstracciones;
 
 namespace AlphabeticalModelValidation;
 
-public class AlphabeticalValidationService : IModeloValidador
+public partial class AlphabeticalValidationService : IModeloValidador
 {
+    [GeneratedRegex(@"^[A-Za-z]{6}$")]
+    private static partial Regex MyRegex();
+
     public bool EsValido(Modelo modelo)
     {
-        return Regex.IsMatch(modelo.Value, @"^[A-Za-z]{6}$");
+        return MyRegex().IsMatch(modelo.Value);
     }
 }
