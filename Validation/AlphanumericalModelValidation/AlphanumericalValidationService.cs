@@ -21,6 +21,11 @@ public class AlphanumericalValidationService : IModeloValidador
             return false;
         }
 
+        if (!modelo.Value.Substring(0, 3).All(char.IsLetter) || !modelo.Value.Substring(3, 3).All(char.IsDigit))
+        {
+            return false;
+        }
+
         throw new NotImplementedException();
     }
 }
