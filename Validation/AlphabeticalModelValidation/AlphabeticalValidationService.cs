@@ -11,6 +11,11 @@ public class AlphabeticalValidationService : IModeloValidador
             return false;
         }
 
+        if (modelo.Value.Length != 6)
+        {
+            return false;
+        }
+
         throw new NotImplementedException();
     }
 }
