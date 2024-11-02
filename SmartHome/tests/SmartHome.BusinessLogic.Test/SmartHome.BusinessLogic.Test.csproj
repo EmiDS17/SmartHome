@@ -32,8 +32,4 @@
       <ProjectReference Include="..\..\src\SmartHome.BusinessLogic\SmartHome.BusinessLogic.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="SessionTests\" />
-    </ItemGroup>
-
 </Project>
