@@ -11,6 +11,11 @@ public class AlphanumericalValidationService : IModeloValidador
             return false;
         }
 
+        if (modelo.Value.All(char.IsDigit))
+        {
+            return false;
+        }
+
         throw new NotImplementedException();
     }
 }
