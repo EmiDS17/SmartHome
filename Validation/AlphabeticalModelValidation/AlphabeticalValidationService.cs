@@ -1,4 +1,5 @@
-﻿using ModeloValidador.Abstracciones;
+﻿using System.Text.RegularExpressions;
+using ModeloValidador.Abstracciones;
 
 namespace AlphabeticalModelValidation;
 
@@ -6,16 +7,6 @@ public class AlphabeticalValidationService : IModeloValidador
 {
     public bool EsValido(Modelo modelo)
     {
-        if (modelo.Value.Any(c => !char.IsLetter(c)))
-        {
-            return false;
-        }
-
-        if (modelo.Value.Length != 6)
-        {
-            return false;
-        }
-
-        return true;
+        return Regex.IsMatch(modelo.Value, @"^[A-Za-z]{6}$");
     }
 }
