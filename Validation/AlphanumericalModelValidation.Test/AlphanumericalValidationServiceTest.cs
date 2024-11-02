@@ -54,4 +54,17 @@ public class AlphanumericalValidationServiceTest
         // Assert
         act.Should().BeFalse();
     }
+
+    [TestMethod]
+    public void EsValido_WhenModelDoesntStartWith3LettersAndEndsWith3Numbers_ReturnsFalse()
+    {
+        // Arrange
+        var model = new Modelo("123abc");
+
+        // Act
+        var act = _alphanumericalValidationService.EsValido(model);
+
+        // Assert
+        act.Should().BeFalse();
+    }
 }
