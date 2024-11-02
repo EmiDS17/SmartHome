@@ -41,21 +41,6 @@ public class DeviceTest
 
     [TestMethod]
     [DataRow(null)]
-    [ExpectedException(typeof(ArgumentNullException))]
-    public void DeviceModelNull_ShouldThrowException(Modelo model)
-    {
-        // Arrange
-        var name = "name";
-        var description = "description";
-        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
-
-        // Act
-        _ = new Camera(name, model, description, deviceType, [],
-            _company, true, true);
-    }
-
-    [TestMethod]
-    [DataRow(null)]
     [DataRow("")]
     [ExpectedException(typeof(ArgumentNullException))]
     public void DeviceDescriptionNullOrEmpty_ShouldThrowException(string? description)

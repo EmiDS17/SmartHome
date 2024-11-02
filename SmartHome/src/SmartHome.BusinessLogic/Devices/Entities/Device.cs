@@ -8,7 +8,7 @@ public abstract record Device()
 {
     public Guid Id { get; } = Guid.NewGuid();
     private readonly string _name = null!;
-    private readonly Modelo _model;
+    public Modelo Model { get; }
     private readonly string _description = null!;
     private readonly List<string> _photos = [];
     public virtual DeviceType Type { get; init; } = null!;
@@ -36,13 +36,6 @@ public abstract record Device()
     {
         get => _name;
         init => _name = ValidName(value);
-    }
-
-    [MaxLength(50)]
-    public Modelo Model
-    {
-        get => _model;
-        init => _model = ValidModel(value);
     }
 
     [MaxLength(500)]
@@ -79,16 +72,6 @@ public abstract record Device()
         }
 
         return name.Trim();
-    }
-
-    private static Modelo ValidModel(Modelo? model)
-    {
-        if(model is null)
-        {
-            throw new ArgumentNullException(nameof(model), "Device model cannot be null");
-        }
-
-        return (Modelo)model;
     }
 
     private static string ValidDescription(string? description)
