@@ -338,7 +338,7 @@ public class DeviceServiceTest
         act.Should().NotThrow();
         loggedUser.OwnedCompany.Devices.Should().HaveCount(1);
         loggedUser.OwnedCompany.Devices[0].Name.Should().Be(cameraArgs.Name);
-        loggedUser.OwnedCompany.Devices[0].Model.Should().Be(cameraArgs.Model);
+        loggedUser.OwnedCompany.Devices[0].Model.Modelo.Should().Be(cameraArgs.Model);
         loggedUser.OwnedCompany.Devices[0].Description.Should().Be(cameraArgs.Description);
         loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(cameraArgs.Photos);
         var camera = (Camera)loggedUser.OwnedCompany.Devices[0];
@@ -389,7 +389,7 @@ public class DeviceServiceTest
         act.Should().NotThrow();
         loggedUser.OwnedCompany.Devices.Should().HaveCount(1);
         loggedUser.OwnedCompany.Devices[0].Name.Should().Be(sensorArgs.Name);
-        loggedUser.OwnedCompany.Devices[0].Model.Should().Be(sensorArgs.Model);
+        loggedUser.OwnedCompany.Devices[0].Model.Modelo.Should().BeEquivalentTo(sensorArgs.Model);
         loggedUser.OwnedCompany.Devices[0].Description.Should().Be(sensorArgs.Description);
         loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(sensorArgs.Photos);
         _deviceRepository.VerifyAll();
@@ -434,7 +434,7 @@ public class DeviceServiceTest
                 .Records;
         filteredDevices.Should().HaveCount(1);
         filteredDevices[0].Name.Should().Be(camera.Name);
-        filteredDevices[0].Model.Should().Be(camera.Model);
+        filteredDevices[0].Model.Should().Be(camera.Model.Modelo);
         filteredDevices[0].Photo.Should().Be(camera.Photos![0]);
         filteredDevices[0].CompanyName.Should().Be(company.Name);
     }
@@ -470,7 +470,7 @@ public class DeviceServiceTest
             _deviceService.GetPaginatedDevices(token, new DeviceFilters(), 1, 1);
         paginatedFilteredDevices.Records.Should().HaveCount(1);
         paginatedFilteredDevices.Records[0].Name.Should().Be(camera.Name);
-        paginatedFilteredDevices.Records[0].Model.Should().Be(camera.Model);
+        paginatedFilteredDevices.Records[0].Model.Should().Be(camera.Model.Modelo);
         paginatedFilteredDevices.Records[0].Photo.Should().Be(camera.Photos![0]);
         paginatedFilteredDevices.Records[0].CompanyName.Should().Be(company.Name);
         paginatedFilteredDevices.PageNumber.Should().Be(1);
@@ -482,7 +482,7 @@ public class DeviceServiceTest
 
         paginatedFilteredDevices.Records.Should().HaveCount(1);
         paginatedFilteredDevices.Records[0].Name.Should().Be(sensor.Name);
-        paginatedFilteredDevices.Records[0].Model.Should().Be(sensor.Model);
+        paginatedFilteredDevices.Records[0].Model.Should().Be(sensor.Model.Modelo);
         paginatedFilteredDevices.Records[0].Photo.Should().Be(sensor.Photos![0]);
         paginatedFilteredDevices.Records[0].CompanyName.Should().Be(company2.Name);
         paginatedFilteredDevices.PageNumber.Should().Be(2);

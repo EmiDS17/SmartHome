@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
+using ModeloValidador.Abstracciones;
 using Moq;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices;
@@ -31,7 +32,8 @@ public class DeviceControllerTests
     public void RegisterCamera_ShouldReturnOk_WhenRegistrationIsSuccessful()
     {
         // Arrange
-        var createCameraArgs = new CreateCameraArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"], true, true);
+        var model = new Modelo("Modelo");
+        var createCameraArgs = new CreateCameraArgs("Nombre", model, "descripción", ["foto1", "foto2"], true, true);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -54,7 +56,8 @@ public class DeviceControllerTests
     public void RegisterCamera_ShouldReturnError_WhenUserNotHaveCompanyOwned()
     {
         // Arrange
-        var createCameraArgs = new CreateCameraArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"], true, true);
+        var model = new Modelo("Modelo");
+        var createCameraArgs = new CreateCameraArgs("Nombre", model, "descripción", ["foto1", "foto2"], true, true);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -82,7 +85,8 @@ public class DeviceControllerTests
     public void RegisterCamera_ShouldReturnError_WhenUserNotHavePermissions()
     {
         // Arrange
-        var createCameraArgs = new CreateCameraArgs("Nombre", "Modelo", "descripción", null, true, true);
+        var model = new Modelo("Modelo");
+        var createCameraArgs = new CreateCameraArgs("Nombre", model, "descripción", null, true, true);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -108,7 +112,8 @@ public class DeviceControllerTests
     public void RegisterCamera_ShouldReturnError_WhenUserIsIncomplete()
     {
         // Arrange
-        var createCameraArgs = new CreateCameraArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"], true, true);
+        var model = new Modelo("Modelo");
+        var createCameraArgs = new CreateCameraArgs("Nombre", model, "descripción", ["foto1", "foto2"], true, true);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -135,7 +140,8 @@ public class DeviceControllerTests
     public void RegisterSensor_ShouldReturnOk_WhenRegistrationIsSuccessful()
     {
         // Arrange
-        var createSensorArgs = new CreateSensorArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"]);
+        var model = new Modelo("Modelo");
+        var createSensorArgs = new CreateSensorArgs("Nombre", model, "descripción", ["foto1", "foto2"]);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -158,7 +164,8 @@ public class DeviceControllerTests
     public void RegisterSensor_ShouldReturnError_WhenUserNotHaveCompanyOwned()
     {
         // Arrange
-        var createSensorArgs = new CreateSensorArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"]);
+        var model = new Modelo("Modelo");
+        var createSensorArgs = new CreateSensorArgs("Nombre", model, "descripción", ["foto1", "foto2"]);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -185,7 +192,8 @@ public class DeviceControllerTests
     public void RegisterSensor_ShouldReturnError_WhenUserNotHavePermissions()
     {
         // Arrange
-        var createSensorArgs = new CreateSensorArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"]);
+        var model = new Modelo("Modelo");
+        var createSensorArgs = new CreateSensorArgs("Nombre", model, "descripción", ["foto1", "foto2"]);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -211,7 +219,8 @@ public class DeviceControllerTests
     public void RegisterSensor_ShouldReturnError_WhenUserIsIncomplete()
     {
         // Arrange
-        var createSensorArgs = new CreateSensorArgs("Nombre", "Modelo", "descripción", ["foto1", "foto2"]);
+        var model = new Modelo("Modelo");
+        var createSensorArgs = new CreateSensorArgs("Nombre", model, "descripción", ["foto1", "foto2"]);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -246,17 +255,17 @@ public class DeviceControllerTests
         var page = 1;
         var pageSize = 10;
         var filters = new DeviceFilters();
-
+        var model = new Modelo("Modelo");
         List<Device> devices =
         [
-            new Camera("Camera 1", "Model 1", "Description 1", new DeviceType("camera"), ["photo1"],
+            new Camera("Camera 1", model, "Description 1", new DeviceType("camera"), ["photo1"],
                 new Company("company", loggedUser, "path", 123), true, true),
-            new Camera("Camera 2", "Model 1", "Description 1", new DeviceType("camera"), ["photo2"],
+            new Camera("Camera 2", model, "Description 1", new DeviceType("camera"), ["photo2"],
                 new Company("company", loggedUser, "path", 123), true, true),
         ];
 
         var devicesToReturn = devices.Select(d => new DeviceItemDto(
-            d.Name!, d.Model!, d.Photos![0], d.Company!.Name!)).ToList();
+            d.Name!, d.Model.Modelo, d.Photos![0], d.Company!.Name!)).ToList();
 
         var paginatedDevices = new PaginatedResult<DeviceItemDto>
         {
