@@ -78,7 +78,7 @@ public class DeviceService : IDeviceService
     {
         return _deviceRepository.GetFilteredPaginatedDevices(pageNumber, pageSize, d =>
             (string.IsNullOrEmpty(filters.Name) || d.Name!.Contains(filters.Name)) &&
-            (string.IsNullOrEmpty(filters.Model) || d.Model!.Contains(filters.Model)) &&
+            (string.IsNullOrEmpty(filters.Model) || d.Model.Value.Contains(filters.Model)) &&
             (string.IsNullOrEmpty(filters.CompanyName) || d.Company!.Name!.Contains(filters.CompanyName)) &&
             (string.IsNullOrEmpty(filters.DeviceType) || d.Type.Type.Contains(filters.DeviceType)));
     }
@@ -158,7 +158,7 @@ public class DeviceService : IDeviceService
     {
         return _deviceRepository.GetFilteredDevicesCount(d =>
             (string.IsNullOrEmpty(filters.Name) || d.Name!.Contains(filters.Name)) &&
-            (string.IsNullOrEmpty(filters.Model) || d.Model!.Contains(filters.Model)) &&
+            (string.IsNullOrEmpty(filters.Model) || d.Model.Value.Contains(filters.Model)) &&
             (string.IsNullOrEmpty(filters.CompanyName) || d.Company!.Name!.Contains(filters.CompanyName)) &&
             (string.IsNullOrEmpty(filters.DeviceType) || d.Type.Type.Contains(filters.DeviceType)));
     }
