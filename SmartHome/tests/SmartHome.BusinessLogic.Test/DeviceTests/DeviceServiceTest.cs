@@ -25,6 +25,8 @@ public class DeviceServiceTest
     private Mock<IHomeRepository> _homeRepository = null!;
     private DeviceService _deviceService = null!;
 
+    private Mock<IModeloValidador> _modeloValidador = null!;
+
     [TestInitialize]
     public void TestInitialize()
     {
@@ -35,6 +37,8 @@ public class DeviceServiceTest
         _deviceService =
             new DeviceService(_deviceRepository.Object, _sessionRepository.Object, _companyRepository.Object,
                 _homeRepository.Object);
+
+        _modeloValidador = new Mock<IModeloValidador>(MockBehavior.Strict);
     }
 
     #region error cases
@@ -290,6 +294,51 @@ public class DeviceServiceTest
         act.Should().Throw<Exception>("The device is offline");
     }
 
+    [TestMethod]
+    public void RegisterCamera_WhenModelIsInvalid_ShouldThrowException()
+    {
+        // Arrange
+        var token = Guid.NewGuid().ToString();
+        var cameraArgs = new CreateCameraArgs
+        {
+            Name = "name",
+            Model = new Modelo("modelo"),
+            Description = "description",
+            Photos = ["./photo1", "./photo2"],
+            SupportsMotionDetection = true,
+            SupportsPersonDetection = true
+        };
+
+        var loggedUser = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var company = new Company("compania", loggedUser, "./logo", 123456789, _modeloValidador.Object);
+
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCamera, Name = "CreateCamera" });
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.Camera))
+            .Returns(new DeviceType("Camera") { Id = DeviceType.Camera });
+
+        _modeloValidador
+            .Setup(i => i.EsValido(cameraArgs.Model))
+            .Returns(false);
+
+        // Act
+        var act = () => _deviceService.RegisterCamera(token, cameraArgs);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Device model does not meet the required validation.");
+        _deviceRepository.VerifyAll();
+        _sessionRepository.VerifyAll();
+        _companyRepository.VerifyAll();
+        _modeloValidador.VerifyAll();
+    }
+
     #endregion
 
     [TestMethod]
@@ -414,7 +463,8 @@ public class DeviceServiceTest
             company, true, true);
         company.AddDevice(camera);
         var sensorType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
-        var sensor = new Sensor("nome", new Modelo("model"), "description", sensorType, company2, ["./photo1", "./photo2"]);
+        var sensor = new Sensor("nome", new Modelo("model"), "description", sensorType, company2,
+            ["./photo1", "./photo2"]);
         company.AddDevice(sensor);
 
         var filters = new DeviceFilters(name, modelValue, companyName, deviceType);
@@ -451,7 +501,8 @@ public class DeviceServiceTest
             company, true, true);
         company.AddDevice(camera);
         var sensorType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
-        var sensor = new Sensor("nome", new Modelo("model"), "description", sensorType, company2, ["./photo1", "./photo2"]);
+        var sensor = new Sensor("nome", new Modelo("model"), "description", sensorType, company2,
+            ["./photo1", "./photo2"]);
         company.AddDevice(sensor);
 
         _deviceRepository
@@ -509,7 +560,8 @@ public class DeviceServiceTest
     [TestMethod]
     public void SendNotification_WhenAllIsCorrect_ShouldSendNotification()
     {
-        var camera = new Camera("name", new Modelo("model"), "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
+        var camera = new Camera("name", new Modelo("model"), "description", new DeviceType("Camera"),
+            ["./photo1", "./photo2"],
             new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
                 "./logo", 123456789), true, true);
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
