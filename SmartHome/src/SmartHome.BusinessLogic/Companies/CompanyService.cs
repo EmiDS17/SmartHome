@@ -78,6 +78,11 @@ public class CompanyService : ICompanyService
         };
     }
 
+    public List<string> GetModelValidators()
+    {
+        throw new NotImplementedException();
+    }
+
     #region auxiliary methods
 
     private User GetUserFromSession(string token)
@@ -129,5 +134,6 @@ public class CompanyService : ICompanyService
 
         return companies;
     }
+
     #endregion
 }
