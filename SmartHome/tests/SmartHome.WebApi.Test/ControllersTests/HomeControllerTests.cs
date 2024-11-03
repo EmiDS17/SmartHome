@@ -1,5 +1,6 @@
 ﻿using System.Security.Authentication;
 using Microsoft.AspNetCore.Mvc;
+using ModeloValidador.Abstracciones;
 using Moq;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices.DTOs;
@@ -490,7 +491,8 @@ public class HomeControllerTests
 
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true),
+        var model = new Modelo("Modelo");
+        var device = new Camera(new CreateCameraArgs("camara", model, "prueba", ["path"], true, true),
             new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
@@ -551,7 +553,8 @@ public class HomeControllerTests
             new Role("HomeOwner") { Id = Role.HomeOwner });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true),
+        var model = new Modelo("Modelo");
+        var device = new Camera(new CreateCameraArgs("camara", model, "prueba", ["path"], true, true),
             new DeviceType("camera"), loggedUser.OwnedCompany);
 
         var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
@@ -576,10 +579,6 @@ public class HomeControllerTests
             "email@email.com",
             "password",
             new Role("HomeOwner") { Id = Role.HomeOwner });
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true),
-            new DeviceType("camera"), loggedUser.OwnedCompany);
 
         var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
 
@@ -856,7 +855,8 @@ public class HomeControllerTests
 
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true),
+        var model = new Modelo("Modelo");
+        var device = new Camera(new CreateCameraArgs("camara", model, "prueba", ["path"], true, true),
             new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
@@ -865,7 +865,7 @@ public class HomeControllerTests
         home.Members = [associatedHome];
 
         var deviceDto =
-            new DeviceHomeItemDto(device.Name!, device.Model!, device.Photos![0], associatedDevice.IsConnected);
+            new DeviceHomeItemDto(device.Name!, device.Model.ModeloValue, device.Photos![0], associatedDevice.IsConnected);
 
         _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token))
             .Returns([deviceDto]);
@@ -892,7 +892,8 @@ public class HomeControllerTests
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
-        var device = new Camera(new CreateCameraArgs("camara", "model1", "prueba", ["path"], true, true),
+        var model = new Modelo("Modelo");
+        var device = new Camera(new CreateCameraArgs("camara", model, "prueba", ["path"], true, true),
             new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [], false);
         var associatedDevice = new AssociatedDevice(device.Id, homeGuid);

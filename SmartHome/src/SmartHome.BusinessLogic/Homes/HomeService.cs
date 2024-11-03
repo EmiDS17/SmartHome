@@ -209,7 +209,7 @@ public class HomeService :
         foreach (var device in home.AssociatedDevices)
         {
             var deviceEntity = _deviceRepository.GetById(device.DeviceId);
-            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model!, deviceEntity.Photos![0],
+            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.Modelo.Value, deviceEntity.Photos![0],
                 device.IsConnected));
         }
 

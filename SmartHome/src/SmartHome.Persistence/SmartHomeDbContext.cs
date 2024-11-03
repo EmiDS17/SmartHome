@@ -152,6 +152,12 @@ public sealed class SmartHomeDbContext : DbContext
         modelBuilder.Entity<Notification>()
             .HasOne(nt => nt.Device)
             .WithMany();
+
+        modelBuilder.Entity<Device>()
+            .OwnsOne(d => d.Model, mw =>
+            {
+                mw.Property(m => m.ModeloValue).HasColumnName("Modelo");
+            });
     }
 
     private static void RoleAndPermitSeedData(ModelBuilder modelBuilder)

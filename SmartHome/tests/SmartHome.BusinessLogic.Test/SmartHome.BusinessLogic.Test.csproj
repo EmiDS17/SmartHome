@@ -33,7 +33,9 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="SessionTests\" />
+      <Reference Include="ModeloValidador.Abstracciones">
+        <HintPath>..\..\..\Assemblies\ModeloValidador.Abstracciones.dll</HintPath>
+      </Reference>
     </ItemGroup>
 
 </Project>

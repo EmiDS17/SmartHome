@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using System.Security.Authentication;
 using FluentAssertions;
+using ModeloValidador.Abstracciones;
 using Moq;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.Entities;
@@ -24,6 +25,8 @@ public class DeviceServiceTest
     private Mock<IHomeRepository> _homeRepository = null!;
     private DeviceService _deviceService = null!;
 
+    private Mock<IModeloValidador> _modeloValidador = null!;
+
     [TestInitialize]
     public void TestInitialize()
     {
@@ -34,6 +37,8 @@ public class DeviceServiceTest
         _deviceService =
             new DeviceService(_deviceRepository.Object, _sessionRepository.Object, _companyRepository.Object,
                 _homeRepository.Object);
+
+        _modeloValidador = new Mock<IModeloValidador>(MockBehavior.Strict);
     }
 
     #region error cases
@@ -46,7 +51,7 @@ public class DeviceServiceTest
         var cameraArgs = new CreateCameraArgs
         {
             Name = "name",
-            Model = "model",
+            Model = new Modelo("modelo"),
             Description = "description",
             Photos = ["./photo1", "./photo2"],
             SupportsMotionDetection = true,
@@ -87,7 +92,7 @@ public class DeviceServiceTest
         var cameraArgs = new CreateCameraArgs
         {
             Name = "name",
-            Model = "model",
+            Model = new Modelo("modelo"),
             Description = "description",
             Photos = ["./photo1", "./photo2"],
             SupportsMotionDetection = true,
@@ -122,7 +127,8 @@ public class DeviceServiceTest
     {
         // Arrange
         var token = "token";
-        var sensorArgs = new CreateSensorArgs("name", "model",
+        var model = new Modelo("modelo");
+        var sensorArgs = new CreateSensorArgs("name", model,
             "description", []);
 
         var loggedUser = new User("John", "Doe",
@@ -156,7 +162,8 @@ public class DeviceServiceTest
     {
         // Arrange
         var token = "token";
-        var sensorArgs = new CreateSensorArgs("name", "model",
+        var model = new Modelo("modelo");
+        var sensorArgs = new CreateSensorArgs("name", model,
             "description", []);
 
         var loggedUser = new User("John", "Doe",
@@ -187,7 +194,7 @@ public class DeviceServiceTest
         var cameraArgs = new CreateCameraArgs
         {
             Name = "name",
-            Model = "model",
+            Model = new Modelo("modelo"),
             Description = "description",
             Photos = ["./photo1", "./photo2"],
             SupportsMotionDetection = true,
@@ -211,7 +218,8 @@ public class DeviceServiceTest
     {
         // Arrange
         var token = "token";
-        var sensorArgs = new CreateSensorArgs("name", "model",
+        var model = new Modelo("modelo");
+        var sensorArgs = new CreateSensorArgs("name", model,
             "description", []);
 
         _sessionRepository
@@ -240,7 +248,8 @@ public class DeviceServiceTest
     [TestMethod]
     public void SendNotification_WhenHardwareIdDoesntExist_ShouldThrowException()
     {
-        var camera = new Camera("name", "model", "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
+        var model = new Modelo("modelo");
+        var camera = new Camera("name", model, "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
             new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
                 "./logo", 123456789), true, true);
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
@@ -264,7 +273,8 @@ public class DeviceServiceTest
     [TestMethod]
     public void SendNotification_WhenDeviceIsOffline_ShouldThrowException()
     {
-        var camera = new Camera("name", "model", "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
+        var model = new Modelo("modelo");
+        var camera = new Camera("name", model, "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
             new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
                 "./logo", 123456789), true, true);
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
@@ -284,6 +294,90 @@ public class DeviceServiceTest
         act.Should().Throw<Exception>("The device is offline");
     }
 
+    [TestMethod]
+    public void RegisterCamera_WhenModelIsInvalid_ShouldThrowException()
+    {
+        // Arrange
+        var token = Guid.NewGuid().ToString();
+        var cameraArgs = new CreateCameraArgs
+        {
+            Name = "name",
+            Model = new Modelo("modelo"),
+            Description = "description",
+            Photos = ["./photo1", "./photo2"],
+            SupportsMotionDetection = true,
+            SupportsPersonDetection = true
+        };
+
+        var loggedUser = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var company = new Company("compania", loggedUser, "./logo", 123456789, _modeloValidador.Object);
+
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCamera, Name = "CreateCamera" });
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.Camera))
+            .Returns(new DeviceType("Camera") { Id = DeviceType.Camera });
+
+        _modeloValidador
+            .Setup(i => i.EsValido(cameraArgs.Model))
+            .Returns(false);
+
+        // Act
+        var act = () => _deviceService.RegisterCamera(token, cameraArgs);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Device model does not meet the required validation.");
+        _deviceRepository.VerifyAll();
+        _sessionRepository.VerifyAll();
+        _companyRepository.VerifyAll();
+        _modeloValidador.VerifyAll();
+    }
+
+    [TestMethod]
+    public void RegisterSensor_WhenModelIsInvalid_ShouldThrowException()
+    {
+        // Arrange
+        var token = Guid.NewGuid().ToString();
+        var model = new Modelo("modelo");
+        var sensorArgs = new CreateSensorArgs("name", model,
+            "description", []);
+
+        var loggedUser = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var company = new Company("compania", loggedUser, "./logo", 123456789, _modeloValidador.Object);
+
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateSensor" });
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.Sensor))
+            .Returns(new DeviceType("Camera") { Id = DeviceType.Sensor });
+
+        _modeloValidador
+            .Setup(i => i.EsValido(sensorArgs.Model))
+            .Returns(false);
+
+        // Act
+        var act = () => _deviceService.RegisterSensor(token, sensorArgs);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Device model does not meet the required validation.");
+        _deviceRepository.VerifyAll();
+        _sessionRepository.VerifyAll();
+        _companyRepository.VerifyAll();
+        _modeloValidador.VerifyAll();
+    }
+
     #endregion
 
     [TestMethod]
@@ -294,7 +388,7 @@ public class DeviceServiceTest
         var cameraArgs = new CreateCameraArgs
         {
             Name = "name",
-            Model = "model",
+            Model = new Modelo("modelo"),
             Description = "description",
             Photos = ["./photo1", "./photo2"],
             SupportsMotionDetection = true,
@@ -332,7 +426,7 @@ public class DeviceServiceTest
         act.Should().NotThrow();
         loggedUser.OwnedCompany.Devices.Should().HaveCount(1);
         loggedUser.OwnedCompany.Devices[0].Name.Should().Be(cameraArgs.Name);
-        loggedUser.OwnedCompany.Devices[0].Model.Should().Be(cameraArgs.Model);
+        loggedUser.OwnedCompany.Devices[0].Model.Modelo.Should().Be(cameraArgs.Model);
         loggedUser.OwnedCompany.Devices[0].Description.Should().Be(cameraArgs.Description);
         loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(cameraArgs.Photos);
         var camera = (Camera)loggedUser.OwnedCompany.Devices[0];
@@ -348,7 +442,8 @@ public class DeviceServiceTest
     {
         // Arrange
         var token = "token";
-        var sensorArgs = new CreateSensorArgs("name", "model",
+        var model = new Modelo("modelo");
+        var sensorArgs = new CreateSensorArgs("name", model,
             "description", []);
 
         var loggedUser = new User("John", "Doe",
@@ -382,7 +477,7 @@ public class DeviceServiceTest
         act.Should().NotThrow();
         loggedUser.OwnedCompany.Devices.Should().HaveCount(1);
         loggedUser.OwnedCompany.Devices[0].Name.Should().Be(sensorArgs.Name);
-        loggedUser.OwnedCompany.Devices[0].Model.Should().Be(sensorArgs.Model);
+        loggedUser.OwnedCompany.Devices[0].Model.Modelo.Should().BeEquivalentTo(sensorArgs.Model);
         loggedUser.OwnedCompany.Devices[0].Description.Should().Be(sensorArgs.Description);
         loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(sensorArgs.Photos);
         _deviceRepository.VerifyAll();
@@ -395,7 +490,7 @@ public class DeviceServiceTest
     [DataRow("", "modelo", "", "")]
     [DataRow("", "", "compania", "")]
     [DataRow("", "", "", "Camera")]
-    public void GetFilteredDevices_ShouldReturnFilteredDevices(string name, string model, string companyName,
+    public void GetFilteredDevices_ShouldReturnFilteredDevices(string name, string modelValue, string companyName,
         string deviceType)
     {
         var token = Guid.NewGuid().ToString();
@@ -403,14 +498,15 @@ public class DeviceServiceTest
         var company = new Company("compania", user, "./logo", 123456789);
         var company2 = new Company("company2", user, "./logo", 123456789);
         var cameraType = new DeviceType("Camera") { Id = DeviceType.Camera };
-        var camera = new Camera("nombre", "modelo", "descripcion", cameraType, ["./photo1", "./photo2"],
+        var camera = new Camera("nombre", new Modelo("modelo"), "descripcion", cameraType, ["./photo1", "./photo2"],
             company, true, true);
         company.AddDevice(camera);
         var sensorType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
-        var sensor = new Sensor("nome", "model", "description", sensorType, company2, ["./photo1", "./photo2"]);
+        var sensor = new Sensor("nome", new Modelo("model"), "description", sensorType, company2,
+            ["./photo1", "./photo2"]);
         company.AddDevice(sensor);
 
-        var filters = new DeviceFilters(name, model, companyName, deviceType);
+        var filters = new DeviceFilters(name, modelValue, companyName, deviceType);
         var page = 1;
         var pageSize = 10;
 
@@ -427,7 +523,7 @@ public class DeviceServiceTest
                 .Records;
         filteredDevices.Should().HaveCount(1);
         filteredDevices[0].Name.Should().Be(camera.Name);
-        filteredDevices[0].Model.Should().Be(camera.Model);
+        filteredDevices[0].Model.Should().Be(camera.Model.Modelo);
         filteredDevices[0].Photo.Should().Be(camera.Photos![0]);
         filteredDevices[0].CompanyName.Should().Be(company.Name);
     }
@@ -440,11 +536,12 @@ public class DeviceServiceTest
         var company = new Company("compania", user, "./logo", 123456789);
         var company2 = new Company("company2", user, "./logo", 123456789);
         var cameraType = new DeviceType("Camera") { Id = DeviceType.Camera };
-        var camera = new Camera("nombre", "modelo", "descripcion", cameraType, ["./photo1", "./photo2"],
+        var camera = new Camera("nombre", new Modelo("modelo"), "descripcion", cameraType, ["./photo1", "./photo2"],
             company, true, true);
         company.AddDevice(camera);
         var sensorType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
-        var sensor = new Sensor("nome", "model", "description", sensorType, company2, ["./photo1", "./photo2"]);
+        var sensor = new Sensor("nome", new Modelo("model"), "description", sensorType, company2,
+            ["./photo1", "./photo2"]);
         company.AddDevice(sensor);
 
         _deviceRepository
@@ -463,7 +560,7 @@ public class DeviceServiceTest
             _deviceService.GetPaginatedDevices(token, new DeviceFilters(), 1, 1);
         paginatedFilteredDevices.Records.Should().HaveCount(1);
         paginatedFilteredDevices.Records[0].Name.Should().Be(camera.Name);
-        paginatedFilteredDevices.Records[0].Model.Should().Be(camera.Model);
+        paginatedFilteredDevices.Records[0].Model.Should().Be(camera.Model.Modelo);
         paginatedFilteredDevices.Records[0].Photo.Should().Be(camera.Photos![0]);
         paginatedFilteredDevices.Records[0].CompanyName.Should().Be(company.Name);
         paginatedFilteredDevices.PageNumber.Should().Be(1);
@@ -475,7 +572,7 @@ public class DeviceServiceTest
 
         paginatedFilteredDevices.Records.Should().HaveCount(1);
         paginatedFilteredDevices.Records[0].Name.Should().Be(sensor.Name);
-        paginatedFilteredDevices.Records[0].Model.Should().Be(sensor.Model);
+        paginatedFilteredDevices.Records[0].Model.Should().Be(sensor.Model.Modelo);
         paginatedFilteredDevices.Records[0].Photo.Should().Be(sensor.Photos![0]);
         paginatedFilteredDevices.Records[0].CompanyName.Should().Be(company2.Name);
         paginatedFilteredDevices.PageNumber.Should().Be(2);
@@ -502,7 +599,8 @@ public class DeviceServiceTest
     [TestMethod]
     public void SendNotification_WhenAllIsCorrect_ShouldSendNotification()
     {
-        var camera = new Camera("name", "model", "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
+        var camera = new Camera("name", new Modelo("model"), "description", new DeviceType("Camera"),
+            ["./photo1", "./photo2"],
             new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
                 "./logo", 123456789), true, true);
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));

@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using ModeloValidador.Abstracciones;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
@@ -111,7 +112,8 @@ public class CompanyRepositoryTest
             owner, "TestPath", 1234);
 
         var deviceType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
-        var deviceToAdd = new Sensor("TestSensor", "TestModel",
+        var model = new Modelo("TestModel");
+        var deviceToAdd = new Sensor("TestSensor", model,
             "TestDescription", deviceType, company, []);
 
         var numberOfOwnedDevices = company.Devices.Count;
@@ -135,7 +137,7 @@ public class CompanyRepositoryTest
         companySaved!.Devices.Should().HaveCount(1);
         companySaved.Devices.Count.Should().Be(numberOfOwnedDevices + 1);
         companySaved.Devices[0].Name.Should().Be(deviceToAdd.Name);
-        companySaved.Devices[0].Model.Should().Be(deviceToAdd.Model);
+        companySaved.Devices[0].Model.Should().BeEquivalentTo(deviceToAdd.Model);
         companySaved.Devices[0].Description.Should().Be(deviceToAdd.Description);
     }
 }
