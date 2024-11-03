@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using ModeloValidador.Abstracciones;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
 
@@ -17,7 +18,9 @@ public record Company()
     public virtual User Owner { get; init; } = null!;
     public Guid OwnerId { get; init; }
 
-    public Company(string? name, User user, string? logoPath, int rut)
+    private readonly IModeloValidador _modelValidator;
+
+    public Company(string? name, User user, string? logoPath, int rut, IModeloValidador modelValidator)
         : this()
     {
         Name = name;
@@ -25,6 +28,7 @@ public record Company()
         OwnerId = user.Id;
         LogoPath = logoPath;
         Rut = rut;
+        _modelValidator = modelValidator;
     }
 
     [MaxLength(50)]
