@@ -48,7 +48,7 @@ public class CompanyService : ICompanyService
             throw new InvalidOperationException("Model validator not found");
         }
 
-        var company = new Company(args.CompanyName, loggedUser, args.LogoPath, args.Rut);
+        var company = new Company(args.CompanyName, loggedUser, args.LogoPath, args.Rut, modelValidator);
         loggedUser.OwnedCompany = company;
         loggedUser.IsIncomplete = false;
 

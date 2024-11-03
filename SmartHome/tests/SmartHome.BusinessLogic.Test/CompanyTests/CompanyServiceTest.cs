@@ -22,6 +22,8 @@ public class CompanyServiceTest
     private Mock<IAssemblyLoader<IModeloValidador>> _assemblyLoaderMock = null!;
     private CompanyService _companyService = null!;
 
+    private Mock<IModeloValidador> _modelValidatorMock = null!;
+
     [TestInitialize]
     public void TestInitialize()
     {
@@ -31,6 +33,8 @@ public class CompanyServiceTest
         _assemblyLoaderMock = new Mock<IAssemblyLoader<IModeloValidador>>(MockBehavior.Strict);
         _companyService = new CompanyService(_companyRepositoryMock.Object, _sessionRepositoryMock.Object,
             _userRepositoryMock.Object, _assemblyLoaderMock.Object);
+
+        _modelValidatorMock = new Mock<IModeloValidador>(MockBehavior.Strict);
     }
 
     #region error cases
@@ -217,9 +221,8 @@ public class CompanyServiceTest
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
-        var mockModeloValidador = new Mock<IModeloValidador>();
         _assemblyLoaderMock.Setup(i => i.GetImplementation("ModelValidator1"))
-            .Returns(mockModeloValidador.Object);
+            .Returns(_modelValidatorMock.Object);
 
         _companyRepositoryMock.Setup(i => i.AddCompany(It.IsAny<Company>()));
 
@@ -257,7 +260,8 @@ public class CompanyServiceTest
             "password",
             new Role("CompanyOwner"));
 
-        var company = new Company("Company1", companyOwner, "path", 1000);
+        var company = new Company("Company1", companyOwner, "path",
+            1000, _modelValidatorMock.Object);
 
         var paginatedArgs = new PaginatedCompaniesArgs(1, 10, company.Name, company.Owner.FullName);
 
