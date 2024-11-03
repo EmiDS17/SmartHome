@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using ModeloValidador.Abstracciones;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Users.Services;
+using SmartHome.BusinessLogic.Utility.AssemblyLoaders;
 using SmartHome.Persistence;
 using SmartHome.Persistence.Repositories;
 using SmartHome.WebApi.Filters;
@@ -56,6 +58,18 @@ services.AddScoped<ControllerExceptionFilter>();
 
 // Register MemoryCache
 services.AddMemoryCache();
+
+// Register AssemblyLoader
+services.AddScoped<IAssemblyLoader<IModeloValidador>, AssemblyLoader<IModeloValidador>>(_ =>
+{
+    var path = configuration["AssembliesPath"];
+    if (string.IsNullOrEmpty(path))
+    {
+        throw new InvalidOperationException("Assemblies path is missing");
+    }
+
+    return new AssemblyLoader<IModeloValidador>(path);
+});
 
 var app = builder.Build();
 
