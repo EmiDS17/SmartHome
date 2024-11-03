@@ -339,6 +339,45 @@ public class DeviceServiceTest
         _modeloValidador.VerifyAll();
     }
 
+    [TestMethod]
+    public void RegisterSensor_WhenModelIsInvalid_ShouldThrowException()
+    {
+        // Arrange
+        var token = Guid.NewGuid().ToString();
+        var model = new Modelo("modelo");
+        var sensorArgs = new CreateSensorArgs("name", model,
+            "description", []);
+
+        var loggedUser = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var company = new Company("compania", loggedUser, "./logo", 123456789, _modeloValidador.Object);
+
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateSensor" });
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.Sensor))
+            .Returns(new DeviceType("Camera") { Id = DeviceType.Sensor });
+
+        _modeloValidador
+            .Setup(i => i.EsValido(sensorArgs.Model))
+            .Returns(false);
+
+        // Act
+        var act = () => _deviceService.RegisterSensor(token, sensorArgs);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Device model does not meet the required validation.");
+        _deviceRepository.VerifyAll();
+        _sessionRepository.VerifyAll();
+        _companyRepository.VerifyAll();
+        _modeloValidador.VerifyAll();
+    }
+
     #endregion
 
     [TestMethod]
