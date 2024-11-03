@@ -1,10 +1,12 @@
 using System.Security.Authentication;
+using ModeloValidador.Abstracciones;
 using SmartHome.BusinessLogic.Companies.DTOs;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility;
+using SmartHome.BusinessLogic.Utility.AssemblyLoader;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Companies;
@@ -14,13 +16,15 @@ public class CompanyService : ICompanyService
     private readonly ICompanyRepository _companyRepository;
     private readonly ISessionRepository _sessionRepository;
     private readonly IUserRepository _userRepository;
+    private readonly IAssemblyLoader<IModeloValidador> _assemblyLoader;
 
     public CompanyService(ICompanyRepository companyRepository, ISessionRepository sessionRepository,
-        IUserRepository userRepository)
+        IUserRepository userRepository, IAssemblyLoader<IModeloValidador> assemblyLoader)
     {
         _companyRepository = companyRepository;
         _sessionRepository = sessionRepository;
         _userRepository = userRepository;
+        _assemblyLoader = assemblyLoader;
     }
 
     public void CreateCompany(string token, CreateCompanyArgs args)

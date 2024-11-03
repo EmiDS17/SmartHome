@@ -1,5 +1,6 @@
 using System.Security.Authentication;
 using FluentAssertions;
+using ModeloValidador.Abstracciones;
 using Moq;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.DTOs;
@@ -7,6 +8,7 @@ using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
+using SmartHome.BusinessLogic.Utility.AssemblyLoader;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Test.CompanyTests;
@@ -17,6 +19,7 @@ public class CompanyServiceTest
     private Mock<ICompanyRepository> _companyRepositoryMock = null!;
     private Mock<ISessionRepository> _sessionRepositoryMock = null!;
     private Mock<IUserRepository> _userRepositoryMock = null!;
+    private Mock<IAssemblyLoader<IModeloValidador>> _assemblyLoaderMock = null!;
     private CompanyService _companyService = null!;
 
     [TestInitialize]
@@ -25,8 +28,9 @@ public class CompanyServiceTest
         _companyRepositoryMock = new Mock<ICompanyRepository>(MockBehavior.Strict);
         _sessionRepositoryMock = new Mock<ISessionRepository>(MockBehavior.Strict);
         _userRepositoryMock = new Mock<IUserRepository>(MockBehavior.Strict);
+        _assemblyLoaderMock = new Mock<IAssemblyLoader<IModeloValidador>>(MockBehavior.Strict);
         _companyService = new CompanyService(_companyRepositoryMock.Object, _sessionRepositoryMock.Object,
-            _userRepositoryMock.Object);
+            _userRepositoryMock.Object, _assemblyLoaderMock.Object);
     }
 
     #region error cases
