@@ -217,6 +217,10 @@ public class CompanyServiceTest
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
+        var mockModeloValidador = new Mock<IModeloValidador>();
+        _assemblyLoaderMock.Setup(i => i.GetImplementation("ModelValidator1"))
+            .Returns(mockModeloValidador.Object);
+
         _companyRepositoryMock.Setup(i => i.AddCompany(It.IsAny<Company>()));
 
         _userRepositoryMock.Setup(i => i.UpdateUser(It.IsAny<User>()));
