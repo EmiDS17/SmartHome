@@ -47,12 +47,9 @@ public record Company()
 
     public void AddDevice(Device device)
     {
-        if (device.Type.Id == DeviceType.Camera)
+        if (_modelValidator?.EsValido(device.Model.Modelo) is false)
         {
-            if (_modelValidator?.EsValido(device.Model.Modelo) is false)
-            {
-                throw new ArgumentException("Device model does not meet the required validation.");
-            }
+            throw new ArgumentException("Device model does not meet the required validation.");
         }
 
         _devices.Add(device);
