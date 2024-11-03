@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations.Schema;
 using ModeloValidador.Abstracciones;
 
 namespace SmartHome.BusinessLogic.Devices.Entities;
