@@ -86,7 +86,7 @@ public class CompanyService : ICompanyService
             throw new InvalidOperationException("There are no model validators available");
         }
 
-        throw new NotImplementedException();
+        return modelValidators;
     }
 
     #region auxiliary methods
