@@ -251,5 +251,22 @@ public class CompanyServiceTest
         _companyRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void GetModelValidators_WhenThereAreImplementations_ShouldReturnModelValidators()
+    {
+        // Arrange
+        _assemblyLoaderMock.Setup(i => i.GetImplementations())
+            .Returns(["ModelValidator1", "ModelValidator2"]);
+
+        // Act
+        var result = _companyService.GetModelValidators();
+
+        // Assert
+        result.Should().HaveCount(2);
+        result.Should().Contain("ModelValidator1");
+        result.Should().Contain("ModelValidator2");
+        _assemblyLoaderMock.VerifyAll();
+    }
+
     #endregion
 }
