@@ -1,4 +1,4 @@
-namespace SmartHome.BusinessLogic.Utility.AssemblyLoader;
+namespace SmartHome.BusinessLogic.Utility.AssemblyLoaders;
 
 public interface IAssemblyLoader<TInterface>
 {

@@ -1,0 +1,44 @@
+using System.Reflection;
+
+namespace SmartHome.BusinessLogic.Utility.AssemblyLoaders;
+
+public class AssemblyLoader<IInterface>(string path) : IAssemblyLoader<IInterface>
+    where IInterface : class
+{
+    private readonly DirectoryInfo _directory = new(path);
+    private List<Type> _implementations = [];
+
+    public List<string> GetImplementations()
+    {
+        var files = _directory
+            .GetFiles("*.dll")
+            .ToList();
+
+        _implementations = [];
+        files.ForEach(file =>
+        {
+            Assembly assemblyLoaded = Assembly.LoadFile(file.FullName);
+            var loadedTypes = assemblyLoaded
+                .GetTypes()
+                .Where(t => t.IsClass && typeof(IInterface).IsAssignableFrom(t))
+                .ToList();
+
+            _implementations = _implementations
+                .Union(loadedTypes)
+                .ToList();
+        });
+
+        return _implementations.ConvertAll(t => t.Name);
+    }
+
+    public IInterface GetImplementation(string className, params object[] args)
+    {
+        var type = _implementations.FirstOrDefault(t => t.Name == className);
+        if(type == null)
+        {
+            throw new InvalidOperationException("Implementation not found");
+        }
+
+        return Activator.CreateInstance(type, args) as IInterface ?? throw new InvalidOperationException("Implementation not found");
+    }
+}

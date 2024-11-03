@@ -6,7 +6,7 @@ using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility;
-using SmartHome.BusinessLogic.Utility.AssemblyLoader;
+using SmartHome.BusinessLogic.Utility.AssemblyLoaders;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Companies;
