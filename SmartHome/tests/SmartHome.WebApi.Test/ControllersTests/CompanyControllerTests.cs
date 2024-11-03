@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using ModeloValidador.Abstracciones;
 using Moq;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.DTOs;
@@ -15,12 +16,15 @@ public class CompanyControllerTests
 {
     private Mock<ICompanyService> _companyService = null!;
     private CompanyController _controller = null!;
+    private Mock<IModeloValidador> _modelValidator = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _companyService = new Mock<ICompanyService>(MockBehavior.Strict);
         _controller = new CompanyController(_companyService.Object);
+
+        _modelValidator = new Mock<IModeloValidador>(MockBehavior.Strict);
     }
 
     [TestMethod]
@@ -144,8 +148,10 @@ public class CompanyControllerTests
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
-        var company1 = new Company("Company 1", loggedUser, "logo_path", 1234);
-        var company2 = new Company("Company 2", loggedUser, "logo_path", 4321);
+        var company1 = new Company("Company 1", loggedUser,
+            "logo_path", 1234, _modelValidator.Object);
+        var company2 = new Company("Company 2", loggedUser,
+            "logo_path", 4321, _modelValidator.Object);
 
         var companyDto1 = new CompanyListingDto(company1);
         var companyDto2 = new CompanyListingDto(company2);
@@ -183,8 +189,10 @@ public class CompanyControllerTests
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
-        var company1 = new Company("Company 1", loggedUser, "logo_path", 1234);
-        var company2 = new Company("Company 2", loggedUser, "logo_path", 4321);
+        var company1 = new Company("Company 1", loggedUser,
+            "logo_path", 1234, _modelValidator.Object);
+        var company2 = new Company("Company 2", loggedUser,
+            "logo_path", 4321, _modelValidator.Object);
 
         var companyDto1 = new CompanyListingDto(company1);
         var companyDto2 = new CompanyListingDto(company2);
