@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using ModeloValidador.Abstracciones;
+using Moq;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
@@ -15,11 +16,13 @@ public class DeviceRepositoryTest
 {
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private DeviceRepository _deviceRepository = null!;
+    private Mock<IModeloValidador> _modelValidator = null!;
 
     [TestInitialize]
     public void Initialize()
     {
         _deviceRepository = new DeviceRepository(_context);
+        _modelValidator = new Mock<IModeloValidador>(MockBehavior.Strict);
         _context.Database.EnsureCreated();
     }
 
@@ -38,7 +41,7 @@ public class DeviceRepositoryTest
             new Role("CompanyOwner") { Id = Role.CompanyOwner });
 
         var company = new Company("Dummy Company", owner,
-            "testPath", 1234);
+            "testPath", 1234, _modelValidator.Object);
         var model = new Modelo("Model");
         var cameraArgs = new CreateCameraArgs
         {
@@ -84,7 +87,7 @@ public class DeviceRepositoryTest
             new Role("CompanyOwner") { Id = Role.CompanyOwner });
 
         var company = new Company("Dummy Company", owner,
-            "testPath", 1234);
+            "testPath", 1234, _modelValidator.Object);
 
         var model = new Modelo("Model");
         var sensorArgs = new CreateSensorArgs("Sensor", model,
@@ -118,7 +121,7 @@ public class DeviceRepositoryTest
             new Role("CompanyOwner") { Id = Role.CompanyOwner });
 
         var company = new Company("Dummy Company", owner,
-            "testPath", 1234);
+            "testPath", 1234, _modelValidator.Object);
 
         var model = new Modelo("Model");
         var cameraArgs = new CreateCameraArgs
@@ -201,12 +204,14 @@ public class DeviceRepositoryTest
         var owner1 = new User("Dummy", "Dummy",
             "dummy@email.com", "password",
             role);
-        var company1 = new Company("Dummy Company", owner1, "path", 1234);
+        var company1 = new Company("Dummy Company", owner1,
+            "path", 1234, _modelValidator.Object);
 
         var owner2 = new User("Dummy", "Dummy",
             "email2@dummy.com", "password",
             role);
-        var company2 = new Company("Dummy Company 2", owner2, "path", 4321);
+        var company2 = new Company("Dummy Company 2", owner2,
+            "path", 4321, _modelValidator.Object);
 
         var model = new Modelo("Model");
         var cameraArgs = new CreateCameraArgs
@@ -252,12 +257,14 @@ public class DeviceRepositoryTest
         var owner1 = new User("Dummy", "Dummy",
             "dummy@email.com", "password",
             role);
-        var company1 = new Company("Dummy Company", owner1, "path", 1234);
+        var company1 = new Company("Dummy Company", owner1,
+            "path", 1234, _modelValidator.Object);
 
         var owner2 = new User("Dummy", "Dummy",
             "email2@dummy.com", "password",
             role);
-        var company2 = new Company("Dummy Company 2", owner2, "path", 4321);
+        var company2 = new Company("Dummy Company 2", owner2,
+            "path", 4321, _modelValidator.Object);
 
         var model = new Modelo("Model");
         var cameraArgs = new CreateCameraArgs
