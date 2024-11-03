@@ -80,6 +80,12 @@ public class CompanyService : ICompanyService
 
     public List<string> GetModelValidators()
     {
+        var modelValidators = _assemblyLoader.GetImplementations();
+        if (modelValidators.Count == 0)
+        {
+            throw new InvalidOperationException("There are no model validators available");
+        }
+
         throw new NotImplementedException();
     }
 
