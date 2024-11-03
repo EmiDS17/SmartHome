@@ -40,7 +40,7 @@ public class CompanyServiceTest
     {
         // Arrange
         var token = "token";
-        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000);
+        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000, "ModelValidator1");
         var loggedUser = new User("John", "Doe",
             "email@email.com",
             "password",
@@ -64,7 +64,7 @@ public class CompanyServiceTest
     {
         // Arrange
         var token = "token";
-        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000);
+        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000, "ModelValidator1");
         var loggedUser = new User("John", "Doe",
             "email@email.com",
             "password",
@@ -114,7 +114,7 @@ public class CompanyServiceTest
     {
         // Arrange
         var token = "token";
-        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000);
+        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000, "ModelValidator1");
 
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(token))
@@ -167,106 +167,106 @@ public class CompanyServiceTest
 
     #endregion
 
-    #region success cases
+        #region success cases
 
-    [TestMethod]
-    public void CreateCompany_WithPermission_And_IncompleteAccount_ShouldCreateCompany()
-    {
-        // Arrange
-        var token = "token";
-        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000);
-        var loggedUser = new User("John", "Doe",
-            "email@email.com",
-            "password",
-            new Role("CompanyOwner"));
-        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
-        loggedUser.IsIncomplete = true;
+        [TestMethod]
+        public void CreateCompany_WithPermission_And_IncompleteAccount_ShouldCreateCompany()
+        {
+            // Arrange
+            var token = "token";
+            var companyArgs = new CreateCompanyArgs("Company1", "path", 1000, "ModelValidator1");
+            var loggedUser = new User("John", "Doe",
+                "email@email.com",
+                "password",
+                new Role("CompanyOwner"));
+            loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
+            loggedUser.IsIncomplete = true;
 
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
+            _sessionRepositoryMock
+                .Setup(i => i.GetSessionByToken(token))
+                .Returns(new Session(token, loggedUser));
 
-        _companyRepositoryMock.Setup(i => i.AddCompany(It.IsAny<Company>()));
+            _companyRepositoryMock.Setup(i => i.AddCompany(It.IsAny<Company>()));
 
-        _userRepositoryMock.Setup(i => i.UpdateUser(It.IsAny<User>()));
+            _userRepositoryMock.Setup(i => i.UpdateUser(It.IsAny<User>()));
 
-        // Act
-        var act = () => _companyService.CreateCompany(token, companyArgs);
+            // Act
+            var act = () => _companyService.CreateCompany(token, companyArgs);
 
-        // Assert
-        act.Should().NotThrow();
-        loggedUser.OwnedCompany.Should().NotBeNull();
-        loggedUser.IsIncomplete.Should().BeFalse();
-        loggedUser.OwnedCompany!.Name.Should().Be(companyArgs.CompanyName);
-        loggedUser.OwnedCompany!.LogoPath.Should().Be(companyArgs.LogoPath);
-        loggedUser.OwnedCompany!.Rut.Should().Be(companyArgs.Rut);
-        loggedUser.OwnedCompany!.Owner.Should().Be(loggedUser);
-        _sessionRepositoryMock.VerifyAll();
-        _companyRepositoryMock.VerifyAll();
-        _userRepositoryMock.VerifyAll();
+            // Assert
+            act.Should().NotThrow();
+            loggedUser.OwnedCompany.Should().NotBeNull();
+            loggedUser.IsIncomplete.Should().BeFalse();
+            loggedUser.OwnedCompany!.Name.Should().Be(companyArgs.CompanyName);
+            loggedUser.OwnedCompany!.LogoPath.Should().Be(companyArgs.LogoPath);
+            loggedUser.OwnedCompany!.Rut.Should().Be(companyArgs.Rut);
+            loggedUser.OwnedCompany!.Owner.Should().Be(loggedUser);
+            _sessionRepositoryMock.VerifyAll();
+            _companyRepositoryMock.VerifyAll();
+            _userRepositoryMock.VerifyAll();
+        }
+
+        [TestMethod]
+        public void GetPaginatedCompanies_WithPermission_ShouldReturnPaginatedCompanies()
+        {
+            // Arrange
+            var token = "token";
+            var loggedUser = new User("John", "Doe",
+                "email@email.com",
+                "password",
+                new Role("Admin"));
+            loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
+
+            var companyOwner = new User("Jane", "Doe",
+                "email2@email.com",
+                "password",
+                new Role("CompanyOwner"));
+
+            var company = new Company("Company1", companyOwner, "path", 1000);
+
+            var paginatedArgs = new PaginatedCompaniesArgs(1, 10, company.Name, company.Owner.FullName);
+
+            _sessionRepositoryMock
+                .Setup(i => i.GetSessionByToken(token))
+                .Returns(new Session(token, loggedUser));
+
+            _companyRepositoryMock.Setup(i => i.GetAllCompanies())
+                .Returns([company]);
+
+            // Act
+            var result =
+                _companyService.GetPaginatedCompanies(token, paginatedArgs);
+
+            // Assert
+            result.Records.Should().HaveCount(1);
+            result.TotalRecords.Should().Be(1);
+            result.PageNumber.Should().Be(paginatedArgs.PageNumber);
+            result.PageSize.Should().Be(paginatedArgs.PageSize);
+            result.TotalPages.Should().Be(1);
+            result.Records[0].CompanyName.Should().Be(company.Name);
+            result.Records[0].OwnerFullName.Should().Be(company.Owner.FullName);
+            result.Records[0].OwnerEmail.Should().Be(company.Owner.Email);
+            result.Records[0].Rut.Should().Be(company.Rut);
+            _sessionRepositoryMock.VerifyAll();
+            _companyRepositoryMock.VerifyAll();
+        }
+
+        [TestMethod]
+        public void GetModelValidators_WhenThereAreImplementations_ShouldReturnModelValidators()
+        {
+            // Arrange
+            _assemblyLoaderMock.Setup(i => i.GetImplementations())
+                .Returns(["ModelValidator1", "ModelValidator2"]);
+
+            // Act
+            var result = _companyService.GetModelValidators();
+
+            // Assert
+            result.Should().HaveCount(2);
+            result.Should().Contain("ModelValidator1");
+            result.Should().Contain("ModelValidator2");
+            _assemblyLoaderMock.VerifyAll();
+        }
+
+        #endregion
     }
-
-    [TestMethod]
-    public void GetPaginatedCompanies_WithPermission_ShouldReturnPaginatedCompanies()
-    {
-        // Arrange
-        var token = "token";
-        var loggedUser = new User("John", "Doe",
-            "email@email.com",
-            "password",
-            new Role("Admin"));
-        loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
-
-        var companyOwner = new User("Jane", "Doe",
-            "email2@email.com",
-            "password",
-            new Role("CompanyOwner"));
-
-        var company = new Company("Company1", companyOwner, "path", 1000);
-
-        var paginatedArgs = new PaginatedCompaniesArgs(1, 10, company.Name, company.Owner.FullName);
-
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _companyRepositoryMock.Setup(i => i.GetAllCompanies())
-            .Returns([company]);
-
-        // Act
-        var result =
-            _companyService.GetPaginatedCompanies(token, paginatedArgs);
-
-        // Assert
-        result.Records.Should().HaveCount(1);
-        result.TotalRecords.Should().Be(1);
-        result.PageNumber.Should().Be(paginatedArgs.PageNumber);
-        result.PageSize.Should().Be(paginatedArgs.PageSize);
-        result.TotalPages.Should().Be(1);
-        result.Records[0].CompanyName.Should().Be(company.Name);
-        result.Records[0].OwnerFullName.Should().Be(company.Owner.FullName);
-        result.Records[0].OwnerEmail.Should().Be(company.Owner.Email);
-        result.Records[0].Rut.Should().Be(company.Rut);
-        _sessionRepositoryMock.VerifyAll();
-        _companyRepositoryMock.VerifyAll();
-    }
-
-    [TestMethod]
-    public void GetModelValidators_WhenThereAreImplementations_ShouldReturnModelValidators()
-    {
-        // Arrange
-        _assemblyLoaderMock.Setup(i => i.GetImplementations())
-            .Returns(["ModelValidator1", "ModelValidator2"]);
-
-        // Act
-        var result = _companyService.GetModelValidators();
-
-        // Assert
-        result.Should().HaveCount(2);
-        result.Should().Contain("ModelValidator1");
-        result.Should().Contain("ModelValidator2");
-        _assemblyLoaderMock.VerifyAll();
-    }
-
-    #endregion
-}
