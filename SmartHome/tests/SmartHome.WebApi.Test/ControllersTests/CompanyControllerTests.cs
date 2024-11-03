@@ -27,7 +27,8 @@ public class CompanyControllerTests
     public void CreateCompany_Ok_WhenValidTokenAndDataAreProvided()
     {
         // Arrange
-        var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
+        var newCompany = new CreateCompanyArgs("Test Company", "logo_path",
+            123456789, "ModelValidatorImplementationName");
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -70,7 +71,8 @@ public class CompanyControllerTests
     public void CreateCompany_ShouldReturnUnauthorized_WhenInvalidTokenIsProvided()
     {
         // Arrange
-        var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
+        var newCompany = new CreateCompanyArgs("Test Company", "logo_path",
+            123456789, "ModelValidatorImplementationName");
         var invalidToken = string.Empty;
 
         // Act
@@ -85,7 +87,8 @@ public class CompanyControllerTests
     public void CreateCompany_ShouldReturnBadRequest_WhenUserAlreadyOwnsCompany()
     {
         // Arrange
-        var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
+        var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789,
+            "ModelValidatorImplementationName");
         var token = "valid_token";
         var loggedUser =
             new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner")) { IsIncomplete = false };
@@ -111,7 +114,8 @@ public class CompanyControllerTests
     public void CreateCompany_ShouldReturnForbidden_WhenUserLacksPermission()
     {
         // Arrange
-        var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
+        var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789,
+            "ModelValidatorImplementationName");
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
 
