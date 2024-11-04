@@ -50,6 +50,7 @@ public class CompanyController : ControllerBase
     [HttpGet("modelValidators")]
     public IActionResult GetModelValidators()
     {
-        throw new NotImplementedException();
+        var modelValidators = _companyService.GetModelValidators();
+        return Ok(modelValidators);
     }
 }
