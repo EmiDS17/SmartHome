@@ -258,4 +258,26 @@ public class CompanyControllerTests
         var returnedCompanies = result.Value as PaginatedResult<CompanyListingDto>;
         Assert.AreEqual(0, returnedCompanies!.TotalRecords);
     }
+
+    [TestMethod]
+    public void GetModelValidators_ShouldReturnListOfModelValidators_WhenModelValidatorsExist()
+    {
+        // Arrange
+        var modelValidators = new List<string> { "ModelValidator1", "ModelValidator2" };
+        var expectedReturn = new ModelValidatorListDto(modelValidators);
+
+        _companyService.Setup(i => i.GetModelValidators()).Returns(expectedReturn);
+
+        // Act
+        var result = _controller.GetModelValidators() as OkObjectResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+        var returnedModelValidators = result.Value as ModelValidatorListDto;
+        var returnedModelValidatorsList = returnedModelValidators!.ModelValidators;
+        Assert.IsNotNull(returnedModelValidators);
+        Assert.AreEqual(2, returnedModelValidatorsList.Count);
+        Assert.AreEqual("ModelValidator1", returnedModelValidatorsList.First());
+        Assert.AreEqual("ModelValidator2", returnedModelValidatorsList.Last());
+    }
 }
