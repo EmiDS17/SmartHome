@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using ModeloValidador.Abstracciones;
+using Moq;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
@@ -14,10 +15,12 @@ public class CompanyRepositoryTest
 {
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private CompanyRepository _companyRepository = null!;
+    private Mock<IModeloValidador> _modelValidator = null!;
 
     [TestInitialize]
     public void Initialize()
     {
+        _modelValidator = new Mock<IModeloValidador>(MockBehavior.Strict);
         _companyRepository = new CompanyRepository(_context);
         _context.Database.EnsureCreated();
     }
@@ -37,7 +40,7 @@ public class CompanyRepositoryTest
             new Role("CompanyOwner") { Id = Role.CompanyOwner });
 
         var company = new Company("TestCompany",
-            owner, "TestPath", 1234);
+            owner, "TestPath", 1234, _modelValidator.Object);
 
         // Act
         _companyRepository.AddCompany(company);
@@ -71,10 +74,10 @@ public class CompanyRepositoryTest
             "email@dummy.com", "password", role);
 
         var company1 = new Company("TestCompany",
-            owner1, "TestPath", 1234);
+            owner1, "TestPath", 1234, _modelValidator.Object);
 
         var company2 = new Company("TestCompany2",
-            owner2, "TestPath2", 12345);
+            owner2, "TestPath2", 12345, _modelValidator.Object);
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.Companies.Add(company1);
@@ -109,7 +112,7 @@ public class CompanyRepositoryTest
             "email@email.com", "password", role);
 
         var company = new Company("TestCompany",
-            owner, "TestPath", 1234);
+            owner, "TestPath", 1234, _modelValidator.Object);
 
         var deviceType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
         var model = new Modelo("TestModel");
@@ -117,6 +120,10 @@ public class CompanyRepositoryTest
             "TestDescription", deviceType, company, []);
 
         var numberOfOwnedDevices = company.Devices.Count;
+
+        _modelValidator
+            .Setup(m => m.EsValido(It.IsAny<Modelo>()))
+            .Returns(true);
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.Companies.Add(company);

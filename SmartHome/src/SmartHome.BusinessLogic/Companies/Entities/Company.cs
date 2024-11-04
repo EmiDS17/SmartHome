@@ -18,9 +18,9 @@ public record Company()
     public virtual User Owner { get; init; } = null!;
     public Guid OwnerId { get; init; }
 
-    private readonly IModeloValidador? _modelValidator = null!;
+    private readonly IModeloValidador _modelValidator = null!;
 
-    public Company(string? name, User user, string? logoPath, int rut, IModeloValidador? modelValidator = null)
+    public Company(string? name, User user, string? logoPath, int rut, IModeloValidador modelValidator)
         : this()
     {
         Name = name;

@@ -1,5 +1,7 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using ModeloValidador.Abstracciones;
+using Moq;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.Persistence.Repositories;
@@ -109,7 +111,11 @@ public class UserRepositoryTest
         var user = new User("Dummy", "Dummy",
             "email@email.com", "password",
             new Role("HomeOwner") { Id = Role.HomeOwner });
-        var company = new Company("Dummy Company", user, "testPath", 1234);
+
+        var modelValidator = new Mock<IModeloValidador>();
+
+        var company = new Company("Dummy Company", user,
+            "testPath", 1234, modelValidator.Object);
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.Users.Add(user);

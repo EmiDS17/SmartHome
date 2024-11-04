@@ -19,6 +19,7 @@ public class DeviceControllerTests
     private DeviceController _controller = null!;
     private Mock<IMemoryCache> _cacheMock = null!;
     private Mock<IDeviceService> _deviceService = null!;
+    private Mock<IModeloValidador> _modelValidator = null!;
 
     [TestInitialize]
     public void Setup()
@@ -26,6 +27,7 @@ public class DeviceControllerTests
         _cacheMock = new Mock<IMemoryCache>();
         _deviceService = new Mock<IDeviceService>(MockBehavior.Strict);
         _controller = new DeviceController(_deviceService.Object, _cacheMock.Object);
+        _modelValidator = new Mock<IModeloValidador>(MockBehavior.Strict);
     }
 
     [TestMethod]
@@ -42,7 +44,8 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCamera, Name = "CreateCamera" });
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
+            "logoPath", 123456789, _modelValidator.Object);
         _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs));
 
         // Act
@@ -150,7 +153,8 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateSensor" });
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser, "logoPath", 123456789);
+        loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
+            "logoPath", 123456789, _modelValidator.Object);
         _deviceService.Setup(i => i.RegisterSensor(token, createSensorArgs));
 
         // Act
@@ -259,9 +263,11 @@ public class DeviceControllerTests
         List<Device> devices =
         [
             new Camera("Camera 1", model, "Description 1", new DeviceType("camera"), ["photo1"],
-                new Company("company", loggedUser, "path", 123), true, true),
+                new Company("company", loggedUser, "path", 123, _modelValidator.Object),
+                true, true),
             new Camera("Camera 2", model, "Description 1", new DeviceType("camera"), ["photo2"],
-                new Company("company", loggedUser, "path", 123), true, true),
+                new Company("company", loggedUser, "path", 123, _modelValidator.Object),
+                true, true),
         ];
 
         var devicesToReturn = devices.Select(d => new DeviceItemDto(
