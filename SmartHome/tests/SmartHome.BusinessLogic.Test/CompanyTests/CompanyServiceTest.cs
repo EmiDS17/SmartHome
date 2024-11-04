@@ -267,7 +267,7 @@ public class CompanyServiceTest
             .Returns(["ModelValidator1", "ModelValidator2"]);
 
         // Act
-        var result = _companyService.GetModelValidators();
+        var result = _companyService.GetModelValidators().ModelValidators;
 
         // Assert
         result.Should().HaveCount(2);

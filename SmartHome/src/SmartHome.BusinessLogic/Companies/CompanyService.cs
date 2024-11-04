@@ -80,7 +80,7 @@ public class CompanyService : ICompanyService
         };
     }
 
-    public List<string> GetModelValidators()
+    public ModelValidatorListDto GetModelValidators()
     {
         var modelValidators = _assemblyLoader.GetImplementations();
         if (modelValidators.Count == 0)
@@ -88,7 +88,7 @@ public class CompanyService : ICompanyService
             throw new InvalidOperationException("There are no model validators available");
         }
 
-        return modelValidators;
+        return new ModelValidatorListDto(modelValidators);
     }
 
     #region auxiliary methods
