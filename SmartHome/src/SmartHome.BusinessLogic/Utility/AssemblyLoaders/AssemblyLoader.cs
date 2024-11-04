@@ -34,11 +34,12 @@ public class AssemblyLoader<IInterface>(string path) : IAssemblyLoader<IInterfac
     public IInterface GetImplementation(string className, params object[] args)
     {
         var type = _implementations.FirstOrDefault(t => t.Name == className);
-        if(type == null)
+        if (type == null)
         {
             throw new InvalidOperationException("Implementation not found");
         }
 
-        return Activator.CreateInstance(type, args) as IInterface ?? throw new InvalidOperationException("Implementation not found");
+        return Activator.CreateInstance(type, args) as IInterface ??
+               throw new InvalidOperationException("Implementation not found");
     }
 }
