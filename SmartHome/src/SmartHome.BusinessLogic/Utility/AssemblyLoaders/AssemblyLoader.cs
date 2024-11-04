@@ -2,8 +2,8 @@ using System.Reflection;
 
 namespace SmartHome.BusinessLogic.Utility.AssemblyLoaders;
 
-public class AssemblyLoader<IInterface>(string path) : IAssemblyLoader<IInterface>
-    where IInterface : class
+public class AssemblyLoader<TInterface>(string path) : IAssemblyLoader<TInterface>
+    where TInterface : class
 {
     private readonly DirectoryInfo _directory = new(path);
     private List<Type> _implementations = [];
@@ -20,7 +20,7 @@ public class AssemblyLoader<IInterface>(string path) : IAssemblyLoader<IInterfac
             var assemblyLoaded = Assembly.LoadFile(file.FullName);
             var loadedTypes = assemblyLoaded
                 .GetTypes()
-                .Where(t => t.IsClass && typeof(IInterface).IsAssignableFrom(t))
+                .Where(t => t.IsClass && typeof(TInterface).IsAssignableFrom(t))
                 .ToList();
 
             _implementations = _implementations
@@ -31,7 +31,7 @@ public class AssemblyLoader<IInterface>(string path) : IAssemblyLoader<IInterfac
         return _implementations.ConvertAll(t => t.Name);
     }
 
-    public IInterface GetImplementation(string className, params object[] args)
+    public TInterface GetImplementation(string className, params object[] args)
     {
         var type = _implementations.FirstOrDefault(t => t.Name == className);
         if (type == null)
@@ -39,7 +39,7 @@ public class AssemblyLoader<IInterface>(string path) : IAssemblyLoader<IInterfac
             throw new InvalidOperationException("Implementation not found");
         }
 
-        return Activator.CreateInstance(type, args) as IInterface ??
+        return Activator.CreateInstance(type, args) as TInterface ??
                throw new InvalidOperationException("Implementation not found");
     }
 }
