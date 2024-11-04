@@ -43,10 +43,6 @@ public class CompanyService : ICompanyService
         }
 
         var modelValidator = _assemblyLoader.GetImplementation(args.ModelValidatorImplementationName);
-        if (modelValidator is null)
-        {
-            throw new InvalidOperationException("Model validator not found");
-        }
 
         var company = new Company(args.CompanyName, loggedUser, args.LogoPath, args.Rut, modelValidator);
         loggedUser.OwnedCompany = company;

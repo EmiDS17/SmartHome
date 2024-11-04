@@ -94,7 +94,7 @@ public class CompanyServiceTest
     {
         // Arrange
         var token = "token";
-        var paginatedArgs = new PaginatedCompaniesArgs(1, 10);
+        var paginatedArgs = new PaginatedCompaniesArgs();
         var loggedUser = new User("John", "Doe",
             "email@email.com",
             "password",
@@ -166,37 +166,6 @@ public class CompanyServiceTest
         // Assert
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("There are no model validators available");
-        _assemblyLoaderMock.VerifyAll();
-    }
-
-    [TestMethod]
-    public void CreateCompany_WhenModelValidatorImplementationIsNotFound_ShouldThrowException()
-    {
-        // Arrange
-        var token = "token";
-        var modelValidatorName = "NonExistentModelValidator";
-        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000, modelValidatorName);
-        var loggedUser = new User("John", "Doe",
-            "email@email.com",
-            "password",
-            new Role("CompanyOwner"));
-        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
-        loggedUser.IsIncomplete = true;
-
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(token))
-            .Returns(new Session(token, loggedUser));
-
-        _assemblyLoaderMock.Setup(i => i.GetImplementation(modelValidatorName))
-            .Returns((IModeloValidador?)null);
-
-        // Act
-        var act = () => _companyService.CreateCompany(token, companyArgs);
-
-        // Assert
-        act.Should().Throw<InvalidOperationException>()
-            .WithMessage("Model validator not found");
-        _sessionRepositoryMock.VerifyAll();
         _assemblyLoaderMock.VerifyAll();
     }
 
