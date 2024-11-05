@@ -286,7 +286,9 @@ public class DeviceControllerTests
 
         var paginatedDevices = new PaginatedResult<DeviceItemDto>
         {
-            PageNumber = page, PageSize = pageSize, Records = devicesToReturn
+            PageNumber = page,
+            PageSize = pageSize,
+            Records = devicesToReturn
         };
 
         _deviceService.Setup(i => i.GetPaginatedDevices(token, filters, page, pageSize))
