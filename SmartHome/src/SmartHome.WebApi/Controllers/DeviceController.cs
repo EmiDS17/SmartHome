@@ -36,6 +36,7 @@ public class DeviceController : ControllerBase
         return Ok();
     }
 
+    [HttpPost("sendNotification")]
     public object SendNotification([FromBody] string hardwareId, [FromBody] NotificationTypes notificationType)
     {
         _deviceService.SendNotification(hardwareId, notificationType);

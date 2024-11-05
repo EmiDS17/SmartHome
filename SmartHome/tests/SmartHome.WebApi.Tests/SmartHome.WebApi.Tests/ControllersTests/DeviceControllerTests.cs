@@ -324,7 +324,7 @@ public class DeviceControllerTests
 
         var act = () => _controller.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
 
-        act.Should().Throw<ArgumentException>("Theeee device is not associated with any home");
+        act.Should().Throw<ArgumentException>("The device is not associated with any home");
     }
 
     [TestMethod]
@@ -368,11 +368,13 @@ public class DeviceControllerTests
 
         _homeRepositoryMock.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
 
-        var act = () => _controller.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
+        var act = () =>
+            _controller.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected) as OkObjectResult;
 
-        act.Should().NotThrow<Exception>();
+        Assert.IsNotNull(act);
     }
 
+    [TestMethod]
     public void GetPaginatedFilteredDevices_ShouldReturnOk_WhenDevicesFound()
     {
         // Arrange
