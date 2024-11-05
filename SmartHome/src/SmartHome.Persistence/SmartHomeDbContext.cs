@@ -141,8 +141,18 @@ public sealed class SmartHomeDbContext : DbContext
             .WithOne()
             .HasForeignKey(ad => ad.HomeId);
 
-        modelBuilder.Entity<AssociatedHome>()
-            .HasMany(ah => ah.Notifications)
+        modelBuilder.Entity<Device>()
+            .OwnsOne(d => d.Model, mw =>
+            {
+                mw.Property(m => m.ModeloValue).HasColumnName("Modelo");
+            });
+        modelBuilder.Entity<AssociatedDevice>()
+            .HasOne<Device>()
+            .WithMany()
+            .HasForeignKey(ad => ad.DeviceId);
+
+        modelBuilder.Entity<User>()
+            .HasMany(u => u.Notifications)
             .WithOne();
 
         modelBuilder.Entity<Notification>()
@@ -152,12 +162,6 @@ public sealed class SmartHomeDbContext : DbContext
         modelBuilder.Entity<Notification>()
             .HasOne(nt => nt.Device)
             .WithMany();
-
-        modelBuilder.Entity<Device>()
-            .OwnsOne(d => d.Model, mw =>
-            {
-                mw.Property(m => m.ModeloValue).HasColumnName("Modelo");
-            });
     }
 
     private static void RoleAndPermitSeedData(ModelBuilder modelBuilder)
