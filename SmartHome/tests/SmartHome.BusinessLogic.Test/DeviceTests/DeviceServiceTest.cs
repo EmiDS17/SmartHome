@@ -12,6 +12,7 @@ using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Test.DeviceTests;
@@ -23,6 +24,7 @@ public class DeviceServiceTest
     private Mock<ISessionRepository> _sessionRepository = null!;
     private Mock<ICompanyRepository> _companyRepository = null!;
     private Mock<IHomeRepository> _homeRepository = null!;
+    private Mock<IUserRepository> _userRepository = null!;
     private DeviceService _deviceService = null!;
 
     private Mock<IModeloValidador> _modeloValidador = null!;
@@ -34,10 +36,10 @@ public class DeviceServiceTest
         _sessionRepository = new Mock<ISessionRepository>(MockBehavior.Strict);
         _companyRepository = new Mock<ICompanyRepository>(MockBehavior.Strict);
         _homeRepository = new Mock<IHomeRepository>(MockBehavior.Strict);
+        _userRepository = new Mock<IUserRepository>(MockBehavior.Strict);
         _deviceService =
             new DeviceService(_deviceRepository.Object, _sessionRepository.Object, _companyRepository.Object,
-                _homeRepository.Object);
-
+                _homeRepository.Object, _userRepository.Object);
         _modeloValidador = new Mock<IModeloValidador>(MockBehavior.Strict);
     }
 
@@ -243,55 +245,6 @@ public class DeviceServiceTest
 
         var result = _deviceService.GetDeviceTypes();
         result.Should().BeEmpty();
-    }
-
-    [TestMethod]
-    public void SendNotification_WhenHardwareIdDoesntExist_ShouldThrowException()
-    {
-        var model = new Modelo("modelo");
-        var camera = new Camera("name", model, "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
-            new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-                "./logo", 123456789, _modeloValidador.Object), true, true);
-        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
-        var homeid = Guid.NewGuid();
-        var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
-            new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
-        var associatedDevice = new AssociatedDevice(camera.Id, homeid);
-        associatedDevice.IsConnected = true;
-        var hardwareId = associatedDevice.HardwareId;
-
-        home.AssociatedDevices.Add(associatedDevice);
-
-        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(() => null!);
-        _homeRepository.Setup(x => x.Update(It.IsAny<Home>())).Verifiable();
-
-        var act = () => _deviceService.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
-
-        act.Should().Throw<ArgumentException>("The device is not associated with any home");
-    }
-
-    [TestMethod]
-    public void SendNotification_WhenDeviceIsOffline_ShouldThrowException()
-    {
-        var model = new Modelo("modelo");
-        var camera = new Camera("name", model, "description", new DeviceType("Camera"), ["./photo1", "./photo2"],
-            new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-                "./logo", 123456789, _modeloValidador.Object), true, true);
-        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
-        var homeid = Guid.NewGuid();
-        var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
-            new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
-        var associatedDevice = new AssociatedDevice(camera.Id, homeid);
-        associatedDevice.IsConnected = false;
-        var hardwareId = associatedDevice.HardwareId;
-        home.AssociatedDevices.Add(associatedDevice);
-
-        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
-        _homeRepository.Setup(x => x.Update(It.IsAny<Home>())).Verifiable();
-
-        var act = () => _deviceService.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
-
-        act.Should().Throw<Exception>("The device is offline");
     }
 
     [TestMethod]
@@ -614,9 +567,58 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
+    public void SendNotification_WhenHardwareIdDoesntExist_ShouldThrowException()
+    {
+        var camera = new Camera("name", new Modelo("modelo"), "description", new DeviceType("Camera"),
+            ["./photo1", "./photo2"],
+            new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+                "./logo", 123456789, _modeloValidador.Object), true, true);
+        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var homeid = Guid.NewGuid();
+        var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
+            new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
+        var associatedDevice = new AssociatedDevice(camera.Id, homeid);
+        associatedDevice.IsConnected = true;
+        var hardwareId = associatedDevice.HardwareId;
+
+        home.AssociatedDevices.Add(associatedDevice);
+
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(() => null!);
+
+        var act = () => _deviceService.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
+
+        act.Should().Throw<ArgumentException>("The device is not associated with any home");
+    }
+
+    [TestMethod]
+    public void SendNotification_WhenDeviceIsOffline_ShouldThrowException()
+    {
+        var camera = new Camera("name", new Modelo("modelo"), "description", new DeviceType("Camera"),
+            ["./photo1", "./photo2"],
+            new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+                "./logo", 123456789, _modeloValidador.Object), true, true);
+        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var homeid = Guid.NewGuid();
+        var home = new Home(homeid, "AddressStret", 1512, "2152", "1234", 2,
+            new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
+        var associatedDevice = new AssociatedDevice(camera.Id, homeid);
+        associatedDevice.IsConnected = false;
+        var hardwareId = associatedDevice.HardwareId;
+        home.AssociatedDevices.Add(associatedDevice);
+
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
+        _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user);
+        _userRepository.Setup(x => x.UpdateUser(It.IsAny<User>())).Verifiable();
+
+        var act = () => _deviceService.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
+
+        act.Should().Throw<Exception>("The device is offline");
+    }
+
+    [TestMethod]
     public void SendNotification_WhenAllIsCorrect_ShouldSendNotification()
     {
-        var camera = new Camera("name", new Modelo("model"), "description", new DeviceType("Camera"),
+        var camera = new Camera("name", new Modelo("modelo"), "description", new DeviceType("Camera"),
             ["./photo1", "./photo2"],
             new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
                 "./logo", 123456789, _modeloValidador.Object), true, true);
@@ -630,8 +632,15 @@ public class DeviceServiceTest
         home.AssociatedDevices.Add(associatedDevice);
 
         _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
-        _homeRepository.Setup(x => x.Update(It.IsAny<Home>())).Verifiable();
+        _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user);
+        _userRepository.Setup(x => x.UpdateUser(It.IsAny<User>())).Verifiable();
 
         _deviceService.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
+
+        user.Notifications.Should().HaveCount(1);
+        user.Notifications[0].Home.Should().Be(home);
+        user.Notifications[0].Device.Should().Be(associatedDevice);
+        user.Notifications[0].NotificationType.Should().Be(NotificationTypes.MovementDetected);
+        user.Notifications[0].IsRead.Should().BeFalse();
     }
 }

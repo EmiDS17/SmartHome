@@ -5,6 +5,7 @@ using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
+using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 
@@ -16,14 +17,16 @@ public class DeviceService : IDeviceService
     private readonly ISessionRepository _sessionRepository;
     private readonly ICompanyRepository _companyRepository;
     private readonly IHomeRepository _homeRepository;
+    private readonly IUserRepository _userRepository;
 
     public DeviceService(IDeviceRepository deviceRepository, ISessionRepository sessionRepository,
-        ICompanyRepository companyRepository, IHomeRepository homeRepository)
+        ICompanyRepository companyRepository, IHomeRepository homeRepository, IUserRepository userRepository)
     {
         _deviceRepository = deviceRepository;
         _sessionRepository = sessionRepository;
         _companyRepository = companyRepository;
         _homeRepository = homeRepository;
+        _userRepository = userRepository;
     }
 
     public void RegisterCamera(string token, CreateCameraArgs args)
@@ -108,6 +111,10 @@ public class DeviceService : IDeviceService
     public List<string> GetDeviceTypes()
     {
         List<DeviceType> var = _deviceRepository.GetDeviceTypes();
+        if (var == null)
+        {
+            return [];
+        }
 
         return var.Select(x => x.Type).ToList();
     }
@@ -121,18 +128,20 @@ public class DeviceService : IDeviceService
         }
 
         var associatedDevice = home.AssociatedDevices.FirstOrDefault(x => x.HardwareId == Guid.Parse(hardware));
+
         if (!associatedDevice!.IsConnected)
         {
             throw new Exception("The device is offline");
         }
 
+        ArgumentNullException.ThrowIfNull(notificationType);
         foreach (var ah in home.Members)
         {
+            var user = _userRepository.GetById(ah.UserId);
             var notification = new Notification(home, notificationType, associatedDevice);
-            ah.Notifications.Add(notification);
+            user?.Notifications.Add(notification);
+            _userRepository.UpdateUser(user!);
         }
-
-        _homeRepository.Update(home);
     }
 
     #region auxiliary validation methods

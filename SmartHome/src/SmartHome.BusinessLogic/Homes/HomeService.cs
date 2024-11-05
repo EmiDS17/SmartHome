@@ -171,16 +171,7 @@ public class HomeService :
 
         ItsTheOwner(home, loggedUser);
 
-        var result = new List<MemberInfoDto>();
-
-        foreach (var member in home.Members)
-        {
-            var user = _userRepository.GetById(member.UserId);
-            var permits = member.Permits;
-            result.Add(new MemberInfoDto(user, permits));
-        }
-
-        return result;
+        return (from member in home.Members let user = _userRepository.GetById(member.UserId) let permits = member.Permits select new MemberInfoDto(user, permits)).ToList();
     }
 
     public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token)
