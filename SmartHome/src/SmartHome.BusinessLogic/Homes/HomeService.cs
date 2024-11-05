@@ -30,8 +30,8 @@ public class HomeService :
 
     public Home Create(CreateHomeArgs args, string token)
     {
-        IsValidAdressStreet(args.AddressStreet);
-        IsValidAdressNumber(args.AddressNumber.ToString());
+        IsValidAddressStreet(args.AddressStreet);
+        IsValidAddressNumber(args.AddressNumber.ToString());
         IsValidLatitude(args.Latitude);
         IsValidLongitude(args.Longitude);
         IsValidNumberOfResidents(args.NumberOfResidents);
@@ -195,7 +195,16 @@ public class HomeService :
             throw new PermissionDeniedException("You dont have permission to do this");
         }
 
-        return (from device in home.AssociatedDevices let deviceEntity = _deviceRepository.GetById(device.DeviceId) select new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model!, deviceEntity.Photos![0], device.IsConnected)).ToList();
+        var devices = new List<DeviceHomeItemDto>();
+
+        foreach (var device in home.AssociatedDevices)
+        {
+            var deviceEntity = _deviceRepository.GetById(device.DeviceId);
+            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.Modelo.Value, deviceEntity.Photos![0],
+                device.IsConnected));
+        }
+
+        return devices;
     }
 
     public void ReceivesNotifications(string homeGuid, string token, string userGuid)
@@ -214,7 +223,7 @@ public class HomeService :
 
         if (!ItsAMember(home, IsUserValid(userGuid)))
         {
-            throw new Exception("You are not a member of this home");
+            throw new InvalidOperationException("You are not a member of this home");
         }
 
         user?.Permits.Add(new HomePermit(Guid.Parse("3aed758a-a421-40a0-8d99-58b6abb385a5"), "ReceiveNotifications"));
@@ -265,7 +274,7 @@ public class HomeService :
     {
         if (home.Members.Count >= home.NumberOfResidents)
         {
-            throw new Exception("Home is full");
+            throw new InvalidOperationException("Home is full");
         }
 
         return false;
@@ -291,45 +300,45 @@ public class HomeService :
         return true;
     }
 
-    private List<HomePermit> CreatePermits(bool notifications, bool addDevices, bool listDevices)
+    private List<HomePermit?> CreatePermits(bool notifications, bool addDevices, bool listDevices)
     {
-        var permits = new List<HomePermit>();
+        var permits = new List<HomePermit?>();
 
         if (notifications)
         {
             var receiveNotificationsPermit = _homeRepository.GetHomePermitById(HomePermit.ReceiveNotifications);
-            permits.Add(receiveNotificationsPermit);
+            permits.Add(receiveNotificationsPermit!);
         }
 
         if (addDevices)
         {
             var addDevicesPermit = _homeRepository.GetHomePermitById(HomePermit.AddDevices);
-            permits.Add(addDevicesPermit);
+            permits.Add(addDevicesPermit!);
         }
 
         if (listDevices)
         {
             var listDevicesPermit = _homeRepository.GetHomePermitById(HomePermit.ListDevices);
-            permits.Add(listDevicesPermit);
+            permits.Add(listDevicesPermit!);
         }
 
         return permits;
     }
 
-    private void IsValidAdressStreet(string addressStreet)
+    private void IsValidAddressStreet(string addressStreet)
     {
         if (string.IsNullOrWhiteSpace(addressStreet))
         {
-            throw new ArgumentNullException(addressStreet, "The adress street is null or empty");
+            throw new ArgumentNullException(addressStreet, "The address street is null or empty");
         }
 
         if (addressStreet.Length > 30)
         {
-            throw new ArgumentException("The adress street is too long", addressStreet);
+            throw new ArgumentException("The address street is too long", addressStreet);
         }
     }
 
-    private void IsValidAdressNumber(string addressNumber)
+    private void IsValidAddressNumber(string addressNumber)
     {
         if (string.IsNullOrWhiteSpace(addressNumber))
         {

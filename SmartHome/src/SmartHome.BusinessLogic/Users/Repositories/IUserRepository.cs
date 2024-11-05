@@ -10,7 +10,8 @@ public interface IUserRepository
     public User? GetUserBy(Expression<Func<User, bool>> predicate);
     void UpdateUser(User user);
     public List<User> GetAllUsers();
-
+    public List<User> GetFilteredPaginatedUsers(int page, int pageSize, Expression<Func<User, bool>> predicate);
+    public int GetFilteredUsersCount(Expression<Func<User, bool>> predicate);
     public User? GetById(Guid id);
     public void DeleteUser(User user);
 }

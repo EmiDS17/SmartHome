@@ -4,18 +4,16 @@ namespace SmartHome.BusinessLogic.Homes.Entities;
 
 public class MemberInfoDto
 {
-    public string Name { get; set; }
-    public string Email { get; set; }
-    public string Photo { get; set; }
-    public List<string> Permits { get; set; }
+    public string Name { get; set; } = null!;
+    public string Email { get; set; } = null!;
+    public string Photo { get; set; } = null!;
+    public List<string> Permits { get; set; } = null!;
 
-    public MemberInfoDto(User user, List<HomePermit> permits)
+    public MemberInfoDto(User? user, List<HomePermit?> permits)
     {
-        ArgumentNullException.ThrowIfNull(user);
-
-        Name = user.FirstName!;
-        Email = user.Email!;
-        Photo = user.Photo!;
+        Name = user.FirstName;
+        Email = user.Email;
+        Photo = user.Photo;
         Permits = permits.Select(x => x.Name).ToList();
     }
 }

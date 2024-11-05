@@ -7,9 +7,9 @@ using SmartHome.WebApi.Filters;
 
 namespace SmartHome.WebApi.Controllers;
 
-[ServiceFilter(typeof(ControllerExceptionFilter))]
 [ApiController]
 [Route("api/[controller]")]
+[ControllerExceptionFilter]
 public class DeviceController : ControllerBase
 {
     private readonly IDeviceService _deviceService;
@@ -47,7 +47,7 @@ public class DeviceController : ControllerBase
     public IActionResult GetPaginatedFilteredDevices([FromHeader] string token, [FromQuery] DeviceFilters filters,
         [FromQuery] int page, [FromQuery] int pageSize)
     {
-        var result = _deviceService.GetPaginatedFilteredDevices(token, filters, page, pageSize);
+        var result = _deviceService.GetPaginatedDevices(token, filters, page, pageSize);
 
         if (result == null || result.Records.Count == 0)
         {

@@ -7,7 +7,7 @@ using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.Persistence;
 
-public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(options)
+public sealed class SmartHomeDbContext : DbContext
 {
     public DbSet<Permit> Permits { get; init; }
     public DbSet<Role> Roles { get; init; }
@@ -18,10 +18,15 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
     public DbSet<Session> Sessions { get; init; }
     public DbSet<Home> Homes { get; init; }
     public DbSet<AssociatedHome> AssociatedHomes { get; init; }
-
     public DbSet<Notification> Notifications { get; init; }
 
     public DbSet<HomePermit> HomePermits { get; init; }
+
+    public SmartHomeDbContext(DbContextOptions<SmartHomeDbContext> options)
+        : base(options)
+    {
+        Database.Migrate();
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -131,18 +136,13 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
             .WithOne()
             .IsRequired(false);
 
-        modelBuilder.Entity<AssociatedDevice>()
-            .HasOne<Device>()
-            .WithMany()
-            .HasForeignKey(ad => ad.DeviceId);
-
         modelBuilder.Entity<Home>()
             .HasMany(h => h.AssociatedDevices)
             .WithOne()
             .HasForeignKey(ad => ad.HomeId);
 
-        modelBuilder.Entity<User>()
-            .HasMany(u => u.Notifications)
+        modelBuilder.Entity<AssociatedHome>()
+            .HasMany(ah => ah.Notifications)
             .WithOne();
 
         modelBuilder.Entity<Notification>()
@@ -152,6 +152,12 @@ public sealed class SmartHomeDbContext(DbContextOptions options) : DbContext(opt
         modelBuilder.Entity<Notification>()
             .HasOne(nt => nt.Device)
             .WithMany();
+
+        modelBuilder.Entity<Device>()
+            .OwnsOne(d => d.Model, mw =>
+            {
+                mw.Property(m => m.ModeloValue).HasColumnName("Modelo");
+            });
     }
 
     private static void RoleAndPermitSeedData(ModelBuilder modelBuilder)

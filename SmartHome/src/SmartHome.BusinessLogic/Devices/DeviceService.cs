@@ -77,32 +77,34 @@ public class DeviceService : IDeviceService
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
-    private List<DeviceItemDto> GetFilteredDevices(string token, DeviceFilters filters)
+    private List<Device> GetFilteredPaginatedDevices(int pageNumber, int pageSize, DeviceFilters filters)
     {
-        GetUserFromSession(token);
-
-        var devices = _deviceRepository.GetAll();
-
-        return (from device in devices
-                where (string.IsNullOrEmpty(filters.Name) || device.Name!.Contains(filters.Name)) &&
-                      (string.IsNullOrEmpty(filters.Model) || device.Model!.Contains(filters.Model)) &&
-                      (string.IsNullOrEmpty(filters.CompanyName) || device.Company!.Name!.Contains(filters.CompanyName)) &&
-                      (string.IsNullOrEmpty(filters.DeviceType) || device.Type.Type.Contains(filters.DeviceType))
-                select new DeviceItemDto(device.Name!, device.Model!, device.Photos![0], device.Company!.Name!)).ToList();
+        return _deviceRepository.GetFilteredPaginatedDevices(pageNumber, pageSize, d =>
+            (string.IsNullOrEmpty(filters.Name) || d.Name!.Contains(filters.Name)) &&
+            (string.IsNullOrEmpty(filters.Model) || d.Model.Modelo.Value.Contains(filters.Model)) &&
+            (string.IsNullOrEmpty(filters.CompanyName) || d.Company!.Name!.Contains(filters.CompanyName)) &&
+            (string.IsNullOrEmpty(filters.DeviceType) || d.Type.Type.Contains(filters.DeviceType)));
     }
 
-    public PaginatedResult<DeviceItemDto> GetPaginatedFilteredDevices(string token, DeviceFilters filters, int page = 1,
+    public PaginatedResult<DeviceItemDto> GetPaginatedDevices(string token, DeviceFilters filters, int page = 1,
         int pageSize = 10)
     {
-        var filteredDevices = GetFilteredDevices(token, filters);
+        var totalRecords = GetTotalRecords(filters);
+
+        var filteredPaginatedDevices = GetFilteredPaginatedDevices(page, pageSize, filters);
+
+        var parsedDevices = filteredPaginatedDevices
+            .Select(d => new DeviceItemDto(d)).ToList();
+
+        var totalPages = (int)Math.Ceiling((double)totalRecords / pageSize);
 
         return new PaginatedResult<DeviceItemDto>
         {
-            TotalRecords = filteredDevices.Count,
-            Records = filteredDevices.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
+            Records = parsedDevices,
+            TotalRecords = totalRecords,
             PageNumber = page,
             PageSize = pageSize,
-            TotalPages = (int)Math.Ceiling((double)filteredDevices.Count / pageSize)
+            TotalPages = totalPages
         };
     }
 
@@ -159,6 +161,15 @@ public class DeviceService : IDeviceService
     {
         var loggedUser = GetUserFromSession(token);
         return loggedUser.Role.HasPermission(permitId);
+    }
+
+    private int GetTotalRecords(DeviceFilters filters)
+    {
+        return _deviceRepository.GetFilteredDevicesCount(d =>
+            (string.IsNullOrEmpty(filters.Name) || d.Name!.Contains(filters.Name)) &&
+            (string.IsNullOrEmpty(filters.Model) || d.Model.Modelo.Value.Contains(filters.Model)) &&
+            (string.IsNullOrEmpty(filters.CompanyName) || d.Company!.Name!.Contains(filters.CompanyName)) &&
+            (string.IsNullOrEmpty(filters.DeviceType) || d.Type.Type.Contains(filters.DeviceType)));
     }
 
     #endregion

@@ -14,6 +14,8 @@ public record User()
     private readonly string _email = null!;
     private readonly string _password = null!;
 
+    public string FullName { get; private init; } = null!;
+
     public virtual Role Role { get; private init; } = null!;
     public Guid RoleId { get; private init; }
 
@@ -30,6 +32,7 @@ public record User()
     {
         FirstName = firstName;
         LastName = lastName;
+        FullName = $"{FirstName} {LastName}";
         Email = email;
         Password = password;
         Role = role;
@@ -41,6 +44,7 @@ public record User()
     {
         FirstName = userArgs.FirstName;
         LastName = userArgs.LastName;
+        FullName = $"{FirstName} {LastName}";
         Email = userArgs.Email;
         Password = userArgs.Password;
         Role = role;
@@ -60,8 +64,6 @@ public record User()
         get => _lastName;
         init => _lastName = ValidLastName(value);
     }
-
-    public string FullName => $"{FirstName} {LastName}";
 
     [MaxLength(50)]
     public string? Email

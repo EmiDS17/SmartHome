@@ -1,5 +1,6 @@
 using System.Security.Authentication;
 using FluentAssertions;
+using ModeloValidador.Abstracciones;
 using Moq;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices;
@@ -22,6 +23,8 @@ public class HomeServiceTest
     private Mock<ISessionRepository> _sessionRepository = null!;
     private HomeService _homeService = null!;
 
+    private Mock<IModeloValidador> _modelValidator = null!;
+
     [TestInitialize]
     public void TestInitialize()
     {
@@ -31,6 +34,8 @@ public class HomeServiceTest
         _sessionRepository = new Mock<ISessionRepository>(MockBehavior.Strict);
         _homeService = new HomeService(_homeRepository.Object, _userRepository.Object,
             _deviceRepository.Object, _sessionRepository.Object);
+
+        _modelValidator = new Mock<IModeloValidador>(MockBehavior.Strict);
     }
 
     #region Error
@@ -414,7 +419,7 @@ public class HomeServiceTest
 
         var act = () => _homeService.AddMember(home.Id.ToString(), token, Guid.NewGuid().ToString());
 
-        act.Should().Throw<Exception>().WithMessage("Home is full");
+        act.Should().Throw<InvalidOperationException>().WithMessage("Home is full");
     }
 
     [TestMethod]
@@ -554,10 +559,11 @@ public class HomeServiceTest
         var notMemberToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000);
+            "path", 1000, _modelValidator.Object);
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
-        var device = new Camera("Camera", "C320", "Camera360", deviceType, [], company, true, true);
+        var model = new Modelo("C320");
+        var device = new Camera("Camera", model, "Camera360", deviceType, [], company, true, true);
 
         var deviceGuid = Guid.NewGuid().ToString();
 
@@ -597,10 +603,11 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000);
+            "path", 1000, _modelValidator.Object);
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
-        var device = new Camera("Camera", "C320", "Camera360", deviceType, [], company, true, true);
+        var model = new Modelo("C320");
+        var device = new Camera("Camera", model, "Camera360", deviceType, [], company, true, true);
 
         var deviceGuid = Guid.NewGuid().ToString();
 
@@ -662,10 +669,11 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000);
+            "path", 1000, _modelValidator.Object);
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
-        var device = new Camera("Camera", "C320", "Camera360", deviceType, [], company, true, true);
+        var model = new Modelo("C320");
+        var device = new Camera("Camera", model, "Camera360", deviceType, [], company, true, true);
 
         var deviceGuid = Guid.NewGuid().ToString();
 
@@ -705,10 +713,11 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000);
+            "path", 1000, _modelValidator.Object);
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
-        var device = new Camera("Camera", "C320", "Camera360", deviceType, [], company, true, true);
+        var model = new Modelo("C320");
+        var device = new Camera("Camera", model, "Camera360", deviceType, [], company, true, true);
 
         var deviceGuid = Guid.NewGuid().ToString();
 
@@ -1275,7 +1284,8 @@ public class HomeServiceTest
         var act = () => _homeService.ReceivesNotifications(homeGuid, token, userGuid);
 
         // Assert
-        act.Should().Throw<PermissionDeniedException>("You do not have permission to configure notifications for homes");
+        act.Should()
+            .Throw<PermissionDeniedException>("You do not have permission to configure notifications for homes");
         _sessionRepository.VerifyAll();
     }
 
@@ -1420,10 +1430,11 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000);
+            "path", 1000, _modelValidator.Object);
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
-        var device = new Camera("Camera", "C320", "Camera360", deviceType, [], company, true, true);
+        var model = new Modelo("C320");
+        var device = new Camera("Camera", model, "Camera360", deviceType, [], company, true, true);
 
         var deviceGuid = Guid.NewGuid().ToString();
 
@@ -1513,10 +1524,11 @@ public class HomeServiceTest
             ]);
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000);
+            "path", 1000, _modelValidator.Object);
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
-        var device = new Camera("Camera", "C320", "Camera360", deviceType, ["photo1"], company, true, true);
+        var model = new Modelo("C320");
+        var device = new Camera("Camera", model, "Camera360", deviceType, ["photo1"], company, true, true);
         home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id));
 
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
