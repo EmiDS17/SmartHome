@@ -4,7 +4,7 @@
 
 namespace SmartHome.Persistence.Migrations;
 
-    /// <inheritdoc />
+/// <inheritdoc />
 public partial class Notifications_And_AssociatedDevice : Migration
 {
     /// <inheritdoc />
