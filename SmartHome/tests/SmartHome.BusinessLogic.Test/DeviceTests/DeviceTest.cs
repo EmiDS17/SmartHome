@@ -1,3 +1,5 @@
+using ModeloValidador.Abstracciones;
+using Moq;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
@@ -9,15 +11,17 @@ public class DeviceTest
 {
     private User _companyOwner = null!;
     private Company _company = null!;
+    private Mock<IModeloValidador> _modelValidator = null!;
 
     [TestInitialize]
     public void TestInitialize()
     {
+        _modelValidator = new Mock<IModeloValidador>(MockBehavior.Strict);
         _companyOwner = new User("John", "Doe",
             "email@email.com", "password",
             new Role("CompanyOwner"));
         _company = new Company("name", _companyOwner,
-            "./logoAddress", 123456789);
+            "./logoAddress", 123456789, _modelValidator.Object);
     }
 
     #region error cases
@@ -29,23 +33,7 @@ public class DeviceTest
     public void DeviceNameNullOrEmpty_ShouldThrowException(string? name)
     {
         // Arrange
-        var model = "model";
-        var description = "description";
-        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
-
-        // Act
-        _ = new Camera(name, model, description, deviceType, [],
-            _company, true, true);
-    }
-
-    [TestMethod]
-    [DataRow(null)]
-    [DataRow("")]
-    [ExpectedException(typeof(ArgumentNullException))]
-    public void DeviceModelNullOrEmpty_ShouldThrowException(string? model)
-    {
-        // Arrange
-        var name = "name";
+        var model = new Modelo("modelo");
         var description = "description";
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
@@ -62,7 +50,7 @@ public class DeviceTest
     {
         // Arrange
         var name = "name";
-        var model = "model";
+        var model = new Modelo("modelo");
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
         // Act
@@ -76,7 +64,7 @@ public class DeviceTest
     {
         // Arrange
         var name = "name";
-        var model = "model";
+        var model = new Modelo("modelo");
         var description = "description";
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
@@ -91,22 +79,7 @@ public class DeviceTest
     {
         // Arrange
         var name = new string('a', 51);
-        var model = "model";
-        var description = "description";
-        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
-
-        // Act
-        _ = new Camera(name, model, description, deviceType, [],
-            _company, true, true);
-    }
-
-    [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
-    public void DeviceModel_LongerThan50Chars_ShouldThrowException()
-    {
-        // Arrange
-        var name = "name";
-        var model = new string('a', 51);
+        var model = new Modelo("modelo");
         var description = "description";
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
@@ -121,7 +94,7 @@ public class DeviceTest
     {
         // Arrange
         var name = "name";
-        var model = "model";
+        var model = new Modelo("modelo");
         var description = new string('a', 501);
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
 
@@ -137,7 +110,7 @@ public class DeviceTest
     {
         // Arrange
         var name = "name";
-        var model = "model";
+        var model = new Modelo("modelo");
         var description = "description";
         var photos = new List<string>();
         var supportsMotionDetection = true;
@@ -150,7 +123,7 @@ public class DeviceTest
 
         // Assert
         Assert.AreEqual(name, camera.Name);
-        Assert.AreEqual(model, camera.Model);
+        Assert.AreEqual(model, camera.Model.Modelo);
         Assert.AreEqual(description, camera.Description);
         Assert.AreEqual(photos, camera.Photos);
         Assert.AreEqual(_company, camera.Company);

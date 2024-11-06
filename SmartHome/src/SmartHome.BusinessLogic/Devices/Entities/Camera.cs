@@ -1,3 +1,4 @@
+using ModeloValidador.Abstracciones;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices.DTOs;
 
@@ -12,7 +13,7 @@ public record Camera : Device
     {
     }
 
-    public Camera(string? name, string? model, string? description, DeviceType type, List<string> photos,
+    public Camera(string? name, Modelo model, string? description, DeviceType type, List<string> photos,
         Company? company, bool supportsMotionDetection, bool supportsPersonDetection)
         : base(name, model, description, type, company, photos)
     {

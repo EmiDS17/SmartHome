@@ -173,16 +173,7 @@ public class HomeService :
 
         ItsTheOwner(home, loggedUser);
 
-        var result = new List<MemberInfoDto>();
-
-        foreach (var member in home.Members)
-        {
-            var user = _userRepository.GetById(member.UserId);
-            var permits = member.Permits;
-            result.Add(new MemberInfoDto(user, permits));
-        }
-
-        return result;
+        return (from member in home.Members let user = _userRepository.GetById(member.UserId) let permits = member.Permits select new MemberInfoDto(user, permits)).ToList();
     }
 
     public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token)
@@ -211,7 +202,7 @@ public class HomeService :
         foreach (var device in home.AssociatedDevices)
         {
             var deviceEntity = _deviceRepository.GetById(device.DeviceId);
-            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model!, deviceEntity.Photos![0],
+            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.Modelo.Value, deviceEntity.Photos![0],
                 device.IsConnected));
         }
 

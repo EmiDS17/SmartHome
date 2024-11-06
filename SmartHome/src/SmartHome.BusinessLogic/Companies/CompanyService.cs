@@ -1,10 +1,12 @@
 using System.Security.Authentication;
+using ModeloValidador.Abstracciones;
 using SmartHome.BusinessLogic.Companies.DTOs;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility;
+using SmartHome.BusinessLogic.Utility.AssemblyLoaders;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Companies;
@@ -14,13 +16,15 @@ public class CompanyService : ICompanyService
     private readonly ICompanyRepository _companyRepository;
     private readonly ISessionRepository _sessionRepository;
     private readonly IUserRepository _userRepository;
+    private readonly IAssemblyLoader<IModeloValidador> _assemblyLoader;
 
     public CompanyService(ICompanyRepository companyRepository, ISessionRepository sessionRepository,
-        IUserRepository userRepository)
+        IUserRepository userRepository, IAssemblyLoader<IModeloValidador> assemblyLoader)
     {
         _companyRepository = companyRepository;
         _sessionRepository = sessionRepository;
         _userRepository = userRepository;
+        _assemblyLoader = assemblyLoader;
     }
 
     public void CreateCompany(string token, CreateCompanyArgs args)
@@ -38,7 +42,9 @@ public class CompanyService : ICompanyService
             throw new InvalidOperationException("You already own a company");
         }
 
-        var company = new Company(args.CompanyName, loggedUser, args.LogoPath, args.Rut);
+        var modelValidator = _assemblyLoader.GetImplementation(args.ModelValidatorImplementationName);
+
+        var company = new Company(args.CompanyName, loggedUser, args.LogoPath, args.Rut, modelValidator);
         loggedUser.OwnedCompany = company;
         loggedUser.IsIncomplete = false;
 
@@ -72,6 +78,17 @@ public class CompanyService : ICompanyService
             TotalRecords = paginatedCompanies.Count,
             TotalPages = totalPages
         };
+    }
+
+    public ModelValidatorListDto GetModelValidators()
+    {
+        var modelValidators = _assemblyLoader.GetImplementations();
+        if (modelValidators.Count == 0)
+        {
+            throw new InvalidOperationException("There are no model validators available");
+        }
+
+        return new ModelValidatorListDto(modelValidators);
     }
 
     #region auxiliary methods
@@ -125,5 +142,6 @@ public class CompanyService : ICompanyService
 
         return companies;
     }
+
     #endregion
 }

@@ -32,4 +32,10 @@
       <ProjectReference Include="..\..\src\SmartHome.BusinessLogic\SmartHome.BusinessLogic.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Reference Include="ModeloValidador.Abstracciones">
+        <HintPath>..\..\..\Assemblies\ModeloValidador.Abstracciones.dll</HintPath>
+      </Reference>
+    </ItemGroup>
+
 </Project>

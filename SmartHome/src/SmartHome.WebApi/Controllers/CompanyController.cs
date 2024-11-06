@@ -46,4 +46,11 @@ public class CompanyController : ControllerBase
         var companies = _companyService.GetPaginatedCompanies(token, args);
         return Ok(companies);
     }
+
+    [HttpGet("modelValidators")]
+    public IActionResult GetModelValidators()
+    {
+        var modelValidators = _companyService.GetModelValidators();
+        return Ok(modelValidators);
+    }
 }
