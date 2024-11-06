@@ -28,8 +28,9 @@ public class HomeService :
         _sessionRepository = sessionRepository;
     }
 
-    public Home Create(CreateHomeArgs args, string token)
+    public HomeDataDto Create(CreateHomeArgs args, string token)
     {
+        IsValidName(args.Name);
         IsValidAddressStreet(args.AddressStreet);
         IsValidAddressNumber(args.AddressNumber.ToString());
         IsValidLatitude(args.Latitude);
@@ -52,6 +53,7 @@ public class HomeService :
 
         var home = new Home(
             newHomeGuid,
+            args.Name,
             args.AddressStreet,
             args.AddressNumber,
             args.Latitude,
@@ -63,17 +65,17 @@ public class HomeService :
 
         _homeRepository.Add(home);
 
-        return home;
+        return new HomeDataDto(home);
     }
 
-    public Home? GetById(string homeGuid)
+    public HomeDataDto? GetById(string homeGuid)
     {
         if (_homeRepository.Exists(Guid.Parse(homeGuid)) == false)
         {
             throw new ArgumentException(nameof(homeGuid));
         }
 
-        return _homeRepository.GetById(Guid.Parse(homeGuid));
+        return new HomeDataDto(_homeRepository.GetById(Guid.Parse(homeGuid))!);
     }
 
     public void DeleteById(string homeGuid)
@@ -383,5 +385,11 @@ public class HomeService :
         {
             throw new ArgumentException("The number of residents must be greater than 0");
         }
+    }
+
+    private void IsValidName(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
     }
 }
