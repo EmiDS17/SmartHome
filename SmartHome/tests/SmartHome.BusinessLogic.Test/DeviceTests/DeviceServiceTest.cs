@@ -633,6 +633,8 @@ public class DeviceServiceTest
 
         _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
         _homeRepository.Setup(x => x.Update(It.IsAny<Home>())).Verifiable();
+        _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user);
+        _userRepository.Setup(x => x.UpdateUser(It.IsAny<User>())).Verifiable();
 
         _deviceService.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
     }
