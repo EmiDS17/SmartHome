@@ -66,7 +66,7 @@ public class HomeRepositoryTest
     public void GetById_WhenHomeDoesNotExist_ShouldReturnNull()
     {
         // Arrange
-        var home = new Home(Guid.NewGuid(), "Name",  "TestAddress", 1234, "1234", "1234", 4, []);
+        var home = new Home(Guid.NewGuid(), "Name", "TestAddress", 1234, "1234", "1234", 4, []);
         _context.Add(home);
         _context.SaveChanges();
 

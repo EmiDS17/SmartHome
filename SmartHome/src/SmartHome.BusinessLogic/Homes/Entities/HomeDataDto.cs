@@ -16,6 +16,10 @@ public class HomeDataDto
 
     public string UserGuid { get; init; } = null!;
 
+    public HomeDataDto()
+    {
+    }
+
     public HomeDataDto(
         Home home)
     {
