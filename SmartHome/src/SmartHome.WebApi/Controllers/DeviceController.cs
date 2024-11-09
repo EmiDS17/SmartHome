@@ -36,8 +36,16 @@ public class DeviceController : ControllerBase
         return Ok();
     }
 
+    [HttpPost("sendNotification")]
+    public object SendNotification([FromBody] string hardwareId, [FromBody] NotificationTypes notificationType)
+    {
+        _deviceService.SendNotification(hardwareId, notificationType);
+        return Ok();
+    }
+
     [HttpGet("pdevices")]
-    public IActionResult GetPaginatedFilteredDevices([FromHeader] string token, [FromQuery] DeviceFilters filters, [FromQuery] int page, [FromQuery] int pageSize)
+    public IActionResult GetPaginatedFilteredDevices([FromHeader] string token, [FromQuery] DeviceFilters filters,
+        [FromQuery] int page, [FromQuery] int pageSize)
     {
         var result = _deviceService.GetPaginatedDevices(token, filters, page, pageSize);
 

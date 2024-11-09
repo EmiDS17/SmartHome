@@ -1,3 +1,4 @@
+using ModeloValidador.Abstracciones;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices.DTOs;
 
@@ -9,7 +10,7 @@ public record Sensor : Device
     {
     }
 
-    public Sensor(string? name, string? model, string? description, DeviceType type, Company company, List<string> photos)
+    public Sensor(string? name, Modelo model, string? description, DeviceType type, Company company, List<string> photos)
         : base(name, model, description, type, company, photos)
     {
     }

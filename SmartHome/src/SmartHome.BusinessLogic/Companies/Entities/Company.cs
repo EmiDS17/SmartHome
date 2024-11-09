@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using ModeloValidador.Abstracciones;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
 
@@ -17,7 +18,9 @@ public record Company()
     public virtual User Owner { get; init; } = null!;
     public Guid OwnerId { get; init; }
 
-    public Company(string? name, User user, string? logoPath, int rut)
+    private readonly IModeloValidador _modelValidator = null!;
+
+    public Company(string? name, User user, string? logoPath, int rut, IModeloValidador modelValidator)
         : this()
     {
         Name = name;
@@ -25,6 +28,7 @@ public record Company()
         OwnerId = user.Id;
         LogoPath = logoPath;
         Rut = rut;
+        _modelValidator = modelValidator;
     }
 
     [MaxLength(50)]
@@ -43,6 +47,11 @@ public record Company()
 
     public void AddDevice(Device device)
     {
+        if (_modelValidator?.EsValido(device.Model.Modelo) is false)
+        {
+            throw new ArgumentException("Device model does not meet the required validation.");
+        }
+
         _devices.Add(device);
     }
 

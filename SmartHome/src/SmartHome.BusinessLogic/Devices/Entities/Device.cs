@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using ModeloValidador.Abstracciones;
 using SmartHome.BusinessLogic.Companies.Entities;
 
 namespace SmartHome.BusinessLogic.Devices.Entities;
@@ -7,7 +8,7 @@ public abstract record Device()
 {
     public Guid Id { get; } = Guid.NewGuid();
     private readonly string _name = null!;
-    private readonly string _model = null!;
+    public ModeloWrapper Model { get; } = null!;
     private readonly string _description = null!;
     private readonly List<string> _photos = [];
     public virtual DeviceType Type { get; init; } = null!;
@@ -16,12 +17,12 @@ public abstract record Device()
     private readonly Company _company = null!;
     public Guid CompanyId { get; init; }
 
-    protected Device(string? name, string? model, string? description, DeviceType type,
+    protected Device(string? name, Modelo model, string? description, DeviceType type,
         Company? company, List<string>? photos = null)
         : this()
     {
         Name = name;
-        Model = model;
+        Model = new ModeloWrapper(model);
         Description = description;
         Type = type;
         TypeId = type.Id;
@@ -35,13 +36,6 @@ public abstract record Device()
     {
         get => _name;
         init => _name = ValidName(value);
-    }
-
-    [MaxLength(50)]
-    public string? Model
-    {
-        get => _model;
-        init => _model = ValidModel(value);
     }
 
     [MaxLength(500)]
@@ -78,21 +72,6 @@ public abstract record Device()
         }
 
         return name.Trim();
-    }
-
-    private static string ValidModel(string? model)
-    {
-        if (string.IsNullOrEmpty(model?.Trim()))
-        {
-            throw new ArgumentNullException(nameof(model), "Device model cannot be null or empty");
-        }
-
-        if (model.Trim().Length > 50)
-        {
-            throw new ArgumentException("Device model cannot be longer than 50 characters", nameof(model));
-        }
-
-        return model.Trim();
     }
 
     private static string ValidDescription(string? description)

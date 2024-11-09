@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using ModeloValidador.Abstracciones;
 using Moq;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.DTOs;
@@ -15,19 +16,23 @@ public class CompanyControllerTests
 {
     private Mock<ICompanyService> _companyService = null!;
     private CompanyController _controller = null!;
+    private Mock<IModeloValidador> _modelValidator = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _companyService = new Mock<ICompanyService>(MockBehavior.Strict);
         _controller = new CompanyController(_companyService.Object);
+
+        _modelValidator = new Mock<IModeloValidador>(MockBehavior.Strict);
     }
 
     [TestMethod]
     public void CreateCompany_Ok_WhenValidTokenAndDataAreProvided()
     {
         // Arrange
-        var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
+        var newCompany = new CreateCompanyArgs("Test Company", "logo_path",
+            123456789, "ModelValidatorImplementationName");
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -70,7 +75,8 @@ public class CompanyControllerTests
     public void CreateCompany_ShouldReturnUnauthorized_WhenInvalidTokenIsProvided()
     {
         // Arrange
-        var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
+        var newCompany = new CreateCompanyArgs("Test Company", "logo_path",
+            123456789, "ModelValidatorImplementationName");
         var invalidToken = string.Empty;
 
         // Act
@@ -85,7 +91,8 @@ public class CompanyControllerTests
     public void CreateCompany_ShouldReturnBadRequest_WhenUserAlreadyOwnsCompany()
     {
         // Arrange
-        var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
+        var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789,
+            "ModelValidatorImplementationName");
         var token = "valid_token";
         var loggedUser =
             new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner")) { IsIncomplete = false };
@@ -111,7 +118,8 @@ public class CompanyControllerTests
     public void CreateCompany_ShouldReturnForbidden_WhenUserLacksPermission()
     {
         // Arrange
-        var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789);
+        var newCompany = new CreateCompanyArgs("Test Company", "logo_path", 123456789,
+            "ModelValidatorImplementationName");
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
 
@@ -140,8 +148,10 @@ public class CompanyControllerTests
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
-        var company1 = new Company("Company 1", loggedUser, "logo_path", 1234);
-        var company2 = new Company("Company 2", loggedUser, "logo_path", 4321);
+        var company1 = new Company("Company 1", loggedUser,
+            "logo_path", 1234, _modelValidator.Object);
+        var company2 = new Company("Company 2", loggedUser,
+            "logo_path", 4321, _modelValidator.Object);
 
         var companyDto1 = new CompanyListingDto(company1);
         var companyDto2 = new CompanyListingDto(company2);
@@ -179,8 +189,10 @@ public class CompanyControllerTests
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
-        var company1 = new Company("Company 1", loggedUser, "logo_path", 1234);
-        var company2 = new Company("Company 2", loggedUser, "logo_path", 4321);
+        var company1 = new Company("Company 1", loggedUser,
+            "logo_path", 1234, _modelValidator.Object);
+        var company2 = new Company("Company 2", loggedUser,
+            "logo_path", 4321, _modelValidator.Object);
 
         var companyDto1 = new CompanyListingDto(company1);
         var companyDto2 = new CompanyListingDto(company2);
@@ -245,5 +257,27 @@ public class CompanyControllerTests
         Assert.IsNotNull(result);
         var returnedCompanies = result.Value as PaginatedResult<CompanyListingDto>;
         Assert.AreEqual(0, returnedCompanies!.TotalRecords);
+    }
+
+    [TestMethod]
+    public void GetModelValidators_ShouldReturnListOfModelValidators_WhenModelValidatorsExist()
+    {
+        // Arrange
+        var modelValidators = new List<string> { "ModelValidator1", "ModelValidator2" };
+        var expectedReturn = new ModelValidatorListDto(modelValidators);
+
+        _companyService.Setup(i => i.GetModelValidators()).Returns(expectedReturn);
+
+        // Act
+        var result = _controller.GetModelValidators() as OkObjectResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+        var returnedModelValidators = result.Value as ModelValidatorListDto;
+        var returnedModelValidatorsList = returnedModelValidators!.ModelValidators;
+        Assert.IsNotNull(returnedModelValidators);
+        Assert.AreEqual(2, returnedModelValidatorsList.Count);
+        Assert.AreEqual("ModelValidator1", returnedModelValidatorsList.First());
+        Assert.AreEqual("ModelValidator2", returnedModelValidatorsList.Last());
     }
 }

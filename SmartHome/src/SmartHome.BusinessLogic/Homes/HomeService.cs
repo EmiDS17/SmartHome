@@ -29,8 +29,9 @@ public class HomeService :
         _sessionRepository = sessionRepository;
     }
 
-    public Home Create(CreateHomeArgs args, string token)
+    public HomeDataDto Create(CreateHomeArgs args, string token)
     {
+        IsValidName(args.Name);
         IsValidAddressStreet(args.AddressStreet);
         IsValidAddressNumber(args.AddressNumber.ToString());
         IsValidLatitude(args.Latitude);
@@ -53,6 +54,7 @@ public class HomeService :
 
         var home = new Home(
             newHomeGuid,
+            args.Name,
             args.AddressStreet,
             args.AddressNumber,
             args.Latitude,
@@ -64,17 +66,17 @@ public class HomeService :
 
         _homeRepository.Add(home);
 
-        return home;
+        return new HomeDataDto(home);
     }
 
-    public Home? GetById(string homeGuid)
+    public HomeDataDto? GetById(string homeGuid)
     {
         if (_homeRepository.Exists(Guid.Parse(homeGuid)) == false)
         {
             throw new ArgumentException(nameof(homeGuid));
         }
 
-        return _homeRepository.GetById(Guid.Parse(homeGuid));
+        return new HomeDataDto(_homeRepository.GetById(Guid.Parse(homeGuid))!);
     }
 
     public void DeleteById(string homeGuid)
@@ -215,16 +217,7 @@ public class HomeService :
 
         ItsTheOwner(home, loggedUser);
 
-        var result = new List<MemberInfoDto>();
-
-        foreach (var member in home.Members)
-        {
-            var user = _userRepository.GetById(member.UserId);
-            var permits = member.Permits;
-            result.Add(new MemberInfoDto(user, permits));
-        }
-
-        return result;
+        return (from member in home.Members let user = _userRepository.GetById(member.UserId) let permits = member.Permits select new MemberInfoDto(user, permits)).ToList();
     }
 
     public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token)
@@ -253,7 +246,7 @@ public class HomeService :
         foreach (var device in home.AssociatedDevices)
         {
             var deviceEntity = _deviceRepository.GetById(device.DeviceId);
-            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model!, device.Alias,
+            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.ModeloValue!, device.Alias,
                 deviceEntity.Photos![0],
                 device.IsConnected));
         }
@@ -437,5 +430,11 @@ public class HomeService :
         {
             throw new ArgumentException("The number of residents must be greater than 0");
         }
+    }
+
+    private void IsValidName(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
     }
 }

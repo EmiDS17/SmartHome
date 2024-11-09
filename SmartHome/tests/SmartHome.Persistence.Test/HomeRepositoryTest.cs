@@ -31,7 +31,7 @@ public class HomeRepositoryTest
     public void Add_WhenInfoIsProvided_ShouldReturnHome()
     {
         // Arrange
-        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+        var home = new Home(Guid.NewGuid(), "Name", "TestAddress", 1234, "1234", "1234", 4, []);
 
         // Act
         _homeRepository.Add(home);
@@ -51,7 +51,7 @@ public class HomeRepositoryTest
     public void GetById_WhenHomeExists_ShouldReturnHome()
     {
         // Arrange
-        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+        var home = new Home(Guid.NewGuid(), "Name", "TestAddress", 1234, "1234", "1234", 4, []);
         _context.Add(home);
         _context.SaveChanges();
 
@@ -67,7 +67,7 @@ public class HomeRepositoryTest
     public void GetById_WhenHomeDoesNotExist_ShouldReturnNull()
     {
         // Arrange
-        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+        var home = new Home(Guid.NewGuid(), "Name", "TestAddress", 1234, "1234", "1234", 4, []);
         _context.Add(home);
         _context.SaveChanges();
 
@@ -82,7 +82,7 @@ public class HomeRepositoryTest
     public void Exists_WhenHomeExists_ShouldReturnTrue()
     {
         // Arrange
-        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+        var home = new Home(Guid.NewGuid(), "Name", "TestAddress", 1234, "1234", "1234", 4, []);
         _context.Add(home);
         _context.SaveChanges();
 
@@ -97,7 +97,7 @@ public class HomeRepositoryTest
     public void Exists_WhenHomeDoesNotExist_ShouldReturnFalse()
     {
         // Arrange
-        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+        var home = new Home(Guid.NewGuid(), "Name", "TestAddress", 1234, "1234", "1234", 4, []);
         _context.Add(home);
         _context.SaveChanges();
 
@@ -112,7 +112,7 @@ public class HomeRepositoryTest
     public void Delete_WhenHomeExists_ShouldDeleteHome()
     {
         // Arrange
-        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+        var home = new Home(Guid.NewGuid(), "Name", "TestAddress", 1234, "1234", "1234", 4, []);
         _context.Add(home);
         _context.SaveChanges();
 
@@ -129,7 +129,7 @@ public class HomeRepositoryTest
     public void Update_WhenHomeExists_ShouldUpdateHome()
     {
         // Arrange
-        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+        var home = new Home(Guid.NewGuid(), "Name", "TestAddress", 1234, "1234", "1234", 4, []);
         _context.Add(home);
         _context.SaveChanges();
         var user = new User("User", "Test", "Test@Test", "12345678", new Role("HomeOwner"));
@@ -165,7 +165,7 @@ public class HomeRepositoryTest
     [TestMethod]
     public void GetHomeByHardwareId_WhenHomeExists_ShouldReturnHome()
     {
-        var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
+        var home = new Home(Guid.NewGuid(),"Name", "TestAddress", 1234, "1234", "1234", 4, []);
         var associatedDevice = new AssociatedDevice(Guid.NewGuid(), home.Id, "C320");
         var hardwareId = associatedDevice.HardwareId;
         home.AssociatedDevices.Add(associatedDevice);

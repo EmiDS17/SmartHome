@@ -7,7 +7,7 @@
 namespace SmartHome.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class BaseMigration : Migration
+public partial class ModelOwnedTypeConfig : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -255,10 +255,10 @@ public partial class BaseMigration : Migration
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                Modelo = table.Column<string>(type: "nvarchar(max)", nullable: false),
                 TypeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                 CompanyId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                 Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                Model = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                 Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                 Photos = table.Column<string>(type: "nvarchar(max)", nullable: true),
                 DeviceType = table.Column<string>(type: "nvarchar(8)", maxLength: 8, nullable: false),

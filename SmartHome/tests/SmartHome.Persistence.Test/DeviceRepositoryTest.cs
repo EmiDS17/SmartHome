@@ -1,5 +1,7 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using ModeloValidador.Abstracciones;
+using Moq;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
@@ -14,11 +16,13 @@ public class DeviceRepositoryTest
 {
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private DeviceRepository _deviceRepository = null!;
+    private Mock<IModeloValidador> _modelValidator = null!;
 
     [TestInitialize]
     public void Initialize()
     {
         _deviceRepository = new DeviceRepository(_context);
+        _modelValidator = new Mock<IModeloValidador>(MockBehavior.Strict);
         _context.Database.EnsureCreated();
     }
 
@@ -37,12 +41,12 @@ public class DeviceRepositoryTest
             new Role("CompanyOwner") { Id = Role.CompanyOwner });
 
         var company = new Company("Dummy Company", owner,
-            "testPath", 1234);
-
+            "testPath", 1234, _modelValidator.Object);
+        var model = new Modelo("Model");
         var cameraArgs = new CreateCameraArgs
         {
             Name = "Camera",
-            Model = "Model",
+            Model = model,
             Description = "Description",
             Photos = [],
             SupportsMotionDetection = true,
@@ -68,7 +72,7 @@ public class DeviceRepositoryTest
         var deviceSaved = (Camera)devices[0];
         deviceSaved.Id.Should().Be(deviceToAdd.Id);
         deviceSaved.Name.Should().Be(deviceToAdd.Name);
-        deviceSaved.Model.Should().Be(deviceToAdd.Model);
+        deviceSaved.Model.Should().BeEquivalentTo(deviceToAdd.Model);
         deviceSaved.Description.Should().Be(deviceToAdd.Description);
         deviceSaved.Photos.Should().BeEmpty();
         deviceSaved.SupportsMotionDetection.Should().BeTrue();
@@ -83,9 +87,10 @@ public class DeviceRepositoryTest
             new Role("CompanyOwner") { Id = Role.CompanyOwner });
 
         var company = new Company("Dummy Company", owner,
-            "testPath", 1234);
+            "testPath", 1234, _modelValidator.Object);
 
-        var sensorArgs = new CreateSensorArgs("Sensor", "Model",
+        var model = new Modelo("Model");
+        var sensorArgs = new CreateSensorArgs("Sensor", model,
             "Description", []);
 
         var deviceType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
@@ -102,7 +107,7 @@ public class DeviceRepositoryTest
         device.Should().NotBeNull();
         device.Id.Should().Be(deviceToAdd.Id);
         device.Name.Should().Be(deviceToAdd.Name);
-        device.Model.Should().Be(deviceToAdd.Model);
+        device.Model.Should().BeEquivalentTo(deviceToAdd.Model);
         device.Description.Should().Be(deviceToAdd.Description);
         device.Photos.Should().BeEmpty();
     }
@@ -116,12 +121,13 @@ public class DeviceRepositoryTest
             new Role("CompanyOwner") { Id = Role.CompanyOwner });
 
         var company = new Company("Dummy Company", owner,
-            "testPath", 1234);
+            "testPath", 1234, _modelValidator.Object);
 
+        var model = new Modelo("Model");
         var cameraArgs = new CreateCameraArgs
         {
             Name = "Camera",
-            Model = "Model",
+            Model = model,
             Description = "Description",
             Photos = [],
             SupportsMotionDetection = true,
@@ -131,7 +137,7 @@ public class DeviceRepositoryTest
         var cameraType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var camera = new Camera(cameraArgs, cameraType, company);
 
-        var sensorArgs = new CreateSensorArgs("Sensor", "Model",
+        var sensorArgs = new CreateSensorArgs("Sensor", model,
             "Description", []);
 
         var sensorType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
@@ -198,17 +204,20 @@ public class DeviceRepositoryTest
         var owner1 = new User("Dummy", "Dummy",
             "dummy@email.com", "password",
             role);
-        var company1 = new Company("Dummy Company", owner1, "path", 1234);
+        var company1 = new Company("Dummy Company", owner1,
+            "path", 1234, _modelValidator.Object);
 
         var owner2 = new User("Dummy", "Dummy",
             "email2@dummy.com", "password",
             role);
-        var company2 = new Company("Dummy Company 2", owner2, "path", 4321);
+        var company2 = new Company("Dummy Company 2", owner2,
+            "path", 4321, _modelValidator.Object);
 
+        var model = new Modelo("Model");
         var cameraArgs = new CreateCameraArgs
         {
             Name = "Camera",
-            Model = "Model",
+            Model = model,
             Description = "Description",
             Photos = [],
             SupportsMotionDetection = true,
@@ -248,17 +257,20 @@ public class DeviceRepositoryTest
         var owner1 = new User("Dummy", "Dummy",
             "dummy@email.com", "password",
             role);
-        var company1 = new Company("Dummy Company", owner1, "path", 1234);
+        var company1 = new Company("Dummy Company", owner1,
+            "path", 1234, _modelValidator.Object);
 
         var owner2 = new User("Dummy", "Dummy",
             "email2@dummy.com", "password",
             role);
-        var company2 = new Company("Dummy Company 2", owner2, "path", 4321);
+        var company2 = new Company("Dummy Company 2", owner2,
+            "path", 4321, _modelValidator.Object);
 
+        var model = new Modelo("Model");
         var cameraArgs = new CreateCameraArgs
         {
             Name = "Camera",
-            Model = "Model",
+            Model = model,
             Description = "Description",
             Photos = [],
             SupportsMotionDetection = true,

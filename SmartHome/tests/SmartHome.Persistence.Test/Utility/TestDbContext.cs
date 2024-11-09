@@ -110,5 +110,11 @@ internal sealed class TestDbContext(DbContextOptions options)
             .HasMany(h => h.AssociatedDevices)
             .WithOne()
             .HasForeignKey(ad => ad.HomeId);
+
+        modelBuilder.Entity<Device>()
+            .OwnsOne(d => d.Model, mw =>
+            {
+                mw.Property(m => m.ModeloValue).HasColumnName("Modelo");
+            });
     }
 }

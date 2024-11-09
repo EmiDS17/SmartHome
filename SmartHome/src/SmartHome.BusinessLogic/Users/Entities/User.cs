@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using SmartHome.BusinessLogic.Companies.Entities;
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Users.DTOs;
 
@@ -19,6 +20,7 @@ public record User()
     public Guid RoleId { get; private init; }
 
     private string? _photo;
+
     public virtual List<AssociatedHome> AssociatedHomes { get; init; } = [];
 
     public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow.Date;
@@ -82,6 +84,8 @@ public record User()
         get => _photo;
         set => _photo = value;
     }
+
+    public virtual List<Notification> Notifications { get; } = [];
 
     #region Auxiliary Validation Methods
 

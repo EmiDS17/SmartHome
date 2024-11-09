@@ -27,4 +27,10 @@
     <ProjectReference Include="..\..\src\SmartHome.Persistence\SmartHome.Persistence.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Reference Include="ModeloValidador.Abstracciones">
+      <HintPath>..\..\..\Assemblies\ModeloValidador.Abstracciones.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
 </Project>
