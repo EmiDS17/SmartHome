@@ -1027,7 +1027,7 @@ public class HomeControllerTests
         _homeService.Setup(i => i.ChangeAlias(hardwareId.ToString(), token.ToString(), alias.ToString()));
 
         var result =
-            _homeController.ChangeAlias(token.ToString(), homeGuid.ToString(), hardwareId.ToString(),
+            _homeController.ChangeAlias(token.ToString(), hardwareId.ToString(),
                 alias) as OkResult;
 
         Assert.AreEqual(200, result!.StatusCode);

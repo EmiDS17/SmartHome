@@ -94,8 +94,8 @@ public class HomeController : ControllerBase
         return Ok();
     }
 
-    [HttpPost("{homeGuid}/devices/{hardwareId}/changeAlias")]
-    public IActionResult ChangeAlias([FromHeader] string token, string homeGuid, string hardwareId,
+    [HttpPost("homeDevices/{hardwareId}/changeAlias")]
+    public IActionResult ChangeAlias([FromHeader] string token, string hardwareId,
         [FromBody] string alias)
     {
         _homeService.ChangeAlias(hardwareId, token, alias);
