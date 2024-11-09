@@ -1,0 +1,5 @@
+<button [class]="className" (click)="toggleMenu()">
+    <i *ngIf="icon">{{icon}}</i>
+    <span *ngIf="text">{{text}}</span>
+    <img *ngIf="image" [src]="image">
+</button>
