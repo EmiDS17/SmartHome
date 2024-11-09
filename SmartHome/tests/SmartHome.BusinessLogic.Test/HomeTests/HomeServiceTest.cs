@@ -1384,6 +1384,7 @@ public class HomeServiceTest
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
             Guid.Parse(homeGuid),
+            "Name",
             "street",
             1,
             "17.566",
@@ -1394,10 +1395,10 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000);
+            "path", 1000, _modelValidator.Object);
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
-        var device = new Camera("Camera", "C320", "Camera360", deviceType, [], company, true, true);
+        var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
 
         var deviceGuid = Guid.NewGuid().ToString();
 
@@ -1424,6 +1425,7 @@ public class HomeServiceTest
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
             Guid.Parse(homeGuid),
+            "Name",
             "street",
             1,
             "17.566",
@@ -1439,10 +1441,11 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000);
+            "path", 1000, _modelValidator.Object);
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
-        var device = new Camera("Camera", "C320", "Camera360", deviceType, [], company, true, true);
+        var modelo = new Modelo("C320");
+        var device = new Camera("Camera", modelo, "Camera360", deviceType, [], company, true, true);
 
         var deviceGuid = Guid.NewGuid().ToString();
 
@@ -1469,6 +1472,7 @@ public class HomeServiceTest
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
             Guid.Parse(homeGuid),
+            "Name",
             "street",
             1,
             "17.566",
@@ -1486,10 +1490,10 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000);
+            "path", 1000, _modelValidator.Object);
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
-        var device = new Camera("Camera", "C320", "Camera360", deviceType, [], company, true, true);
+        var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
 
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session(userToken, user));
@@ -1803,6 +1807,7 @@ public class HomeServiceTest
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
             Guid.Parse(homeGuid),
+            "Name",
             "street",
             1,
             "17.566",
@@ -1820,10 +1825,10 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000);
+            "path", 1000, _modelValidator.Object);
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
-        var device = new Camera("Camera", "C320", "Camera360", deviceType, [], company, true, true);
+        var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
 
         var deviceGuid = Guid.NewGuid().ToString();
 
@@ -1852,6 +1857,7 @@ public class HomeServiceTest
         var homeGuid = Guid.NewGuid().ToString();
         var home = new Home(
             Guid.Parse(homeGuid),
+            "Name",
             "street",
             1,
             "17.566",
@@ -1869,10 +1875,10 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000);
+            "path", 1000, _modelValidator.Object);
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
-        var device = new Camera("Camera", "C320", "Camera360", deviceType, [], company, true, true);
+        var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
 
         var deviceGuid = Guid.NewGuid().ToString();
 
