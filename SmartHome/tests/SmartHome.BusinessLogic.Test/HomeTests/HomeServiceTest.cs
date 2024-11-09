@@ -1501,8 +1501,9 @@ public class HomeServiceTest
         _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
         _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>()))
             .Returns(() => null);
+        var alias = string.Empty;
 
-        var act = () => _homeService.ChangeAlias(Guid.NewGuid().ToString(), userToken, String.Empty);
+        var act = () => _homeService.ChangeAlias(Guid.NewGuid().ToString(), userToken, alias);
 
         act.Should().Throw<ArgumentException>();
     }

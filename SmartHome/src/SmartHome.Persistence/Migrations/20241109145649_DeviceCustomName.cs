@@ -473,4 +473,3 @@ public partial class DeviceCustomName : Migration
             name: "Roles");
     }
 }
-
