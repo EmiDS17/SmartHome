@@ -164,7 +164,7 @@ public class HomeRepositoryTest
     [TestMethod]
     public void GetHomeByHardwareId_WhenHomeExists_ShouldReturnHome()
     {
-        var home = new Home(Guid.NewGuid(),"Name", "TestAddress", 1234, "1234", "1234", 4, []);
+        var home = new Home(Guid.NewGuid(), "Name", "TestAddress", 1234, "1234", "1234", 4, []);
         var associatedDevice = new AssociatedDevice(Guid.NewGuid(), home.Id, "C320");
         var hardwareId = associatedDevice.HardwareId;
         home.AssociatedDevices.Add(associatedDevice);
