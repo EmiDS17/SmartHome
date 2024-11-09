@@ -35,7 +35,8 @@ public class HomeController : ControllerBase
     }
 
     [HttpPost("{homeGuid}/members/{userGuid}")]
-    public IActionResult AddMember(string homeGuid, [FromHeader] string token, string userGuid, [FromBody] AddMemberArgs args)
+    public IActionResult AddMember(string homeGuid, [FromHeader] string token, string userGuid,
+        [FromBody] AddMemberArgs args)
     {
         if (string.IsNullOrEmpty(homeGuid))
         {
@@ -66,9 +67,9 @@ public class HomeController : ControllerBase
     }
 
     [HttpPost("{homeGuid}/devices/{deviceGuid}")]
-    public IActionResult AddDevice(string homeGuid, string deviceGuid, [FromHeader] string token)
+    public IActionResult AddDevice(string homeGuid, string deviceGuid, [FromHeader] string token, string alias = "")
     {
-        _homeService.AddDevice(homeGuid, deviceGuid, token);
+        _homeService.AddDevice(homeGuid, deviceGuid, token, alias);
         return Ok();
     }
 
@@ -91,5 +92,12 @@ public class HomeController : ControllerBase
     {
         _homeService.ReceivesNotifications(homeGuid, token, userGuid);
         return Ok();
+    }
+
+    [HttpPost("{homeGuid}/devices/{hardwareId}/changeAlias")]
+    public IActionResult ChangeAlias([FromHeader] string token, string homeGuid, string hardwareId,
+        [FromBody] string alias)
+    {
+        return NotFound();
     }
 }

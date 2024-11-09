@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.Persistence.Repositories;
@@ -165,7 +166,7 @@ public class HomeRepositoryTest
     public void GetHomeByHardwareId_WhenHomeExists_ShouldReturnHome()
     {
         var home = new Home(Guid.NewGuid(), "TestAddress", 1234, "1234", "1234", 4, []);
-        var associatedDevice = new AssociatedDevice(Guid.NewGuid(), home.Id);
+        var associatedDevice = new AssociatedDevice(Guid.NewGuid(), home.Id, "C320");
         var hardwareId = associatedDevice.HardwareId;
         home.AssociatedDevices.Add(associatedDevice);
         _context.Add(home);
