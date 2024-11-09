@@ -1,4 +1,5 @@
 using System.Security.Authentication;
+using Microsoft.IdentityModel.Tokens;
 using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
@@ -126,7 +127,7 @@ public class HomeService :
         _homeRepository.Update(home);
     }
 
-    public void AddDevice(string homeGuid, string deviceGuid, string token)
+    public void AddDevice(string homeGuid, string deviceGuid, string token, string alias = "")
     {
         var user = GetUserByToken(token);
         if (!LoggedUserHasPermission(user, Permit.ManageDevices))
@@ -152,11 +153,54 @@ public class HomeService :
             throw new ArgumentException("Device does not exist");
         }
 
+        if (alias.IsNullOrEmpty())
+        {
+            alias = device.Name;
+        }
+
         var associatedDevice = new AssociatedDevice(
             device.Id,
-            home.Id);
+            home.Id,
+            alias!);
 
         home.AssociatedDevices.Add(associatedDevice);
+
+        _homeRepository.Update(home);
+    }
+
+    public void ChangeAlias(string hardwareId, string token, string alias = "")
+    {
+        var user = GetUserByToken(token);
+        if (!LoggedUserHasPermission(user, Permit.ManageDevices))
+        {
+            throw new PermissionDeniedException("You do not have permission to change device alias");
+        }
+
+        var home = _homeRepository.GetHomeByHardware(Guid.Parse(hardwareId));
+
+        if (home == null)
+        {
+            throw new ArgumentException("The device is not part of any home");
+        }
+
+        if (!ItsAMember(home, user))
+        {
+            throw new PermissionDeniedException("You are not a member of this home");
+        }
+
+        if (!home.Members.Exists(x => x.UserId == user.Id && x.Permits.Exists(y => y.Name == "AddDevices")))
+        {
+            throw new PermissionDeniedException("You does not have permission to add devices");
+        }
+
+        if (alias.IsNullOrEmpty())
+        {
+            var deviceId = home.AssociatedDevices.FirstOrDefault(x => x.HardwareId.ToString() == hardwareId)!.DeviceId;
+            var device = _deviceRepository.GetById(deviceId);
+            alias = device.Name;
+        }
+
+        home.AssociatedDevices.FirstOrDefault(x => x.HardwareId == Guid.Parse(hardwareId))!.Alias = alias;
 
         _homeRepository.Update(home);
     }
@@ -202,7 +246,8 @@ public class HomeService :
         foreach (var device in home.AssociatedDevices)
         {
             var deviceEntity = _deviceRepository.GetById(device.DeviceId);
-            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.Modelo.Value, deviceEntity.Photos![0],
+            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.ModeloValue!, device.Alias,
+                deviceEntity.Photos![0],
                 device.IsConnected));
         }
 

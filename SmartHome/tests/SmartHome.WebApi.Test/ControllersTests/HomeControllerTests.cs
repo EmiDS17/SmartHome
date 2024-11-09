@@ -362,7 +362,7 @@ public class HomeControllerTests
             "password",
             new Role("HomeOwner"));
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
-        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token));
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token, string.Empty));
 
         try
         {
@@ -383,7 +383,7 @@ public class HomeControllerTests
         var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var deviceGuid = Guid.NewGuid();
         var token = "test_token";
-        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token));
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token, string.Empty));
 
         try
         {
@@ -411,7 +411,7 @@ public class HomeControllerTests
             "password",
             new Role("HomeOwner"));
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
-        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token));
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token, string.Empty));
 
         try
         {
@@ -441,7 +441,7 @@ public class HomeControllerTests
 
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [], false);
         home.Members = [associatedHome];
-        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token));
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token, string.Empty));
 
         try
         {
@@ -472,7 +472,7 @@ public class HomeControllerTests
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
 
-        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token));
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token, string.Empty));
 
         try
         {
@@ -508,7 +508,7 @@ public class HomeControllerTests
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
-        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), device.Id.ToString(), token));
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), device.Id.ToString(), token, string.Empty));
 
         // Act
         var result = _homeController.AddDevice(homeGuid.ToString(), device.Id.ToString(), token) as OkResult;
@@ -874,12 +874,13 @@ public class HomeControllerTests
             new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
-        var associatedDevice = new AssociatedDevice(device.Id, homeGuid);
+        var associatedDevice = new AssociatedDevice(device.Id, homeGuid, device.Name!);
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
 
         var deviceDto =
-            new DeviceHomeItemDto(device.Name!, device.Model.ModeloValue, device.Photos![0], associatedDevice.IsConnected);
+            new DeviceHomeItemDto(device.Name!, device.Model.ModeloValue!, device.Name!, device.Photos![0],
+                associatedDevice.IsConnected);
 
         _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token))
             .Returns([deviceDto]);
@@ -911,7 +912,7 @@ public class HomeControllerTests
         var device = new Camera(new CreateCameraArgs("camara", model, "prueba", ["path"], true, true),
             new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [], false);
-        var associatedDevice = new AssociatedDevice(device.Id, homeGuid);
+        var associatedDevice = new AssociatedDevice(device.Id, homeGuid, device.Name!);
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
         _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token))
@@ -1013,5 +1014,22 @@ public class HomeControllerTests
             // Assert
             Assert.AreEqual("You are not a member of this home", ex.Message);
         }
+    }
+
+    [TestMethod]
+    public void ChangeAlias_ReturnOk_WhenDataIsCorrect()
+    {
+        var homeGuid = Guid.NewGuid();
+        var token = Guid.NewGuid();
+        var hardwareId = Guid.NewGuid();
+        var alias = "new alias";
+
+        _homeService.Setup(i => i.ChangeAlias(hardwareId.ToString(), token.ToString(), alias.ToString()));
+
+        var result =
+            _homeController.ChangeAlias(token.ToString(), hardwareId.ToString(),
+                alias) as OkResult;
+
+        Assert.AreEqual(200, result!.StatusCode);
     }
 }

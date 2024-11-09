@@ -71,10 +71,6 @@ namespace SmartHome.Persistence.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("nvarchar(8)");
 
-                    b.Property<string>("Model")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
                     b.Property<string>("Name")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -178,6 +174,10 @@ namespace SmartHome.Persistence.Migrations
 
                     b.Property<Guid>("HomeId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Alias")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("HardwareId")
                         .HasColumnType("uniqueidentifier");
