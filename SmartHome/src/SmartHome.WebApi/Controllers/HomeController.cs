@@ -98,6 +98,7 @@ public class HomeController : ControllerBase
     public IActionResult ChangeAlias([FromHeader] string token, string homeGuid, string hardwareId,
         [FromBody] string alias)
     {
-        return NotFound();
+        _homeService.ChangeAlias(hardwareId, token, alias);
+        return Ok();
     }
 }
