@@ -533,9 +533,15 @@ public class HomeControllerTests
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
 
-        var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
+        var args = new AddMemberArgs
+        {
+            Notifications = false,
+            AddDevices = true,
+            ListDevices = false,
+            CreateRoom = false
+        };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), loggedUser.Id.ToString(),
-            token, args.Notifications, args.AddDevices, args.ListDevices));
+            token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
 
         try
         {
@@ -622,9 +628,15 @@ public class HomeControllerTests
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
 
-        var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
+        var args = new AddMemberArgs
+        {
+            Notifications = false,
+            AddDevices = true,
+            ListDevices = false,
+            CreateRoom = false
+        };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), user.Id.ToString(),
-            token, args.Notifications, args.AddDevices, args.ListDevices));
+            token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
 
         // Act
         var result =
@@ -653,9 +665,15 @@ public class HomeControllerTests
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
 
-        var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
+        var args = new AddMemberArgs
+        {
+            Notifications = false,
+            AddDevices = true,
+            ListDevices = false,
+            CreateRoom = false
+        };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), user.Id.ToString(),
-            token, args.Notifications, args.AddDevices, args.ListDevices));
+            token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
 
         try
         {
@@ -1045,7 +1063,8 @@ public class HomeControllerTests
             i.AddDeviceToRoom(homeGuid.ToString(), "Living Room", deviceId.ToString(), token.ToString()));
 
         var result =
-            _homeController.AddDeviceToRoom(homeGuid.ToString(), "Living Room", token.ToString(), deviceId.ToString()) as OkResult;
+            _homeController.AddDeviceToRoom(homeGuid.ToString(), "Living Room", token.ToString(), deviceId.ToString())
+                as OkResult;
 
         Assert.AreEqual(200, result!.StatusCode);
     }

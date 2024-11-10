@@ -91,7 +91,8 @@ public class HomeService :
 
     public void AddMember(string homeGuid, string token, string userGuid, bool notifications = false,
         bool addDevices = false,
-        bool listDevices = false)
+        bool listDevices = false,
+        bool createRoom = false)
     {
         var owner = GetUserByToken(token);
         if (!LoggedUserHasPermission(owner, Permit.ManageMembers))
@@ -112,7 +113,7 @@ public class HomeService :
 
         ItsTheOwner(home, owner);
 
-        var permits = CreatePermits(notifications, addDevices, listDevices);
+        var permits = CreatePermits(notifications, addDevices, listDevices, createRoom);
 
         var associatedHome = new AssociatedHome(
             Guid.Parse(userGuid),
@@ -218,9 +219,9 @@ public class HomeService :
         ItsTheOwner(home, loggedUser);
 
         return (from member in home.Members
-            let user = _userRepository.GetById(member.UserId)
-            let permits = member.Permits
-            select new MemberInfoDto(user, permits)).ToList();
+                let user = _userRepository.GetById(member.UserId)
+                let permits = member.Permits
+                select new MemberInfoDto(user, permits)).ToList();
     }
 
     public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token)
@@ -312,7 +313,7 @@ public class HomeService :
         }
         else
         {
-            var room = new Room(roomName, device);
+            var room = new Room(roomName, homeGuid, device);
             home.Rooms.Add(room);
         }
 
@@ -390,7 +391,7 @@ public class HomeService :
         return true;
     }
 
-    private List<HomePermit?> CreatePermits(bool notifications, bool addDevices, bool listDevices)
+    private List<HomePermit?> CreatePermits(bool notifications, bool addDevices, bool listDevices, bool createRoom)
     {
         var permits = new List<HomePermit?>();
 
@@ -410,6 +411,12 @@ public class HomeService :
         {
             var listDevicesPermit = _homeRepository.GetHomePermitById(HomePermit.ListDevices);
             permits.Add(listDevicesPermit!);
+        }
+
+        if (createRoom)
+        {
+            var createRoomPermit = _homeRepository.GetHomePermitById(HomePermit.CreateRoom);
+            permits.Add(createRoomPermit!);
         }
 
         return permits;

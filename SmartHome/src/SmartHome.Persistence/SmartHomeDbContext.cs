@@ -19,7 +19,7 @@ public sealed class SmartHomeDbContext : DbContext
     public DbSet<Home> Homes { get; init; }
     public DbSet<AssociatedHome> AssociatedHomes { get; init; }
     public DbSet<Notification> Notifications { get; init; }
-
+    public DbSet<Room> Rooms { get; init; }
     public DbSet<HomePermit> HomePermits { get; init; }
 
     public SmartHomeDbContext(DbContextOptions<SmartHomeDbContext> options)
@@ -55,6 +55,8 @@ public sealed class SmartHomeDbContext : DbContext
         modelBuilder.Entity<Home>().ToTable("Homes");
         modelBuilder.Entity<AssociatedHome>().ToTable("AssociatedHomes");
         modelBuilder.Entity<HomePermit>().ToTable("HomePermits");
+        modelBuilder.Entity<Notification>().ToTable("Notifications");
+        modelBuilder.Entity<Room>().ToTable("Rooms");
     }
 
     private static void PrimaryKeyConfigs(ModelBuilder modelBuilder)
@@ -72,6 +74,7 @@ public sealed class SmartHomeDbContext : DbContext
         modelBuilder.Entity<HomePermit>().HasKey(hp => hp.Id);
         modelBuilder.Entity<AssociatedDevice>().HasKey(ad => new { ad.DeviceId, ad.HomeId });
         modelBuilder.Entity<Notification>().HasKey(nt => nt.Id);
+        modelBuilder.Entity<Room>().HasKey(r => new { r.Name, r.HomeId });
     }
 
     private static void NavigationConfigs(ModelBuilder modelBuilder)
@@ -162,6 +165,10 @@ public sealed class SmartHomeDbContext : DbContext
         modelBuilder.Entity<Notification>()
             .HasOne(nt => nt.Device)
             .WithMany();
+
+        modelBuilder.Entity<Home>()
+            .HasMany(r => r.Rooms)
+            .WithOne().HasForeignKey(r => r.HomeId);
     }
 
     private static void RoleAndPermitSeedData(ModelBuilder modelBuilder)
@@ -253,7 +260,8 @@ public sealed class SmartHomeDbContext : DbContext
         modelBuilder.Entity<HomePermit>().HasData(
             new HomePermit(Guid.Parse("3aed758a-a421-40a0-8d99-58b6abb385a5"), "ReceiveNotifications"),
             new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevices"),
-            new HomePermit(Guid.Parse("58be7da9-316c-4c05-97b4-c39b84b3d245"), "ListDevices"));
+            new HomePermit(Guid.Parse("58be7da9-316c-4c05-97b4-c39b84b3d245"), "ListDevices"),
+            new HomePermit(Guid.Parse("6e2a6110-046a-405b-8a34-70c6542a29fe"), "CreateRoom"));
     }
 
     private static void DeviceTypeSeedData(ModelBuilder modelBuilder)
