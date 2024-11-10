@@ -283,6 +283,11 @@ public class HomeService :
     {
         var user = GetUserByToken(token);
         var home = IsHomeValid(homeGuid);
+
+        if (!ItsAMember(home, user))
+        {
+            throw new PermissionDeniedException("You are not a member of this home");
+        }
     }
 
     private User GetUserByToken(string token)

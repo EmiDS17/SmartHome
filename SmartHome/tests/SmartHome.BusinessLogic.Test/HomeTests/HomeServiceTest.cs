@@ -1546,6 +1546,35 @@ public class HomeServiceTest
         act.Should().Throw<ArgumentException>();
     }
 
+    [TestMethod]
+    public void AddDeviceToRoom_WhenUserIsNotAMember_ShouldThrowException()
+    {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var userGuid = user.Id;
+        var userToken = Guid.NewGuid().ToString();
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "Name",
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            3,
+            [
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(userToken))
+            .Returns(new Session(userToken, user));
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+
+        var act = () =>
+            _homeService.AddDeviceToRoom(homeGuid, "Living Room",
+                Guid.NewGuid().ToString(), userToken);
+        act.Should().Throw<PermissionDeniedException>();
+    }
+
     #endregion
 
         #endregion
