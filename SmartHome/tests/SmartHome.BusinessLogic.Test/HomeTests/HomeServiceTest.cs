@@ -1375,6 +1375,8 @@ public class HomeServiceTest
 
     #endregion
 
+    #region ChangeAlias
+
     [TestMethod]
     public void ChangeAlias_WhenUserIsNotAMember_ShouldThrowException()
     {
@@ -1507,6 +1509,54 @@ public class HomeServiceTest
 
         act.Should().Throw<ArgumentException>();
     }
+
+    #endregion
+
+    #region AddDeviceToRoom
+
+    [TestMethod]
+    public void AddDeviceToRoom_WhenUserIsNotLogged_ShouldThrowException()
+    {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var userGuid = user.Id;
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "Name",
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new AssociatedHome(
+                    userGuid,
+                    Guid.Parse(homeGuid),
+                    [],
+                    true)
+            ]);
+        var userToken = Guid.NewGuid().ToString();
+
+        var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+            "path", 1000, _modelValidator.Object);
+
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
+        var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
+
+        var deviceGuid = Guid.NewGuid().ToString();
+
+        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, "test"));
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
+            .Returns(() => null!);
+
+        var act = () =>
+            _homeService.AddDeviceToRoom(home.Id.ToString(), "Living Room",
+                home.AssociatedDevices[0].HardwareId.ToString(), userToken);
+        act.Should().Throw<AuthenticationException>();
+    }
+
+    #endregion
 
     #endregion
 

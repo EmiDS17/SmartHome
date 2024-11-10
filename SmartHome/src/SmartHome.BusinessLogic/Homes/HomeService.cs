@@ -217,7 +217,10 @@ public class HomeService :
 
         ItsTheOwner(home, loggedUser);
 
-        return (from member in home.Members let user = _userRepository.GetById(member.UserId) let permits = member.Permits select new MemberInfoDto(user, permits)).ToList();
+        return (from member in home.Members
+            let user = _userRepository.GetById(member.UserId)
+            let permits = member.Permits
+            select new MemberInfoDto(user, permits)).ToList();
     }
 
     public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token)
@@ -274,6 +277,11 @@ public class HomeService :
         }
 
         user?.Permits.Add(new HomePermit(Guid.Parse("3aed758a-a421-40a0-8d99-58b6abb385a5"), "ReceiveNotifications"));
+    }
+
+    public void AddDeviceToRoom(string homeGuid, string roomName, string hardwareId, string token)
+    {
+        throw new NotImplementedException();
     }
 
     private User GetUserByToken(string token)
