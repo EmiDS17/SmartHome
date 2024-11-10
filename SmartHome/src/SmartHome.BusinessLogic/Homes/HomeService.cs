@@ -288,6 +288,12 @@ public class HomeService :
         {
             throw new PermissionDeniedException("You are not a member of this home");
         }
+
+        if (!home.Members.Exists(x =>
+                x.UserId == user.Id && (x.Permits.Exists(y => y!.Name == "CreateRoom") || x.IsOwner)))
+        {
+            throw new PermissionDeniedException("You dont have permission to do this");
+        }
     }
 
     private User GetUserByToken(string token)
