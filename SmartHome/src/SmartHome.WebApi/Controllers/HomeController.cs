@@ -105,6 +105,7 @@ public class HomeController : ControllerBase
     [HttpGet("{homeGuid}/rooms/{roomName}/addDevice")]
     public IActionResult AddDeviceToRoom(string homeGuid, string roomName, [FromHeader] string token, string hardwareId)
     {
-        return NotFound();
+        _homeService.AddDeviceToRoom(homeGuid, roomName, hardwareId, token);
+        return Ok();
     }
 }
