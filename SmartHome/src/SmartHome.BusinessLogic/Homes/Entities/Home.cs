@@ -44,5 +44,6 @@ public record Home
         NumberOfResidents = numberOfResidents;
         Members = members;
         AssociatedDevices = [];
+        Rooms = [];
     }
 }
