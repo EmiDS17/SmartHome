@@ -1643,6 +1643,48 @@ public class HomeServiceTest
         act.Should().Throw<ArgumentException>();
     }
 
+    [TestMethod]
+    public void AddDeviceToRoom_WhenDeviceIsAlreadyAssociatedToARoom_ShouldThrowException()
+    {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var userGuid = user.Id;
+        var userToken = Guid.NewGuid().ToString();
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "Name",
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new AssociatedHome(
+                    userGuid,
+                    Guid.Parse(homeGuid),
+                    [],
+                    true)
+            ]);
+
+        var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+            "path", 1000, _modelValidator.Object);
+
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
+        var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
+
+        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, "test"));
+        var hardwareId = home.AssociatedDevices[0].HardwareId;
+        _sessionRepository.Setup(x => x.GetSessionByToken(userToken))
+            .Returns(new Session(userToken, user));
+        _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+
+        _homeService.AddDeviceToRoom(homeGuid, "Living Room", hardwareId.ToString(), userToken);
+        var resp = () => _homeService.AddDeviceToRoom(homeGuid, "Living Room", hardwareId.ToString(), userToken);
+        resp.Should().Throw<ArgumentException>();
+    }
+
     #endregion
 
     #endregion

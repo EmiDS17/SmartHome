@@ -303,6 +303,11 @@ public class HomeService :
 
         if (home.Rooms.Exists(x => x.Name == roomName))
         {
+            if (home.Rooms.Exists(x => x.Devices.Exists(y => y.HardwareId == Guid.Parse(hardwareId))))
+            {
+                throw new ArgumentException("The device is already in a room");
+            }
+
             home.Rooms.FirstOrDefault(x => x.Name == roomName)!.Devices.Add(device);
         }
         else
