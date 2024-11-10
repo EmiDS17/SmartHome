@@ -282,6 +282,7 @@ public class HomeService :
     public void AddDeviceToRoom(string homeGuid, string roomName, string hardwareId, string token)
     {
         var user = GetUserByToken(token);
+        var home = IsHomeValid(homeGuid);
     }
 
     private User GetUserByToken(string token)
