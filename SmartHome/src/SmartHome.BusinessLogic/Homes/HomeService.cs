@@ -281,7 +281,7 @@ public class HomeService :
 
     public void AddDeviceToRoom(string homeGuid, string roomName, string hardwareId, string token)
     {
-        throw new NotImplementedException();
+        var user = GetUserByToken(token);
     }
 
     private User GetUserByToken(string token)
