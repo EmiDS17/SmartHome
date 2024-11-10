@@ -101,4 +101,10 @@ public class HomeController : ControllerBase
         _homeService.ChangeAlias(hardwareId, token, alias);
         return Ok();
     }
+
+    [HttpGet("{homeGuid}/rooms/{roomName}/addDevice")]
+    public IActionResult AddDeviceToRoom(string homeGuid, string roomName, [FromHeader] string token, string hardwareId)
+    {
+        return NotFound();
+    }
 }

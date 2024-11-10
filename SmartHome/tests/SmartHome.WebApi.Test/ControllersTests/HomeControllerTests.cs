@@ -1032,4 +1032,21 @@ public class HomeControllerTests
 
         Assert.AreEqual(200, result!.StatusCode);
     }
+
+    [TestMethod]
+    public void AddDeviceToRoom_ReturnOk_WhenDataIsCorrect()
+    {
+        var homeGuid = Guid.NewGuid();
+        var token = Guid.NewGuid();
+        var roomId = Guid.NewGuid();
+        var deviceId = Guid.NewGuid();
+
+        _homeService.Setup(i =>
+            i.AddDeviceToRoom(homeGuid.ToString(), "Living Room", deviceId.ToString(), token.ToString()));
+
+        var result =
+            _homeController.AddDeviceToRoom(homeGuid.ToString(), "Living Room", token.ToString(), deviceId.ToString()) as OkResult;
+
+        Assert.AreEqual(200, result!.StatusCode);
+    }
 }
