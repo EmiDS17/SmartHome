@@ -294,6 +294,24 @@ public class HomeService :
         {
             throw new PermissionDeniedException("You dont have permission to do this");
         }
+
+        var device = home.AssociatedDevices.FirstOrDefault(x => x.HardwareId.ToString() == hardwareId);
+        if (device == null)
+        {
+            throw new ArgumentException("The device is not part of this home");
+        }
+
+        if (home.Rooms.Exists(x => x.Name == roomName))
+        {
+            home.Rooms.FirstOrDefault(x => x.Name == roomName)!.Devices.Add(device);
+        }
+        else
+        {
+            var room = new Room(roomName, device);
+            home.Rooms.Add(room);
+        }
+
+        _homeRepository.Update(home);
     }
 
     private User GetUserByToken(string token)

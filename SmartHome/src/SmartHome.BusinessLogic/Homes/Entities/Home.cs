@@ -19,6 +19,8 @@ public record Home
 
     public virtual List<AssociatedDevice> AssociatedDevices { get; set; } = null!;
 
+    public virtual List<Room> Rooms { get; set; } = null!;
+
     public Home()
     {
     }
