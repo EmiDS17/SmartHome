@@ -2,6 +2,7 @@ namespace SmartHome.BusinessLogic.Homes.Entities;
 
 public class CreateHomeArgs
 {
+    public string Name { get; init; } = null!;
     public string AddressStreet { get; init; } = null!;
 
     public int AddressNumber { get; init; }
@@ -15,6 +16,7 @@ public class CreateHomeArgs
     public string UserGuid { get; init; } = null!;
 
     public CreateHomeArgs(
+        string name,
         string addressStreet,
         int addressNumber,
         string latitude,
@@ -22,6 +24,7 @@ public class CreateHomeArgs
         int numberOfResidents,
         string userGuid)
     {
+        Name = name;
         AddressStreet = addressStreet;
         AddressNumber = addressNumber;
         Latitude = latitude;

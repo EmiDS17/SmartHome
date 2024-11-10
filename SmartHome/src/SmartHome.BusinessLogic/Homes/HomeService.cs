@@ -1,4 +1,5 @@
 using System.Security.Authentication;
+using Microsoft.IdentityModel.Tokens;
 using SmartHome.BusinessLogic.Devices;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
@@ -28,8 +29,9 @@ public class HomeService :
         _sessionRepository = sessionRepository;
     }
 
-    public Home Create(CreateHomeArgs args, string token)
+    public HomeDataDto Create(CreateHomeArgs args, string token)
     {
+        IsValidName(args.Name);
         IsValidAddressStreet(args.AddressStreet);
         IsValidAddressNumber(args.AddressNumber.ToString());
         IsValidLatitude(args.Latitude);
@@ -52,6 +54,7 @@ public class HomeService :
 
         var home = new Home(
             newHomeGuid,
+            args.Name,
             args.AddressStreet,
             args.AddressNumber,
             args.Latitude,
@@ -63,17 +66,17 @@ public class HomeService :
 
         _homeRepository.Add(home);
 
-        return home;
+        return new HomeDataDto(home);
     }
 
-    public Home? GetById(string homeGuid)
+    public HomeDataDto? GetById(string homeGuid)
     {
         if (_homeRepository.Exists(Guid.Parse(homeGuid)) == false)
         {
             throw new ArgumentException(nameof(homeGuid));
         }
 
-        return _homeRepository.GetById(Guid.Parse(homeGuid));
+        return new HomeDataDto(_homeRepository.GetById(Guid.Parse(homeGuid))!);
     }
 
     public void DeleteById(string homeGuid)
@@ -124,7 +127,7 @@ public class HomeService :
         _homeRepository.Update(home);
     }
 
-    public void AddDevice(string homeGuid, string deviceGuid, string token)
+    public void AddDevice(string homeGuid, string deviceGuid, string token, string alias = "")
     {
         var user = GetUserByToken(token);
         if (!LoggedUserHasPermission(user, Permit.ManageDevices))
@@ -150,11 +153,54 @@ public class HomeService :
             throw new ArgumentException("Device does not exist");
         }
 
+        if (alias.IsNullOrEmpty())
+        {
+            alias = device.Name;
+        }
+
         var associatedDevice = new AssociatedDevice(
             device.Id,
-            home.Id);
+            home.Id,
+            alias!);
 
         home.AssociatedDevices.Add(associatedDevice);
+
+        _homeRepository.Update(home);
+    }
+
+    public void ChangeAlias(string hardwareId, string token, string alias = "")
+    {
+        var user = GetUserByToken(token);
+        if (!LoggedUserHasPermission(user, Permit.ManageDevices))
+        {
+            throw new PermissionDeniedException("You do not have permission to change device alias");
+        }
+
+        var home = _homeRepository.GetHomeByHardware(Guid.Parse(hardwareId));
+
+        if (home == null)
+        {
+            throw new ArgumentException("The device is not part of any home");
+        }
+
+        if (!ItsAMember(home, user))
+        {
+            throw new PermissionDeniedException("You are not a member of this home");
+        }
+
+        if (!home.Members.Exists(x => x.UserId == user.Id && x.Permits.Exists(y => y.Name == "AddDevices")))
+        {
+            throw new PermissionDeniedException("You does not have permission to add devices");
+        }
+
+        if (alias.IsNullOrEmpty())
+        {
+            var deviceId = home.AssociatedDevices.FirstOrDefault(x => x.HardwareId.ToString() == hardwareId)!.DeviceId;
+            var device = _deviceRepository.GetById(deviceId);
+            alias = device.Name;
+        }
+
+        home.AssociatedDevices.FirstOrDefault(x => x.HardwareId == Guid.Parse(hardwareId))!.Alias = alias;
 
         _homeRepository.Update(home);
     }
@@ -171,16 +217,7 @@ public class HomeService :
 
         ItsTheOwner(home, loggedUser);
 
-        var result = new List<MemberInfoDto>();
-
-        foreach (var member in home.Members)
-        {
-            var user = _userRepository.GetById(member.UserId);
-            var permits = member.Permits;
-            result.Add(new MemberInfoDto(user, permits));
-        }
-
-        return result;
+        return (from member in home.Members let user = _userRepository.GetById(member.UserId) let permits = member.Permits select new MemberInfoDto(user, permits)).ToList();
     }
 
     public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token)
@@ -209,7 +246,8 @@ public class HomeService :
         foreach (var device in home.AssociatedDevices)
         {
             var deviceEntity = _deviceRepository.GetById(device.DeviceId);
-            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.Modelo.Value, deviceEntity.Photos![0],
+            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.ModeloValue!, device.Alias,
+                deviceEntity.Photos![0],
                 device.IsConnected));
         }
 
@@ -392,5 +430,11 @@ public class HomeService :
         {
             throw new ArgumentException("The number of residents must be greater than 0");
         }
+    }
+
+    private void IsValidName(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
     }
 }

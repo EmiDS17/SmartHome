@@ -7,7 +7,7 @@
 namespace SmartHome.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class BaseMigration : Migration
+public partial class DeviceCustomName : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -29,6 +29,7 @@ public partial class BaseMigration : Migration
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
                 AddressStreet = table.Column<string>(type: "nvarchar(max)", nullable: false),
                 AddressNumber = table.Column<int>(type: "int", nullable: false),
                 Latitude = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -62,26 +63,6 @@ public partial class BaseMigration : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_Roles", x => x.Id);
-            });
-
-        migrationBuilder.CreateTable(
-            name: "AssociatedDevice",
-            columns: table => new
-            {
-                HomeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                DeviceId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                HardwareId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                IsConnected = table.Column<bool>(type: "bit", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_AssociatedDevice", x => new { x.DeviceId, x.HomeId });
-                table.ForeignKey(
-                    name: "FK_AssociatedDevice_Homes_HomeId",
-                    column: x => x.HomeId,
-                    principalTable: "Homes",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
@@ -216,49 +197,14 @@ public partial class BaseMigration : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "Notifications",
-            columns: table => new
-            {
-                Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                HomeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                DeviceId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                DeviceHomeId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                NotificationType = table.Column<int>(type: "int", nullable: false),
-                IsRead = table.Column<bool>(type: "bit", nullable: false),
-                CreateAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                AssociatedHomeHomeId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                AssociatedHomeUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_Notifications", x => x.Id);
-                table.ForeignKey(
-                    name: "FK_Notifications_AssociatedDevice_DeviceId_DeviceHomeId",
-                    columns: x => new { x.DeviceId, x.DeviceHomeId },
-                    principalTable: "AssociatedDevice",
-                    principalColumns: new[] { "DeviceId", "HomeId" });
-                table.ForeignKey(
-                    name: "FK_Notifications_AssociatedHomes_AssociatedHomeUserId_AssociatedHomeHomeId",
-                    columns: x => new { x.AssociatedHomeUserId, x.AssociatedHomeHomeId },
-                    principalTable: "AssociatedHomes",
-                    principalColumns: new[] { "UserId", "HomeId" });
-                table.ForeignKey(
-                    name: "FK_Notifications_Homes_HomeId",
-                    column: x => x.HomeId,
-                    principalTable: "Homes",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-            });
-
-        migrationBuilder.CreateTable(
             name: "Devices",
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                Modelo = table.Column<string>(type: "nvarchar(max)", nullable: false),
                 TypeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                 CompanyId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                 Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                Model = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                 Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                 Photos = table.Column<string>(type: "nvarchar(max)", nullable: true),
                 DeviceType = table.Column<string>(type: "nvarchar(8)", maxLength: 8, nullable: false),
@@ -280,6 +226,74 @@ public partial class BaseMigration : Migration
                     principalTable: "DeviceTypes",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "AssociatedDevice",
+            columns: table => new
+            {
+                HomeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                DeviceId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                HardwareId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                Alias = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                IsConnected = table.Column<bool>(type: "bit", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_AssociatedDevice", x => new { x.DeviceId, x.HomeId });
+                table.ForeignKey(
+                    name: "FK_AssociatedDevice_Devices_DeviceId",
+                    column: x => x.DeviceId,
+                    principalTable: "Devices",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_AssociatedDevice_Homes_HomeId",
+                    column: x => x.HomeId,
+                    principalTable: "Homes",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "Notifications",
+            columns: table => new
+            {
+                Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                HomeId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                DeviceId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                DeviceHomeId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                NotificationType = table.Column<int>(type: "int", nullable: false),
+                IsRead = table.Column<bool>(type: "bit", nullable: false),
+                CreateAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                AssociatedHomeHomeId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                AssociatedHomeUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Notifications", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_Notifications_AssociatedDevice_DeviceId_DeviceHomeId",
+                    columns: x => new { x.DeviceId, x.DeviceHomeId },
+                    principalTable: "AssociatedDevice",
+                    principalColumns: new[] { "DeviceId", "HomeId" });
+                table.ForeignKey(
+                    name: "FK_Notifications_AssociatedHomes_AssociatedHomeUserId_AssociatedHomeHomeId",
+                    columns: x => new { x.AssociatedHomeUserId, x.AssociatedHomeHomeId },
+                    principalTable: "AssociatedHomes",
+                    principalColumns: new[] { "UserId", "HomeId" });
+                table.ForeignKey(
+                    name: "FK_Notifications_Homes_HomeId",
+                    column: x => x.HomeId,
+                    principalTable: "Homes",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_Notifications_Users_UserId",
+                    column: x => x.UserId,
+                    principalTable: "Users",
+                    principalColumn: "Id");
             });
 
         migrationBuilder.InsertData(
@@ -396,6 +410,11 @@ public partial class BaseMigration : Migration
             column: "HomeId");
 
         migrationBuilder.CreateIndex(
+            name: "IX_Notifications_UserId",
+            table: "Notifications",
+            column: "UserId");
+
+        migrationBuilder.CreateIndex(
             name: "IX_RolePermit_PermitId",
             table: "RolePermit",
             column: "PermitId");
@@ -415,9 +434,6 @@ public partial class BaseMigration : Migration
     protected override void Down(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.DropTable(
-            name: "Devices");
-
-        migrationBuilder.DropTable(
             name: "HomePermits");
 
         migrationBuilder.DropTable(
@@ -430,12 +446,6 @@ public partial class BaseMigration : Migration
             name: "Sessions");
 
         migrationBuilder.DropTable(
-            name: "Companies");
-
-        migrationBuilder.DropTable(
-            name: "DeviceTypes");
-
-        migrationBuilder.DropTable(
             name: "AssociatedDevice");
 
         migrationBuilder.DropTable(
@@ -445,7 +455,16 @@ public partial class BaseMigration : Migration
             name: "Permits");
 
         migrationBuilder.DropTable(
+            name: "Devices");
+
+        migrationBuilder.DropTable(
             name: "Homes");
+
+        migrationBuilder.DropTable(
+            name: "Companies");
+
+        migrationBuilder.DropTable(
+            name: "DeviceTypes");
 
         migrationBuilder.DropTable(
             name: "Users");

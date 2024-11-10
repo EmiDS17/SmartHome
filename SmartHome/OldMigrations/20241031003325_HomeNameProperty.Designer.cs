@@ -12,8 +12,8 @@ using SmartHome.Persistence;
 namespace SmartHome.Persistence.Migrations
 {
     [DbContext(typeof(SmartHomeDbContext))]
-    [Migration("20241030045319_BaseMigration")]
-    partial class BaseMigration
+    [Migration("20241031003325_HomeNameProperty")]
+    partial class HomeNameProperty
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -226,6 +226,10 @@ namespace SmartHome.Persistence.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Longitude")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 

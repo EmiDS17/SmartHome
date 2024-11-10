@@ -12,8 +12,8 @@ using SmartHome.Persistence;
 namespace SmartHome.Persistence.Migrations
 {
     [DbContext(typeof(SmartHomeDbContext))]
-    [Migration("20241103034429_ModelOwnedTypeConfig")]
-    partial class ModelOwnedTypeConfig
+    [Migration("20241109145649_DeviceCustomName")]
+    partial class DeviceCustomName
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -154,9 +154,14 @@ namespace SmartHome.Persistence.Migrations
                     b.Property<int>("NotificationType")
                         .HasColumnType("int");
 
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
                     b.HasIndex("HomeId");
+
+                    b.HasIndex("UserId");
 
                     b.HasIndex("AssociatedHomeUserId", "AssociatedHomeHomeId");
 
@@ -172,6 +177,10 @@ namespace SmartHome.Persistence.Migrations
 
                     b.Property<Guid>("HomeId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Alias")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("HardwareId")
                         .HasColumnType("uniqueidentifier");
@@ -222,6 +231,10 @@ namespace SmartHome.Persistence.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Longitude")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -591,6 +604,10 @@ namespace SmartHome.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SmartHome.BusinessLogic.Users.Entities.User", null)
+                        .WithMany("Notifications")
+                        .HasForeignKey("UserId");
+
                     b.HasOne("SmartHome.BusinessLogic.Homes.Entities.AssociatedHome", null)
                         .WithMany("Notifications")
                         .HasForeignKey("AssociatedHomeUserId", "AssociatedHomeHomeId");
@@ -606,6 +623,12 @@ namespace SmartHome.Persistence.Migrations
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.AssociatedDevice", b =>
                 {
+                    b.HasOne("SmartHome.BusinessLogic.Devices.Entities.Device", null)
+                        .WithMany()
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("SmartHome.BusinessLogic.Homes.Entities.Home", null)
                         .WithMany("AssociatedDevices")
                         .HasForeignKey("HomeId")
@@ -703,6 +726,8 @@ namespace SmartHome.Persistence.Migrations
             modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.User", b =>
                 {
                     b.Navigation("AssociatedHomes");
+
+                    b.Navigation("Notifications");
 
                     b.Navigation("OwnedCompany");
                 });

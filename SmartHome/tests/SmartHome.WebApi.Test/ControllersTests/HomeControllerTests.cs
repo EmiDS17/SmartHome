@@ -33,7 +33,7 @@ public class HomeControllerTests
     {
         // Arrange
         var token = "token";
-        var homeArgs = new CreateHomeArgs("calle", 121, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
+        var homeArgs = new CreateHomeArgs("home", "calle", 121, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
@@ -41,14 +41,14 @@ public class HomeControllerTests
         loggedUser.Role.AddPermission(new Permit("CreateHome") { Id = Permit.CreateHome });
 
         _homeService.Setup(i => i.Create(homeArgs, token))
-            .Returns(new Home());
+            .Returns(new HomeDataDto());
 
         // Act
         var result = _homeController.Create(token, homeArgs) as OkObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
-        Assert.IsInstanceOfType(result.Value, typeof(Home));
+        Assert.IsInstanceOfType(result.Value, typeof(HomeDataDto));
     }
 
     [TestMethod]
@@ -79,7 +79,7 @@ public class HomeControllerTests
     {
         // Arrange
         var token = string.Empty;
-        var homeArgs = new CreateHomeArgs("calle", 121, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
+        var homeArgs = new CreateHomeArgs("Home", "calle", 121, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
@@ -102,17 +102,17 @@ public class HomeControllerTests
         // Arrange
         var token = "token";
         var street = new string('a', 50);
-        var homeArgs = new CreateHomeArgs(street, 121, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
+        var homeArgs = new CreateHomeArgs("Home", street, 121, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
             new Role("HomeOwner"));
+        var home = new Home();
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
             "logoPath", 123456789, _modelValidator.Object);
 
-        _homeService.Setup(i => i.Create(homeArgs, token))
-            .Returns(new Home());
+        _homeService.Setup(i => i.Create(homeArgs, token)).Returns(new HomeDataDto());
 
         try
         {
@@ -132,7 +132,7 @@ public class HomeControllerTests
         // Arrange
         var token = "token";
         var street = string.Empty;
-        var homeArgs = new CreateHomeArgs(street, 121, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
+        var homeArgs = new CreateHomeArgs("Home", street, 121, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
@@ -142,7 +142,7 @@ public class HomeControllerTests
             "logoPath", 123456789, _modelValidator.Object);
 
         _homeService.Setup(i => i.Create(homeArgs, token))
-            .Returns(new Home());
+            .Returns(new HomeDataDto());
 
         try
         {
@@ -161,7 +161,7 @@ public class HomeControllerTests
     {
         // Arrange
         var token = "token";
-        var homeArgs = new CreateHomeArgs("calle", 1212222, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
+        var homeArgs = new CreateHomeArgs("Home", "calle", 1212222, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
@@ -171,7 +171,7 @@ public class HomeControllerTests
             "logoPath", 123456789, _modelValidator.Object);
 
         _homeService.Setup(i => i.Create(homeArgs, token))
-            .Returns(new Home());
+            .Returns(new HomeDataDto());
 
         try
         {
@@ -191,7 +191,7 @@ public class HomeControllerTests
         // Arrange
         var token = "token";
         var latitude = "calleaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-        var homeArgs = new CreateHomeArgs("calle", 121, latitude, "21.32131", 2, Guid.NewGuid().ToString());
+        var homeArgs = new CreateHomeArgs("Home", "calle", 121, latitude, "21.32131", 2, Guid.NewGuid().ToString());
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
@@ -201,7 +201,7 @@ public class HomeControllerTests
             "logoPath", 123456789, _modelValidator.Object);
 
         _homeService.Setup(i => i.Create(homeArgs, token))
-            .Returns(new Home());
+            .Returns(new HomeDataDto());
 
         try
         {
@@ -221,7 +221,7 @@ public class HomeControllerTests
         // Arrange
         var token = "token";
         var longitude = "calleaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-        var homeArgs = new CreateHomeArgs("calle", 121, "34.3232", longitude, 2, Guid.NewGuid().ToString());
+        var homeArgs = new CreateHomeArgs("Home", "calle", 121, "34.3232", longitude, 2, Guid.NewGuid().ToString());
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
@@ -231,7 +231,7 @@ public class HomeControllerTests
             "logoPath", 123456789, _modelValidator.Object);
 
         _homeService.Setup(i => i.Create(homeArgs, token))
-            .Returns(new Home());
+            .Returns(new HomeDataDto());
 
         try
         {
@@ -250,7 +250,7 @@ public class HomeControllerTests
     {
         // Arrange
         var token = "token";
-        var homeArgs = new CreateHomeArgs("calle", 121, "34.3232", "22.54", 0, Guid.NewGuid().ToString());
+        var homeArgs = new CreateHomeArgs("Home", "calle", 121, "34.3232", "22.54", 0, Guid.NewGuid().ToString());
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
@@ -260,7 +260,7 @@ public class HomeControllerTests
             "logoPath", 123456789, _modelValidator.Object);
 
         _homeService.Setup(i => i.Create(homeArgs, token))
-            .Returns(new Home());
+            .Returns(new HomeDataDto());
 
         try
         {
@@ -279,19 +279,19 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
 
         _homeService.Setup(i => i.GetById(homeGuid.ToString()))
-            .Returns(home);
+            .Returns(new HomeDataDto(home));
 
         // Act
         var result = _homeController.GetById(homeGuid.ToString()) as OkObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
-        Assert.IsInstanceOfType(result.Value, typeof(Home));
-        Assert.AreEqual("calle", (result.Value as Home)?.AddressStreet);
-        Assert.AreEqual(1234, (result.Value as Home)?.AddressNumber);
+        Assert.IsInstanceOfType(result.Value, typeof(HomeDataDto));
+        Assert.AreEqual("calle", (result.Value as HomeDataDto)?.AddressStreet);
+        Assert.AreEqual(1234, (result.Value as HomeDataDto)?.AddressNumber);
     }
 
     [TestMethod]
@@ -299,9 +299,9 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         _homeService.Setup(i => i.GetById(homeGuid.ToString()))
-            .Returns((Home?)null);
+            .Returns((HomeDataDto?)null);
         try
         {
             // Act
@@ -319,7 +319,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
 
         _homeService.Setup(i => i.DeleteById(homeGuid.ToString()));
 
@@ -340,7 +340,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         _homeService.Setup(i => i.DeleteById(homeGuid.ToString()));
 
         // Act
@@ -362,7 +362,7 @@ public class HomeControllerTests
             "password",
             new Role("HomeOwner"));
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
-        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token));
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token, string.Empty));
 
         try
         {
@@ -380,10 +380,10 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var deviceGuid = Guid.NewGuid();
         var token = "test_token";
-        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token));
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token, string.Empty));
 
         try
         {
@@ -402,7 +402,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var deviceGuid = Guid.NewGuid();
         var token = "test_token";
 
@@ -411,7 +411,7 @@ public class HomeControllerTests
             "password",
             new Role("HomeOwner"));
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
-        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token));
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token, string.Empty));
 
         try
         {
@@ -430,7 +430,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var deviceGuid = Guid.NewGuid();
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
@@ -441,7 +441,7 @@ public class HomeControllerTests
 
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [], false);
         home.Members = [associatedHome];
-        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token));
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token, string.Empty));
 
         try
         {
@@ -460,7 +460,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var deviceGuid = Guid.NewGuid();
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
@@ -472,7 +472,7 @@ public class HomeControllerTests
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
 
-        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token));
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token, string.Empty));
 
         try
         {
@@ -491,7 +491,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -508,7 +508,7 @@ public class HomeControllerTests
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
-        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), device.Id.ToString(), token));
+        _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), device.Id.ToString(), token, string.Empty));
 
         // Act
         var result = _homeController.AddDevice(homeGuid.ToString(), device.Id.ToString(), token) as OkResult;
@@ -522,7 +522,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -556,7 +556,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.Empty;
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -585,7 +585,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -608,7 +608,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -639,7 +639,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 1, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 1, []);
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -702,7 +702,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
         _homeService.Setup(i => i.GetMembers(homeGuid.ToString(), token))
             .Returns([]);
@@ -724,7 +724,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
@@ -749,7 +749,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
@@ -810,7 +810,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
         _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token))
             .Returns([]);
@@ -832,7 +832,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
@@ -860,7 +860,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
@@ -874,12 +874,13 @@ public class HomeControllerTests
             new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
-        var associatedDevice = new AssociatedDevice(device.Id, homeGuid);
+        var associatedDevice = new AssociatedDevice(device.Id, homeGuid, device.Name!);
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
 
         var deviceDto =
-            new DeviceHomeItemDto(device.Name!, device.Model.ModeloValue, device.Photos![0], associatedDevice.IsConnected);
+            new DeviceHomeItemDto(device.Name!, device.Model.ModeloValue!, device.Name!, device.Photos![0],
+                associatedDevice.IsConnected);
 
         _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token))
             .Returns([deviceDto]);
@@ -899,7 +900,7 @@ public class HomeControllerTests
     {
         // Arrange
         var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("Owner"));
@@ -911,7 +912,7 @@ public class HomeControllerTests
         var device = new Camera(new CreateCameraArgs("camara", model, "prueba", ["path"], true, true),
             new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [], false);
-        var associatedDevice = new AssociatedDevice(device.Id, homeGuid);
+        var associatedDevice = new AssociatedDevice(device.Id, homeGuid, device.Name!);
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
         _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token))
@@ -939,7 +940,7 @@ public class HomeControllerTests
             "juan@test.com", "1234", new Role("Owner"));
         loggedUser.Role.AddPermission(new Permit("ConfigureNotifications") { Id = Permit.ConfigureNotifications });
         var userGuid = Guid.NewGuid().ToString();
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
@@ -968,7 +969,7 @@ public class HomeControllerTests
         loggedUser.Role.AddPermission(new Permit("ConfigureNotifications") { Id = Permit.ConfigureNotifications });
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         var associateHomeUser =
@@ -995,7 +996,7 @@ public class HomeControllerTests
 
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
-        var home = new Home(homeGuid, "calle", 1234, "32.9821", "87.98", 5, []);
+        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
@@ -1013,5 +1014,22 @@ public class HomeControllerTests
             // Assert
             Assert.AreEqual("You are not a member of this home", ex.Message);
         }
+    }
+
+    [TestMethod]
+    public void ChangeAlias_ReturnOk_WhenDataIsCorrect()
+    {
+        var homeGuid = Guid.NewGuid();
+        var token = Guid.NewGuid();
+        var hardwareId = Guid.NewGuid();
+        var alias = "new alias";
+
+        _homeService.Setup(i => i.ChangeAlias(hardwareId.ToString(), token.ToString(), alias.ToString()));
+
+        var result =
+            _homeController.ChangeAlias(token.ToString(), hardwareId.ToString(),
+                alias) as OkResult;
+
+        Assert.AreEqual(200, result!.StatusCode);
     }
 }

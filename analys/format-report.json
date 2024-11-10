@@ -1,0 +1,20 @@
+[
+  {
+    "DocumentId": {
+      "ProjectId": {
+        "Id": "7c368cd8-d017-49b8-a582-743d81fd152e"
+      },
+      "Id": "3573177a-9f03-44a9-9762-4decc7c0ebaf"
+    },
+    "FileName": "HomeRepositoryTest.cs",
+    "FilePath": "C:\\Users\\Sebastian\\Desktop\\288168_286683\\SmartHome\\tests\\SmartHome.Persistence.Test\\HomeRepositoryTest.cs",
+    "FileChanges": [
+      {
+        "LineNumber": 1,
+        "CharNumber": 1,
+        "DiagnosticId": "WHITESPACE",
+        "FormatDescription": "Fix whitespace formatting."
+      }
+    ]
+  }
+]

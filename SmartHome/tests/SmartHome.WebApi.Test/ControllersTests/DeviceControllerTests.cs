@@ -247,6 +247,17 @@ public class DeviceControllerTests
     }
 
     [TestMethod]
+    public void SendNotification_ShouldReturOk_WhenNotificationIsSended()
+    {
+        var hardwareId = Guid.NewGuid().ToString();
+        _deviceService.Setup(x => x.SendNotification(It.IsAny<string>(), It.IsAny<NotificationTypes>())).Verifiable();
+        var act = () =>
+            _controller.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected) as OkObjectResult;
+
+        Assert.IsNotNull(act);
+    }
+
+    [TestMethod]
     public void GetPaginatedFilteredDevices_ShouldReturnOk_WhenDevicesFound()
     {
         // Arrange
