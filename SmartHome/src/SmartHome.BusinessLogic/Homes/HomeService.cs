@@ -91,7 +91,8 @@ public class HomeService :
 
     public void AddMember(string homeGuid, string token, string userGuid, bool notifications = false,
         bool addDevices = false,
-        bool listDevices = false)
+        bool listDevices = false,
+        bool createRoom = false)
     {
         var owner = GetUserByToken(token);
         if (!LoggedUserHasPermission(owner, Permit.ManageMembers))
@@ -112,7 +113,7 @@ public class HomeService :
 
         ItsTheOwner(home, owner);
 
-        var permits = CreatePermits(notifications, addDevices, listDevices);
+        var permits = CreatePermits(notifications, addDevices, listDevices, createRoom);
 
         var associatedHome = new AssociatedHome(
             Guid.Parse(userGuid),
@@ -217,7 +218,10 @@ public class HomeService :
 
         ItsTheOwner(home, loggedUser);
 
-        return (from member in home.Members let user = _userRepository.GetById(member.UserId) let permits = member.Permits select new MemberInfoDto(user, permits)).ToList();
+        return (from member in home.Members
+                let user = _userRepository.GetById(member.UserId)
+                let permits = member.Permits
+                select new MemberInfoDto(user, permits)).ToList();
     }
 
     public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token)
@@ -274,6 +278,46 @@ public class HomeService :
         }
 
         user?.Permits.Add(new HomePermit(Guid.Parse("3aed758a-a421-40a0-8d99-58b6abb385a5"), "ReceiveNotifications"));
+    }
+
+    public void AddDeviceToRoom(string homeGuid, string roomName, string hardwareId, string token)
+    {
+        var user = GetUserByToken(token);
+        var home = IsHomeValid(homeGuid);
+
+        if (!ItsAMember(home, user))
+        {
+            throw new PermissionDeniedException("You are not a member of this home");
+        }
+
+        if (!home.Members.Exists(x =>
+                x.UserId == user.Id && (x.Permits.Exists(y => y!.Name == "CreateRoom") || x.IsOwner)))
+        {
+            throw new PermissionDeniedException("You dont have permission to do this");
+        }
+
+        var device = home.AssociatedDevices.FirstOrDefault(x => x.HardwareId.ToString() == hardwareId);
+        if (device == null)
+        {
+            throw new ArgumentException("The device is not part of this home");
+        }
+
+        if (home.Rooms.Exists(x => x.Name == roomName))
+        {
+            if (home.Rooms.Exists(x => x.Devices.Exists(y => y.HardwareId == Guid.Parse(hardwareId))))
+            {
+                throw new ArgumentException("The device is already in a room");
+            }
+
+            home.Rooms.FirstOrDefault(x => x.Name == roomName)!.Devices.Add(device);
+        }
+        else
+        {
+            var room = new Room(roomName, homeGuid, device);
+            home.Rooms.Add(room);
+        }
+
+        _homeRepository.Update(home);
     }
 
     private User GetUserByToken(string token)
@@ -347,7 +391,7 @@ public class HomeService :
         return true;
     }
 
-    private List<HomePermit?> CreatePermits(bool notifications, bool addDevices, bool listDevices)
+    private List<HomePermit?> CreatePermits(bool notifications, bool addDevices, bool listDevices, bool createRoom)
     {
         var permits = new List<HomePermit?>();
 
@@ -367,6 +411,12 @@ public class HomeService :
         {
             var listDevicesPermit = _homeRepository.GetHomePermitById(HomePermit.ListDevices);
             permits.Add(listDevicesPermit!);
+        }
+
+        if (createRoom)
+        {
+            var createRoomPermit = _homeRepository.GetHomePermitById(HomePermit.CreateRoom);
+            permits.Add(createRoomPermit!);
         }
 
         return permits;
