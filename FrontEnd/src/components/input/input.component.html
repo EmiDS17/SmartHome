@@ -1,0 +1,5 @@
+<div class="field label border" bis_skin_checked="1" [ngClass]="{ 'invalid': error}">
+    <input [type]="type" [value]="value" (input)="onValueChange($event)" placeholder=" " />
+    <label>{{label}}</label>
+    <span class="error" *ngIf="error">{{error}}</span>
+</div>

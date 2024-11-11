@@ -1,0 +1,21 @@
+<nav>
+    <app-admin-menu></app-admin-menu>
+    <app-home-owner-menu></app-home-owner-menu>
+    <app-company-owner-menu></app-company-owner-menu>
+    
+    <div class="max" bis_skin_checked="1">Smart Home</div>
+
+    <app-button text="Log In" className="light-green-text" [onClick]="navigateToLogin">
+        <i>login</i>
+    </app-button>
+    <app-button text="Sign In" className="light-green-text">
+        <i>person_add</i>
+    </app-button>
+    <app-button text="Log Out" className="red-text">
+        <i>logout</i>
+    </app-button>
+
+    <button class="circle transparent">
+        <img class="responsive" src="/favicon.ico">
+    </button>
+</nav>

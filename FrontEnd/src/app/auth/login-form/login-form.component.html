@@ -1,0 +1,17 @@
+<app-form [form]="loginForm" (onSubmit)="onSubmit($event)">
+    <app-form-input
+    type="text" 
+    label="Email"
+    [name]="formField.email.name"
+     [form]="loginForm"
+     [formField]="formField" />
+
+    <app-form-input
+    type="password"
+    label="Password" 
+    [name]="formField.password.name" 
+    [form]="loginForm"
+    [formField]="formField" />
+    
+    <app-form-button title="Login" />
+</app-form>
