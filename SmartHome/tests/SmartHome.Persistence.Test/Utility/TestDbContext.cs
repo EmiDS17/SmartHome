@@ -18,6 +18,7 @@ internal sealed class TestDbContext(DbContextOptions options)
     public DbSet<Permit> Permits { get; set; }
     public DbSet<Session> Sessions { get; set; }
     public DbSet<RolePermit> RolePermits { get; set; }
+    public DbSet<Room> Rooms { get; init; }
 
     public DbSet<Home> Homes { get; set; }
 
@@ -41,6 +42,7 @@ internal sealed class TestDbContext(DbContextOptions options)
         modelBuilder.Entity<Home>().HasKey(h => h.Id);
         modelBuilder.Entity<AssociatedHome>().HasKey(ah => new { ah.UserId, ah.HomeId });
         modelBuilder.Entity<HomePermit>().HasKey(hp => hp.Id);
+        modelBuilder.Entity<Room>().HasKey(r => new { r.Name, r.HomeId });
         modelBuilder.Entity<AssociatedDevice>().HasKey(ad => new { ad.DeviceId, ad.HomeId });
     }
 
@@ -116,5 +118,9 @@ internal sealed class TestDbContext(DbContextOptions options)
             {
                 mw.Property(m => m.ModeloValue).HasColumnName("Modelo");
             });
+        modelBuilder.Entity<Home>()
+            .HasMany(r => r.Rooms)
+            .WithOne()
+            .HasForeignKey(r => r.HomeId);
     }
 }

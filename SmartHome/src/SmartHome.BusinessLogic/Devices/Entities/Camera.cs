@@ -30,11 +30,11 @@ public record Camera : Device
 
     public void DetectMovement()
     {
-        // ToDo Implementation
+        // physical implementation
     }
 
     public void DetectPerson()
     {
-        // ToDo Implementation
+        // physical implementation
     }
 }

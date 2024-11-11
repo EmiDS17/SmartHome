@@ -164,7 +164,7 @@ namespace SmartHome.Persistence.Migrations
 
                     b.HasIndex("DeviceId", "DeviceHomeId");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.AssociatedDevice", b =>
@@ -185,9 +185,17 @@ namespace SmartHome.Persistence.Migrations
                     b.Property<bool>("IsConnected")
                         .HasColumnType("bit");
 
+                    b.Property<Guid?>("RoomHomeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RoomName")
+                        .HasColumnType("nvarchar(450)");
+
                     b.HasKey("DeviceId", "HomeId");
 
                     b.HasIndex("HomeId");
+
+                    b.HasIndex("RoomName", "RoomHomeId");
 
                     b.ToTable("AssociatedDevice");
                 });
@@ -280,7 +288,27 @@ namespace SmartHome.Persistence.Migrations
                         {
                             Id = new Guid("58be7da9-316c-4c05-97b4-c39b84b3d245"),
                             Name = "ListDevices"
+                        },
+                        new
+                        {
+                            Id = new Guid("6e2a6110-046a-405b-8a34-70c6542a29fe"),
+                            Name = "CreateRoom"
                         });
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.Room", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid>("HomeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Name", "HomeId");
+
+                    b.HasIndex("HomeId");
+
+                    b.ToTable("Rooms", (string)null);
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Sessions.Session", b =>
@@ -631,6 +659,10 @@ namespace SmartHome.Persistence.Migrations
                         .HasForeignKey("HomeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("SmartHome.BusinessLogic.Homes.Entities.Room", null)
+                        .WithMany("Devices")
+                        .HasForeignKey("RoomName", "RoomHomeId");
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.AssociatedHome", b =>
@@ -653,6 +685,15 @@ namespace SmartHome.Persistence.Migrations
                     b.HasOne("SmartHome.BusinessLogic.Homes.Entities.AssociatedHome", null)
                         .WithMany("Permits")
                         .HasForeignKey("AssociatedHomeUserId", "AssociatedHomeHomeId");
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.Room", b =>
+                {
+                    b.HasOne("SmartHome.BusinessLogic.Homes.Entities.Home", null)
+                        .WithMany("Rooms")
+                        .HasForeignKey("HomeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Sessions.Session", b =>
@@ -713,6 +754,13 @@ namespace SmartHome.Persistence.Migrations
                     b.Navigation("AssociatedDevices");
 
                     b.Navigation("Members");
+
+                    b.Navigation("Rooms");
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.Room", b =>
+                {
+                    b.Navigation("Devices");
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Users.Entities.Role", b =>
