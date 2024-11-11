@@ -6,7 +6,7 @@ import { MenuComponent } from '../../components/menu/menu.component';
   standalone: true,
   imports: [MenuComponent],
   templateUrl: './home-owner-menu.component.html',
-  styleUrl: './home-owner-menu.component.css'
+  styles: ``,
 })
 export class HomeOwnerMenuComponent {
   homeOwnerItems = ['Dashboard', 'Profile', 'Settings'];

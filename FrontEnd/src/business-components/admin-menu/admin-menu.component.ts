@@ -6,7 +6,7 @@ import { MenuComponent } from '../../components/menu/menu.component';
   standalone: true,
   imports: [MenuComponent],
   templateUrl: './admin-menu.component.html',
-  styleUrl: './admin-menu.component.css'
+  styles: ``,
 })
 export class AdminMenuComponent {
   adminItems = ['Dashboard', 'Users', 'Settings'];

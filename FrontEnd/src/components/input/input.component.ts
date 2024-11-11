@@ -7,7 +7,7 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [FormsModule, NgIf, NgClass],
   templateUrl: './input.component.html',
-  styleUrl: './input.component.css'
+  styles: ``,
 })
 export class InputComponent {
   @Input() label: string | null = null;

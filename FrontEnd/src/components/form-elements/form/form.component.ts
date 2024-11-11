@@ -5,7 +5,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 @Component({
   selector: 'app-form',
   templateUrl: './form.component.html',
-  styleUrl: './form.component.css',
+  styles: ``,
   standalone: true,
   imports: [ReactiveFormsModule]
 })

@@ -6,7 +6,7 @@ import { InputComponent } from '../../input/input.component';
 @Component({
   selector: 'app-form-input',
   templateUrl: './form-input.component.html',
-  styleUrl: './form-input.component.css',
+  styles: ``,
   standalone: true,
   imports: [ReactiveFormsModule, NgIf, InputComponent]
 })

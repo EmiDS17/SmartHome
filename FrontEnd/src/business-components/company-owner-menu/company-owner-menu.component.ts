@@ -6,7 +6,7 @@ import { MenuComponent } from '../../components/menu/menu.component';
   standalone: true,
   imports: [MenuComponent],
   templateUrl: './company-owner-menu.component.html',
-  styleUrl: './company-owner-menu.component.css'
+  styles: ``,
 })
 export class CompanyOwnerMenuComponent {
   companyOwnerItems = ['Dashboard', 'Employees', 'Settings'];
