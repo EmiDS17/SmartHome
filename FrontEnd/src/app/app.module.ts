@@ -1,22 +1,20 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { ReactiveFormsModule } from '@angular/forms';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { MainNavComponent } from './business-components/main-nav/main-nav.component';
-import { MenuComponent } from './components/menu/menu.component';
-import { ButtonComponent } from './components/button/button.component';
+import { AuthModule } from './auth/auth.module';
+import { MainNavModule } from './main-nav/main-nav.module';
 
 @NgModule({
-  declarations: [
-    AppComponent,
-    MainNavComponent,
-    MenuComponent,
-    ButtonComponent
-  ],
+  declarations: [AppComponent],
   imports: [
     BrowserModule,
-    AppRoutingModule
+    ReactiveFormsModule,
+    AuthModule,
+    MainNavModule,
+    AppRoutingModule,
   ],
   providers: [],
   bootstrap: [AppComponent]
