@@ -168,7 +168,8 @@ public sealed class SmartHomeDbContext : DbContext
 
         modelBuilder.Entity<Home>()
             .HasMany(r => r.Rooms)
-            .WithOne().HasForeignKey(r => r.HomeId);
+            .WithOne()
+            .HasForeignKey(r => r.HomeId);
     }
 
     private static void RoleAndPermitSeedData(ModelBuilder modelBuilder)

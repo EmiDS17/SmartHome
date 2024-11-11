@@ -12,7 +12,7 @@ using SmartHome.Persistence;
 namespace SmartHome.Persistence.Migrations
 {
     [DbContext(typeof(SmartHomeDbContext))]
-    [Migration("20241110223244_CreateRoom_Permit_and_Rooms")]
+    [Migration("20241110234420_CreateRoom_Permit_and_Rooms")]
     partial class CreateRoom_Permit_and_Rooms
     {
         /// <inheritdoc />

@@ -2,7 +2,7 @@ namespace SmartHome.BusinessLogic.Homes.Entities;
 
 public class Room
 {
-    public string Name { get; set; } = null!;
+    public string Name { get; init; } = null!;
 
     public Guid HomeId { get; init; }
 
