@@ -512,4 +512,3 @@ public partial class CreateRoom_Permit_and_Rooms : Migration
             name: "Roles");
     }
 }
-
