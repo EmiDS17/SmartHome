@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { InputComponent } from '../../input/input.component';
@@ -8,7 +7,7 @@ import { InputComponent } from '../../input/input.component';
   templateUrl: './form-input.component.html',
   styles: ``,
   standalone: true,
-  imports: [ReactiveFormsModule, NgIf, InputComponent]
+  imports: [ReactiveFormsModule, InputComponent]
 })
 export class FormInputComponent {
   @Input() type: "text" | "password" | "number" = "text";

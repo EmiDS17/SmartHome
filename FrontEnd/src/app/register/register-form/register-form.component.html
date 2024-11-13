@@ -1,0 +1,31 @@
+<app-form [form]="registerForm" (onSubmit)="onSubmit($event)">
+    <app-form-input
+    type="text"
+    label="First Name"
+    [name]="formField.firstName.name"
+    [form]="registerForm"
+    [formField]="formField" />
+
+    <app-form-input
+    type="text"
+    label="Last Name"
+    [name]="formField.lastName.name"
+    [form]="registerForm"
+    [formField]="formField" />
+
+    <app-form-input
+    type="text"
+    label="Email"
+    [name]="formField.email.name"
+    [form]="registerForm"
+    [formField]="formField" />
+
+    <app-form-input
+    type="password"
+    label="Password"
+    [name]="formField.password.name"
+    [form]="registerForm"
+    [formField]="formField" />
+
+    <app-form-button title="Register" />
+</app-form>
