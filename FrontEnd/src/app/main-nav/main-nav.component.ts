@@ -13,4 +13,9 @@ export class MainNavComponent {
     this.router.navigate(['login']);
     console.log('Navigating to login');
   } 
+
+  navigateToRegister = () => {
+    this.router.navigate(['register']);
+    console.log('Navigating to register');
+  }
 }

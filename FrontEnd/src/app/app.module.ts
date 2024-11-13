@@ -6,6 +6,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { AuthModule } from './auth/auth.module';
 import { MainNavModule } from './main-nav/main-nav.module';
+import { RegisterModule } from './register/register.module';
 
 @NgModule({
   declarations: [AppComponent],
@@ -14,8 +15,9 @@ import { MainNavModule } from './main-nav/main-nav.module';
     ReactiveFormsModule,
     AuthModule,
     MainNavModule,
+    RegisterModule,
     AppRoutingModule,
-  ],
+],
   providers: [],
   bootstrap: [AppComponent]
 })

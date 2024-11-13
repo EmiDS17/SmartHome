@@ -5,6 +5,7 @@ import { Component, Input } from '@angular/core';
   templateUrl: './button.component.html',
   styleUrl: './button.component.css',
   standalone: true,
+  imports: [],
 })
 export class ButtonComponent {
   @Input() text: string = '';
