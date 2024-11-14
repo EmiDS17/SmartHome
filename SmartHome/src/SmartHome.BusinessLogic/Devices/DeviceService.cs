@@ -162,6 +162,11 @@ public class DeviceService : IDeviceService
         _homeRepository.Update(home);
     }
 
+    public void ConnectDevice(string hardwareId)
+    {
+        throw new NotImplementedException();
+    }
+
     #region auxiliary validation methods
 
     private User GetUserFromSession(string token)

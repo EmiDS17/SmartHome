@@ -418,6 +418,17 @@ public class DeviceServiceTest
     #endregion
 
     [TestMethod]
+    public void ConnectDevice_WhenHardwareIdIsInvalid_ShouldThrowException()
+    {
+        var hardwareId = Guid.NewGuid().ToString();
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(() => null!);
+
+        var act = () => _deviceService.ConnectDevice(hardwareId);
+
+        act.Should().Throw<ArgumentException>();
+    }
+
+    [TestMethod]
     public void RegisterCamera_WithPermissionAndCompleteAccount_ShouldRegisterCamera()
     {
         // Arrange

@@ -16,4 +16,6 @@ public interface IDeviceService
     public void SendNotification(string hardwareId, NotificationTypes notificationType);
 
     public void ChangeState(string hardwareId, DeviceState state);
+
+    public void ConnectDevice(string hardwareId);
 }
