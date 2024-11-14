@@ -157,6 +157,9 @@ public class DeviceService : IDeviceService
         {
             throw new Exception("The device is offline");
         }
+
+        device.State = state;
+        _homeRepository.Update(home);
     }
 
     #region auxiliary validation methods

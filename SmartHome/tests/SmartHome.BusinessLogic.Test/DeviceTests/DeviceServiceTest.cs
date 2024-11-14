@@ -673,4 +673,27 @@ public class DeviceServiceTest
 
         _deviceService.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
     }
+
+    [TestMethod]
+    public void ChangeState_WhenAllIsCorrect_ShouldChangeState()
+    {
+        var camera = new Camera("name", new Modelo("model"), "description", new DeviceType("Camera"),
+            ["./photo1", "./photo2"],
+            new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+                "./logo", 123456789, _modeloValidador.Object), true, true);
+        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var homeid = Guid.NewGuid();
+        var home = new Home(homeid, "Name", "AddressStret", 1512, "2152", "1234", 2,
+            new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
+        var associatedDevice = new AssociatedDevice(camera.Id, homeid, camera.Name!);
+        associatedDevice.IsConnected = true;
+        var hardwareId = associatedDevice.HardwareId;
+        home.AssociatedDevices.Add(associatedDevice);
+
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
+        _homeRepository.Setup(x => x.Update(It.IsAny<Home>())).Verifiable();
+
+        _deviceService.ChangeState(hardwareId.ToString(), DeviceState.Close);
+        associatedDevice.State.Should().Be(DeviceState.Close);
+    }
 }
