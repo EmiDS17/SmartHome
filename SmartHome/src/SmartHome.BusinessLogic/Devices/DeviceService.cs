@@ -164,7 +164,15 @@ public class DeviceService : IDeviceService
 
     public void ConnectDevice(string hardwareId)
     {
-        throw new NotImplementedException();
+        var home = _homeRepository.GetHomeByHardware(Guid.Parse(hardwareId));
+        if (home is null)
+        {
+            throw new ArgumentException("The device is not associated with any home");
+        }
+
+        var device = home.AssociatedDevices.FirstOrDefault(x => x.HardwareId == Guid.Parse(hardwareId));
+        device.IsConnected = true;
+        _homeRepository.Update(home);
     }
 
     #region auxiliary validation methods
