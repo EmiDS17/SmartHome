@@ -4,7 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 const routes: Routes = [
   {
     path: 'admin',
-    loadChildren: () => import('./accounts-management/accounts-management.module').then(m => m.AccountsManagementModule)
+    loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule)
   }
 ];
 

@@ -7,7 +7,7 @@ import { AppComponent } from './app.component';
 import { AuthModule } from './auth/auth.module';
 import { MainNavModule } from './main-nav/main-nav.module';
 import { RegisterModule } from './register/register.module';
-import { AccountsManagementModule } from './accounts-management/accounts-management.module';
+import { AdminModule } from './admin/admin.module';
 
 @NgModule({
   declarations: [AppComponent],
@@ -17,7 +17,7 @@ import { AccountsManagementModule } from './accounts-management/accounts-managem
     AuthModule,
     MainNavModule,
     RegisterModule,
-    AccountsManagementModule,
+    AdminModule,
     AppRoutingModule,
 ],
   providers: [],

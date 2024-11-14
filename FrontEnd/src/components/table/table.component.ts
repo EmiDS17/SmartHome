@@ -9,6 +9,7 @@ import { Component, Input } from '@angular/core';
   styles: ``
 })
 export class TableComponent {
-@Input({required: true}) headers!: string[];
-@Input({required: true}) rows!: any[];
+  @Input({ required: true }) headers!: { label: string, key: string }[];
+  @Input({ required: true }) rows!: any[];
+
 }

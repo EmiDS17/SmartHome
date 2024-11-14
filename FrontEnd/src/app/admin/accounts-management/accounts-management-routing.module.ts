@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 import { RegisterAdminPageComponent } from './register-admin/register-admin-page/register-admin-page.component';
-import { RegisterCompanyOwnerPageComponent } from './register-company-owner-page/register-company-owner-page.component';
+import { RegisterCompanyOwnerPageComponent } from './register-company-owner/register-company-owner-page/register-company-owner-page.component';
 
 const routes: Routes = [
   {
