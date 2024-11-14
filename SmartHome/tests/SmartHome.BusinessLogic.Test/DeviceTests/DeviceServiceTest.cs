@@ -385,6 +385,7 @@ public class DeviceServiceTest
     {
         var hardwareId = Guid.NewGuid().ToString();
         var state = DeviceState.NoState;
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(() => null!);
 
         var act = () => _deviceService.ChangeState(hardwareId, state);
 

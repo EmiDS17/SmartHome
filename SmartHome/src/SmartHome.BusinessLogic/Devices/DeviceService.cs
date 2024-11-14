@@ -146,7 +146,11 @@ public class DeviceService : IDeviceService
 
     public void ChangeState(string hardwareId, DeviceState state)
     {
-        throw new NotImplementedException();
+        var home = _homeRepository.GetHomeByHardware(Guid.Parse(hardwareId));
+        if (home is null)
+        {
+            throw new ArgumentException("The device is not associated with any home");
+        }
     }
 
     #region auxiliary validation methods
