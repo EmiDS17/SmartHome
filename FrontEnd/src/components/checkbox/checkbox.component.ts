@@ -5,7 +5,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
   standalone: true,
   imports: [],
   templateUrl: './checkbox.component.html',
-  styles: ``
+  styles: `div { margin-bottom: 1.5rem; }`
 })
 export class CheckboxComponent {
  @Input({required: true}) label!: string;

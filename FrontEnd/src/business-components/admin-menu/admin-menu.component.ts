@@ -9,5 +9,11 @@ import { MenuComponent } from '../../components/menu/menu.component';
   styles: ``,
 })
 export class AdminMenuComponent {
-  adminItems = ['Dashboard', 'Users', 'Settings'];
+  adminItems = [
+    { label: 'Register Company Owner Account', route: '/admin/registerCompanyOwner' },
+    { label: 'Register Admin Account', route: '/admin/registerAdmin' },
+    { label: 'Delete Admin Account', route: '/admin/deleteAdmin' },
+    { label: 'View All Accounts', route: '/admin/allAccounts' },
+    { label: 'View All Companies', route: '/admin/allCompanies' },
+  ];
 }

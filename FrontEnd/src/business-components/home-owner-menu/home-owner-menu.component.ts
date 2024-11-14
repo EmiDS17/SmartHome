@@ -9,5 +9,8 @@ import { MenuComponent } from '../../components/menu/menu.component';
   styles: ``,
 })
 export class HomeOwnerMenuComponent {
-  homeOwnerItems = ['Dashboard', 'Profile', 'Settings'];
+  homeOwnerItems = [
+    { label: 'Create Home', route: '/homeOwner/createHome' },
+    { label: 'Manage Homes', route: '/homeOwner/manageHomes' },
+  ];
 }

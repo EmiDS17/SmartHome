@@ -4,6 +4,6 @@
     <i>arrow_drop_down</i>
 <menu *ngIf="showMenu" class="no-wrap">
     <ng-container *ngFor="let item of items">
-        <a>{{item}}</a>
+        <a [routerLink]="item.route">{{item.label}}</a>
     </ng-container>
 </menu>

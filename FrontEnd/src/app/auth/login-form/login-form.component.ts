@@ -18,9 +18,6 @@ export class LoginFormComponent {
       name: "password",
       required: "Password is required"
     },
-    remember: {
-      name: "remember",
-    }
   }
 
   loginForm = new FormGroup({
@@ -30,7 +27,6 @@ export class LoginFormComponent {
     [this.formField.password.name]: new FormControl("", [
       Validators.required
     ]),
-    [this.formField.remember.name]: new FormControl(false)
   });
 
   constructor(private router: Router) {}
