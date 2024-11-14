@@ -17,6 +17,9 @@ export class LoginFormComponent {
     password: {
       name: "password",
       required: "Password is required"
+    },
+    remember: {
+      name: "remember",
     }
   }
 
@@ -27,6 +30,7 @@ export class LoginFormComponent {
     [this.formField.password.name]: new FormControl("", [
       Validators.required
     ]),
+    [this.formField.remember.name]: new FormControl(false)
   });
 
   constructor(private router: Router) {}
@@ -40,6 +44,5 @@ export class LoginFormComponent {
     }
       console.log(values);
       this.router.navigate(['']);
-
   }
 }
