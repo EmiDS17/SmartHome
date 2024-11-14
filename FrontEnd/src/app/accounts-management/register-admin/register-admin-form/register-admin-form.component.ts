@@ -10,6 +10,6 @@ export class RegisterAdminFormComponent {
 
   public onSubmit(values: any) {
     console.log(values);
-    // ui("#snackbar", 4000);
+    // ui("#snackbar", 4000); esta funcion despliega el mensaje de confirmacion por 4 segundos
   }
 }

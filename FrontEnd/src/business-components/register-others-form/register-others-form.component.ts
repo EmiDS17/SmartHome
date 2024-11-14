@@ -35,8 +35,8 @@ export class RegisterOthersFormComponent {
       name: "password",
       required: "Password is required"
     },
-    home_owner:{
-      name: "home_owner"
+    homeOwner:{
+      name: "homeOwner"
     }
   }
 
@@ -55,7 +55,7 @@ export class RegisterOthersFormComponent {
     [this.formField.password.name]: new FormControl("", [
       Validators.required
     ]),
-    [this.formField.home_owner.name]: new FormControl(false)
+    [this.formField.homeOwner.name]: new FormControl(false)
   });
 
   public onLocalSubmit() {
