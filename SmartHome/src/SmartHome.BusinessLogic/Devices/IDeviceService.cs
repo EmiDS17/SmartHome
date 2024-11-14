@@ -18,4 +18,6 @@ public interface IDeviceService
     public void ChangeState(string hardwareId, DeviceState state);
 
     public void ConnectDevice(string hardwareId);
+
+    public void DisconnectDevice(string hardwareId);
 }

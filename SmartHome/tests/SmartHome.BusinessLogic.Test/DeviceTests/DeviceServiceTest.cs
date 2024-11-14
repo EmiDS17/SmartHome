@@ -415,8 +415,6 @@ public class DeviceServiceTest
         act.Should().Throw<Exception>("The device is offline");
     }
 
-    #endregion
-
     [TestMethod]
     public void ConnectDevice_WhenHardwareIdIsInvalid_ShouldThrowException()
     {
@@ -427,6 +425,19 @@ public class DeviceServiceTest
 
         act.Should().Throw<ArgumentException>();
     }
+
+    [TestMethod]
+    public void DisconnectDevice_WhenHardwareIdIsInvalid_ShouldThrowException()
+    {
+        var hardwareId = Guid.NewGuid().ToString();
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(() => null!);
+
+        var act = () => _deviceService.DisconnectDevice(hardwareId);
+
+        act.Should().Throw<ArgumentException>();
+    }
+
+    #endregion
 
     [TestMethod]
     public void RegisterCamera_WithPermissionAndCompleteAccount_ShouldRegisterCamera()
