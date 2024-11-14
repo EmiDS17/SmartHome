@@ -130,7 +130,7 @@ public class DeviceServiceTest
         // Arrange
         var token = "token";
         var model = new Modelo("modelo");
-        var sensorArgs = new CreateSensorArgs("name", model,
+        var sensorArgs = new CreateWindowSensorArgs("name", model,
             "description", []);
 
         var loggedUser = new User("John", "Doe",
@@ -165,14 +165,14 @@ public class DeviceServiceTest
         // Arrange
         var token = "token";
         var model = new Modelo("modelo");
-        var sensorArgs = new CreateSensorArgs("name", model,
+        var sensorArgs = new CreateWindowSensorArgs("name", model,
             "description", []);
 
         var loggedUser = new User("John", "Doe",
             "email@email.com", "password",
             new Role("CompanyOwner"));
 
-        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateSensor" });
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateWindowSensor, Name = "CreateSensor" });
         loggedUser.IsIncomplete = true;
 
         _sessionRepository
@@ -221,7 +221,7 @@ public class DeviceServiceTest
         // Arrange
         var token = "token";
         var model = new Modelo("modelo");
-        var sensorArgs = new CreateSensorArgs("name", model,
+        var sensorArgs = new CreateWindowSensorArgs("name", model,
             "description", []);
 
         _sessionRepository
@@ -298,13 +298,13 @@ public class DeviceServiceTest
         // Arrange
         var token = Guid.NewGuid().ToString();
         var model = new Modelo("modelo");
-        var sensorArgs = new CreateSensorArgs("name", model,
+        var sensorArgs = new CreateWindowSensorArgs("name", model,
             "description", []);
 
         var loggedUser = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
         var company = new Company("compania", loggedUser, "./logo", 123456789, _modeloValidador.Object);
 
-        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateSensor" });
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateWindowSensor, Name = "CreateSensor" });
         loggedUser.OwnedCompany = company;
         loggedUser.IsIncomplete = false;
 
@@ -312,8 +312,8 @@ public class DeviceServiceTest
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
-        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.Sensor))
-            .Returns(new DeviceType("Camera") { Id = DeviceType.Sensor });
+        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.WindowSensor))
+            .Returns(new DeviceType("Camera") { Id = DeviceType.WindowSensor });
 
         _modeloValidador
             .Setup(i => i.EsValido(sensorArgs.Model))
@@ -450,7 +450,7 @@ public class DeviceServiceTest
         // Arrange
         var token = "token";
         var model = new Modelo("modelo");
-        var sensorArgs = new CreateSensorArgs("name", model,
+        var sensorArgs = new CreateWindowSensorArgs("name", model,
             "description", []);
 
         var loggedUser = new User("John", "Doe",
@@ -460,7 +460,7 @@ public class DeviceServiceTest
         var company = new Company("name", loggedUser,
             "./logoAddress", 123456789, _modeloValidador.Object);
 
-        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateSensor" });
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateWindowSensor, Name = "CreateSensor" });
         loggedUser.OwnedCompany = company;
         loggedUser.IsIncomplete = false;
 
@@ -468,11 +468,11 @@ public class DeviceServiceTest
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
-        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.Sensor))
-            .Returns(new DeviceType("Sensor") { Id = DeviceType.Sensor });
+        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.WindowSensor))
+            .Returns(new DeviceType("Sensor") { Id = DeviceType.WindowSensor });
 
         _deviceRepository
-            .Setup(i => i.AddDevice(It.IsAny<Sensor>()));
+            .Setup(i => i.AddDevice(It.IsAny<WindowSensor>()));
 
         _companyRepository
             .Setup(i => i.UpdateCompany(It.IsAny<Company>()));
@@ -516,8 +516,8 @@ public class DeviceServiceTest
         var camera = new Camera("nombre", new Modelo("modelo"), "descripcion", cameraType, ["./photo1", "./photo2"],
             company, true, true);
         company.AddDevice(camera);
-        var sensorType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
-        var sensor = new Sensor("nome", new Modelo("model"), "description", sensorType, company2,
+        var sensorType = new DeviceType("Sensor") { Id = DeviceType.WindowSensor };
+        var sensor = new WindowSensor("nome", new Modelo("model"), "description", sensorType, company2,
             ["./photo1", "./photo2"]);
         company.AddDevice(sensor);
 
@@ -558,8 +558,8 @@ public class DeviceServiceTest
         var camera = new Camera("nombre", new Modelo("modelo"), "descripcion", cameraType, ["./photo1", "./photo2"],
             company, true, true);
         company.AddDevice(camera);
-        var sensorType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
-        var sensor = new Sensor("nome", new Modelo("model"), "description", sensorType, company2,
+        var sensorType = new DeviceType("Sensor") { Id = DeviceType.WindowSensor };
+        var sensor = new WindowSensor("nome", new Modelo("model"), "description", sensorType, company2,
             ["./photo1", "./photo2"]);
         company.AddDevice(sensor);
 
@@ -604,7 +604,7 @@ public class DeviceServiceTest
     public void GetDeviceTypes_ShouldReturnDeviceTypes()
     {
         var cameraType = new DeviceType("Camera") { Id = DeviceType.Camera };
-        var sensorType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
+        var sensorType = new DeviceType("Sensor") { Id = DeviceType.WindowSensor };
         var deviceTypes = new List<DeviceType> { cameraType, sensorType };
 
         _deviceRepository

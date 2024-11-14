@@ -90,11 +90,11 @@ public class DeviceRepositoryTest
             "testPath", 1234, _modelValidator.Object);
 
         var model = new Modelo("Model");
-        var sensorArgs = new CreateSensorArgs("Sensor", model,
+        var sensorArgs = new CreateWindowSensorArgs("Sensor", model,
             "Description", []);
 
-        var deviceType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
-        var deviceToAdd = new Sensor(sensorArgs, deviceType, company);
+        var deviceType = new DeviceType("Sensor") { Id = DeviceType.WindowSensor };
+        var deviceToAdd = new WindowSensor(sensorArgs, deviceType, company);
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.Devices.Add(deviceToAdd);
@@ -137,11 +137,11 @@ public class DeviceRepositoryTest
         var cameraType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var camera = new Camera(cameraArgs, cameraType, company);
 
-        var sensorArgs = new CreateSensorArgs("Sensor", model,
+        var sensorArgs = new CreateWindowSensorArgs("Sensor", model,
             "Description", []);
 
-        var sensorType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
-        var sensor = new Sensor(sensorArgs, sensorType, company);
+        var sensorType = new DeviceType("Sensor") { Id = DeviceType.WindowSensor };
+        var sensor = new WindowSensor(sensorArgs, sensorType, company);
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.Devices.Add(camera);
@@ -161,7 +161,7 @@ public class DeviceRepositoryTest
     public void GetDeviceType_WhenDeviceTypeExists_ShouldReturnDeviceType()
     {
         // Arrange
-        var deviceType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
+        var deviceType = new DeviceType("Sensor") { Id = DeviceType.WindowSensor };
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.DeviceTypes.Add(deviceType);
         otherContext.SaveChanges();
@@ -179,7 +179,7 @@ public class DeviceRepositoryTest
     public void GetAllDeviceTypes_WhenCalled_ShouldReturnAllDeviceTypes()
     {
         // Arrange
-        var deviceType1 = new DeviceType("Sensor") { Id = DeviceType.Sensor };
+        var deviceType1 = new DeviceType("Sensor") { Id = DeviceType.WindowSensor };
         var deviceType2 = new DeviceType("Camera") { Id = DeviceType.Camera };
 
         var otherContext = DbContextBuilder.BuildTestDbContext();

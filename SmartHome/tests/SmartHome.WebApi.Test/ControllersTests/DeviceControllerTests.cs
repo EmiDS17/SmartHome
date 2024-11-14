@@ -144,13 +144,13 @@ public class DeviceControllerTests
     {
         // Arrange
         var model = new Modelo("Modelo");
-        var createSensorArgs = new CreateSensorArgs("Nombre", model, "descripción", ["foto1", "foto2"]);
+        var createSensorArgs = new CreateWindowSensorArgs("Nombre", model, "descripción", ["foto1", "foto2"]);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
             new Role("CompanyOwner"));
-        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateSensor" });
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateWindowSensor, Name = "CreateSensor" });
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
@@ -169,13 +169,13 @@ public class DeviceControllerTests
     {
         // Arrange
         var model = new Modelo("Modelo");
-        var createSensorArgs = new CreateSensorArgs("Nombre", model, "descripción", ["foto1", "foto2"]);
+        var createSensorArgs = new CreateWindowSensorArgs("Nombre", model, "descripción", ["foto1", "foto2"]);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
             new Role("CompanyOwner"));
-        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateCamera" });
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateWindowSensor, Name = "CreateCamera" });
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
         _deviceService.Setup(i => i.RegisterSensor(token, createSensorArgs));
@@ -197,7 +197,7 @@ public class DeviceControllerTests
     {
         // Arrange
         var model = new Modelo("Modelo");
-        var createSensorArgs = new CreateSensorArgs("Nombre", model, "descripción", ["foto1", "foto2"]);
+        var createSensorArgs = new CreateWindowSensorArgs("Nombre", model, "descripción", ["foto1", "foto2"]);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
@@ -224,13 +224,13 @@ public class DeviceControllerTests
     {
         // Arrange
         var model = new Modelo("Modelo");
-        var createSensorArgs = new CreateSensorArgs("Nombre", model, "descripción", ["foto1", "foto2"]);
+        var createSensorArgs = new CreateWindowSensorArgs("Nombre", model, "descripción", ["foto1", "foto2"]);
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
             new Role("CompanyOwner"));
-        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateSensor" });
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateWindowSensor, Name = "CreateSensor" });
         loggedUser.IsIncomplete = true;
         _deviceService.Setup(i => i.RegisterSensor(token, createSensorArgs));
 
@@ -264,7 +264,7 @@ public class DeviceControllerTests
         var token = "valid_token";
         var loggedUser = new User("Juan", "Perez",
             "juan@test.com", "1234", new Role("CompanyOwner"));
-        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateSensor, Name = "CreateCamera" });
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateWindowSensor, Name = "CreateCamera" });
         loggedUser.IsIncomplete = true;
 
         var page = 1;
