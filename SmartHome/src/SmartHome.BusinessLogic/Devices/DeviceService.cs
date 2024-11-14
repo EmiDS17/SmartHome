@@ -151,6 +151,12 @@ public class DeviceService : IDeviceService
         {
             throw new ArgumentException("The device is not associated with any home");
         }
+
+        var device = home.AssociatedDevices.FirstOrDefault(x => x.HardwareId == Guid.Parse(hardwareId));
+        if (!device.IsConnected)
+        {
+            throw new Exception("The device is offline");
+        }
     }
 
     #region auxiliary validation methods
