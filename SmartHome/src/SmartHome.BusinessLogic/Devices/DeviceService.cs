@@ -53,10 +53,10 @@ public class DeviceService : IDeviceService
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
-    public void RegisterSensor(string token, CreateSensorArgs args)
+    public void RegisterSensor(string token, CreateWindowSensorArgs args)
     {
         var loggedUser = GetUserFromSession(token);
-        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateSensor);
+        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateWindowSensor);
         if (!hasPermission)
         {
             throw new PermissionDeniedException("You do not have permission to register a sensor");
@@ -67,9 +67,9 @@ public class DeviceService : IDeviceService
             throw new InvalidOperationException("You need to complete your account in order to register a sensor");
         }
 
-        var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.Sensor);
+        var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.WindowSensor);
 
-        var sensor = new Sensor(args, deviceType!, loggedUser.OwnedCompany!);
+        var sensor = new WindowSensor(args, deviceType!, loggedUser.OwnedCompany!);
         loggedUser.OwnedCompany?.AddDevice(sensor);
 
         _deviceRepository.AddDevice(sensor);

@@ -14,7 +14,9 @@ public record Permit()
     // CompanyOwner permits
     public static readonly Guid CreateCompany = Guid.Parse("b08e0347-1085-4e10-a4a6-c5c2618dc0ce");
     public static readonly Guid CreateCamera = Guid.Parse("bed646c9-53d9-4141-84a5-046edb70c11c");
-    public static readonly Guid CreateSensor = Guid.Parse("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b");
+    public static readonly Guid CreateWindowSensor = Guid.Parse("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b");
+    public static readonly Guid CreateMovementSensor = Guid.Parse("6701dcd6-e077-4c77-bf52-dbbaf5e24e64");
+    public static readonly Guid CreateLamp = Guid.Parse("05c4f922-2d8a-40e6-8931-4b6ea0ea7021");
 
     // HomeOwner permits
     public static readonly Guid CreateHome = Guid.Parse("9e02de83-de1b-436f-821c-b85f666bb519");

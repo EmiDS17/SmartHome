@@ -30,7 +30,7 @@ public class DeviceController : ControllerBase
     }
 
     [HttpPost("sensor")]
-    public IActionResult RegisterSensor([FromHeader] string token, [FromBody] CreateSensorArgs deviceArgs)
+    public IActionResult RegisterSensor([FromHeader] string token, [FromBody] CreateWindowSensorArgs deviceArgs)
     {
         _deviceService.RegisterSensor(token, deviceArgs);
         return Ok();

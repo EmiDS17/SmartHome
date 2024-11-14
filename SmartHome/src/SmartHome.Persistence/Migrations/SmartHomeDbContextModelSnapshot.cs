@@ -563,7 +563,7 @@ namespace SmartHome.Persistence.Migrations
                     b.HasDiscriminator().HasValue("Camera");
                 });
 
-            modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.Sensor", b =>
+            modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.WindowSensor", b =>
                 {
                     b.HasBaseType("SmartHome.BusinessLogic.Devices.Entities.Device");
 

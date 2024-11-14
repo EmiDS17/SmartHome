@@ -112,7 +112,7 @@ public sealed class SmartHomeDbContext : DbContext
         modelBuilder.Entity<Device>()
             .HasDiscriminator<string>("DeviceType")
             .HasValue<Camera>("Camera")
-            .HasValue<Sensor>("Sensor");
+            .HasValue<WindowSensor>("Sensor");
 
         modelBuilder.Entity<Session>()
             .HasOne(s => s.User)
@@ -269,6 +269,6 @@ public sealed class SmartHomeDbContext : DbContext
     {
         modelBuilder.Entity<DeviceType>().HasData(
             new DeviceType("Camera") { Id = DeviceType.Camera },
-            new DeviceType("Sensor") { Id = DeviceType.Sensor });
+            new DeviceType("Sensor") { Id = DeviceType.WindowSensor });
     }
 }
