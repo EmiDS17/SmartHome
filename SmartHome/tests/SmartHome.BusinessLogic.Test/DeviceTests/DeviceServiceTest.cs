@@ -380,6 +380,17 @@ public class DeviceServiceTest
         act.Should().Throw<Exception>("The device is offline");
     }
 
+    [TestMethod]
+    public void ChangeState_WhenHardwareIdIsInvalid_ShouldThrowException()
+    {
+        var hardwareId = Guid.NewGuid().ToString();
+        var state = DeviceState.NoState;
+
+        var act = () => _deviceService.ChangeState(hardwareId, state);
+
+        act.Should().Throw<ArgumentException>();
+    }
+
     #endregion
 
     [TestMethod]

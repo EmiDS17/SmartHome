@@ -219,9 +219,9 @@ public class HomeService :
         ItsTheOwner(home, loggedUser);
 
         return (from member in home.Members
-                let user = _userRepository.GetById(member.UserId)
-                let permits = member.Permits
-                select new MemberInfoDto(user, permits)).ToList();
+            let user = _userRepository.GetById(member.UserId)
+            let permits = member.Permits
+            select new MemberInfoDto(user, permits)).ToList();
     }
 
     public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token)
@@ -252,7 +252,7 @@ public class HomeService :
             var deviceEntity = _deviceRepository.GetById(device.DeviceId);
             devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.ModeloValue!, device.Alias,
                 deviceEntity.Photos![0],
-                device.IsConnected));
+                device.IsConnected, device.State));
         }
 
         return devices;

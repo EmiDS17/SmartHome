@@ -144,6 +144,11 @@ public class DeviceService : IDeviceService
         }
     }
 
+    public void ChangeState(string hardwareId, DeviceState state)
+    {
+        throw new NotImplementedException();
+    }
+
     #region auxiliary validation methods
 
     private User GetUserFromSession(string token)

@@ -1,3 +1,5 @@
+using SmartHome.BusinessLogic.Devices.Entities;
+
 namespace SmartHome.BusinessLogic.Homes.Entities;
 
 public class AssociatedDevice
@@ -9,11 +11,13 @@ public class AssociatedDevice
     public string Alias { get; set; } = null!;
     public bool IsConnected { get; set; }
 
+    public DeviceState State { get; set; } = DeviceState.NoState;
+
     public AssociatedDevice()
     {
     }
 
-    public AssociatedDevice(Guid deviceId, Guid homeId, string alias)
+    public AssociatedDevice(Guid deviceId, Guid homeId, string alias, DeviceState state = DeviceState.NoState)
     {
         HomeId = homeId;
         DeviceId = deviceId;
