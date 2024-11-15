@@ -380,6 +380,63 @@ public class DeviceServiceTest
         act.Should().Throw<Exception>("The device is offline");
     }
 
+    [TestMethod]
+    public void ChangeState_WhenHardwareIdIsInvalid_ShouldThrowException()
+    {
+        var hardwareId = Guid.NewGuid().ToString();
+        var state = DeviceState.NoState;
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(() => null!);
+
+        var act = () => _deviceService.ChangeState(hardwareId, state);
+
+        act.Should().Throw<ArgumentException>();
+    }
+
+    [TestMethod]
+    public void ChangeState_WhenHardwareIsOffline_ShouldThrowException()
+    {
+        var camera = new Camera("name", new Modelo("model"), "description", new DeviceType("Camera"),
+            ["./photo1", "./photo2"],
+            new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+                "./logo", 123456789, _modeloValidador.Object), true, true);
+        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var homeid = Guid.NewGuid();
+        var home = new Home(homeid, "Name", "AddressStret", 1512, "2152", "1234", 2,
+            new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
+        var associatedDevice = new AssociatedDevice(camera.Id, homeid, camera.Name!);
+        associatedDevice.IsConnected = false;
+        var hardwareId = associatedDevice.HardwareId;
+        home.AssociatedDevices.Add(associatedDevice);
+
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
+
+        var act = () => _deviceService.ChangeState(hardwareId.ToString(), DeviceState.NoState);
+
+        act.Should().Throw<Exception>("The device is offline");
+    }
+
+    [TestMethod]
+    public void ConnectDevice_WhenHardwareIdIsInvalid_ShouldThrowException()
+    {
+        var hardwareId = Guid.NewGuid().ToString();
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(() => null!);
+
+        var act = () => _deviceService.ConnectDevice(hardwareId);
+
+        act.Should().Throw<ArgumentException>();
+    }
+
+    [TestMethod]
+    public void DisconnectDevice_WhenHardwareIdIsInvalid_ShouldThrowException()
+    {
+        var hardwareId = Guid.NewGuid().ToString();
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(() => null!);
+
+        var act = () => _deviceService.DisconnectDevice(hardwareId);
+
+        act.Should().Throw<ArgumentException>();
+    }
+
     #endregion
 
     [TestMethod]
@@ -637,5 +694,74 @@ public class DeviceServiceTest
         _userRepository.Setup(x => x.UpdateUser(It.IsAny<User>())).Verifiable();
 
         _deviceService.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
+    }
+
+    [TestMethod]
+    public void ChangeState_WhenAllIsCorrect_ShouldChangeState()
+    {
+        var camera = new Camera("name", new Modelo("model"), "description", new DeviceType("Camera"),
+            ["./photo1", "./photo2"],
+            new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+                "./logo", 123456789, _modeloValidador.Object), true, true);
+        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var homeid = Guid.NewGuid();
+        var home = new Home(homeid, "Name", "AddressStret", 1512, "2152", "1234", 2,
+            new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
+        var associatedDevice = new AssociatedDevice(camera.Id, homeid, camera.Name!);
+        associatedDevice.IsConnected = true;
+        var hardwareId = associatedDevice.HardwareId;
+        home.AssociatedDevices.Add(associatedDevice);
+
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
+        _homeRepository.Setup(x => x.Update(It.IsAny<Home>())).Verifiable();
+
+        _deviceService.ChangeState(hardwareId.ToString(), DeviceState.Close);
+        associatedDevice.State.Should().Be(DeviceState.Close);
+    }
+
+    [TestMethod]
+    public void ConnectDevice_WhenAllIsCorrect_ShouldConnectDevice()
+    {
+        var camera = new Camera("name", new Modelo("model"), "description", new DeviceType("Camera"),
+            ["./photo1", "./photo2"],
+            new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+                "./logo", 123456789, _modeloValidador.Object), true, true);
+        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var homeid = Guid.NewGuid();
+        var home = new Home(homeid, "Name", "AddressStret", 1512, "2152", "1234", 2,
+            new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
+        var associatedDevice = new AssociatedDevice(camera.Id, homeid, camera.Name!);
+        associatedDevice.IsConnected = false;
+        var hardwareId = associatedDevice.HardwareId;
+        home.AssociatedDevices.Add(associatedDevice);
+
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
+        _homeRepository.Setup(x => x.Update(It.IsAny<Home>())).Verifiable();
+
+        _deviceService.ConnectDevice(hardwareId.ToString());
+        associatedDevice.IsConnected.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void DisconnectDevice_WhenAllIsCorrect_ShouldDisconnectDevice()
+    {
+        var camera = new Camera("name", new Modelo("model"), "description", new DeviceType("Camera"),
+            ["./photo1", "./photo2"],
+            new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+                "./logo", 123456789, _modeloValidador.Object), true, true);
+        var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var homeid = Guid.NewGuid();
+        var home = new Home(homeid, "Name", "AddressStret", 1512, "2152", "1234", 2,
+            new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, [], true)]));
+        var associatedDevice = new AssociatedDevice(camera.Id, homeid, camera.Name!);
+        associatedDevice.IsConnected = true;
+        var hardwareId = associatedDevice.HardwareId;
+        home.AssociatedDevices.Add(associatedDevice);
+
+        _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
+        _homeRepository.Setup(x => x.Update(It.IsAny<Home>())).Verifiable();
+
+        _deviceService.DisconnectDevice(hardwareId.ToString());
+        associatedDevice.IsConnected.Should().BeFalse();
     }
 }

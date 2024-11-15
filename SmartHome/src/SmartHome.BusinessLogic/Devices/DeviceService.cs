@@ -144,6 +144,50 @@ public class DeviceService : IDeviceService
         }
     }
 
+    public void ChangeState(string hardwareId, DeviceState state)
+    {
+        var home = _homeRepository.GetHomeByHardware(Guid.Parse(hardwareId));
+        if (home is null)
+        {
+            throw new ArgumentException("The device is not associated with any home");
+        }
+
+        var device = home.AssociatedDevices.FirstOrDefault(x => x.HardwareId == Guid.Parse(hardwareId));
+        if (!device.IsConnected)
+        {
+            throw new Exception("The device is offline");
+        }
+
+        device.State = state;
+        _homeRepository.Update(home);
+    }
+
+    public void ConnectDevice(string hardwareId)
+    {
+        var home = _homeRepository.GetHomeByHardware(Guid.Parse(hardwareId));
+        if (home is null)
+        {
+            throw new ArgumentException("The device is not associated with any home");
+        }
+
+        var device = home.AssociatedDevices.FirstOrDefault(x => x.HardwareId == Guid.Parse(hardwareId));
+        device.IsConnected = true;
+        _homeRepository.Update(home);
+    }
+
+    public void DisconnectDevice(string hardwareId)
+    {
+        var home = _homeRepository.GetHomeByHardware(Guid.Parse(hardwareId));
+        if (home is null)
+        {
+            throw new ArgumentException("The device is not associated with any home");
+        }
+
+        var device = home.AssociatedDevices.FirstOrDefault(x => x.HardwareId == Guid.Parse(hardwareId));
+        device.IsConnected = false;
+        _homeRepository.Update(home);
+    }
+
     #region auxiliary validation methods
 
     private User GetUserFromSession(string token)

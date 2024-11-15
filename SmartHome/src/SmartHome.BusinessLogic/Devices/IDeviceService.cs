@@ -13,5 +13,11 @@ public interface IDeviceService
         int pageSize = 10);
 
     public List<string> GetDeviceTypes();
-    void SendNotification(string hardwareId, NotificationTypes notificationType);
+    public void SendNotification(string hardwareId, NotificationTypes notificationType);
+
+    public void ChangeState(string hardwareId, DeviceState state);
+
+    public void ConnectDevice(string hardwareId);
+
+    public void DisconnectDevice(string hardwareId);
 }
