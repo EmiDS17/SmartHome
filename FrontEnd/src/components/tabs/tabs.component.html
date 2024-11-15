@@ -1,7 +1,7 @@
 <div>
     <div class="tabs">
         <a *ngFor="let tab of tabs" [routerLink]="tab.route" routerLinkActive="active" class="tab-item">
-            <i>{{tab.icon}}</i>
+            <i *ngIf="tab.icon">{{tab.icon}}</i>
             <span>{{tab.label}}</span>
         </a>
     </div>
