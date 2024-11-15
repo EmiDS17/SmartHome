@@ -24,5 +24,6 @@ public class AssociatedDevice
         HardwareId = Guid.NewGuid();
         Alias = alias;
         IsConnected = false;
+        State = state;
     }
 }
