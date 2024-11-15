@@ -9,5 +9,9 @@ import { MenuComponent } from '../../components/menu/menu.component';
   styles: ``,
 })
 export class CompanyOwnerMenuComponent {
-  companyOwnerItems = ['Dashboard', 'Employees', 'Settings'];
+  companyOwnerItems = [
+    { label: 'Create Company', route: '/companyOwner/createCompany' },
+    { label: 'Register Security Camera', route: '/companyOwner/registerSecurityCamera' },
+    { label: 'Register Window Sensor', route: '/companyOwner/registerWindowSensor' },
+  ];
 }
