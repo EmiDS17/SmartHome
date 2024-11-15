@@ -11,7 +11,7 @@ import { TabsComponent } from "../../components/tabs/tabs.component";
 })
 export class AdminManagementTabsComponent {
   tabItems: TabItem[] = [
-    { label: 'Register Company Owner', icon: 'person_add', route: './registerCompanyOwner'},
+    { label: 'Register Company Owner', icon: 'work', route: './registerCompanyOwner'},
     { label: 'Register Admin', icon: 'add_moderator', route: './registerAdmin' },
     { label: 'Delete Admin', icon: 'remove_moderator', route: './deleteAdmin' },
   ];
