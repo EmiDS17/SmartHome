@@ -1,15 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
+import { RouterModule } from '@angular/router';
+import { MenuItem } from './menu-item';
 
 @Component({
   selector: 'app-menu',
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.css',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule],
 })
 export class MenuComponent {
-  @Input() items: string[] = [];
+  @Input() items: MenuItem[] = [];
   @Input() title: string = '';
   @Input() icon?: string;
 

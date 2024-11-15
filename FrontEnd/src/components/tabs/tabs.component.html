@@ -1,0 +1,9 @@
+<div>
+    <div class="tabs min">
+        <a *ngFor="let tab of tabs" [routerLink]="tab.route" routerLinkActive="active" class="tab-item">
+            <i *ngIf="tab.icon">{{tab.icon}}</i>
+            <span>{{tab.label}}</span>
+        </a>
+    </div>
+    <router-outlet></router-outlet>
+</div>

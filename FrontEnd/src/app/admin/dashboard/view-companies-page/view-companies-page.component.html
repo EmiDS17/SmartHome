@@ -1,0 +1,9 @@
+<article class="center-align middle-align">
+    <div class="body-div padding fill" bis_skin_checked="1">
+        <h1 class="primary small-round">Companies</h1>
+        <app-companies-table [rows]="currentCompanies"></app-companies-table>
+    </div>
+    <div class="footer-div padding fill" bis_skin_checked="1">
+        <app-table-pagination [totalPages]="totalPages" (pageChange)="onPageChange($event)"></app-table-pagination>
+    </div>
+</article>

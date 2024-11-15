@@ -9,5 +9,8 @@ import { MenuComponent } from '../../components/menu/menu.component';
   styles: ``,
 })
 export class AdminMenuComponent {
-  adminItems = ['Dashboard', 'Users', 'Settings'];
+  adminItems = [
+    { label: 'Manage Accounts', icon: 'group', route: '/admin/management' },
+    { label: 'Dashboard', icon: 'bar_chart_4_bars', route: '/admin/dashboard' },
+  ];
 }
