@@ -224,7 +224,7 @@ public class HomeService :
                 select new MemberInfoDto(user, permits)).ToList();
     }
 
-    public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token)
+    public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token, string roomName = "")
     {
         var loggedUser = GetUserByToken(token);
         if (!loggedUser.Role.HasPermission(Permit.ManageDevices))
@@ -246,6 +246,25 @@ public class HomeService :
         }
 
         var devices = new List<DeviceHomeItemDto>();
+
+        if (!string.IsNullOrEmpty(roomName))
+        {
+            var room = home.Rooms.FirstOrDefault(x => x.Name == roomName);
+            if (room == null)
+            {
+                throw new ArgumentException("The room does not exist");
+            }
+
+            foreach (var device in room.Devices)
+            {
+                var deviceEntity = _deviceRepository.GetById(device.DeviceId);
+                devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.ModeloValue!, device.Alias,
+                    deviceEntity.Photos!.Count > 0 ? deviceEntity.Photos[0] : "null",
+                    device.IsConnected, device.State));
+            }
+
+            return devices;
+        }
 
         foreach (var device in home.AssociatedDevices)
         {

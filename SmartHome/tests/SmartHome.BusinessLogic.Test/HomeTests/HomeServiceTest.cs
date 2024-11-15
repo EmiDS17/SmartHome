@@ -1192,6 +1192,42 @@ public class HomeServiceTest
         _sessionRepository.VerifyAll();
     }
 
+    [TestMethod]
+    public void Getdevices_WithInvalidRoomName_ShouldThrowException()
+    {
+        var token = Guid.NewGuid().ToString();
+        var user1 = new User("name", "surname", "email@a", "password", new Role("HomeOwner"));
+        user1.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
+        var user1Guid = user1.Id;
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "Name",
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new(
+                    user1Guid,
+                    Guid.Parse(homeGuid),
+                    [],
+                    true)
+            ]);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, user1));
+        _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
+            .Returns(true);
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+
+        var act = () => _homeService.GetDevices(homeGuid, token, "InvalidRoomName");
+
+        act.Should().Throw<ArgumentException>().WithMessage("The room does not exist");
+    }
+
     #endregion
 
     #region SendNotification
@@ -2125,6 +2161,53 @@ public class HomeServiceTest
         _homeRepository.VerifyAll();
         _deviceRepository.VerifyAll();
         _userRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void GetDevices_ByRoomName_ShouldReturnDevices()
+    {
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var userGuid = user.Id;
+        user.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
+        var userToken = Guid.NewGuid().ToString();
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "Name",
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+                new AssociatedHome(
+                    userGuid,
+                    Guid.Parse(homeGuid),
+                    [],
+                    true)
+            ]);
+
+        var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
+            "path", 1000, _modelValidator.Object);
+
+        var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
+        var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
+        var camera = new AssociatedDevice(device.Id, home.Id, "nose");
+        var other = new AssociatedDevice(device.Id, home.Id, "other");
+        home.AssociatedDevices.Add(camera);
+        home.AssociatedDevices.Add(other);
+        home.Rooms.Add(new Room("Living Room", home.Id.ToString(), other));
+        home.Rooms[0].Devices.Add(camera);
+        _deviceRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(device);
+        _sessionRepository.Setup(x => x.GetSessionByToken(userToken))
+            .Returns(new Session(userToken, user));
+        _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
+            .Returns(home);
+
+        var result = _homeService.GetDevices(homeGuid, userToken, "Living Room");
+
+        result.Should().NotBeNull();
+        result.Should().HaveCount(2);
     }
 
     #endregion
