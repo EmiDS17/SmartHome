@@ -191,6 +191,9 @@ namespace SmartHome.Persistence.Migrations
                     b.Property<string>("RoomName")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<int>("State")
+                        .HasColumnType("int");
+
                     b.HasKey("DeviceId", "HomeId");
 
                     b.HasIndex("HomeId");

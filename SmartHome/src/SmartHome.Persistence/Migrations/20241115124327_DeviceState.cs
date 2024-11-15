@@ -5,9 +5,8 @@
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
 namespace SmartHome.Persistence.Migrations;
-
 /// <inheritdoc />
-public partial class NewDevices : Migration
+public partial class DeviceState : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -255,6 +254,7 @@ public partial class NewDevices : Migration
                 HardwareId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                 Alias = table.Column<string>(type: "nvarchar(max)", nullable: false),
                 IsConnected = table.Column<bool>(type: "bit", nullable: false),
+                State = table.Column<int>(type: "int", nullable: false),
                 RoomHomeId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                 RoomName = table.Column<string>(type: "nvarchar(450)", nullable: true)
             },
