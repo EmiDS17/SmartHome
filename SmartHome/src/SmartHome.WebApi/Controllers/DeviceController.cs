@@ -84,4 +84,11 @@ public class DeviceController : ControllerBase
         _deviceService.DisconnectDevice(hardwareId);
         return Ok();
     }
+
+    [HttpPatch("connectDevice/{hardwareId}")]
+    public IActionResult ConnectDevice(string hardwareId)
+    {
+        _deviceService.ConnectDevice(hardwareId);
+        return Ok();
+    }
 }

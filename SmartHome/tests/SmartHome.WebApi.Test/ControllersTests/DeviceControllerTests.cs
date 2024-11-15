@@ -398,4 +398,18 @@ public class DeviceControllerTests
         // Assert
         Assert.IsNotNull(result);
     }
+
+    [TestMethod]
+    public void Connect_ShouldReturnOk_WhenDeviceIsConnected()
+    {
+        // Arrange
+        var hardwareId = Guid.NewGuid().ToString();
+        _deviceService.Setup(i => i.ConnectDevice(hardwareId)).Verifiable();
+
+        // Act
+        var result = _controller.ConnectDevice(hardwareId) as OkResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+    }
 }
