@@ -91,4 +91,11 @@ public class DeviceController : ControllerBase
         _deviceService.ConnectDevice(hardwareId);
         return Ok();
     }
+
+    [HttpPatch("changeState/{hardwareId}")]
+    public IActionResult ChangeState(string hardwareId, [FromBody] DeviceState state)
+    {
+        _deviceService.ChangeState(hardwareId, state);
+        return Ok();
+    }
 }

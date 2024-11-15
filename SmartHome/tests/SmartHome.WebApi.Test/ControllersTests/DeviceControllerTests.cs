@@ -412,4 +412,19 @@ public class DeviceControllerTests
         // Assert
         Assert.IsNotNull(result);
     }
+
+    [TestMethod]
+    public void ChangeState_ShouldReturnOk_WhenStateIsChanged()
+    {
+        // Arrange
+        var hardwareId = Guid.NewGuid().ToString();
+        var state = DeviceState.Close;
+        _deviceService.Setup(i => i.ChangeState(hardwareId, state)).Verifiable();
+
+        // Act
+        var result = _controller.ChangeState(hardwareId, state) as OkResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+    }
 }
