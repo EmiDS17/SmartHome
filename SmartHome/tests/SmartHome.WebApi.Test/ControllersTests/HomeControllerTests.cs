@@ -535,10 +535,7 @@ public class HomeControllerTests
 
         var args = new AddMemberArgs
         {
-            Notifications = false,
-            AddDevices = true,
-            ListDevices = false,
-            CreateRoom = false
+            Notifications = false, AddDevices = true, ListDevices = false, CreateRoom = false
         };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), loggedUser.Id.ToString(),
             token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
@@ -630,10 +627,7 @@ public class HomeControllerTests
 
         var args = new AddMemberArgs
         {
-            Notifications = false,
-            AddDevices = true,
-            ListDevices = false,
-            CreateRoom = false
+            Notifications = false, AddDevices = true, ListDevices = false, CreateRoom = false
         };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), user.Id.ToString(),
             token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
@@ -667,10 +661,7 @@ public class HomeControllerTests
 
         var args = new AddMemberArgs
         {
-            Notifications = false,
-            AddDevices = true,
-            ListDevices = false,
-            CreateRoom = false
+            Notifications = false, AddDevices = true, ListDevices = false, CreateRoom = false
         };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), user.Id.ToString(),
             token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
@@ -808,7 +799,7 @@ public class HomeControllerTests
             "juan@test.com", "1234", new Role("Owner"));
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
 
-        _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token))
+        _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token, string.Empty))
             .Returns([]);
 
         try
@@ -830,7 +821,7 @@ public class HomeControllerTests
         var homeGuid = Guid.NewGuid();
         var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var token = "test_token";
-        _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token))
+        _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token, string.Empty))
             .Returns([]);
 
         try
@@ -858,7 +849,7 @@ public class HomeControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
             "logoPath", 123456789, _modelValidator.Object);
-        _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token))
+        _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token, string.Empty))
             .Returns([]);
 
         try
@@ -900,7 +891,7 @@ public class HomeControllerTests
             new DeviceHomeItemDto(device.Name!, device.Model.ModeloValue!, device.Name!, device.Photos![0],
                 associatedDevice.IsConnected, associatedDevice.State);
 
-        _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token))
+        _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token, string.Empty))
             .Returns([deviceDto]);
 
         // Act
@@ -933,7 +924,7 @@ public class HomeControllerTests
         var associatedDevice = new AssociatedDevice(device.Id, homeGuid, device.Name!);
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
-        _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token))
+        _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token, string.Empty))
             .Returns([]);
 
         try
