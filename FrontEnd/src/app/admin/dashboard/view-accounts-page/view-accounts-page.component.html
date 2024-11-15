@@ -1,6 +1,9 @@
-<article class="border center-align top-align">
-    <div class="padding fill" bis_skin_checked="1">
-        <h1 class="primary">Accounts</h1>
-        <app-accounts-table [rows]="accounts"></app-accounts-table>
+<article class="center-align middle-align">
+    <div class="body-div padding fill" bis_skin_checked="1">
+        <h1 class="primary small-round">Accounts</h1>
+        <app-accounts-table [rows]="currentAccounts"></app-accounts-table>
+    </div>
+    <div class="footer-div padding fill" bis_skin_checked="1">
+        <app-table-pagination [totalPages]="totalPages" (pageChange)="onPageChange($event)"></app-table-pagination>
     </div>
 </article>
