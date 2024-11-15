@@ -286,9 +286,7 @@ public class DeviceControllerTests
 
         var paginatedDevices = new PaginatedResult<DeviceItemDto>
         {
-            PageNumber = page,
-            PageSize = pageSize,
-            Records = devicesToReturn
+            PageNumber = page, PageSize = pageSize, Records = devicesToReturn
         };
 
         _deviceService.Setup(i => i.GetPaginatedDevices(token, filters, page, pageSize))
@@ -385,5 +383,19 @@ public class DeviceControllerTests
         Assert.IsNotNull(result);
         Assert.AreEqual(404, result.StatusCode);
         Assert.AreEqual("No device types found.", result.Value);
+    }
+
+    [TestMethod]
+    public void Disconnect_ShouldReturnOk_WhenDeviceIsDisconnected()
+    {
+        // Arrange
+        var hardwareId = Guid.NewGuid().ToString();
+        _deviceService.Setup(i => i.DisconnectDevice(hardwareId)).Verifiable();
+
+        // Act
+        var result = _controller.DisconnectDevice(hardwareId) as OkResult;
+
+        // Assert
+        Assert.IsNotNull(result);
     }
 }

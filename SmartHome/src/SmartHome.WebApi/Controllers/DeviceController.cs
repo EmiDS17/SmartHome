@@ -77,4 +77,11 @@ public class DeviceController : ControllerBase
 
         return Ok(deviceTypes);
     }
+
+    [HttpPatch("disconnectDevice/{hardwareId}")]
+    public IActionResult DisconnectDevice(string hardwareId)
+    {
+        _deviceService.DisconnectDevice(hardwareId);
+        return Ok();
+    }
 }
