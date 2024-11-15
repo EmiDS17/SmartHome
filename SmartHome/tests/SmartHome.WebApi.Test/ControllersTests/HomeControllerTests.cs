@@ -535,7 +535,10 @@ public class HomeControllerTests
 
         var args = new AddMemberArgs
         {
-            Notifications = false, AddDevices = true, ListDevices = false, CreateRoom = false
+            Notifications = false,
+            AddDevices = true,
+            ListDevices = false,
+            CreateRoom = false
         };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), loggedUser.Id.ToString(),
             token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
@@ -627,7 +630,10 @@ public class HomeControllerTests
 
         var args = new AddMemberArgs
         {
-            Notifications = false, AddDevices = true, ListDevices = false, CreateRoom = false
+            Notifications = false,
+            AddDevices = true,
+            ListDevices = false,
+            CreateRoom = false
         };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), user.Id.ToString(),
             token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
@@ -661,7 +667,10 @@ public class HomeControllerTests
 
         var args = new AddMemberArgs
         {
-            Notifications = false, AddDevices = true, ListDevices = false, CreateRoom = false
+            Notifications = false,
+            AddDevices = true,
+            ListDevices = false,
+            CreateRoom = false
         };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), user.Id.ToString(),
             token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));

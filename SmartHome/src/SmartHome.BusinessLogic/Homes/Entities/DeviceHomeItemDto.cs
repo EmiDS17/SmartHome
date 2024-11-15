@@ -13,7 +13,7 @@ public class DeviceHomeItemDto
 
     public DeviceState State { get; set; }
 
-    public DeviceHomeItemDto(string name, string model, string alias, string photo, bool isConnected,DeviceState state)
+    public DeviceHomeItemDto(string name, string model, string alias, string photo, bool isConnected, DeviceState state)
     {
         Name = name;
         Model = model;
