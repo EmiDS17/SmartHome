@@ -17,7 +17,7 @@ export class LoginFormComponent {
     password: {
       name: "password",
       required: "Password is required"
-    }
+    },
   }
 
   loginForm = new FormGroup({
@@ -40,6 +40,5 @@ export class LoginFormComponent {
     }
       console.log(values);
       this.router.navigate(['']);
-
   }
 }

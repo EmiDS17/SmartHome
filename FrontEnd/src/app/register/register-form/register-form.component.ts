@@ -52,12 +52,12 @@ export class RegisterFormComponent {
 
   public onSubmit(values: any) {
     const isValid = this.registerForm.valid;
-
+    
     if(!isValid){
       this.registerForm.markAllAsTouched();
       return;
     }
-
+    
     console.log(values);
     this.router.navigate(['login']);
   }
