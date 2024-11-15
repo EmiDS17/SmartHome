@@ -84,7 +84,7 @@ public class HomeController : ControllerBase
     [HttpGet("{homeGuid}/devices")]
     public IActionResult GetDevices(string homeGuid, [FromHeader] string token)
     {
-        var devices = _homeService.GetDevices(homeGuid, token, String.Empty);
+        var devices = _homeService.GetDevices(homeGuid, token, string.Empty);
         return Ok(devices);
     }
 
