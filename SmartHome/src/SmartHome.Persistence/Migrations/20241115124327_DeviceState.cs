@@ -5,6 +5,7 @@
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
 namespace SmartHome.Persistence.Migrations;
+
 /// <inheritdoc />
 public partial class DeviceState : Migration
 {
