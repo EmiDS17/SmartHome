@@ -1,7 +1,8 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { ViewAccountsPageComponent } from './view-accounts-page/view-accounts-page.component';
 import { AdminDashboardTabsComponent } from '../../../layouts/admin-dashboard-tabs/admin-dashboard-tabs.component';
+import { ViewAccountsPageComponent } from './view-accounts-page/view-accounts-page.component';
+import { ViewCompaniesPageComponent } from './view-companies-page/view-companies-page.component';
 
 const routes: Routes = [
   {
@@ -11,6 +12,10 @@ const routes: Routes = [
       {
         path: 'accounts',
         component: ViewAccountsPageComponent
+      },
+      {
+        path: 'companies',
+        component: ViewCompaniesPageComponent
       }
     ]
   }];
