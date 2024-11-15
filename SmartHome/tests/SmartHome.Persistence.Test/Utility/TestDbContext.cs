@@ -81,7 +81,7 @@ internal sealed class TestDbContext(DbContextOptions options)
         modelBuilder.Entity<Device>()
             .HasDiscriminator<string>("DeviceType")
             .HasValue<Camera>("Camera")
-            .HasValue<Sensor>("Sensor");
+            .HasValue<WindowSensor>("Sensor");
 
         modelBuilder.Entity<Session>()
             .HasOne(s => s.User)

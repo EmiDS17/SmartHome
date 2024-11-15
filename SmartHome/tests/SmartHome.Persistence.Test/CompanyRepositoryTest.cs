@@ -114,9 +114,9 @@ public class CompanyRepositoryTest
         var company = new Company("TestCompany",
             owner, "TestPath", 1234, _modelValidator.Object);
 
-        var deviceType = new DeviceType("Sensor") { Id = DeviceType.Sensor };
+        var deviceType = new DeviceType("Sensor") { Id = DeviceType.WindowSensor };
         var model = new Modelo("TestModel");
-        var deviceToAdd = new Sensor("TestSensor", model,
+        var deviceToAdd = new WindowSensor("TestSensor", model,
             "TestDescription", deviceType, company, []);
 
         var numberOfOwnedDevices = company.Devices.Count;
