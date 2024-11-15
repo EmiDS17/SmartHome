@@ -259,7 +259,7 @@ public class HomeService :
             {
                 var deviceEntity = _deviceRepository.GetById(device.DeviceId);
                 devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.ModeloValue!, device.Alias,
-                    deviceEntity.Photos![0],
+                    deviceEntity.Photos!.Count > 0 ? deviceEntity.Photos[0] : "null",
                     device.IsConnected, device.State));
             }
 
