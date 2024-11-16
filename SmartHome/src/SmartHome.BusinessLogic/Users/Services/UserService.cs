@@ -57,6 +57,10 @@ public sealed class UserService : IUserService
     public List<NotificationDTO> GetNotifications(string token)
     {
         var session = _sessionRepository.GetSessionByToken(token);
+        if (session is null)
+        {
+            throw new AuthenticationException("Invalid session or token.");
+        }
 
         var user = session.User;
 

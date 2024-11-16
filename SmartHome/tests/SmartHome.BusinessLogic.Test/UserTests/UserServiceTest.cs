@@ -311,6 +311,23 @@ public class UserServiceTest
         result.Should().BeEmpty();
     }
 
+    [TestMethod]
+    public void GetNotifications_WithInvalidSession_ShouldThrowException()
+    {
+        // Arrange
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns((Session?)null);
+
+        // Act
+        var act = () => _userService.GetNotifications("token");
+
+        // Assert
+        act.Should().Throw<AuthenticationException>()
+            .WithMessage("Invalid session or token.");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
     #endregion
 
     #region success cases
