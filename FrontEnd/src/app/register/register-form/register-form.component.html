@@ -27,5 +27,13 @@
     [form]="registerForm"
     [formField]="formField" />
 
+    <div *ngIf="registerStatus?.loading; else notLoading"><progress class="circle"></progress></div>
+
+    <ng-template #notLoading>
+        <div class="error-div" *ngIf="registerStatus?.error">
+            {{registerStatus?.error}}
+        </div>
+    </ng-template>
+
     <app-form-button title="Register" />
 </app-form>

@@ -1,12 +1,15 @@
 import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { UserRegisterService } from '../../../backend/services/register/user-register.service';
+import { CreateUserModel } from '../../../backend/services/register/models/create-user-model';
 
 
 @Component({
   selector: 'app-register-form',
   templateUrl: './register-form.component.html',
-  styles: ``
+  styles: `.error-div { color: #ba1a1a; }
+  div { padding-bottom: 1.5rem; }`
 })
 export class RegisterFormComponent {
   public readonly formField: any = {
@@ -48,17 +51,26 @@ export class RegisterFormComponent {
     ]),
   });
 
-  constructor(private router: Router) {}
+  registerStatus: {
+    loading?: true;
+    error?: string;
+  } | null = null;
 
-  public onSubmit(values: any) {
-    const isValid = this.registerForm.valid;
-    
-    if(!isValid){
-      this.registerForm.markAllAsTouched();
-      return;
-    }
-    
-    console.log(values);
-    this.router.navigate(['login']);
+  constructor(private router: Router,
+    private readonly _userRegisterService: UserRegisterService
+  ) {}
+
+  public onSubmit(values: CreateUserModel) {
+    this.registerStatus = { loading: true };
+
+    this._userRegisterService.registerUser(values).subscribe({
+      next: (response) => {
+        this.registerStatus = null;
+        this.router.navigate(['login']);
+      },
+      error: (error) => {
+        this.registerStatus = { error };
+      },
+    });
   }
 }
