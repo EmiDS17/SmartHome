@@ -8,6 +8,7 @@ import { AuthModule } from './auth/auth.module';
 import { MainNavModule } from './main-nav/main-nav.module';
 import { RegisterModule } from './register/register.module';
 import { AdminModule } from './admin/admin.module';
+import { provideHttpClient } from '@angular/common/http';
 
 @NgModule({
   declarations: [AppComponent],
@@ -20,7 +21,7 @@ import { AdminModule } from './admin/admin.module';
     AdminModule,
     AppRoutingModule,
 ],
-  providers: [],
+  providers: [provideHttpClient()],
   bootstrap: [AppComponent]
 })
 export class AppModule { }
