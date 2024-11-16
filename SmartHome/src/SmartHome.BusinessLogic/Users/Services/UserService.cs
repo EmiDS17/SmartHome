@@ -1,4 +1,5 @@
 using System.Security.Authentication;
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Sessions.DTOs;
 using SmartHome.BusinessLogic.Users.DTOs;
@@ -51,6 +52,11 @@ public sealed class UserService : IUserService
         _sessionRepository.AddSession(session);
 
         return new LoginResponse(token, roleName);
+    }
+
+    public List<NotificationDTO> GetNotifications(string token)
+    {
+        throw new NotImplementedException();
     }
 
     #region Admin Methods
