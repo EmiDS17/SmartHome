@@ -1,4 +1,4 @@
 export interface SessionCreatedModel {
     token: string;
-    //role: string;
+    role: string;
 }

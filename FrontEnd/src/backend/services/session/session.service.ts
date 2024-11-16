@@ -12,12 +12,12 @@ export class SessionService {
 
   public login(
     credentials: UserCredentialsModel
-  ): Observable<string> {
+  ): Observable<SessionCreatedModel> {
     return this._repository
       .login(credentials)
       .pipe(tap((response) => {
-        localStorage.setItem("token", response);
-        //localStorage.setItem("role", response.role);
+        localStorage.setItem("token", response.token);
+        localStorage.setItem("role", response.role);
     }));
   }
 }
