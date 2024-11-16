@@ -26,5 +26,7 @@ export class MainNavComponent {
   onLogout = () => {
     this.sessionService.logout();
     this.cd.detectChanges();
+
+    this.navigateToLogin();
   }
 }
