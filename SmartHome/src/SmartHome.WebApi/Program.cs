@@ -71,9 +71,21 @@ services.AddScoped<IAssemblyLoader<IModeloValidador>, AssemblyLoader<IModeloVali
     return new AssemblyLoader<IModeloValidador>(path);
 });
 
+// Add CORS policy for Angular Frontend
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngularApp", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+    });
+});
+
 var app = builder.Build();
 
-app.UseHttpsRedirection();
+app.UseCors("AllowAngularApp");
 
 app.UseAuthorization();
 
