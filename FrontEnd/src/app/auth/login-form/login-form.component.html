@@ -5,7 +5,7 @@
     <app-form-input type="password" label="Password" [name]="formField.password.name" [form]="loginForm"
         [formField]="formField" />
 
-    <div *ngIf="loginStatus?.loading; else notLoading">Cargando...</div>
+    <div *ngIf="loginStatus?.loading; else notLoading"><progress class="circle"></progress></div>
 
     <ng-template #notLoading>
         <div class="error-div" *ngIf="loginStatus?.error">

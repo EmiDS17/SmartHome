@@ -8,7 +8,7 @@ import { SessionService } from '../../../backend/services/session/session.servic
   selector: 'app-login-form',
   templateUrl: './login-form.component.html',
   styles: `.error-div { color: #ba1a1a; }
-  div { padding-bottom: 1rem; }`,
+  div { padding-bottom: 1.5rem; }`,
 })
 export class LoginFormComponent {
   public readonly formField: any = {
