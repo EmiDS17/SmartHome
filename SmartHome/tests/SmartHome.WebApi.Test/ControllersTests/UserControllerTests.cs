@@ -1,6 +1,7 @@
 ﻿using System.Security.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using SmartHome.BusinessLogic.Sessions.DTOs;
 using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Services;
@@ -63,8 +64,11 @@ public class UserControllerTests
         // Arrange
         var generatedToken = Guid.NewGuid().ToString();
         var user = new User("Juan", "Perez", "juan@test.com", "1234", new Role("HomeOwner"));
+
+        var loginResponse = new LoginResponse(generatedToken, user.Role.Name!);
+
         _userService.Setup(i => i.LogInAsHomeOwner(user.Email!, user.Password!))
-            .Returns(generatedToken);
+            .Returns(loginResponse);
 
         var loginRequest = new LoginRequest(user.Email!, user.Password!);
 
@@ -74,7 +78,7 @@ public class UserControllerTests
         // Assert
         Assert.IsNotNull(result);
         Assert.IsNotNull(result.Value);
-        Assert.AreEqual(result.Value, generatedToken);
+        Assert.AreEqual(result.Value, loginResponse);
     }
 
     [TestMethod]
