@@ -3,6 +3,7 @@ using System.Security.Authentication;
 using FluentAssertions;
 using Moq;
 using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Sessions.DTOs;
 using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
@@ -443,13 +444,15 @@ public class UserServiceTest
     }
 
     [TestMethod]
-    public void LogInAsHomeOwner_WithValidCredentials_ShouldCreateSessionAndReturnToken()
+    public void LogInAsHomeOwner_WithValidCredentials_ShouldCreateSessionAndReturnSessionResponse()
     {
         // Arrange
         var user = new User("John", "Doe",
             "email@email.com",
             "password",
             new Role("HomeOwner"));
+
+        var sessionResponse = new LoginResponse("token", user.Role.Name!);
 
         _userRepositoryMock
             .Setup(i => i.GetUserBy(It.IsAny<Expression<Func<User, bool>>>()))
@@ -462,9 +465,9 @@ public class UserServiceTest
         var result = _userService.LogInAsHomeOwner("email", "password");
 
         // Assert
-        result.Should().NotBeNullOrEmpty();
-        Guid.TryParse(result, out _).Should().BeTrue();
-        Guid.Parse(result).Should().NotBeEmpty();
+        Guid.TryParse(result.Token, out _).Should().BeTrue();
+        Guid.Parse(result.Token).Should().NotBeEmpty();
+        result.Role.Should().Be("HomeOwner");
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
     }

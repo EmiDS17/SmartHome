@@ -1,11 +1,14 @@
 import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { UserCredentialsModel } from '../../../backend/services/session/models/user-credentials-model';
+import { SessionService } from '../../../backend/services/session/session.service';
 
 @Component({
   selector: 'app-login-form',
   templateUrl: './login-form.component.html',
-  styles: ``,
+  styles: `.error-div { color: #ba1a1a; }
+  div { padding-bottom: 1.5rem; }`,
 })
 export class LoginFormComponent {
   public readonly formField: any = {
@@ -29,16 +32,27 @@ export class LoginFormComponent {
     ]),
   });
 
-  constructor(private router: Router) {}
+  loginStatus: {
+    loading?: true;
+    error?: string;
+  } | null = null;
 
-  public onSubmit(values: any) {
-    const isValid = this.loginForm.valid;
+  constructor(private _router: Router,
+    private readonly _sessionService: SessionService
+  ) {}
 
-    if(!isValid){
-      this.loginForm.markAllAsTouched();
-      return;
-    }
-      console.log(values);
-      this.router.navigate(['']);
+  public onSubmit(values: UserCredentialsModel) {
+    this.loginStatus = { loading: true };
+
+    this._sessionService.login(values).subscribe({
+      next: (response) => {
+        this.loginStatus = null;
+
+        this._router.navigate(['/']);
+      },
+      error: (error) => {
+        this.loginStatus = { error };
+      },
+    });
   }
 }

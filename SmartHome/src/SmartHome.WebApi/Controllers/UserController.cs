@@ -25,9 +25,9 @@ public class UserController : ControllerBase
     }
 
     [HttpPost("logIn")]
-    public IActionResult LogInAsHomeOwner(string email, string password)
+    public IActionResult LogInAsHomeOwner([FromBody] LoginRequest args)
     {
-        var token = _userService.LogInAsHomeOwner(email, password);
+        var token = _userService.LogInAsHomeOwner(args.Email, args.Password);
         return Ok(token);
     }
 

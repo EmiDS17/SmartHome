@@ -1,3 +1,4 @@
+using SmartHome.BusinessLogic.Sessions.DTOs;
 using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Utility;
 
@@ -6,7 +7,7 @@ namespace SmartHome.BusinessLogic.Users.Services;
 public interface IUserService
 {
     public void RegisterAsHomeOwner(CreateUserArgs userArgs);
-    public string LogInAsHomeOwner(string email, string password);
+    public LoginResponse LogInAsHomeOwner(string email, string password);
     public void CreateAdminAccount(string token, CreateUserArgs userArgs);
     public void DeleteAdminAccount(string token, string email);
     public void CreateCompanyOwnerAccount(string token, CreateUserArgs userArgs);

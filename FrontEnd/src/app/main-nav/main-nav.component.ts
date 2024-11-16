@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { SessionService } from '../../backend/services/session/session.service';
 
 @Component({
   selector: 'app-main-nav',
@@ -7,15 +8,23 @@ import { Router } from '@angular/router';
   styleUrl: './main-nav.component.css',
 })
 export class MainNavComponent {
-  constructor(private router: Router) {}
+  constructor(private _router: Router,
+    public sessionService: SessionService,
+    private cd: ChangeDetectorRef
+  ) {}
 
   navigateToLogin = () => {
-    this.router.navigate(['login']);
+    this._router.navigate(['login']);
     console.log('Navigating to login');
   } 
 
   navigateToRegister = () => {
-    this.router.navigate(['register']);
+    this._router.navigate(['register']);
     console.log('Navigating to register');
+  }
+
+  onLogout = () => {
+    this.sessionService.logout();
+    this.cd.detectChanges();
   }
 }
