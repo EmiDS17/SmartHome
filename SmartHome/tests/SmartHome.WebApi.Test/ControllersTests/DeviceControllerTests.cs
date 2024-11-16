@@ -386,4 +386,47 @@ public class DeviceControllerTests
         Assert.AreEqual(404, result.StatusCode);
         Assert.AreEqual("No device types found.", result.Value);
     }
+
+    [TestMethod]
+    public void Disconnect_ShouldReturnOk_WhenDeviceIsDisconnected()
+    {
+        // Arrange
+        var hardwareId = Guid.NewGuid().ToString();
+        _deviceService.Setup(i => i.DisconnectDevice(hardwareId)).Verifiable();
+
+        // Act
+        var result = _controller.DisconnectDevice(hardwareId) as OkResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+    }
+
+    [TestMethod]
+    public void Connect_ShouldReturnOk_WhenDeviceIsConnected()
+    {
+        // Arrange
+        var hardwareId = Guid.NewGuid().ToString();
+        _deviceService.Setup(i => i.ConnectDevice(hardwareId)).Verifiable();
+
+        // Act
+        var result = _controller.ConnectDevice(hardwareId) as OkResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+    }
+
+    [TestMethod]
+    public void ChangeState_ShouldReturnOk_WhenStateIsChanged()
+    {
+        // Arrange
+        var hardwareId = Guid.NewGuid().ToString();
+        var state = DeviceState.Close;
+        _deviceService.Setup(i => i.ChangeState(hardwareId, state)).Verifiable();
+
+        // Act
+        var result = _controller.ChangeState(hardwareId, state) as OkResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+    }
 }

@@ -12,8 +12,8 @@ using SmartHome.Persistence;
 namespace SmartHome.Persistence.Migrations
 {
     [DbContext(typeof(SmartHomeDbContext))]
-    [Migration("20241114214102_NewDevices")]
-    partial class NewDevices
+    [Migration("20241115124327_DeviceState")]
+    partial class DeviceState
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -193,6 +193,9 @@ namespace SmartHome.Persistence.Migrations
 
                     b.Property<string>("RoomName")
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("State")
+                        .HasColumnType("int");
 
                     b.HasKey("DeviceId", "HomeId");
 
