@@ -491,5 +491,18 @@ public class UserServiceTest
         _sessionRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void GetNotifications_WithValidSession_ShouldReturnNotifications()
+    {
+        // Arrange
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Notifications.Add(new Notification(new Home(), NotificationTypes.MovementDetected, new AssociatedDevice(Guid.NewGuid(),Guid.NewGuid(),"alias")));
+        _sessionRepositoryMock.Setup(x => x.GetSessionByToken("token")).Returns(new Session("token", user));
+        var result = _userService.GetNotifications("token");
+
+        result.Should().NotBeNull();
+        result.Should().HaveCount(1);
+    }
+
     #endregion
 }
