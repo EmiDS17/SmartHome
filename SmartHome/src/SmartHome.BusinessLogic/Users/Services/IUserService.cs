@@ -11,5 +11,6 @@ public interface IUserService
     public void CreateAdminAccount(string token, CreateUserArgs userArgs);
     public void DeleteAdminAccount(string token, string email);
     public void CreateCompanyOwnerAccount(string token, CreateUserArgs userArgs);
+    public List<NotificationDTO> GetNotifications(string token);
     public PaginatedResult<UserListingDto> GetPaginatedAccounts(string token, PaginatedAccountsArgs args);
 }
