@@ -66,8 +66,10 @@ public class UserControllerTests
         _userService.Setup(i => i.LogInAsHomeOwner(user.Email!, user.Password!))
             .Returns(generatedToken);
 
+        var loginRequest = new LoginRequest(user.Email!, user.Password!);
+
         // Act
-        var result = _userController.LogInAsHomeOwner(user.Email!, user.Password!) as OkObjectResult;
+        var result = _userController.LogInAsHomeOwner(loginRequest) as OkObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
@@ -84,10 +86,12 @@ public class UserControllerTests
         _userService.Setup(i => i.LogInAsHomeOwner(nonRegisteredEmail, invalidPassword))
             .Throws(new AuthenticationException("Invalid email or password"));
 
+        var loginRequest = new LoginRequest(nonRegisteredEmail, invalidPassword);
+
         try
         {
             // Act
-            var result = _userController.LogInAsHomeOwner(nonRegisteredEmail, invalidPassword) as OkObjectResult;
+            _ = _userController.LogInAsHomeOwner(loginRequest) as OkObjectResult;
         }
         catch (AuthenticationException err)
         {
