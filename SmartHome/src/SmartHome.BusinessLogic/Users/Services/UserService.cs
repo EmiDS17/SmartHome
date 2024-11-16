@@ -45,12 +45,12 @@ public sealed class UserService : IUserService
         }
 
         var token = Guid.NewGuid().ToString();
-        var roleName = user.Role.Name;
+        var roleName = user.Role.Name!;
 
         var session = new Session(token, user);
         _sessionRepository.AddSession(session);
 
-        return new LoginResponse(token, null);
+        return new LoginResponse(token, roleName);
     }
 
     #region Admin Methods
