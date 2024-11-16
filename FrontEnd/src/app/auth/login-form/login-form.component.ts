@@ -7,7 +7,8 @@ import { SessionService } from '../../../backend/services/session/session.servic
 @Component({
   selector: 'app-login-form',
   templateUrl: './login-form.component.html',
-  styles: ``,
+  styles: `.error-div { color: #ba1a1a; }
+  div { padding-bottom: 1rem; }`,
 })
 export class LoginFormComponent {
   public readonly formField: any = {
@@ -54,15 +55,4 @@ export class LoginFormComponent {
       },
     });
   }
-
-  // public onSubmit(values: any) {
-  //   const isValid = this.loginForm.valid;
-
-  //   if(!isValid){
-  //     this.loginForm.markAllAsTouched();
-  //     return;
-  //   }
-  //     console.log(values);
-  //     this.router.navigate(['']);
-  // }
 }
