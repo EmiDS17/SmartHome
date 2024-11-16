@@ -1,6 +1,6 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { SessionCreatedModel } from '../services/session/models/session-created-model';
 import { UserCredentialsModel } from '../services/session/models/user-credentials-model';
 import ApiRepository from './api-repository';
@@ -16,7 +16,17 @@ export class SessionApiRepositoryService extends ApiRepository {
 
   public login(
     credentials: UserCredentialsModel
-  ): Observable<string> {
+  ): Observable<SessionCreatedModel> {
     return this.post(credentials, 'user/logIn');
+  }
+
+  protected override handleError(error: HttpErrorResponse) {
+    console.error(error);
+    if(!(error.error instanceof ErrorEvent)) {
+      if(error.status === 401){
+        return throwError(error.error.details || 'Unauthorized access');
+      }
+    }
+    return super.handleError(error);
   }
 }
