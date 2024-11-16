@@ -53,6 +53,22 @@ public sealed class UserService : IUserService
         return new LoginResponse(token, roleName);
     }
 
+    public List<NotificationDTO> GetNotifications(string token)
+    {
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session is null)
+        {
+            throw new AuthenticationException("Invalid session or token.");
+        }
+
+        var user = session.User;
+
+        var notifications = user.Notifications
+            .Select(n => new NotificationDTO(n)).ToList();
+
+        return notifications;
+    }
+
     #region Admin Methods
 
     public void CreateAdminAccount(string token, CreateUserArgs userArgs)

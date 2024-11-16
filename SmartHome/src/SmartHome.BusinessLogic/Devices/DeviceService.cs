@@ -137,10 +137,13 @@ public class DeviceService : IDeviceService
         ArgumentNullException.ThrowIfNull(notificationType);
         foreach (var ah in home.Members)
         {
-            var user = _userRepository.GetById(ah.UserId);
-            var notification = new Notification(home, notificationType, associatedDevice);
-            user?.Notifications.Add(notification);
-            _userRepository.UpdateUser(user!);
+            if (ah.Permits.Exists(x => x.Id == Guid.Parse("3aed758a-a421-40a0-8d99-58b6abb385a5")))
+            {
+                var user = _userRepository.GetById(ah.UserId);
+                var notification = new Notification(home, notificationType, associatedDevice);
+                user?.Notifications.Add(notification);
+                _userRepository.UpdateUser(user!);
+            }
         }
     }
 

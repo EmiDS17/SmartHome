@@ -2,6 +2,8 @@ using System.Linq.Expressions;
 using System.Security.Authentication;
 using FluentAssertions;
 using Moq;
+using SmartHome.BusinessLogic.Devices.Entities;
+using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Sessions.DTOs;
 using SmartHome.BusinessLogic.Users.DTOs;
@@ -289,6 +291,23 @@ public class UserServiceTest
             .WithMessage("This user is not an admin");
     }
 
+    [TestMethod]
+    public void GetNotifications_WithInvalidSession_ShouldThrowException()
+    {
+        // Arrange
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns((Session?)null);
+
+        // Act
+        var act = () => _userService.GetNotifications("token");
+
+        // Assert
+        act.Should().Throw<AuthenticationException>()
+            .WithMessage("Invalid session or token.");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
     #endregion
 
     #region success cases
@@ -470,6 +489,19 @@ public class UserServiceTest
         result.Role.Should().Be("HomeOwner");
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void GetNotifications_WithValidSession_ShouldReturnNotifications()
+    {
+        // Arrange
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Notifications.Add(new Notification(new Home(), NotificationTypes.MovementDetected, new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias")));
+        _sessionRepositoryMock.Setup(x => x.GetSessionByToken("token")).Returns(new Session("token", user));
+        var result = _userService.GetNotifications("token");
+
+        result.Should().NotBeNull();
+        result.Should().HaveCount(1);
     }
 
     #endregion
