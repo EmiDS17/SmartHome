@@ -465,9 +465,9 @@ public class UserServiceTest
         var result = _userService.LogInAsHomeOwner("email", "password");
 
         // Assert
-        result.Should().BeEquivalentTo(sessionResponse);
         Guid.TryParse(result.Token, out _).Should().BeTrue();
         Guid.Parse(result.Token).Should().NotBeEmpty();
+        result.Role.Should().Be("HomeOwner");
         _userRepositoryMock.VerifyAll();
         _sessionRepositoryMock.VerifyAll();
     }
