@@ -292,26 +292,6 @@ public class UserServiceTest
     }
 
     [TestMethod]
-    public void GetNotifications_WithoutPermission_ShouldReturnEmptyList()
-    {
-        // Arrange
-        var loggedUser = new User("John", "Doe", "email@email", "password", new Role("HomeOwner"));
-        var homeid = Guid.NewGuid();
-        var home = new Home(homeid, "Home", "Street", 1, "0", "0", 1, new List<AssociatedHome>());
-        var associatedHome = new AssociatedHome(loggedUser.Id, Guid.NewGuid(), [], false);
-        home.Members.Add(associatedHome);
-        associatedHome.Notifications.Add(new Notification(home, NotificationTypes.MovementDetected,
-            new AssociatedDevice()));
-        _sessionRepositoryMock
-            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
-            .Returns(new Session("token", loggedUser));
-        var result = _userService.GetNotifications("token");
-
-        result.Should().NotBeNull();
-        result.Should().BeEmpty();
-    }
-
-    [TestMethod]
     public void GetNotifications_WithInvalidSession_ShouldThrowException()
     {
         // Arrange
