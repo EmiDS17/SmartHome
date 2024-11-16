@@ -1,5 +1,6 @@
 using System.Security.Authentication;
 using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Sessions.DTOs;
 using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
@@ -32,7 +33,7 @@ public sealed class UserService : IUserService
         _userRepository.AddUser(user);
     }
 
-    public string LogInAsHomeOwner(string email, string password)
+    public LoginResponse LogInAsHomeOwner(string email, string password)
     {
         var user = _userRepository
             .GetUserBy(u => u.Email == email
@@ -44,10 +45,12 @@ public sealed class UserService : IUserService
         }
 
         var token = Guid.NewGuid().ToString();
+        var roleName = user.Role.Name;
+
         var session = new Session(token, user);
         _sessionRepository.AddSession(session);
 
-        return token;
+        return new LoginResponse(token, null);
     }
 
     #region Admin Methods
