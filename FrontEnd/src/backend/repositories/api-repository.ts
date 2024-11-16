@@ -66,6 +66,6 @@ export default abstract class ApiRepository {
                 `Backend returned code ${error.status}, ` + `body was: ${error.error}`
             );
         }
-        return throwError('Something bad happened; please try again later.');
+        return throwError('An unexpected error occurred. Please try again later.');
     }
 }
