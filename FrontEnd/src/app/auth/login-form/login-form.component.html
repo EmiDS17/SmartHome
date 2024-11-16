@@ -13,5 +13,10 @@
     [form]="loginForm"
     [formField]="formField" />
     
+    <div *ngIf="loginStatus?.loading; else notLoading">Cargando...</div>
+
+  <ng-template #notLoading>
+    <div *ngIf="loginStatus?.error">{{ loginStatus!.error }}</div>
     <app-form-button title="Login" />
+</ng-template>
 </app-form>
