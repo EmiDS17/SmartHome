@@ -292,7 +292,7 @@ public class UserServiceTest
     }
 
     [TestMethod]
-    public void GetNotifications_WithoutPermission_ShouldThrowException()
+    public void GetNotifications_WithoutPermission_ShouldReturnEmptyList()
     {
         // Arrange
         var loggedUser = new User("John", "Doe", "email@email", "password", new Role("HomeOwner"));

@@ -56,7 +56,14 @@ public sealed class UserService : IUserService
 
     public List<NotificationDTO> GetNotifications(string token)
     {
-        throw new NotImplementedException();
+        var session = _sessionRepository.GetSessionByToken(token);
+
+        var user = session.User;
+
+        var notifications = user.Notifications
+            .Select(n => new NotificationDTO(n)).ToList();
+
+        return notifications;
     }
 
     #region Admin Methods
