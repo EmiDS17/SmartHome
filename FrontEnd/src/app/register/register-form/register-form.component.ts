@@ -70,6 +70,7 @@ export class RegisterFormComponent {
       },
       error: (error) => {
         this.registerStatus = { error };
+        ui("#error");
       },
     });
   }

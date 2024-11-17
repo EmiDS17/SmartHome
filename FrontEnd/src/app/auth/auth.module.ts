@@ -8,6 +8,7 @@ import { FormButtonComponent } from '../../components/form-elements/form-button/
 import { FormCheckboxComponent } from "../../components/form-elements/form-checkbox/form-checkbox.component";
 import { AuthRoutingModule } from './auth-routing.module';
 import { LoginPageComponent } from './login-page/login-page.component';
+import { ErrorModalComponent } from "../../components/error-modal/error-modal.component";
 
 
 
@@ -20,6 +21,7 @@ import { LoginPageComponent } from './login-page/login-page.component';
     FormInputComponent,
     FormButtonComponent,
     FormCheckboxComponent,
+    ErrorModalComponent
 ]
 })
 export class AuthModule { }

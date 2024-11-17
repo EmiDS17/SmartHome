@@ -27,13 +27,8 @@
     [form]="registerForm"
     [formField]="formField" />
 
-    <div *ngIf="registerStatus?.loading; else notLoading"><progress class="circle"></progress></div>
-
-    <ng-template #notLoading>
-        <div class="error-div" *ngIf="registerStatus?.error">
-            {{registerStatus?.error}}
-        </div>
-    </ng-template>
+    <div *ngIf="registerStatus?.loading"><progress class="circle"></progress></div>
 
     <app-form-button title="Register" />
 </app-form>
+<app-error-modal [id]="'error'" [message]="registerStatus?.error || 'Unexpected error'"></app-error-modal>

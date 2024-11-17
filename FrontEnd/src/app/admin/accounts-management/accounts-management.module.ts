@@ -6,6 +6,8 @@ import { RegisterAdminPageComponent } from './register-admin/register-admin-page
 import { AccountsManagementRoutingModule } from './accounts-management-routing.module';
 import { RegisterCompanyOwnerFormComponent } from './register-company-owner/register-company-owner-form/register-company-owner-form.component';
 import { RegisterCompanyOwnerPageComponent } from './register-company-owner/register-company-owner-page/register-company-owner-page.component';
+import { SuccessModalComponent } from "../../../components/success-modal/success-modal.component";
+import { ErrorModalComponent } from "../../../components/error-modal/error-modal.component";
 
 @NgModule({
   declarations: [RegisterAdminFormComponent, RegisterAdminPageComponent,
@@ -13,7 +15,9 @@ import { RegisterCompanyOwnerPageComponent } from './register-company-owner/regi
   imports: [
     CommonModule,
     AccountsManagementRoutingModule,
-    RegisterOthersFormComponent
-  ]
+    RegisterOthersFormComponent,
+    SuccessModalComponent,
+    ErrorModalComponent
+]
 })
 export class AccountsManagementModule { }
