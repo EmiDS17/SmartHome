@@ -139,4 +139,3 @@ public partial class NewRolesSeedData : Migration
             keyValue: new Guid("f2ccdda8-929b-4ba6-abcc-53d061b5246c"));
     }
 }
-
