@@ -1,10 +1,13 @@
 namespace SmartHome.BusinessLogic.Users.DTOs;
 
-public record CreateAdminOrCompanyOwnerArgs : CreateUserArgs
+public record CreateAdminOrCompOwnerArgs : CreateUserArgs
 {
-    public bool Is { get; set; }
-    
-    public CreateAdminOrCompanyOwnerArgs(string firstName, string lastName, string email, string password) : base(firstName, lastName, email, password)
+    public bool ActAsHomeOwner { get; set; }
+
+    public CreateAdminOrCompOwnerArgs(string firstName, string lastName, string email, string password,
+        bool actAsHomeOwner)
+        : base(firstName, lastName, email, password)
     {
+        ActAsHomeOwner = actAsHomeOwner;
     }
 }
