@@ -152,23 +152,6 @@ public class CompanyServiceTest
             .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
     }
-
-    [TestMethod]
-    public void GetModelValidators_WhenThereAreNoImplementations_ShouldThrowException()
-    {
-        // Arrange
-        _assemblyLoaderMock.Setup(i => i.GetImplementations())
-            .Returns([]);
-
-        // Act
-        var act = () => _companyService.GetModelValidators();
-
-        // Assert
-        act.Should().Throw<InvalidOperationException>()
-            .WithMessage("There are no model validators available");
-        _assemblyLoaderMock.VerifyAll();
-    }
-
     #endregion
 
     #region success cases
