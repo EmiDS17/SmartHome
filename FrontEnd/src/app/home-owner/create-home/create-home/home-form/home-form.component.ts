@@ -1,5 +1,7 @@
 import {Component} from '@angular/core';
 import {FormControl, FormGroup, Validators} from "@angular/forms";
+import {HomeService} from "../../../../../backend/services/home/home.service";
+import {HomeCreateModel} from "../../../../../backend/services/home/models/home-create-model";
 
 @Component({
     selector: 'app-home-form',
@@ -37,27 +39,38 @@ export class HomeFormComponent {
             required: "Number of residents is required",
         },
     };
-    
+
     form = new FormGroup({
         [this.formFields.name.name]: new FormControl('', [Validators.required]),
         [this.formFields.addressStreet.name]: new FormControl('', [Validators.required]),
-        [this.formFields.addressCity.name]: new FormControl('', [Validators.required]),
         [this.formFields.addressNumber.name]: new FormControl('', [Validators.required]),
         [this.formFields.latitude.name]: new FormControl('', [Validators.required]),
         [this.formFields.longitude.name]: new FormControl('', [Validators.required]),
         [this.formFields.numberOfResidents.name]: new FormControl('', [Validators.required]),
     });
-    
+
     creatingStatus: {
         loading?: true;
         error?: string;
     } | null = null;
-    
-    constructor() {
+
+    constructor(private readonly _homeService: HomeService) {
     }
-    
-    public onSubmit(){
-        
+
+    public onSubmit(values: HomeCreateModel) {
+        console.log(values);
+        this.creatingStatus = {loading: true};
+
+        this._homeService.createHome(values).subscribe({
+            next: (response) => {
+                this.creatingStatus = null;
+            },
+            error: (error) => {
+                this.creatingStatus = {error};
+            },
+        });
+
     }
+
 
 }

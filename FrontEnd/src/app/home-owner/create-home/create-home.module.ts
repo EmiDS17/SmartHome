@@ -6,6 +6,7 @@ import { HomeFormComponent } from './create-home/home-form/home-form.component';
 import {FormComponent} from "../../../components/form-elements/form/form.component";
 import {FormInputComponent} from "../../../components/form-elements/form-input/form-input.component";
 import {FormButtonComponent} from "../../../components/form-elements/form-button/form-button.component";
+import {ButtonComponent} from "../../../components/button/button.component";
 
 
 @NgModule({
@@ -18,7 +19,8 @@ import {FormButtonComponent} from "../../../components/form-elements/form-button
         CreateHomeRoutingModule,
         FormComponent,
         FormInputComponent,
-        FormButtonComponent
+        FormButtonComponent,
+        ButtonComponent
     ]
 })
 export class CreateHomeModule {
