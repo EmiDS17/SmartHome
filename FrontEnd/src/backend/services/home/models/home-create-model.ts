@@ -2,8 +2,8 @@ export interface HomeCreateModel
 {
     name:string,
     addressStreet:string,
-    addressNumber:string,
+    addressNumber:number,
     latitude:string,
     longitude:string,
-    numberOfResidents:string,
+    numberOfResidents:number,
 }

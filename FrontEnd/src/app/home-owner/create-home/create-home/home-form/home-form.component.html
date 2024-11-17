@@ -5,7 +5,7 @@
     <app-form-input type="text" label="AddressStreet" [name]="formFields.addressStreet.name" [form]="form"
                     [formField]="formFields"/>
 
-    <app-form-input type="text" label="AddressNumber" [name]="formFields.addressNumber.name" [form]="form"
+    <app-form-input type="number" label="AddressNumber" [name]="formFields.addressNumber.name" [form]="form"
                     [formField]="formFields"/>
 
     <app-form-input type="text" label="Latitude" [name]="formFields.latitude.name" [form]="form"
@@ -14,10 +14,10 @@
     <app-form-input type="text" label="Longitude" [name]="formFields.longitude.name" [form]="form"
                     [formField]="formFields"/>
 
-    <app-form-input type="text" label="NumberOfResidents" [name]="formFields.numberOfResidents.name" [form]="form"
+    <app-form-input type="number" label="NumberOfResidents" [name]="formFields.numberOfResidents.name" [form]="form"
                     [formField]="formFields"/>
 
-    <div *ngIf="creatingStatus?.loading; else notLoading"></div>
+    <div *ngIf="creatingStatus?.loading; else notLoading"><progress class="circle"></progress></div>
 
     <ng-template #notLoading>
         <div class="error-div" *ngIf="creatingStatus?.error">

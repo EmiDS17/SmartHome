@@ -13,16 +13,13 @@ public class CreateHomeArgs
 
     public int NumberOfResidents { get; init; }
 
-    public string UserGuid { get; init; } = null!;
-
     public CreateHomeArgs(
         string name,
         string addressStreet,
         int addressNumber,
         string latitude,
         string longitude,
-        int numberOfResidents,
-        string userGuid)
+        int numberOfResidents)
     {
         Name = name;
         AddressStreet = addressStreet;
@@ -30,6 +27,5 @@ public class CreateHomeArgs
         Latitude = latitude;
         Longitude = longitude;
         NumberOfResidents = numberOfResidents;
-        UserGuid = userGuid;
     }
 }
