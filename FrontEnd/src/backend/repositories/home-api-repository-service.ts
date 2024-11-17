@@ -4,6 +4,8 @@ import { Observable, throwError } from 'rxjs';
 import ApiRepository from './api-repository';
 import environments from '../../environments';
 import {UserLoggedModel} from "../services/session/models/user-logged-model";
+import {HomeDataModel} from "../services/home/models/home-data-model";
+import {HomeCreateModel} from "../services/home/models/home-create-model";
 
 @Injectable({
   providedIn: 'root'
@@ -15,8 +17,11 @@ export class HomeApiRepositoryService extends ApiRepository {
 
 
   public createHome(
-      
-  ) : Observable<>
+      args: HomeCreateModel
+  ) : Observable<HomeDataModel>
+    {
+        return this.post(args, 'home/create');
+    }
 
   protected override handleError(error: HttpErrorResponse) {
     console.error(error);

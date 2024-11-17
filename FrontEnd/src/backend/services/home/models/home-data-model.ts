@@ -1,9 +1,11 @@
 export interface HomeDataModel{
     id:string,
     name:string,
-    adressStreet:string,
-    adressNumber:string,
-    latitud:string,
-    longitud:string,
+    addressStreet:string,
+    addressNumber:string,
+    latitude:string,
+    longitude:string,
     numberOfResidents:string,
+    members:string[],
+    rooms:string[],
 }
