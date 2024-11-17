@@ -1,34 +1,25 @@
 <app-form [form]="createCompanyForm" (onSubmit)="onSubmit($event)">
-    <app-form-input
-    type="text"
-    label="Company Name"
-    [name]="formField.companyName.name"
-    [form]="createCompanyForm"
-    [formField]="formField" />
+    <app-form-input type="text" label="Company Name" [name]="formField.companyName.name" [form]="createCompanyForm"
+        [formField]="formField" />
 
-    <app-form-input
-    type="text"
-    label="Company Logo URL"
-    [name]="formField.logoPath.name"
-    [form]="createCompanyForm"
-    [formField]="formField" />
+    <app-form-input type="text" label="Company Logo URL" [name]="formField.logoPath.name" [form]="createCompanyForm"
+        [formField]="formField" />
 
-    <app-form-input
-    type="number"
-    label="RUT"
-    [name]="formField.rut.name"
-    [form]="createCompanyForm"
-    [formField]="formField" />
+    <app-form-input type="number" label="RUT" [name]="formField.rut.name" [form]="createCompanyForm"
+        [formField]="formField" />
 
-    <app-form-dropdown
-    label="Model Validator"
-    [options]="modelValidators"
-    emptyMessage="No model validators available"
-    placeholder="Select a model validator"
-    [name]="formField.modelValidatorImplementationName.name"
-    [form]="createCompanyForm"
-    [formField]="formField" />
-
-    <ng-content></ng-content>
+    <div *ngIf="validatorStatus.loading; else finishLoading" class="field label border">
+        <input type="text" disabled>
+        <label>Loading Validators</label>
+        <progress class="circle"></progress>
+    </div>
+    <ng-template #finishLoading>
+        <app-form-dropdown label="Model Validator" [options]="validatorStatus.modelValidators || []"
+            emptyMessage="The are no model validators available" placeholder="Select a model validator"
+            [name]="formField.modelValidatorImplementationName.name" [form]="createCompanyForm"
+            [formField]="formField" />
+    </ng-template>
 
     <app-form-button title="Create Company" />
+</app-form>
+<app-error-modal [id]="'error'" [message]="validatorStatus.error || 'Unexpected error'"></app-error-modal>
