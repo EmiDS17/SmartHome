@@ -5,9 +5,9 @@ public record CreateAdminOrCompOwnerArgs : CreateUserArgs
     public bool ActAsHomeOwner { get; set; }
 
     public CreateAdminOrCompOwnerArgs(string firstName, string lastName, string email, string password,
-        bool actAsHomeOwner)
+        bool? actAsHomeOwner)
         : base(firstName, lastName, email, password)
     {
-        ActAsHomeOwner = actAsHomeOwner;
+        ActAsHomeOwner = actAsHomeOwner ?? false;
     }
 }

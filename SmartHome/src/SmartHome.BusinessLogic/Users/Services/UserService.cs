@@ -71,7 +71,7 @@ public sealed class UserService : IUserService
 
     #region Admin Methods
 
-    public void CreateAdminAccount(string token, CreateUserArgs userArgs)
+    public void CreateAdminAccount(string token, CreateAdminOrCompOwnerArgs userArgs)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateAdmin);
         if (!hasPermission)
