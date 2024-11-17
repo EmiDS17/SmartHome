@@ -88,8 +88,8 @@ public class UserServiceTest
             "password",
             new Role("NonAdmin"));
 
-        var userToRegister = new CreateUserArgs("Jane", "Doe",
-            "email@email.com", "password");
+        var userToRegister = new CreateAdminOrCompOwnerArgs("Jane", "Doe",
+            "email@email.com", "password", false);
 
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
@@ -153,7 +153,8 @@ public class UserServiceTest
             .Returns((Session?)null);
 
         // Act
-        var act = () => _userService.CreateCompanyOwnerAccount("token", new CreateUserArgs(" ", " ", " ", " "));
+        var act = () => _userService.CreateCompanyOwnerAccount("token", new CreateAdminOrCompOwnerArgs(" ", " ", " ",
+            " ", false));
 
         // Assert
         act.Should().Throw<AuthenticationException>()
@@ -373,8 +374,8 @@ public class UserServiceTest
             .Returns(new Session("token", loggedUser));
 
         _roleRepositoryMock
-            .Setup(i => i.GetRoleById(Role.Admin))
-            .Returns(new Role("AdminAndHomeOwner") { Id = Role.AdminAndHomeOwner});
+            .Setup(i => i.GetRoleById(Role.AdminAndHomeOwner))
+            .Returns(new Role("AdminAndHomeOwner") { Id = Role.AdminAndHomeOwner });
 
         _userRepositoryMock
             .Setup(i => i.AddUser(It.IsAny<User>()))
@@ -400,8 +401,8 @@ public class UserServiceTest
             new Role("Admin"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompanyOwner, Name = "CreateCompanyOwner" });
 
-        var userToRegister = new CreateUserArgs("Jane", "Doe",
-            "email2@email.com", "password");
+        var userToRegister = new CreateAdminOrCompOwnerArgs("Jane", "Doe",
+            "email2@email.com", "password", false);
 
         _userRepositoryMock
             .Setup(i => i.Exists(u => u.Email == userToRegister.Email))

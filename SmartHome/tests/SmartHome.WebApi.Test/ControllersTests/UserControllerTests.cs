@@ -166,7 +166,8 @@ public class UserControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompanyOwner, Name = "CreateCompanyOwner" });
         loggedUser.IsIncomplete = false;
 
-        var userArgs = new CreateUserArgs("Pedro", "Perez", "pedro@test.com", "1234");
+        var userArgs = new CreateAdminOrCompOwnerArgs("Pedro", "Perez",
+            "pedro@test.com", "1234", false);
 
         _userService.Setup(i => i.CreateCompanyOwnerAccount(token, userArgs));
 
@@ -188,7 +189,8 @@ public class UserControllerTests
             new Role("CompanyOwner"));
         loggedUser.IsIncomplete = false;
 
-        var userArgs = new CreateUserArgs("Pedro", "Perez", "pedro@test.com", "1234");
+        var userArgs = new CreateAdminOrCompOwnerArgs("Pedro", "Perez",
+            "pedro@test.com", "1234", false);
         _userService.Setup(i => i.CreateCompanyOwnerAccount(token, userArgs));
 
         try
