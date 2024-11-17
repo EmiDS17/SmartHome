@@ -71,7 +71,7 @@ public sealed class UserService : IUserService
 
     #region Admin Methods
 
-    public void CreateAdminAccount(string token, CreateUserArgs userArgs)
+    public void CreateAdminAccount(string token, CreateAdminOrCompOwnerArgs userArgs)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateAdmin);
         if (!hasPermission)
@@ -81,8 +81,9 @@ public sealed class UserService : IUserService
 
         UserAlreadyExists(userArgs);
 
-        var adminRole = _roleRepository.GetRoleById(Role.Admin);
-        var newUser = new User(userArgs, adminRole);
+        var roleId = userArgs.ActAsHomeOwner ? Role.AdminAndHomeOwner : Role.Admin;
+        var role = _roleRepository.GetRoleById(roleId);
+        var newUser = new User(userArgs, role);
         _userRepository.AddUser(newUser);
     }
 
@@ -108,7 +109,7 @@ public sealed class UserService : IUserService
         _userRepository.DeleteUser(user);
     }
 
-    public void CreateCompanyOwnerAccount(string token, CreateUserArgs userArgs)
+    public void CreateCompanyOwnerAccount(string token, CreateAdminOrCompOwnerArgs userArgs)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateCompanyOwner);
         if (!hasPermission)
@@ -118,8 +119,9 @@ public sealed class UserService : IUserService
 
         UserAlreadyExists(userArgs);
 
-        var companyOwnerRole = _roleRepository.GetRoleById(Role.CompanyOwner);
-        var newUser = new User(userArgs, companyOwnerRole) { IsIncomplete = true };
+        var roleId = userArgs.ActAsHomeOwner ? Role.CompanyAndHomeOwner : Role.CompanyOwner;
+        var role = _roleRepository.GetRoleById(roleId);
+        var newUser = new User(userArgs, role) { IsIncomplete = true };
 
         _userRepository.AddUser(newUser);
     }

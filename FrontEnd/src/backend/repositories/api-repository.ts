@@ -53,7 +53,7 @@ export default abstract class ApiRepository {
         return {
             headers: new HttpHeaders({
                 accept: 'application/json',
-                Authorization: localStorage.getItem('token') ?? '',
+                token: localStorage.getItem('token') ?? '',
             }),
         };
     }

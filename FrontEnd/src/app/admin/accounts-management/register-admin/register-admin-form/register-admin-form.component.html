@@ -1,2 +1,9 @@
-<app-register-others-form (onSubmit)="onSubmit($event)"></app-register-others-form>
-<!-- <div class="snackbar" id="snackbar">Admin registered</div> -->
+<app-register-others-form (onSubmit)="onSubmit($event)">
+    <div *ngIf="registerAdminStatus?.loading; else notLoading"><progress class="circle"></progress></div>
+
+    <ng-template #notLoading>
+        <div class="error-div" *ngIf="registerAdminStatus?.error">
+            {{registerAdminStatus?.error}}
+        </div>
+    </ng-template>
+</app-register-others-form>
