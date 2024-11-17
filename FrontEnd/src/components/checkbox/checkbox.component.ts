@@ -9,7 +9,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 })
 export class CheckboxComponent {
  @Input({required: true}) label!: string;
- @Input({required: true}) value: boolean | null = null;
+ @Input({required: true}) value: boolean = false;
 
  @Output() valueChange = new EventEmitter<boolean>();
 
