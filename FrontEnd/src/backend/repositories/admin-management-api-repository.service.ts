@@ -20,6 +20,12 @@ export class AdminManagementApiRepositoryService extends ApiRepository {
     return this.post(data, 'adminAccount');
   }
 
+  public registerCompanyOwner(
+    data: CreateOthersModel
+  ): Observable<void> {
+    return this.post(data, 'companyOwner');
+  }
+
   protected override handleError(error: HttpErrorResponse) {
     console.error(error);
     if(!(error.error instanceof ErrorEvent)) {

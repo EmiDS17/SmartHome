@@ -15,4 +15,10 @@ export class AdminManagementService {
   ): Observable<void> {
     return this._repository.registerAdmin(data);
   }
+
+  public registerCompanyOwner(
+    data: CreateOthersModel
+  ): Observable<void> {
+    return this._repository.registerCompanyOwner(data);
+  }
 }
