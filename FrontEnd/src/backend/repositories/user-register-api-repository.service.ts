@@ -11,13 +11,13 @@ import { Observable, throwError } from 'rxjs';
 export class UserRegisterApiRepositoryService extends ApiRepository {
 
   constructor(http: HttpClient) {
-    super(environments.smartHomeApi, 'api', http);
+    super(environments.smartHomeApi, 'api/user', http);
   }
 
   public registerUser(
     data: CreateUserModel
   ): Observable<void> {
-    return this.post(data, 'user/homeOwner');
+    return this.post(data, 'homeOwner');
   }
 
   protected override handleError(error: HttpErrorResponse) {
