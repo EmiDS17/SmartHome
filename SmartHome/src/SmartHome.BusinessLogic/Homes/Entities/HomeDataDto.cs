@@ -14,6 +14,10 @@ public class HomeDataDto
 
     public int NumberOfResidents { get; init; }
 
+    public List<string> Members { get; set; } = null!;
+
+    public List<string> Rooms { get; set; } = null!;
+
     public string UserGuid { get; init; } = null!;
 
     public HomeDataDto()
@@ -30,5 +34,7 @@ public class HomeDataDto
         Latitude = home.Latitude;
         Longitude = home.Longitude;
         NumberOfResidents = home.NumberOfResidents;
+        Members = home.Members.Select(x => x.UserId.ToString()).ToList();
+        Rooms = home.Rooms.Select(x => x.Name).ToList();
     }
 }
