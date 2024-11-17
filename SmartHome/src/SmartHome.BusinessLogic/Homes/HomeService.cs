@@ -339,9 +339,14 @@ public class HomeService :
         _homeRepository.Update(home);
     }
 
-    public HomeDataDto GetUserHomes(string token)
+    public List<HomeDataDto> GetUserHomes(string token)
     {
-        throw new NotImplementedException();
+        var user = GetUserByToken(token);
+        GetUserByToken(token);
+
+        var homes = user.AssociatedHomes.Select(x => _homeRepository.GetById(x.HomeId)!).ToList();
+
+        return homes.Select(home => new HomeDataDto(home)).ToList();
     }
 
     private User GetUserByToken(string token)

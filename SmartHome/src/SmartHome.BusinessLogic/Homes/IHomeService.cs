@@ -20,5 +20,5 @@ public interface IHomeService
 
     public void AddDeviceToRoom(string homeGuid, string roomName, string hardwareId, string token);
 
-    public HomeDataDto GetUserHomes(string token);
+    public List<HomeDataDto> GetUserHomes(string token);
 }
