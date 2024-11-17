@@ -263,7 +263,7 @@ public sealed class SmartHomeDbContext : DbContext
             },
             new RolePermit // AdminAndHomeOwner has DeleteAdmin permit
             {
-                RoleId = Guid.Parse("9b3301e3-3d1e-4f92-9eda-df750d93d677f"),
+                RoleId = Guid.Parse("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
                 PermitId = Guid.Parse("b5da279c-edcf-4cc7-971f-4e957fa88e4f")
             },
             new RolePermit // AdminAndHomeOwner has CreateCompanyOwner permit
