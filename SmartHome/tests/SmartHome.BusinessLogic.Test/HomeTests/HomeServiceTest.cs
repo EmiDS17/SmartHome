@@ -56,8 +56,7 @@ public class HomeServiceTest
             addressNumber: 1,
             latitude: "17.566",
             longitude: "14.675",
-            numberOfResidents: 1,
-            userGuid: Guid.NewGuid().ToString());
+            numberOfResidents: 1);
 
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
             .Returns(new Session(token, user));
@@ -77,8 +76,7 @@ public class HomeServiceTest
             addressNumber: -1,
             latitude: null!,
             longitude: "14.675",
-            numberOfResidents: 1,
-            userGuid: Guid.NewGuid().ToString());
+            numberOfResidents: 1);
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
             .Returns(new Session(token, user));
         _homeService.Create(args, token);
@@ -98,8 +96,7 @@ public class HomeServiceTest
             addressNumber: 1,
             latitude: latitude,
             longitude: "14.675",
-            numberOfResidents: 1,
-            userGuid: Guid.NewGuid().ToString());
+            numberOfResidents: 1);
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
             .Returns(new Session(token, user));
         _homeService.Create(args, token);
@@ -119,8 +116,7 @@ public class HomeServiceTest
             addressNumber: 1,
             latitude: "17.566",
             longitude: longitude,
-            numberOfResidents: 1,
-            userGuid: Guid.NewGuid().ToString());
+            numberOfResidents: 1);
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
             .Returns(new Session(token, user));
         _homeService.Create(args, token);
@@ -138,15 +134,14 @@ public class HomeServiceTest
             addressNumber: 1,
             latitude: "17.566",
             longitude: "16.245",
-            numberOfResidents: 0,
-            userGuid: Guid.NewGuid().ToString());
+            numberOfResidents: 0);
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
             .Returns(new Session(token, user));
         _homeService.Create(args, token);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentNullException))]
+    [ExpectedException(typeof(AuthenticationException))]
     public void Create_WhenUserGuidIsNullOrEmpty_ShouldThrowException()
     {
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
@@ -158,10 +153,9 @@ public class HomeServiceTest
             addressNumber: 1,
             latitude: "17.566",
             longitude: "16.245",
-            numberOfResidents: 1,
-            userGuid: null!);
+            numberOfResidents: 1);
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
-            .Returns(new Session(token, user));
+            .Returns(() => null);
         _homeService.Create(args, token);
     }
 
@@ -175,8 +169,7 @@ public class HomeServiceTest
             addressNumber: 1,
             latitude: "17.566",
             longitude: "16.245",
-            numberOfResidents: 1,
-            userGuid: Guid.NewGuid().ToString());
+            numberOfResidents: 1);
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
             .Returns(() => null!);
         var act = () => _homeService.Create(args, token);
@@ -197,8 +190,7 @@ public class HomeServiceTest
             addressNumber: 1,
             latitude: "17.566",
             longitude: "16.245",
-            numberOfResidents: 1,
-            userGuid: Guid.NewGuid().ToString());
+            numberOfResidents: 1);
 
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
@@ -224,8 +216,7 @@ public class HomeServiceTest
             addressNumber: 1,
             latitude: "17.566",
             longitude: "14.675",
-            numberOfResidents: 1,
-            userGuid: Guid.NewGuid().ToString());
+            numberOfResidents: 1);
 
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
             .Returns(new Session(token, user));
@@ -250,8 +241,7 @@ public class HomeServiceTest
             addressNumber: 1,
             latitude: "17.566",
             longitude: "14.675",
-            numberOfResidents: 1,
-            userGuid: Guid.NewGuid().ToString());
+            numberOfResidents: 1);
 
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
             .Returns(new Session(token, user));
@@ -1739,8 +1729,7 @@ public class HomeServiceTest
             addressNumber: 1,
             latitude: "17.566",
             longitude: "16.245",
-            numberOfResidents: 1,
-            userGuid: Guid.NewGuid().ToString());
+            numberOfResidents: 1);
         _sessionRepository.Setup(x => x.GetSessionByToken(token)).Returns(new Session(token, user));
 
         _homeRepository.Setup(x => x.Add(It.IsAny<Home>()));

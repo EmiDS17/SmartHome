@@ -47,7 +47,7 @@ public class HomeService :
         var newHomeGuid = Guid.NewGuid();
 
         var associatedHome = new AssociatedHome(
-            Guid.Parse(args.UserGuid),
+            user.Id,
             newHomeGuid,
             [],
             true);

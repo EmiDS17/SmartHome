@@ -8,6 +8,10 @@ const routes: Routes = [
     path: 'admin',
     canActivate: [authGuard, adminGuard],
     loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule)
+  },
+  {
+    path: 'homeOwner',
+    loadChildren: () => import('./home-owner/home-owner.module').then(m => m.HomeOwnerModule)
   }
 ];
 

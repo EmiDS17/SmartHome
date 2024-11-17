@@ -33,7 +33,7 @@ public class HomeControllerTests
     {
         // Arrange
         var token = "token";
-        var homeArgs = new CreateHomeArgs("home", "calle", 121, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
+        var homeArgs = new CreateHomeArgs("home", "calle", 121, "0.2321", "21.32131", 2);
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
@@ -79,7 +79,7 @@ public class HomeControllerTests
     {
         // Arrange
         var token = string.Empty;
-        var homeArgs = new CreateHomeArgs("Home", "calle", 121, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
+        var homeArgs = new CreateHomeArgs("Home", "calle", 121, "0.2321", "21.32131", 2);
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
@@ -102,7 +102,7 @@ public class HomeControllerTests
         // Arrange
         var token = "token";
         var street = new string('a', 50);
-        var homeArgs = new CreateHomeArgs("Home", street, 121, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
+        var homeArgs = new CreateHomeArgs("Home", street, 121, "0.2321", "21.32131", 2);
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
@@ -132,7 +132,7 @@ public class HomeControllerTests
         // Arrange
         var token = "token";
         var street = string.Empty;
-        var homeArgs = new CreateHomeArgs("Home", street, 121, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
+        var homeArgs = new CreateHomeArgs("Home", street, 121, "0.2321", "21.32131", 2);
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
@@ -161,7 +161,7 @@ public class HomeControllerTests
     {
         // Arrange
         var token = "token";
-        var homeArgs = new CreateHomeArgs("Home", "calle", 1212222, "0.2321", "21.32131", 2, Guid.NewGuid().ToString());
+        var homeArgs = new CreateHomeArgs("Home", "calle", 1212222, "0.2321", "21.32131", 2);
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
@@ -191,7 +191,7 @@ public class HomeControllerTests
         // Arrange
         var token = "token";
         var latitude = "calleaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-        var homeArgs = new CreateHomeArgs("Home", "calle", 121, latitude, "21.32131", 2, Guid.NewGuid().ToString());
+        var homeArgs = new CreateHomeArgs("Home", "calle", 121, latitude, "21.32131", 2);
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
@@ -221,7 +221,7 @@ public class HomeControllerTests
         // Arrange
         var token = "token";
         var longitude = "calleaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-        var homeArgs = new CreateHomeArgs("Home", "calle", 121, "34.3232", longitude, 2, Guid.NewGuid().ToString());
+        var homeArgs = new CreateHomeArgs("Home", "calle", 121, "34.3232", longitude, 2);
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
@@ -250,7 +250,7 @@ public class HomeControllerTests
     {
         // Arrange
         var token = "token";
-        var homeArgs = new CreateHomeArgs("Home", "calle", 121, "34.3232", "22.54", 0, Guid.NewGuid().ToString());
+        var homeArgs = new CreateHomeArgs("Home", "calle", 121, "34.3232", "22.54", 0);
         var loggedUser = new User("Juan", "Perez",
             "email@email.com",
             "password",
