@@ -81,8 +81,9 @@ public sealed class UserService : IUserService
 
         UserAlreadyExists(userArgs);
 
-        var adminRole = _roleRepository.GetRoleById(Role.Admin);
-        var newUser = new User(userArgs, adminRole);
+        var roleId = userArgs.ActAsHomeOwner ? Role.AdminAndHomeOwner : Role.Admin;
+        var role = _roleRepository.GetRoleById(roleId);
+        var newUser = new User(userArgs, role);
         _userRepository.AddUser(newUser);
     }
 
