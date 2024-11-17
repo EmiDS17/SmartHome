@@ -23,6 +23,10 @@ export class HomeApiRepositoryService extends ApiRepository {
         return this.post(args, 'home/create');
     }
     
+    public getHome() : Observable<HomeDataModel[]>
+    {
+        return this.get('home');
+    }
   protected override handleError(error: HttpErrorResponse) {
     console.error(error);
     return super.handleError(error);

@@ -116,4 +116,11 @@ public class HomeController : ControllerBase
         _homeService.AddDeviceToRoom(homeGuid, roomName, hardwareId, token);
         return Ok();
     }
+
+    [HttpGet("userHomes")]
+    public IActionResult GetUserHomes([FromHeader] string token)
+    {
+        var homes = _homeService.GetUserHomes(token);
+        return Ok(homes);
+    }
 }

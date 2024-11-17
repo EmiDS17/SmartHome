@@ -535,10 +535,7 @@ public class HomeControllerTests
 
         var args = new AddMemberArgs
         {
-            Notifications = false,
-            AddDevices = true,
-            ListDevices = false,
-            CreateRoom = false
+            Notifications = false, AddDevices = true, ListDevices = false, CreateRoom = false
         };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), loggedUser.Id.ToString(),
             token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
@@ -630,10 +627,7 @@ public class HomeControllerTests
 
         var args = new AddMemberArgs
         {
-            Notifications = false,
-            AddDevices = true,
-            ListDevices = false,
-            CreateRoom = false
+            Notifications = false, AddDevices = true, ListDevices = false, CreateRoom = false
         };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), user.Id.ToString(),
             token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
@@ -667,10 +661,7 @@ public class HomeControllerTests
 
         var args = new AddMemberArgs
         {
-            Notifications = false,
-            AddDevices = true,
-            ListDevices = false,
-            CreateRoom = false
+            Notifications = false, AddDevices = true, ListDevices = false, CreateRoom = false
         };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), user.Id.ToString(),
             token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
@@ -1065,6 +1056,35 @@ public class HomeControllerTests
         var result =
             _homeController.AddDeviceToRoom(homeGuid.ToString(), "Living Room", token.ToString(), deviceId.ToString())
                 as OkResult;
+
+        Assert.AreEqual(200, result!.StatusCode);
+    }
+
+    [TestMethod]
+    public void GetUserHomes_ReturnOk_WhenDataIsCorrect()
+    {
+        var token = Guid.NewGuid().ToString();
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var userGuid = user.Id;
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "Name",
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+            ]);
+        var associatedHome = new AssociatedHome(userGuid, Guid.Parse(homeGuid), [], true);
+        user.AssociatedHomes.Add(associatedHome);
+        home.Members.Add(associatedHome);
+        var homedata = new HomeDataDto(home);
+
+        _homeService.Setup(x => x.GetUserHomes(token)).Returns(new List<HomeDataDto> { homedata });
+
+        var result = _homeController.GetUserHomes(token) as OkObjectResult;
 
         Assert.AreEqual(200, result!.StatusCode);
     }
