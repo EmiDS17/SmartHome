@@ -19,4 +19,6 @@ public interface IHomeService
     public void ReceivesNotifications(string homeGuid, string token, string userGuid);
 
     public void AddDeviceToRoom(string homeGuid, string roomName, string hardwareId, string token);
+
+    public HomeDataDto GetUserHomes(string token);
 }

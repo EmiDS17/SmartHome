@@ -1713,6 +1713,21 @@ public class HomeServiceTest
 
     #endregion
 
+    #region GetUserHomes
+
+    [TestMethod]
+    public void GetUserHomes_WithInvalidSession_ShouldThrowException()
+    {
+        var token = Guid.NewGuid().ToString();
+        _sessionRepository.Setup(x => x.GetSessionByToken(token)).Returns(() => null!);
+
+        var act = () => _homeService.GetUserHomes(token);
+
+        act.Should().Throw<AuthenticationException>().WithMessage("You are not logged in or your token have expired");
+    }
+
+    #endregion
+
     #endregion
 
     #region Success
