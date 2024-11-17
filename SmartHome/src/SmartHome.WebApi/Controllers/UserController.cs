@@ -39,7 +39,7 @@ public class UserController : ControllerBase
     }
 
     [HttpPost("companyOwner")]
-    public IActionResult CreateCompanyOwnerAccount([FromHeader] string token, [FromBody] CreateUserArgs userArgs)
+    public IActionResult CreateCompanyOwnerAccount([FromHeader] string token, [FromBody] CreateAdminOrCompOwnerArgs userArgs)
     {
         _userService.CreateCompanyOwnerAccount(token, userArgs);
         return Ok();
