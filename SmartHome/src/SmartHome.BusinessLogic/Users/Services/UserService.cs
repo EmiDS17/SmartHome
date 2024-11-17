@@ -109,7 +109,7 @@ public sealed class UserService : IUserService
         _userRepository.DeleteUser(user);
     }
 
-    public void CreateCompanyOwnerAccount(string token, CreateUserArgs userArgs)
+    public void CreateCompanyOwnerAccount(string token, CreateAdminOrCompOwnerArgs userArgs)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateCompanyOwner);
         if (!hasPermission)
@@ -119,8 +119,9 @@ public sealed class UserService : IUserService
 
         UserAlreadyExists(userArgs);
 
-        var companyOwnerRole = _roleRepository.GetRoleById(Role.CompanyOwner);
-        var newUser = new User(userArgs, companyOwnerRole) { IsIncomplete = true };
+        var roleId = userArgs.ActAsHomeOwner ? Role.CompanyAndHomeOwner : Role.CompanyOwner;
+        var role = _roleRepository.GetRoleById(roleId);
+        var newUser = new User(userArgs, role) { IsIncomplete = true };
 
         _userRepository.AddUser(newUser);
     }
