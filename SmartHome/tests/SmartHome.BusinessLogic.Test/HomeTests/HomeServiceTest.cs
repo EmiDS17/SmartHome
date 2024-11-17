@@ -2214,5 +2214,42 @@ public class HomeServiceTest
         result.Should().HaveCount(2);
     }
 
+    [TestMethod]
+    public void GetUserHomes_WhenDataIsValid_ShouldReturnHomes()
+    {
+        var token = Guid.NewGuid().ToString();
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var userGuid = user.Id;
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "Name",
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+            ]);
+        var associatedHome = new AssociatedHome(userGuid, Guid.Parse(homeGuid), [], true);
+        user.AssociatedHomes.Add(associatedHome);
+        home.Members.Add(associatedHome);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, user));
+        _homeRepository.Setup(x => x.GetById(Guid.Parse(homeGuid))).Returns(home);
+
+        var result = _homeService.GetUserHomes(token);
+
+        result.Should().NotBeNull();
+        result.Should().HaveCount(1);
+        result[0].Id.Should().Be(home.Id.ToString());
+        result[0].AddressStreet.Should().Be(home.AddressStreet);
+        result[0].AddressNumber.Should().Be(home.AddressNumber);
+        result[0].Latitude.Should().Be(home.Latitude);
+        result[0].Longitude.Should().Be(home.Longitude);
+        result[0].NumberOfResidents.Should().Be(home.NumberOfResidents);
+    }
+
     #endregion
 }
