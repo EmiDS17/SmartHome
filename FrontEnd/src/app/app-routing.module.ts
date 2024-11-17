@@ -12,7 +12,11 @@ const routes: Routes = [
   {
     path: 'homeOwner',
     loadChildren: () => import('./home-owner/home-owner.module').then(m => m.HomeOwnerModule)
-  }
+  },
+  {
+    path: 'companyOwner',
+    loadChildren: () => import('./company-owner/company-owner.module').then(m => m.CompanyOwnerModule)
+  },
 ];
 
 @NgModule({

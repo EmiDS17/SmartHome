@@ -1,0 +1,34 @@
+<app-form [form]="createCompanyForm" (onSubmit)="onSubmit($event)">
+    <app-form-input
+    type="text"
+    label="Company Name"
+    [name]="formField.companyName.name"
+    [form]="createCompanyForm"
+    [formField]="formField" />
+
+    <app-form-input
+    type="text"
+    label="Company Logo URL"
+    [name]="formField.logoPath.name"
+    [form]="createCompanyForm"
+    [formField]="formField" />
+
+    <app-form-input
+    type="number"
+    label="RUT"
+    [name]="formField.rut.name"
+    [form]="createCompanyForm"
+    [formField]="formField" />
+
+    <app-form-dropdown
+    label="Model Validator"
+    [options]="modelValidators"
+    emptyMessage="No model validators available"
+    placeholder="Select a model validator"
+    [name]="formField.modelValidatorImplementationName.name"
+    [form]="createCompanyForm"
+    [formField]="formField" />
+
+    <ng-content></ng-content>
+
+    <app-form-button title="Create Company" />
