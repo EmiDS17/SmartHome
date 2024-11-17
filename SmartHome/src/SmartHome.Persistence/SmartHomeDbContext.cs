@@ -191,7 +191,9 @@ public sealed class SmartHomeDbContext : DbContext
         modelBuilder.Entity<Role>().HasData(
             new Role("Admin") { Id = Guid.Parse("9fff7cf5-ae76-4e2a-ade2-6c864937decf") },
             new Role("CompanyOwner") { Id = Guid.Parse("05f7d0ea-6983-43e5-868f-2d210cc6830b") },
-            new Role("HomeOwner") { Id = Guid.Parse("c0fb97d8-e445-42df-8add-16fd240e8b53") });
+            new Role("HomeOwner") { Id = Guid.Parse("c0fb97d8-e445-42df-8add-16fd240e8b53") },
+            new Role("AdminAndHomeOwner") { Id = Guid.Parse("9b3301e3-3d1e-4f92-9eda-df750d93d677") },
+            new Role("CompanyAndHomeOwner") { Id = Guid.Parse("f2ccdda8-929b-4ba6-abcc-53d061b5246c") });
 
         modelBuilder.Entity<RolePermit>().HasData(
             new RolePermit // Admin has CreateAdmin permit
@@ -252,6 +254,86 @@ public sealed class SmartHomeDbContext : DbContext
             new RolePermit // HomeOwner has ConfigureNotifications permit
             {
                 RoleId = Guid.Parse("c0fb97d8-e445-42df-8add-16fd240e8b53"),
+                PermitId = Guid.Parse("d8e931a7-8784-440e-a32f-d49ea8303f28")
+            },
+            new RolePermit // AdminAndHomeOwner has CreateAdmin permit
+            {
+                RoleId = Guid.Parse("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                PermitId = Guid.Parse("67e2bf41-d441-4e3b-a792-16fb83222cb6")
+            },
+            new RolePermit // AdminAndHomeOwner has DeleteAdmin permit
+            {
+                RoleId = Guid.Parse("9b3301e3-3d1e-4f92-9eda-df750d93d677f"),
+                PermitId = Guid.Parse("b5da279c-edcf-4cc7-971f-4e957fa88e4f")
+            },
+            new RolePermit // AdminAndHomeOwner has CreateCompanyOwner permit
+            {
+                RoleId = Guid.Parse("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                PermitId = Guid.Parse("e6cc0816-f1db-4840-80bc-9fd861813084")
+            },
+            new RolePermit // AdminAndHomeOwner has ViewAllAccounts permit
+            {
+                RoleId = Guid.Parse("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                PermitId = Guid.Parse("898f5dab-c255-46ef-8779-765e87e3b409")
+            },
+            new RolePermit // AdminAndHomeOwner has ViewAllCompanies permit
+            {
+                RoleId = Guid.Parse("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                PermitId = Guid.Parse("a115b085-47dd-417c-b622-ac65cf852348")
+            },
+            new RolePermit // AdminAndHomeOwner has CreateHome permit
+            {
+                RoleId = Guid.Parse("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                PermitId = Guid.Parse("9e02de83-de1b-436f-821c-b85f666bb519")
+            },
+            new RolePermit // AdminAndHomeOwner has ManageMembers permit
+            {
+                RoleId = Guid.Parse("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                PermitId = Guid.Parse("a701ee33-558c-449d-b284-fde151084bb7")
+            },
+            new RolePermit // AdminAndHomeOwner has ManageDevices permit
+            {
+                RoleId = Guid.Parse("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                PermitId = Guid.Parse("474ea71e-0be6-4d1d-85c7-6439345ef41c")
+            },
+            new RolePermit // AdminAndHomeOwner has ConfigureNotifications permit
+            {
+                RoleId = Guid.Parse("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                PermitId = Guid.Parse("d8e931a7-8784-440e-a32f-d49ea8303f28")
+            },
+            new RolePermit // CompanyAndHomeOwner has CreateCompany permit
+            {
+                RoleId = Guid.Parse("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                PermitId = Guid.Parse("b08e0347-1085-4e10-a4a6-c5c2618dc0ce")
+            },
+            new RolePermit // CompanyAndHomeOwner has CreateCamera permit
+            {
+                RoleId = Guid.Parse("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                PermitId = Guid.Parse("bed646c9-53d9-4141-84a5-046edb70c11c")
+            },
+            new RolePermit // CompanyAndHomeOwner has CreateSensor permit
+            {
+                RoleId = Guid.Parse("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                PermitId = Guid.Parse("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b")
+            },
+            new RolePermit // CompanyAndHomeOwner has CreateHome permit
+            {
+                RoleId = Guid.Parse("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                PermitId = Guid.Parse("9e02de83-de1b-436f-821c-b85f666bb519")
+            },
+            new RolePermit // CompanyAndHomeOwner has ManageMembers permit
+            {
+                RoleId = Guid.Parse("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                PermitId = Guid.Parse("a701ee33-558c-449d-b284-fde151084bb7")
+            },
+            new RolePermit // CompanyAndHomeOwner has ManageDevices permit
+            {
+                RoleId = Guid.Parse("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                PermitId = Guid.Parse("474ea71e-0be6-4d1d-85c7-6439345ef41c")
+            },
+            new RolePermit // CompanyAndHomeOwner has ConfigureNotifications permit
+            {
+                RoleId = Guid.Parse("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
                 PermitId = Guid.Parse("d8e931a7-8784-440e-a32f-d49ea8303f28")
             });
     }
