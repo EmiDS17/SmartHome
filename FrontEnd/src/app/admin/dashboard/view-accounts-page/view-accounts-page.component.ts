@@ -14,6 +14,15 @@ export class ViewAccountsPageComponent {
       { firstName: 'Emi', lastName: 'Dos Santos', fullName: 'Emi Dos Santos', Role: 'Company Owner', createdAt: '2023-06-25' },
       { firstName: 'Seba', lastName: 'Medrano', fullName: 'Seba Medrano', Role: 'Home Owner', createdAt: '2024-07-11' },
       { firstName: 'John', lastName: 'Doe', fullName: 'John Doe', Role: 'Admin', createdAt: '2021-01-01' },
+      { firstName: 'Emi', lastName: 'Dos Santos', fullName: 'Emi Dos Santos', Role: 'Company Owner', createdAt: '2023-06-25' },
+      { firstName: 'Seba', lastName: 'Medrano', fullName: 'Seba Medrano', Role: 'Home Owner', createdAt: '2024-07-11' },
+      { firstName: 'John', lastName: 'Doe', fullName: 'John Doe', Role: 'Admin', createdAt: '2021-01-01' },
+      { firstName: 'Emi', lastName: 'Dos Santos', fullName: 'Emi Dos Santos', Role: 'Company Owner', createdAt: '2023-06-25' },
+      { firstName: 'Seba', lastName: 'Medrano', fullName: 'Seba Medrano', Role: 'Home Owner', createdAt: '2024-07-11' },
+      { firstName: 'John', lastName: 'Doe', fullName: 'John Doe', Role: 'Admin', createdAt: '2021-01-01' },
+      { firstName: 'Emi', lastName: 'Dos Santos', fullName: 'Emi Dos Santos', Role: 'Company Owner', createdAt: '2023-06-25' },
+      { firstName: 'Seba', lastName: 'Medrano', fullName: 'Seba Medrano', Role: 'Home Owner', createdAt: '2024-07-11' },
+      { firstName: 'John', lastName: 'Doe', fullName: 'John Doe', Role: 'Admin', createdAt: '2021-01-01' },
   ];
 
     secondAccounts: UserInfo[] = [

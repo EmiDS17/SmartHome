@@ -11,13 +11,13 @@ import environments from '../../environments';
 })
 export class SessionApiRepositoryService extends ApiRepository {
   constructor(http: HttpClient) {
-    super(environments.smartHomeApi, 'api', http);
+    super(environments.smartHomeApi, 'api/user', http);
   }
 
   public login(
     credentials: UserCredentialsModel
   ): Observable<SessionCreatedModel> {
-    return this.post(credentials, 'user/logIn');
+    return this.post(credentials, 'logIn');
   }
 
   protected override handleError(error: HttpErrorResponse) {

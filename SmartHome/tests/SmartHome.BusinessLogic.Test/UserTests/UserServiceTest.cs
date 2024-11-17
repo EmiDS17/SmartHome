@@ -62,8 +62,8 @@ public class UserServiceTest
             "password",
             new Role("NonAdmin"));
 
-        var userToRegister = new CreateUserArgs("Jane", "Doe",
-            "email2@email.com", "password");
+        var userToRegister = new CreateAdminOrCompOwnerArgs("Jane", "Doe",
+            "email2@email.com", "password", false);
 
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
@@ -88,8 +88,8 @@ public class UserServiceTest
             "password",
             new Role("NonAdmin"));
 
-        var userToRegister = new CreateUserArgs("Jane", "Doe",
-            "email@email.com", "password");
+        var userToRegister = new CreateAdminOrCompOwnerArgs("Jane", "Doe",
+            "email@email.com", "password", false);
 
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
@@ -136,7 +136,7 @@ public class UserServiceTest
             .Returns((Session?)null);
 
         // Act
-        var act = () => _userService.CreateAdminAccount("token", new CreateUserArgs(" ", " ", " ", " "));
+        var act = () => _userService.CreateAdminAccount("token", new CreateAdminOrCompOwnerArgs(" ", " ", " ", " ", false));
 
         // Assert
         act.Should().Throw<AuthenticationException>()
@@ -153,7 +153,8 @@ public class UserServiceTest
             .Returns((Session?)null);
 
         // Act
-        var act = () => _userService.CreateCompanyOwnerAccount("token", new CreateUserArgs(" ", " ", " ", " "));
+        var act = () => _userService.CreateCompanyOwnerAccount("token", new CreateAdminOrCompOwnerArgs(" ", " ", " ",
+            " ", false));
 
         // Assert
         act.Should().Throw<AuthenticationException>()
@@ -322,8 +323,8 @@ public class UserServiceTest
             new Role("NonAdmin"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateAdmin, Name = "CreateAdmin" });
 
-        var userToRegister = new CreateUserArgs("Jane", "Doe",
-            "email2@email.com", "password");
+        var userToRegister = new CreateAdminOrCompOwnerArgs("Jane", "Doe",
+            "email2@email.com", "password", false);
 
         _userRepositoryMock
             .Setup(i => i.Exists(u => u.Email == userToRegister.Email))
@@ -352,6 +353,45 @@ public class UserServiceTest
     }
 
     [TestMethod]
+    public void RegisterAdminUser_WithPermissionAndActAsHomeOwner_ShouldRegisterUserWithExpectedRole()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "emai@email.com",
+            "password",
+            new Role("Admin"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateAdmin, Name = "CreateAdmin" });
+
+        var userToRegister = new CreateAdminOrCompOwnerArgs("Jane", "Doe",
+            "email2@email.com", "password", true);
+
+        _userRepositoryMock
+            .Setup(i => i.Exists(u => u.Email == userToRegister.Email))
+            .Returns(false);
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        _roleRepositoryMock
+            .Setup(i => i.GetRoleById(Role.AdminAndHomeOwner))
+            .Returns(new Role("AdminAndHomeOwner") { Id = Role.AdminAndHomeOwner });
+
+        _userRepositoryMock
+            .Setup(i => i.AddUser(It.IsAny<User>()))
+            .Verifiable();
+
+        // Act
+        var act = () => _userService.CreateAdminAccount("token", userToRegister);
+
+        // Assert
+        act.Should().NotThrow();
+        _userRepositoryMock.VerifyAll();
+        _sessionRepositoryMock.VerifyAll();
+        _roleRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
     public void RegisterCompanyOwner_WithPermission_ShouldRegisterUser()
     {
         // Arrange
@@ -361,8 +401,8 @@ public class UserServiceTest
             new Role("Admin"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompanyOwner, Name = "CreateCompanyOwner" });
 
-        var userToRegister = new CreateUserArgs("Jane", "Doe",
-            "email2@email.com", "password");
+        var userToRegister = new CreateAdminOrCompOwnerArgs("Jane", "Doe",
+            "email2@email.com", "password", false);
 
         _userRepositoryMock
             .Setup(i => i.Exists(u => u.Email == userToRegister.Email))

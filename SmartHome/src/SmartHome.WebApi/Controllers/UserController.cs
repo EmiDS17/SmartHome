@@ -32,14 +32,14 @@ public class UserController : ControllerBase
     }
 
     [HttpPost("adminAccount")]
-    public IActionResult CreateAdminAccount([FromHeader] string token, [FromBody] CreateUserArgs userArgs)
+    public IActionResult CreateAdminAccount([FromHeader] string token, [FromBody] CreateAdminOrCompOwnerArgs userArgs)
     {
         _userService.CreateAdminAccount(token, userArgs);
         return Ok();
     }
 
     [HttpPost("companyOwner")]
-    public IActionResult CreateCompanyOwnerAccount([FromHeader] string token, [FromBody] CreateUserArgs userArgs)
+    public IActionResult CreateCompanyOwnerAccount([FromHeader] string token, [FromBody] CreateAdminOrCompOwnerArgs userArgs)
     {
         _userService.CreateCompanyOwnerAccount(token, userArgs);
         return Ok();

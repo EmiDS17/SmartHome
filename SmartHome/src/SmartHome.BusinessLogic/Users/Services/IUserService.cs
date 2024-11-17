@@ -8,9 +8,9 @@ public interface IUserService
 {
     public void RegisterAsHomeOwner(CreateUserArgs userArgs);
     public LoginResponse LogInAsHomeOwner(string email, string password);
-    public void CreateAdminAccount(string token, CreateUserArgs userArgs);
+    public void CreateAdminAccount(string token, CreateAdminOrCompOwnerArgs userArgs);
     public void DeleteAdminAccount(string token, string email);
-    public void CreateCompanyOwnerAccount(string token, CreateUserArgs userArgs);
+    public void CreateCompanyOwnerAccount(string token, CreateAdminOrCompOwnerArgs userArgs);
     public List<NotificationDTO> GetNotifications(string token);
     public PaginatedResult<UserListingDto> GetPaginatedAccounts(string token, PaginatedAccountsArgs args);
 }
