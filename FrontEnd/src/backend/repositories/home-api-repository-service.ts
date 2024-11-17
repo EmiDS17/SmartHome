@@ -22,7 +22,7 @@ export class HomeApiRepositoryService extends ApiRepository {
     {
         return this.post(args, 'home/create');
     }
-
+    
   protected override handleError(error: HttpErrorResponse) {
     console.error(error);
     return super.handleError(error);

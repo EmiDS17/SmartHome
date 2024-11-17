@@ -1,0 +1,31 @@
+import {NgModule} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {Routes, RouterModule} from "@angular/router";
+import {HomeOwnerHomeTabsComponent} from "../../../layouts/homeOwner-home-tabs/home-owner-home-tabs.component";
+import {HomeDisplayComponent} from "./home-display/home-display.component";
+
+
+const routes: Routes = [
+    {
+        path: '',
+        component: HomeOwnerHomeTabsComponent,
+        children: [
+            {
+                path: 'display',
+                component: HomeDisplayComponent
+            },
+        ]
+    }
+
+]
+
+@NgModule({
+    declarations: [],
+    imports: [
+        CommonModule,
+        RouterModule.forChild(routes)
+    ],
+    exports: [RouterModule]
+})
+export class MyHomesRoutingModule {
+}
