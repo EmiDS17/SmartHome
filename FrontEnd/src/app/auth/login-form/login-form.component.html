@@ -5,12 +5,8 @@
     <app-form-input type="password" label="Password" [name]="formField.password.name" [form]="loginForm"
         [formField]="formField" />
 
-    <div *ngIf="loginStatus?.loading; else notLoading"><progress class="circle"></progress></div>
+    <div *ngIf="loginStatus?.loading"><progress class="circle"></progress></div>
 
-    <ng-template #notLoading>
-        <div class="error-div" *ngIf="loginStatus?.error">
-            {{loginStatus?.error}}
-        </div>
-    </ng-template>
     <app-form-button title="Login" />
 </app-form>
+<app-error-modal [id]="'error'" [message]="loginStatus?.error || ''"></app-error-modal>

@@ -26,9 +26,11 @@ export class RegisterCompanyOwnerFormComponent {
       .subscribe({
         next: (response) => {
           this.registerCompanyOwnerStatus = null;
+          ui("#success")
         },
         error: (error) => {
           this.registerCompanyOwnerStatus = { error };
+          ui("#error")
         }
       });
   }

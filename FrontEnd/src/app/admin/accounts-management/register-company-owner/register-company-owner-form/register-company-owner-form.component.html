@@ -7,3 +7,5 @@
         </div>
     </ng-template>
 </app-register-others-form>
+<app-error-modal [id]="'error'" [message]="registerCompanyOwnerStatus?.error || 'Unexpected error'"></app-error-modal>
+<app-success-modal [id]="'success'" [message]="'Company Owner registered!'"></app-success-modal>

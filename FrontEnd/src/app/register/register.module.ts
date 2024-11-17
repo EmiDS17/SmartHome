@@ -7,6 +7,7 @@ import { FormComponent } from '../../components/form-elements/form/form.componen
 import { FormInputComponent } from '../../components/form-elements/form-input/form-input.component';
 import { FormButtonComponent } from '../../components/form-elements/form-button/form-button.component';
 import { RegisterRoutingModule } from './register-routing.module';
+import { ErrorModalComponent } from "../../components/error-modal/error-modal.component";
 
 
 
@@ -18,6 +19,7 @@ import { RegisterRoutingModule } from './register-routing.module';
     FormComponent,
     FormInputComponent,
     FormButtonComponent,
-  ]
+    ErrorModalComponent
+]
 })
 export class RegisterModule { }
