@@ -434,6 +434,16 @@ namespace SmartHome.Persistence.Migrations
                         {
                             Id = new Guid("c0fb97d8-e445-42df-8add-16fd240e8b53"),
                             Name = "HomeOwner"
+                        },
+                        new
+                        {
+                            Id = new Guid("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                            Name = "AdminAndHomeOwner"
+                        },
+                        new
+                        {
+                            Id = new Guid("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                            Name = "CompanyAndHomeOwner"
                         });
                 });
 
@@ -510,6 +520,86 @@ namespace SmartHome.Persistence.Migrations
                         new
                         {
                             RoleId = new Guid("c0fb97d8-e445-42df-8add-16fd240e8b53"),
+                            PermitId = new Guid("d8e931a7-8784-440e-a32f-d49ea8303f28")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                            PermitId = new Guid("67e2bf41-d441-4e3b-a792-16fb83222cb6")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                            PermitId = new Guid("b5da279c-edcf-4cc7-971f-4e957fa88e4f")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                            PermitId = new Guid("e6cc0816-f1db-4840-80bc-9fd861813084")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                            PermitId = new Guid("898f5dab-c255-46ef-8779-765e87e3b409")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                            PermitId = new Guid("a115b085-47dd-417c-b622-ac65cf852348")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                            PermitId = new Guid("9e02de83-de1b-436f-821c-b85f666bb519")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                            PermitId = new Guid("a701ee33-558c-449d-b284-fde151084bb7")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                            PermitId = new Guid("474ea71e-0be6-4d1d-85c7-6439345ef41c")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("9b3301e3-3d1e-4f92-9eda-df750d93d677"),
+                            PermitId = new Guid("d8e931a7-8784-440e-a32f-d49ea8303f28")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                            PermitId = new Guid("b08e0347-1085-4e10-a4a6-c5c2618dc0ce")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                            PermitId = new Guid("bed646c9-53d9-4141-84a5-046edb70c11c")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                            PermitId = new Guid("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                            PermitId = new Guid("9e02de83-de1b-436f-821c-b85f666bb519")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                            PermitId = new Guid("a701ee33-558c-449d-b284-fde151084bb7")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                            PermitId = new Guid("474ea71e-0be6-4d1d-85c7-6439345ef41c")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
                             PermitId = new Guid("d8e931a7-8784-440e-a32f-d49ea8303f28")
                         });
                 });
