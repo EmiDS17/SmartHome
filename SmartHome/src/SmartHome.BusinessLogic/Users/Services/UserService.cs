@@ -102,7 +102,7 @@ public sealed class UserService : IUserService
         }
 
         var session = _sessionRepository.GetSessionByToken(token);
-        if(session!.User.Id == user.Id)
+        if (session!.User.Id == user.Id)
         {
             throw new ArgumentException("You cannot delete your own account");
         }
