@@ -32,28 +32,28 @@ public class UserController : ControllerBase
     }
 
     [HttpPost("adminAccount")]
-    public IActionResult CreateAdminAccount([FromHeader] string token, [FromBody] CreateAdminOrCompOwnerArgs userArgs)
+    public IActionResult CreateAdminAccount([FromHeader(Name = "Authorization")] string token, [FromBody] CreateAdminOrCompOwnerArgs userArgs)
     {
         _userService.CreateAdminAccount(token, userArgs);
         return Ok();
     }
 
     [HttpPost("companyOwner")]
-    public IActionResult CreateCompanyOwnerAccount([FromHeader] string token, [FromBody] CreateAdminOrCompOwnerArgs userArgs)
+    public IActionResult CreateCompanyOwnerAccount([FromHeader(Name = "Authorization")] string token, [FromBody] CreateAdminOrCompOwnerArgs userArgs)
     {
         _userService.CreateCompanyOwnerAccount(token, userArgs);
         return Ok();
     }
 
     [HttpGet("paginated")]
-    public IActionResult GetPaginatedAccounts([FromHeader] string token, [FromQuery] PaginatedAccountsArgs args)
+    public IActionResult GetPaginatedAccounts([FromHeader(Name = "Authorization")] string token, [FromQuery] PaginatedAccountsArgs args)
     {
         var users = _userService.GetPaginatedAccounts(token, args);
         return Ok(users);
     }
 
     [HttpDelete("admin/{email}")]
-    public IActionResult DeleteAdminAccount([FromHeader] string token, string email)
+    public IActionResult DeleteAdminAccount([FromHeader(Name = "Authorization")] string token, string email)
     {
         _userService.DeleteAdminAccount(token, email);
         return Ok();

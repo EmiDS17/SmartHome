@@ -18,7 +18,7 @@ public class HomeController : ControllerBase
     }
 
     [HttpPost("create")]
-    public IActionResult Create([FromHeader] string token, [FromBody] CreateHomeArgs homeArgs)
+    public IActionResult Create([FromHeader(Name = "Authorization")] string token, [FromBody] CreateHomeArgs homeArgs)
     {
         if (homeArgs == null)
         {
@@ -35,7 +35,7 @@ public class HomeController : ControllerBase
     }
 
     [HttpPost("{homeGuid}/members/{userGuid}")]
-    public IActionResult AddMember(string homeGuid, [FromHeader] string token, string userGuid,
+    public IActionResult AddMember(string homeGuid, [FromHeader(Name = "Authorization")] string token, string userGuid,
         [FromBody] AddMemberArgs args)
     {
         if (string.IsNullOrEmpty(homeGuid))
@@ -68,42 +68,42 @@ public class HomeController : ControllerBase
     }
 
     [HttpPost("{homeGuid}/devices/{deviceGuid}")]
-    public IActionResult AddDevice(string homeGuid, string deviceGuid, [FromHeader] string token, string alias = "")
+    public IActionResult AddDevice(string homeGuid, string deviceGuid, [FromHeader(Name = "Authorization")] string token, string alias = "")
     {
         _homeService.AddDevice(homeGuid, deviceGuid, token, alias);
         return Ok();
     }
 
     [HttpGet("{homeGuid}/members")]
-    public IActionResult GetMembers(string homeGuid, [FromHeader] string token)
+    public IActionResult GetMembers(string homeGuid, [FromHeader(Name = "Authorization")] string token)
     {
         var members = _homeService.GetMembers(homeGuid, token);
         return Ok(members);
     }
 
     [HttpGet("{homeGuid}/devices")]
-    public IActionResult GetDevices(string homeGuid, [FromHeader] string token)
+    public IActionResult GetDevices(string homeGuid, [FromHeader(Name = "Authorization")] string token)
     {
         var devices = _homeService.GetDevices(homeGuid, token, string.Empty);
         return Ok(devices);
     }
 
     [HttpGet("{homeGuid}/{roomName}/devices")]
-    public IActionResult GetDevices(string homeGuid, [FromHeader] string token, string roomName)
+    public IActionResult GetDevices(string homeGuid, [FromHeader(Name = "Authorization")] string token, string roomName)
     {
         var devices = _homeService.GetDevices(homeGuid, token, roomName);
         return Ok(devices);
     }
 
     [HttpPost("{homeGuid}/notifications")]
-    public IActionResult ReceivesNotifications(string homeGuid, [FromHeader] string token, [FromBody] string userGuid)
+    public IActionResult ReceivesNotifications(string homeGuid, [FromHeader(Name = "Authorization")] string token, [FromBody] string userGuid)
     {
         _homeService.ReceivesNotifications(homeGuid, token, userGuid);
         return Ok();
     }
 
     [HttpPost("homeDevices/{hardwareId}/changeAlias")]
-    public IActionResult ChangeAlias([FromHeader] string token, string hardwareId,
+    public IActionResult ChangeAlias([FromHeader(Name = "Authorization")] string token, string hardwareId,
         [FromBody] string alias)
     {
         _homeService.ChangeAlias(hardwareId, token, alias);
@@ -111,7 +111,7 @@ public class HomeController : ControllerBase
     }
 
     [HttpGet("{homeGuid}/rooms/{roomName}/addDevice")]
-    public IActionResult AddDeviceToRoom(string homeGuid, string roomName, [FromHeader] string token, string hardwareId)
+    public IActionResult AddDeviceToRoom(string homeGuid, string roomName, [FromHeader(Name = "Authorization")] string token, string hardwareId)
     {
         _homeService.AddDeviceToRoom(homeGuid, roomName, hardwareId, token);
         return Ok();
