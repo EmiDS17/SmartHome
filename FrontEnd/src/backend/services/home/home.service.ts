@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
-import { HomeApiRepositoryService} from "../../repositories/home-api-repository-service";
+import { Observable } from 'rxjs';
+import { HomeApiRepositoryService} from "../../repositories/home-api-repository.service";
 import {HomeCreateModel} from "./models/home-create-model";
 import {HomeDataModel} from "./models/home-data-model";
 
