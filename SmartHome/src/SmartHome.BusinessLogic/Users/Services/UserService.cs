@@ -101,6 +101,11 @@ public sealed class UserService : IUserService
             throw new ArgumentException("User not found");
         }
 
+        if (user.RoleId == Role.AdminAndHomeOwner)
+        {
+            throw new ArgumentException("Admins with HomeOwner features cannot be deleted");
+        }
+
         if (user.RoleId != Role.Admin)
         {
             throw new ArgumentException("This user is not an admin");
