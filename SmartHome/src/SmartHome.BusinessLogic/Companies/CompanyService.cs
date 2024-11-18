@@ -39,7 +39,7 @@ public class CompanyService : ICompanyService
 
         if (loggedUser.IsIncomplete is false)
         {
-            throw new InvalidOperationException("You already own a company");
+            throw new InvalidOperationException("You already own a company: " + loggedUser.OwnedCompany?.Name);
         }
 
         var modelValidator = _assemblyLoader.GetImplementation(args.ModelValidatorImplementationName);
