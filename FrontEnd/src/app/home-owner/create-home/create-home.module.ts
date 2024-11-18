@@ -7,6 +7,8 @@ import { FormComponent } from "../../../components/form-elements/form/form.compo
 import { FormInputComponent } from "../../../components/form-elements/form-input/form-input.component";
 import { FormButtonComponent } from "../../../components/form-elements/form-button/form-button.component";
 import { ButtonComponent } from "../../../components/button/button.component";
+import { ErrorModalComponent } from "../../../components/error-modal/error-modal.component";
+import { SuccessModalComponent } from "../../../components/success-modal/success-modal.component";
 
 
 @NgModule({
@@ -20,8 +22,10 @@ import { ButtonComponent } from "../../../components/button/button.component";
     FormComponent,
     FormInputComponent,
     FormButtonComponent,
-    ButtonComponent
-  ]
+    ButtonComponent,
+    ErrorModalComponent,
+    SuccessModalComponent
+]
 })
 export class CreateHomeModule {
 }

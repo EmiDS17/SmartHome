@@ -5,7 +5,7 @@ import { HomeCreateModel } from "../../../../../backend/services/home/models/hom
 @Component({
     selector: 'app-home-form',
     templateUrl: './home-form.component.html',
-    styles: ``
+    styles: `div { padding-bottom: 1.5rem; }`
 })
 export class HomeFormComponent {
     public readonly formFields: any = {
@@ -63,9 +63,11 @@ export class HomeFormComponent {
         this._homeService.createHome(values).subscribe({
             next: (response) => {
                 this.creatingStatus = null;
+                ui("#success");
             },
             error: (error) => {
                 this.creatingStatus = { error };
+                ui("#error");
             },
         });
 

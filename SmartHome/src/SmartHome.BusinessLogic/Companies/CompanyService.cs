@@ -55,12 +55,11 @@ public class CompanyService : ICompanyService
     public PaginatedResult<CompanyListingDto> GetPaginatedCompanies(string token, PaginatedCompaniesArgs args)
     {
         var companies = GetAllCompanies(token).AsQueryable();
+        var totalRecords = companies.Count();
 
         companies = FilterByCompanyName(args.CompanyName, companies);
 
         companies = FilterByCompanyOwner(args.OwnerFullName, companies);
-
-        var totalRecords = companies.Count();
 
         var totalPages = (int)Math.Ceiling((double)totalRecords / args.PageSize);
 
