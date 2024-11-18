@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { CompanyInfo } from '../../backend/services/models/company-info';
+import { CompanyInfoResponse } from '../../backend/services/admin/Models/company-info-response';
 import { TableComponent } from "../../components/table/table.component";
 
 @Component({
@@ -10,11 +10,11 @@ import { TableComponent } from "../../components/table/table.component";
   styles: ``
 })
 export class CompaniesTableComponent {
-  @Input({ required: true }) rows!: CompanyInfo[];
+  @Input({ required: true }) rows!: CompanyInfoResponse[];
 
   headers = [
-    { label: 'Name', key: 'name' },
-    { label: 'Owner', key: 'owner' },
+    { label: 'Name', key: 'companyName' },
+    { label: 'Owner', key: 'ownerFullName' },
     { label: 'Owner Email', key: 'ownerEmail' },
     { label: 'Rut', key: 'rut' }
   ];
