@@ -1,5 +1,10 @@
 import { Component } from '@angular/core';
-import { UserInfo } from '../../../../backend/services/models/user-info';
+import { AccountInfoResponse } from '../../../../backend/services/admin/Models/account-info-response';
+import { GetAccountsResponse } from '../../../../backend/services/admin/Models/get-accounts-response';
+import { GetAccountsQueryParams } from '../../../../backend/services/admin/Models/get-accounts-query-params';
+import { AdminDashboardService } from '../../../../backend/services/admin/admin-dashboard.service';
+import { Router, ActivatedRoute } from '@angular/router';
+import { debounceTime, Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-view-accounts-page',
@@ -7,44 +12,120 @@ import { UserInfo } from '../../../../backend/services/models/user-info';
   styleUrls: ['./view-accounts-page.component.css']
 })
 export class ViewAccountsPageComponent {
+  loadAccountsStatus: {
+    loading?: true;
+    error?: string;
+  } | null = null;
 
-    currentAccounts: UserInfo[] = [];
+  currentTotalPages = 1;
+  currentAccounts: AccountInfoResponse[] = [];
 
-    accounts: UserInfo[] = [
-      { firstName: 'Emi', lastName: 'Dos Santos', fullName: 'Emi Dos Santos', Role: 'Company Owner', createdAt: '2023-06-25' },
-      { firstName: 'Seba', lastName: 'Medrano', fullName: 'Seba Medrano', Role: 'Home Owner', createdAt: '2024-07-11' },
-      { firstName: 'John', lastName: 'Doe', fullName: 'John Doe', Role: 'Admin', createdAt: '2021-01-01' },
-      { firstName: 'Emi', lastName: 'Dos Santos', fullName: 'Emi Dos Santos', Role: 'Company Owner', createdAt: '2023-06-25' },
-      { firstName: 'Seba', lastName: 'Medrano', fullName: 'Seba Medrano', Role: 'Home Owner', createdAt: '2024-07-11' },
-      { firstName: 'John', lastName: 'Doe', fullName: 'John Doe', Role: 'Admin', createdAt: '2021-01-01' },
-      { firstName: 'Emi', lastName: 'Dos Santos', fullName: 'Emi Dos Santos', Role: 'Company Owner', createdAt: '2023-06-25' },
-      { firstName: 'Seba', lastName: 'Medrano', fullName: 'Seba Medrano', Role: 'Home Owner', createdAt: '2024-07-11' },
-      { firstName: 'John', lastName: 'Doe', fullName: 'John Doe', Role: 'Admin', createdAt: '2021-01-01' },
-      { firstName: 'Emi', lastName: 'Dos Santos', fullName: 'Emi Dos Santos', Role: 'Company Owner', createdAt: '2023-06-25' },
-      { firstName: 'Seba', lastName: 'Medrano', fullName: 'Seba Medrano', Role: 'Home Owner', createdAt: '2024-07-11' },
-      { firstName: 'John', lastName: 'Doe', fullName: 'John Doe', Role: 'Admin', createdAt: '2021-01-01' },
-  ];
+  pageNumber: number = 1;
+  pageSize: number = 10;
+  role?: string;
+  fullName?: string;
 
-    secondAccounts: UserInfo[] = [
-      { firstName: 'Manuel', lastName: 'Grana', fullName: 'Manuel Grana', Role: 'Company Owner', createdAt: '2023-06-25' },
-      { firstName: 'Nico', lastName: 'Santoro', fullName: 'Nico Santoro', Role: 'Home Owner', createdAt: '2024-07-11' },
-      { firstName: 'John', lastName: 'Doe', fullName: 'John Doe', Role: 'Admin', createdAt: '2021-01-01' },
-    ];
+  private destroy$ = new Subject<void>();
+  private roleInput$ = new Subject<string>();
+  private fullNameInput$ = new Subject<string>();
+  private pageSizeInput$ = new Subject<number>();
 
-  totalPages = 4;
+  constructor(
+    private readonly _adminDashboardService: AdminDashboardService,
+    private readonly _router: Router,
+    private readonly _activatedRoute: ActivatedRoute
+  ) { }
 
-  constructor() {
-    this.currentAccounts = this.accounts;
+  ngOnInit(): void {
+    this._activatedRoute.queryParams.subscribe(params => {
+      this.pageNumber = +params['pageNumber'] || 1;
+      this.pageSize = +params['pageSize'] || 10;
+      this.role = params['role'] || null;
+      this.fullName = params['fullName'] || null;
+
+      this.loadAccounts();
+    });
+
+    this.roleInput$
+      .pipe(debounceTime(500), takeUntil(this.destroy$))
+      .subscribe((value) => {
+        this.role = value;
+        this.loadAccounts();
+      });
+
+    this.fullNameInput$
+      .pipe(debounceTime(500), takeUntil(this.destroy$))
+      .subscribe((value) => {
+        this.fullName = value;
+        this.loadAccounts();
+      });
+
+    this.pageSizeInput$
+      .pipe(debounceTime(1000), takeUntil(this.destroy$))
+      .subscribe((value) => {
+        this.pageSize = +value;
+        this.loadAccounts();
+      });
   }
 
-  public onPageChange(page: number) {
-    if (page % 2 == 1) {
-      this.currentAccounts = this.accounts;
-    } else {
-      this.currentAccounts = this.secondAccounts;
-    }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
+  onPageChange(page: number) {
+    this.pageNumber = page;
+    this.loadAccounts();
     console.log('Page changed to: ', page);
   }
 
+  onPageSizeInputChange(pageSize: number) {
+    this.pageSizeInput$.next(pageSize);
+    console.log('Page size changed to: ', pageSize);
+  }
+
+  onRoleInputChange(role: string) {
+    this.roleInput$.next(role);
+    console.log('Role changed to: ', role);
+  }
+
+  onFullNameInputChange(fullName: string) {
+    this.fullNameInput$.next(fullName);
+    console.log('Full Name changed to: ', fullName);
+  }
+
+  loadAccounts(): void {
+    this.loadAccountsStatus = { loading: true };
+    let queryParams = this.updateQueryParams();
+
+    this._adminDashboardService.getAccounts(queryParams)
+      .subscribe({
+        next: (response: GetAccountsResponse) => {
+          this.loadAccountsStatus = null;
+          this.currentAccounts = response.records;
+          this.currentTotalPages = response.totalPages;
+        },
+        error: (error) => {
+          this.loadAccountsStatus = { error };
+          ui("#error");
+        }
+      });
+  }
+
+  updateQueryParams(): GetAccountsQueryParams {
+    let params: GetAccountsQueryParams = {
+      pageNumber: this.pageNumber,
+      pageSize: this.pageSize,
+      role: this.role,
+      fullName: this.fullName
+    };
+
+    this._router.navigate([], {
+      relativeTo: this._activatedRoute,
+      queryParams: params,
+      queryParamsHandling: 'merge',
+    });
+
+    return params;
+  }
 }
