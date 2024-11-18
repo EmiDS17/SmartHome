@@ -3,6 +3,7 @@ import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { CreateCompanyService } from '../../../../backend/services/company-owner/create-company.service';
 import { ModelValidatorStatus } from './models/model-validator-status';
+import { CreateCompanyModel } from '../../../../backend/services/company-owner/models/create-company-model';
 
 @Component({
   selector: 'app-create-company-form',
@@ -57,7 +58,7 @@ export class CreateCompanyFormComponent {
   private _modelValidatorsGetAllSubscription: Subscription | null = null;
 
   constructor(
-    private readonly _adminManagementService: CreateCompanyService
+    private readonly _createCompanyService: CreateCompanyService
   ) { }
 
   ngOnDestroy() {
@@ -65,7 +66,7 @@ export class CreateCompanyFormComponent {
   }
 
   ngOnInit() {
-    this._modelValidatorsGetAllSubscription = this._adminManagementService.getModelValidators().subscribe({
+    this._modelValidatorsGetAllSubscription = this._createCompanyService.getModelValidators().subscribe({
       next: (response) => {
         this.validatorStatus = {
           modelValidators: response.modelValidators
@@ -76,12 +77,26 @@ export class CreateCompanyFormComponent {
           modelValidators: [],
           error
         };
-        ui("#error");
+        ui("#validators-error");
       }
     });
   }
 
-  public onSubmit(values: any) {
+  public onSubmit(values: CreateCompanyModel) {
+    this.createCompanyStatus = { loading: true };
+
+    this._createCompanyService.createCompany(values).subscribe({
+      next: (response) => {
+        this.createCompanyStatus = null;
+        ui("#success");
+      },
+      error: (error) => {
+        this.createCompanyStatus = { error };
+        ui("#submit-error");
+      }
+    });
+    
     console.log(values);
+
   }
 }

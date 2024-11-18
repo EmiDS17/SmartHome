@@ -8,6 +8,7 @@ import { FormButtonComponent } from "../../components/form-elements/form-button/
 import { CreateCompanyPageComponent } from './create-company/create-company-page/create-company-page.component';
 import { CompanyOwnerRoutingModule } from './company-owner-routing.module';
 import { ErrorModalComponent } from "../../components/error-modal/error-modal.component";
+import { SuccessModalComponent } from "../../components/success-modal/success-modal.component";
 
 
 
@@ -23,7 +24,8 @@ import { ErrorModalComponent } from "../../components/error-modal/error-modal.co
     FormInputComponent,
     FormDropdownComponent,
     FormButtonComponent,
-    ErrorModalComponent
+    ErrorModalComponent,
+    SuccessModalComponent
 ]
 })
 export class CompanyOwnerModule { }

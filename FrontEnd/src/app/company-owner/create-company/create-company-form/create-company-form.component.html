@@ -22,4 +22,8 @@
 
     <app-form-button title="Create Company" />
 </app-form>
-<app-error-modal [id]="'error'" [message]="validatorStatus.error || 'Unexpected error'"></app-error-modal>
+
+<app-error-modal [id]="'validators-error'" [message]="validatorStatus.error || 'Unexpected error'"></app-error-modal>
+
+<app-success-modal [id]="'success'" [message]="'Company created!'"></app-success-modal>
+<app-error-modal [id]="'submit-error'" [message]="createCompanyStatus?.error || 'Unexpected error'"></app-error-modal>
