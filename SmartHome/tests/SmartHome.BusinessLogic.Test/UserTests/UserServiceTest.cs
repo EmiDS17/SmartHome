@@ -360,7 +360,7 @@ public class UserServiceTest
 
         // Assert
         act.Should().Throw<ArgumentException>()
-            .WithMessage("You cannot delete yourself");
+            .WithMessage("You cannot delete your own account");
     }
 
     #endregion
