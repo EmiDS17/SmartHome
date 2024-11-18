@@ -16,7 +16,7 @@ const routes: Routes = [
   },
   {
     path: 'companyOwner',
-    canActivate: [companyOwnerGuard],
+    canActivate: [authGuard, companyOwnerGuard],
     loadChildren: () => import('./company-owner/company-owner.module').then(m => m.CompanyOwnerModule)
   },
 ];
