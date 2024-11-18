@@ -159,7 +159,7 @@ public sealed class UserService : IUserService
 
     private int GetTotalRecords(PaginatedAccountsArgs args)
     {
-        return _userRepository.GetFilteredUsersCount(u => (args.Role == null || u.Role.Name == args.Role)
+        return _userRepository.GetFilteredUsersCount(u => (args.Role == null || u.Role.Name!.Contains(args.Role))
                                                           && (args.FullName == null ||
                                                               u.FullName.Contains(args.FullName)));
     }
@@ -167,7 +167,7 @@ public sealed class UserService : IUserService
     private List<User> GetFilteredPaginatedUsers(PaginatedAccountsArgs args)
     {
         return _userRepository.GetFilteredPaginatedUsers(args.PageNumber, args.PageSize,
-            u => (args.Role == null || u.Role.Name == args.Role)
+            u => (args.Role == null || u.Role.Name!.Contains(args.Role))
                  && (args.FullName == null || u.FullName.Contains(args.FullName)));
     }
 
