@@ -6,7 +6,7 @@ import {HomeCardGridComponent} from "../../../business-components/home-card-grid
 
 @NgModule({
     declarations: [
-    HomeDisplayComponent
+    HomeDisplayComponent,
   ],
     imports: [
         MyHomesRoutingModule,

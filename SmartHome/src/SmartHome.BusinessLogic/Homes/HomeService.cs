@@ -89,10 +89,9 @@ public class HomeService :
         _homeRepository.Delete(Guid.Parse(homeGuid));
     }
 
-    public void AddMember(string homeGuid, string token, string userGuid, bool notifications = false,
+    public void AddMember(string homeGuid, string userGuid, string token, bool notifications = false,
         bool addDevices = false,
-        bool listDevices = false,
-        bool createRoom = false)
+        bool listDevices = false)
     {
         var owner = GetUserByToken(token);
         if (!LoggedUserHasPermission(owner, Permit.ManageMembers))
@@ -113,7 +112,7 @@ public class HomeService :
 
         ItsTheOwner(home, owner);
 
-        var permits = CreatePermits(notifications, addDevices, listDevices, createRoom);
+        var permits = CreatePermits(notifications, addDevices, listDevices);
 
         var associatedHome = new AssociatedHome(
             Guid.Parse(userGuid),
@@ -258,7 +257,8 @@ public class HomeService :
             foreach (var device in room.Devices)
             {
                 var deviceEntity = _deviceRepository.GetById(device.DeviceId);
-                devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.ModeloValue!, device.Alias,
+                devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, device.HardwareId.ToString(),
+                    deviceEntity.Model.ModeloValue!, device.Alias,
                     deviceEntity.Photos!.Count > 0 ? deviceEntity.Photos[0] : "null",
                     device.IsConnected, device.State));
             }
@@ -269,7 +269,8 @@ public class HomeService :
         foreach (var device in home.AssociatedDevices)
         {
             var deviceEntity = _deviceRepository.GetById(device.DeviceId);
-            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.ModeloValue!, device.Alias,
+            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, device.HardwareId.ToString(),
+                deviceEntity.Model.ModeloValue!, device.Alias,
                 deviceEntity.Photos![0],
                 device.IsConnected, device.State));
         }
@@ -420,7 +421,7 @@ public class HomeService :
         return true;
     }
 
-    private List<HomePermit?> CreatePermits(bool notifications, bool addDevices, bool listDevices, bool createRoom)
+    private List<HomePermit?> CreatePermits(bool notifications, bool addDevices, bool listDevices)
     {
         var permits = new List<HomePermit?>();
 
@@ -440,12 +441,6 @@ public class HomeService :
         {
             var listDevicesPermit = _homeRepository.GetHomePermitById(HomePermit.ListDevices);
             permits.Add(listDevicesPermit!);
-        }
-
-        if (createRoom)
-        {
-            var createRoomPermit = _homeRepository.GetHomePermitById(HomePermit.CreateRoom);
-            permits.Add(createRoomPermit!);
         }
 
         return permits;

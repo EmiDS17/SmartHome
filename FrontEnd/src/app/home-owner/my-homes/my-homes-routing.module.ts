@@ -13,8 +13,13 @@ const routes: Routes = [
             {
                 path: 'display',
                 component: HomeDisplayComponent
-            },
+            }
+
         ]
+
+    }, {
+        path: ':id',
+        loadChildren: () => import('./home-info/home-info.module').then(m => m.HomeInfoModule)
     }
 
 ]

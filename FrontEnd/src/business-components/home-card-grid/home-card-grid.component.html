@@ -3,7 +3,7 @@
         <!-- Iterar por cada fila generada -->
         <div class="row" *ngFor="let row of getRows()">
             <!-- Iterar por cada ítem en la fila -->
-            <article class="card" *ngFor="let item of row">
+            <article class="card" *ngFor="let item of row" (click)="navigateToItem(item.id)">
                 <h5>{{ item.name }}</h5>
                 <p>{{ item.addressStreet }}</p>
             </article>

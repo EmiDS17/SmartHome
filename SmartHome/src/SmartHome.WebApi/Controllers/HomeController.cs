@@ -48,8 +48,7 @@ public class HomeController : ControllerBase
             return BadRequest("Token is required.");
         }
 
-        _homeService.AddMember(homeGuid, userGuid, token, args.Notifications, args.AddDevices, args.ListDevices,
-            args.CreateRoom);
+        _homeService.AddMember(homeGuid, userGuid, token, args.Notifications, args.AddDevices, args.ListDevices);
         return Ok();
     }
 
@@ -95,8 +94,8 @@ public class HomeController : ControllerBase
         return Ok(devices);
     }
 
-    [HttpPost("{homeGuid}/notifications")]
-    public IActionResult ReceivesNotifications(string homeGuid, [FromHeader] string token, [FromBody] string userGuid)
+    [HttpPost("{homeGuid}/notifications/{userGuid}")]
+    public IActionResult ReceivesNotifications(string homeGuid, [FromHeader] string token, string userGuid)
     {
         _homeService.ReceivesNotifications(homeGuid, token, userGuid);
         return Ok();

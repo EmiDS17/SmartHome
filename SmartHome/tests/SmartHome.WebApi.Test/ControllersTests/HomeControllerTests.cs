@@ -533,12 +533,9 @@ public class HomeControllerTests
             new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
         home.Members = [associatedHome];
 
-        var args = new AddMemberArgs
-        {
-            Notifications = false, AddDevices = true, ListDevices = false, CreateRoom = false
-        };
+        var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false, };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), loggedUser.Id.ToString(),
-            token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
+            token, args.Notifications, args.AddDevices, args.ListDevices));
 
         try
         {
@@ -627,10 +624,10 @@ public class HomeControllerTests
 
         var args = new AddMemberArgs
         {
-            Notifications = false, AddDevices = true, ListDevices = false, CreateRoom = false
+            Notifications = false, AddDevices = true, ListDevices = false
         };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), user.Id.ToString(),
-            token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
+            token, args.Notifications, args.AddDevices, args.ListDevices));
 
         // Act
         var result =
@@ -661,10 +658,10 @@ public class HomeControllerTests
 
         var args = new AddMemberArgs
         {
-            Notifications = false, AddDevices = true, ListDevices = false, CreateRoom = false
+            Notifications = false, AddDevices = true, ListDevices = false
         };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), user.Id.ToString(),
-            token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
+            token, args.Notifications, args.AddDevices, args.ListDevices));
 
         try
         {
@@ -888,7 +885,8 @@ public class HomeControllerTests
         home.Members = [associatedHome];
 
         var deviceDto =
-            new DeviceHomeItemDto(device.Name!, device.Model.ModeloValue!, device.Name!, device.Photos![0],
+            new DeviceHomeItemDto(device.Name!, associatedDevice.HardwareId.ToString(), device.Model.ModeloValue!,
+                device.Name!, device.Photos![0],
                 associatedDevice.IsConnected, associatedDevice.State);
 
         _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token, string.Empty))

@@ -4,6 +4,7 @@ namespace SmartHome.BusinessLogic.Homes.Entities;
 
 public class MemberInfoDto
 {
+    public string Id { get; set; } = null!;
     public string Name { get; set; } = null!;
     public string Email { get; set; } = null!;
     public string Photo { get; set; } = null!;
@@ -11,6 +12,7 @@ public class MemberInfoDto
 
     public MemberInfoDto(User? user, List<HomePermit?> permits)
     {
+        Id = user.Id.ToString();
         Name = user.FirstName;
         Email = user.Email;
         Photo = user.Photo;

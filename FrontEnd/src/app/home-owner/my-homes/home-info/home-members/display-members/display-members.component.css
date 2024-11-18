@@ -1,0 +1,31 @@
+.card {
+    width: 90%;
+    margin: auto;
+    height: 200px;
+}
+
+.card-grid {
+    width: 50%;
+    height: 200px;
+}
+
+.row {
+    margin-top: 20px;
+    width: 100%;
+}
+
+.responsive {
+    height: 200px;
+}
+
+.notifyButton {
+    position: absolute;
+    right: 0;
+    top: 5px;
+}
+.green{
+    background-color: greenyellow;
+}
+.red{
+    background-color: red;
+}

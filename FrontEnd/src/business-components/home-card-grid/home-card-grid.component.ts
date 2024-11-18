@@ -1,5 +1,6 @@
 import { Component,  Input} from '@angular/core';
 import {CommonModule} from '@angular/common';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-home-card-grid',
@@ -10,17 +11,22 @@ import {CommonModule} from '@angular/common';
 })
 export class HomeCardGridComponent {
 
-    @Input() items!: { name: string; addressStreet: string }[] | null; // Lista de ítems para mostrar
-    @Input() columns: number = 3; // Número de columnas por fila
+    @Input() items!: { name: string; addressStreet: string ;id:number}[] | null; 
+    @Input() columns: number = 3;
+    
+    constructor(private router: Router) {}
 
-
-    getRows(): { name: string; addressStreet: string }[][]{
+    getRows(): { name: string; addressStreet: string ;id:number}[][]{
       
-            const rows: { name: string; addressStreet: string }[][] = [];
+            const rows: { name: string; addressStreet: string ;id:number}[][] = [];
             for (let i = 0; i < this.items!.length; i += this.columns) {
                 rows.push(this.items!.slice(i, i + this.columns));
             }
             return rows;
         
+    }
+
+    navigateToItem(id: number): void {
+        this.router.navigate(['/homeOwner/myHomes', id]); 
     }
 }

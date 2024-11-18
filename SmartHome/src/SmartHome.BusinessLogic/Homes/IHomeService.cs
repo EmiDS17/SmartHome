@@ -12,7 +12,7 @@ public interface IHomeService
     public void ChangeAlias(string hardwareId, string token, string alias);
 
     public void AddMember(string homeGuid, string userGuid, string token, bool notifications, bool addDevices,
-        bool listDevices, bool createRoom);
+        bool listDevices);
 
     List<MemberInfoDto> GetMembers(string homeGuid, string token);
     List<DeviceHomeItemDto> GetDevices(string homeGuid, string token, string roomName);
