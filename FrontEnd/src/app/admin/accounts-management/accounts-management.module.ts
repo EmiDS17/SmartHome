@@ -8,16 +8,24 @@ import { RegisterCompanyOwnerFormComponent } from './register-company-owner/regi
 import { RegisterCompanyOwnerPageComponent } from './register-company-owner/register-company-owner-page/register-company-owner-page.component';
 import { SuccessModalComponent } from "../../../components/success-modal/success-modal.component";
 import { ErrorModalComponent } from "../../../components/error-modal/error-modal.component";
+import { DeleteAdminFormComponent } from './delete-admin/delete-admin-form/delete-admin-form.component';
+import { FormComponent } from "../../../components/form-elements/form/form.component";
+import { FormInputComponent } from "../../../components/form-elements/form-input/form-input.component";
+import { FormButtonComponent } from "../../../components/form-elements/form-button/form-button.component";
+import { DeleteAdminPageComponent } from './delete-admin/delete-admin-page/delete-admin-page.component';
 
 @NgModule({
   declarations: [RegisterAdminFormComponent, RegisterAdminPageComponent,
-    RegisterCompanyOwnerFormComponent, RegisterCompanyOwnerPageComponent],
+    RegisterCompanyOwnerFormComponent, RegisterCompanyOwnerPageComponent, DeleteAdminFormComponent, DeleteAdminPageComponent],
   imports: [
     CommonModule,
     AccountsManagementRoutingModule,
     RegisterOthersFormComponent,
     SuccessModalComponent,
-    ErrorModalComponent
+    ErrorModalComponent,
+    FormComponent,
+    FormInputComponent,
+    FormButtonComponent
 ]
 })
 export class AccountsManagementModule { }
