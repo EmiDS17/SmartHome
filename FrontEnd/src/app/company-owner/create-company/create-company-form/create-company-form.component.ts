@@ -95,8 +95,5 @@ export class CreateCompanyFormComponent {
         ui("#submit-error");
       }
     });
-    
-    console.log(values);
-
   }
 }
