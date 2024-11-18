@@ -6,7 +6,7 @@ public class AssemblyLoader<TInterface>(string path) : IAssemblyLoader<TInterfac
     where TInterface : class
 {
     private readonly DirectoryInfo _directory = new(path);
-    private List<Type> _implementations = [];
+    private List<Type>? _implementations;
 
     public List<string> GetImplementations()
     {
@@ -14,7 +14,8 @@ public class AssemblyLoader<TInterface>(string path) : IAssemblyLoader<TInterfac
             .GetFiles("*.dll")
             .ToList();
 
-        _implementations = [];
+        _implementations ??= new List<Type>();
+
         files.ForEach(file =>
         {
             var assemblyLoaded = Assembly.LoadFile(file.FullName);
@@ -33,7 +34,14 @@ public class AssemblyLoader<TInterface>(string path) : IAssemblyLoader<TInterfac
 
     public TInterface GetImplementation(string className, params object[] args)
     {
-        var type = _implementations.FirstOrDefault(t => t.Name == className);
+        _implementations ??= new List<Type>();
+
+        if (_implementations.Count == 0)
+        {
+            GetImplementations();
+        }
+
+        var type = _implementations.FirstOrDefault(t => t.Name.Equals(className));
         if (type == null)
         {
             throw new InvalidOperationException("Implementation not found");
