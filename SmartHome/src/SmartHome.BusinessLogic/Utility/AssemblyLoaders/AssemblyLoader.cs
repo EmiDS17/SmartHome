@@ -14,7 +14,7 @@ public class AssemblyLoader<TInterface>(string path) : IAssemblyLoader<TInterfac
             .GetFiles("*.dll")
             .ToList();
 
-        _implementations ??= new List<Type>();
+        _implementations ??= [];
 
         files.ForEach(file =>
         {
@@ -34,7 +34,7 @@ public class AssemblyLoader<TInterface>(string path) : IAssemblyLoader<TInterfac
 
     public TInterface GetImplementation(string className, params object[] args)
     {
-        _implementations ??= new List<Type>();
+        _implementations ??= [];
 
         if (_implementations.Count == 0)
         {
