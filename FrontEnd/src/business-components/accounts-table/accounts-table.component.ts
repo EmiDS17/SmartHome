@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { TableComponent } from "../../components/table/table.component";
-import { UserInfo } from '../../backend/services/models/user-info';
+import { AccountInfoResponse } from '../../backend/services/admin/Models/account-info-response';
 
 @Component({
   selector: 'app-accounts-table',
@@ -10,13 +10,13 @@ import { UserInfo } from '../../backend/services/models/user-info';
   styles: ``
 })
 export class AccountsTableComponent {
-  @Input({ required: true }) rows!: UserInfo[];
+  @Input({ required: true }) rows!: AccountInfoResponse[];
 
   headers = [
     { label: 'First Name', key: 'firstName' },
     { label: 'Last Name', key: 'lastName' },
     { label: 'Full Name', key: 'fullName' },
-    { label: 'Role', key: 'Role' },
-    { label: 'Created At', key: 'createdAt' }
+    { label: 'Role', key: 'role' },
+    { label: 'Created On', key: 'createdOn' }
   ];
 }

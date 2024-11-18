@@ -1,0 +1,17 @@
+<div class="padding">
+    <app-input
+        label="Filter by Role"
+        type="text"
+        (valueChange)="onRoleChange($event)" />
+
+    <app-input
+        label="Filter by Full Name"
+        type="text"
+        (valueChange)="onFullNameChange($event)" />
+
+    <app-slider
+        label="Page Size"
+        [min]="1"
+        [max]="30"
+        (valueChange)="onPageSizeChange($event)" />
+</div>
