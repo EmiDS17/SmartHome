@@ -1,5 +1,10 @@
 import { Component } from '@angular/core';
-import { CompanyInfo } from '../../../../backend/services/models/company-info';
+import { CompanyInfoResponse } from '../../../../backend/services/admin/Models/company-info-response';
+import { GetCompaniesQueryParams } from '../../../../backend/services/admin/Models/get-companies-query-params';
+import { GetCompaniesResponse } from '../../../../backend/services/admin/Models/get-companies-response';
+import { Router, ActivatedRoute } from '@angular/router';
+import { Subject, debounceTime, takeUntil } from 'rxjs';
+import { AdminDashboardService } from '../../../../backend/services/admin/admin-dashboard.service';
 
 @Component({
   selector: 'app-view-companies-page',
@@ -7,34 +12,117 @@ import { CompanyInfo } from '../../../../backend/services/models/company-info';
   styleUrl: './view-companies-page.component.css'
 })
 export class ViewCompaniesPageComponent {
+  loadCompaniesStatus: {
+    loading?: true;
+    error?: string;
+  } | null = null;
 
-  currentCompanies: CompanyInfo[] = [];
+  currentTotalPages = 1;
+  currentCompanies: CompanyInfoResponse[] = [];
 
-  companies = [
-    { name: 'Company 1', owner: 'Emiliano Dos Santos', ownerEmail: 'emi@gmail.com', rut: '12234435' },
-    { name: 'Company 2', owner: 'Sebastian Medrano', ownerEmail: 'seba@gmail.com', rut: '765432343' },
-    { name: 'Company 3', owner: 'Juan Perez', ownerEmail: 'juanp@gmail.com', rut: '123456789' }
-  ]
+  pageNumber: number = 1;
+  pageSize: number = 10;
+  companyName?: string;
+  ownerFullName?: string;
 
-  secondCompanies = [
-    { name: 'Company 4', owner: 'Emiliano Dos Santos', ownerEmail: 'emi2@email.com', rut: '98765456' },
-    { name: 'Company 5', owner: 'Manuel Grana', ownerEmail: 'manug@email.com', rut: '1567656456' },
-    { name: 'Company 6', owner: 'Nicolas Santoro', ownerEmail: 'nico@gmail.com', rut: '19846877' }
-  ]
+  private destroy$ = new Subject<void>();
+  private companyNameInput$ = new Subject<string>();
+  private ownerFullNameInput$ = new Subject<string>();
+  private pageSizeInput$ = new Subject<number>();
 
-  totalPages = 4;
+  constructor(
+    private readonly _adminDashboardService: AdminDashboardService,
+    private readonly _router: Router,
+    private readonly _activatedRoute: ActivatedRoute
+  ) { }
 
-  constructor() {
-    this.currentCompanies = this.companies;
+  ngOnInit(): void {
+    this._activatedRoute.queryParams.subscribe(params => {
+      this.pageNumber = +params['pageNumber'] || 1;
+      this.pageSize = +params['pageSize'] || 10;
+      this.companyName = params['companyName'] || null;
+      this.ownerFullName = params['ownerFullName'] || null;
+
+      this.loadCompanies();
+    });
+
+    this.companyNameInput$
+      .pipe(debounceTime(500), takeUntil(this.destroy$))
+      .subscribe((value) => {
+        this.companyName = value;
+        this.loadCompanies();
+      });
+
+    this.ownerFullNameInput$
+      .pipe(debounceTime(500), takeUntil(this.destroy$))
+      .subscribe((value) => {
+        this.ownerFullName = value;
+        this.loadCompanies();
+      });
+
+    this.pageSizeInput$
+      .pipe(debounceTime(1000), takeUntil(this.destroy$))
+      .subscribe((value) => {
+        this.pageSize = value;
+        this.loadCompanies();
+      });
   }
 
-  public onPageChange(page: number) {
-    if (page % 2 == 1) {
-      this.currentCompanies = this.companies;
-    } else {
-      this.currentCompanies = this.secondCompanies;
-    }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
+  onPageChange(page: number) {
+    this.pageNumber = page;
+    this.loadCompanies();
     console.log('Page changed to: ', page);
+  }
+
+  onCompanyNameInputChange(value: string) {
+    this.companyNameInput$.next(value);
+  }
+
+  onOwnerFullNameInputChange(value: string) {
+    this.ownerFullNameInput$.next(value);
+  }
+
+  onPageSizeInputChange(value: number) {
+    this.pageSizeInput$.next(value);
+  }
+
+  loadCompanies() {
+    this.loadCompaniesStatus = { loading: true };
+    let queryParams = this.updateQueryParams();
+
+    this._adminDashboardService.getCompanies(queryParams)
+      .subscribe({
+        next: (response: GetCompaniesResponse) => {
+          this.loadCompaniesStatus = null;
+          this.currentCompanies = response.records;
+          this.currentTotalPages = response.totalPages;
+        },
+        error: (error) => {
+          this.loadCompaniesStatus = { error: error };
+          ui("#error");
+        }
+      });
+  }
+
+  private updateQueryParams(): GetCompaniesQueryParams {
+    let params: GetCompaniesQueryParams = {
+      pageNumber: this.pageNumber,
+      pageSize: this.pageSize,
+      companyName: this.companyName,
+      ownerFullName: this.ownerFullName
+    };
+
+    this._router.navigate([], {
+      relativeTo: this._activatedRoute,
+      queryParams: params,
+      queryParamsHandling: 'merge'
+    });
+
+    return params;
   }
 }
