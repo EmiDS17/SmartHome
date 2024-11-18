@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { authGuard } from '../guards/auth.guard';
 import { adminGuard } from '../guards/admin.guard';
+import { companyOwnerGuard } from '../guards/company-owner.guard';
 
 const routes: Routes = [
   {
@@ -12,7 +13,12 @@ const routes: Routes = [
   {
     path: 'homeOwner',
     loadChildren: () => import('./home-owner/home-owner.module').then(m => m.HomeOwnerModule)
-  }
+  },
+  {
+    path: 'companyOwner',
+    canActivate: [companyOwnerGuard],
+    loadChildren: () => import('./company-owner/company-owner.module').then(m => m.CompanyOwnerModule)
+  },
 ];
 
 @NgModule({

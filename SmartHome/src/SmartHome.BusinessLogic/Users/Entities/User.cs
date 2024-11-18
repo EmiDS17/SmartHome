@@ -24,8 +24,9 @@ public record User()
     public virtual List<AssociatedHome> AssociatedHomes { get; init; } = [];
 
     public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow.Date;
+
     public virtual Company? OwnedCompany { get; set; }
-    public bool? IsIncomplete = null;
+    public bool? IsIncomplete { get; set; }
 
     public User(string? firstName, string? lastName, string? email, string? password, Role role)
         : this()

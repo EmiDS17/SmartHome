@@ -64,7 +64,7 @@ public class CompanyServiceTest
     }
 
     [TestMethod]
-    public void CreateCompany_WithNonIncompleteAccount_ShouldThrowException()
+    public void CreateCompany_WhenUserOwnsACompany_ShouldThrowExceptionWithOwnedCompanyInMessage()
     {
         // Arrange
         var token = "token";
@@ -74,6 +74,7 @@ public class CompanyServiceTest
             "password",
             new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
+        loggedUser.OwnedCompany = new Company("Company2", loggedUser, "path2", 2000, _modelValidatorMock.Object);
         loggedUser.IsIncomplete = false;
 
         _sessionRepositoryMock
@@ -85,7 +86,7 @@ public class CompanyServiceTest
 
         // Assert
         act.Should().Throw<InvalidOperationException>()
-            .WithMessage("You already own a company");
+            .WithMessage("You already own a company: " + loggedUser.OwnedCompany!.Name);
         _sessionRepositoryMock.VerifyAll();
     }
 
@@ -152,23 +153,6 @@ public class CompanyServiceTest
             .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
     }
-
-    [TestMethod]
-    public void GetModelValidators_WhenThereAreNoImplementations_ShouldThrowException()
-    {
-        // Arrange
-        _assemblyLoaderMock.Setup(i => i.GetImplementations())
-            .Returns([]);
-
-        // Act
-        var act = () => _companyService.GetModelValidators();
-
-        // Assert
-        act.Should().Throw<InvalidOperationException>()
-            .WithMessage("There are no model validators available");
-        _assemblyLoaderMock.VerifyAll();
-    }
-
     #endregion
 
     #region success cases

@@ -1,7 +1,7 @@
-import {Component} from '@angular/core';
-import {FormControl, FormGroup, Validators} from "@angular/forms";
-import {HomeService} from "../../../../../backend/services/home/home.service";
-import {HomeCreateModel} from "../../../../../backend/services/home/models/home-create-model";
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, Validators } from "@angular/forms";
+import { HomeService } from "../../../../../backend/services/home/home.service";
+import { HomeCreateModel } from "../../../../../backend/services/home/models/home-create-model";
 @Component({
     selector: 'app-home-form',
     templateUrl: './home-form.component.html',
@@ -58,14 +58,14 @@ export class HomeFormComponent {
 
     public onSubmit(values: HomeCreateModel) {
         console.log(values);
-        this.creatingStatus = {loading: true};
+        this.creatingStatus = { loading: true };
 
         this._homeService.createHome(values).subscribe({
             next: (response) => {
                 this.creatingStatus = null;
             },
             error: (error) => {
-                this.creatingStatus = {error};
+                this.creatingStatus = { error };
             },
         });
 
