@@ -101,6 +101,17 @@ public sealed class UserService : IUserService
             throw new ArgumentException("User not found");
         }
 
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session!.User.Id == user.Id)
+        {
+            throw new ArgumentException("You cannot delete your own account");
+        }
+
+        if (user.RoleId == Role.AdminAndHomeOwner)
+        {
+            throw new ArgumentException("Admins with HomeOwner features cannot be deleted");
+        }
+
         if (user.RoleId != Role.Admin)
         {
             throw new ArgumentException("This user is not an admin");

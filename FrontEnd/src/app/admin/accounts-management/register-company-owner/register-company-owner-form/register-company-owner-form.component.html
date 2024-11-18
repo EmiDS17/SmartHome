@@ -1,11 +1,5 @@
 <app-register-others-form (onSubmit)="onSubmit($event)">
-    <div *ngIf="registerCompanyOwnerStatus?.loading; else notLoading"><progress class="circle"></progress></div>
-
-    <ng-template #notLoading>
-        <div class="error-div" *ngIf="registerCompanyOwnerStatus?.error">
-            {{registerCompanyOwnerStatus?.error}}
-        </div>
-    </ng-template>
+    <div *ngIf="registerCompanyOwnerStatus?.loading"><progress class="circle"></progress></div>
 </app-register-others-form>
 <app-error-modal [id]="'error'" [message]="registerCompanyOwnerStatus?.error || 'Unexpected error'"></app-error-modal>
 <app-success-modal [id]="'success'" [message]="'Company Owner registered!'"></app-success-modal>

@@ -309,6 +309,60 @@ public class UserServiceTest
         _sessionRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void DeleteAdminAccount_WithAdminAndHomeOwnerRole_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("Admin"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
+
+        var userToDelete = new User("Jane", "Doe",
+            "NonAdmin@email.com", "password",
+            new Role("AdminAndHomeOwner") { Id = Role.AdminAndHomeOwner });
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        _userRepositoryMock
+            .Setup(i => i.GetUserBy(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(userToDelete);
+
+        // Act
+        var act = () => _userService.DeleteAdminAccount("token", userToDelete.Email!);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Admins with HomeOwner features cannot be deleted");
+    }
+
+    [TestMethod]
+    public void DeleteAdminAccount_WhenUserIsSelf_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("Admin") { Id = Role.Admin });
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        _userRepositoryMock
+            .Setup(i => i.GetUserBy(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(loggedUser);
+
+        // Act
+        var act = () => _userService.DeleteAdminAccount("token", loggedUser.Email!);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("You cannot delete your own account");
+    }
+
     #endregion
 
     #region success cases

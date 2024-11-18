@@ -4,6 +4,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import environments from '../../environments';
 import { Observable, throwError } from 'rxjs';
 import { CreateOthersModel } from '../services/admin/Models/create-others-model';
+import { DeleteAdminModel } from '../services/admin/Models/delete-admin-model';
 
 @Injectable({
   providedIn: 'root'
@@ -24,6 +25,12 @@ export class AdminManagementApiRepositoryService extends ApiRepository {
     data: CreateOthersModel
   ): Observable<void> {
     return this.post(data, 'companyOwner');
+  }
+
+  public deleteAdmin(
+    data: DeleteAdminModel
+  ): Observable<void> {
+    return this.delete(`admin/${data.email}`);
   }
 
   protected override handleError(error: HttpErrorResponse) {
