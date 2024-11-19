@@ -9,6 +9,9 @@ import { HomeMembersComponent } from './home-members/home-members.component';
 import { AddMemberComponent } from './home-members/add-member/add-member.component';
 import { DisplayMembersComponent } from './home-members/display-members/display-members.component';
 import {ReactiveFormsModule} from "@angular/forms";
+import {FormButtonComponent} from "../../../../components/form-elements/form-button/form-button.component";
+import {FormComponent} from "../../../../components/form-elements/form/form.component";
+import {FormInputComponent} from "../../../../components/form-elements/form-input/form-input.component";
 
 
 @NgModule({
@@ -22,7 +25,10 @@ import {ReactiveFormsModule} from "@angular/forms";
         CommonModule,
         HomeInfoRoutingModule,
         HomeDeviceCardGridComponent,
-        ReactiveFormsModule
+        ReactiveFormsModule,
+        FormButtonComponent,
+        FormComponent,
+        FormInputComponent
     ]
 })
 export class HomeInfoModule {

@@ -1,7 +1,8 @@
-import {Component, ElementRef, Input, Renderer2, viewChild} from '@angular/core';
+import {Component, ElementRef, EventEmitter, Input, Output, Renderer2, viewChild} from '@angular/core';
 import {CommonModule} from "@angular/common";
 import {HomeDeviceModel} from "../../backend/services/home/models/home-device-model";
 import ui from "beercss";
+import {HomeDataModel} from "../../backend/services/home/models/home-data-model";
 
 @Component({
     selector: 'app-home-device-card-grid',
@@ -15,7 +16,7 @@ import ui from "beercss";
 export class HomeDeviceCardGridComponent {
     @Input() items!: HomeDeviceModel[] | null;
     @Input() columns: number = 3;
-
+    @Output() editNameEvent: EventEmitter<HomeDeviceModel> = new EventEmitter<HomeDeviceModel>();
     getRows(): HomeDeviceModel[][] {
 
         const rows: HomeDeviceModel[][] = [];
@@ -25,11 +26,8 @@ export class HomeDeviceCardGridComponent {
         return rows;
 
     }
-    
 
-    editName(hardwareId: string): void {
-        console.log("#"+hardwareId);
-        ui("#"+hardwareId);
-
+    editName(hardware: HomeDeviceModel): void {
+        this.editNameEvent.emit(hardware);
     }
 }

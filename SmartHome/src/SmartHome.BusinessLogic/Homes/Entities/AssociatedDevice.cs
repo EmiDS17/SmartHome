@@ -13,6 +13,7 @@ public class AssociatedDevice
 
     public DeviceState State { get; set; } = DeviceState.NoState;
 
+    public string RoomName { get; set; } = string.Empty;
     public AssociatedDevice()
     {
     }

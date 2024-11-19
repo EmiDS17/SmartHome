@@ -5,4 +5,35 @@
         {{ creatingStatus?.error }}
     </div>
 </ng-template>
-<app-home-device-card-grid [items]="homeDevices"></app-home-device-card-grid>
+
+
+<app-home-device-card-grid (editNameEvent)="openModal($event)" [items]="homeDevices"></app-home-device-card-grid>
+<div class="overlay" bis_skin_checked="1"></div>
+<dialog class="modal" id="modal">
+    <h5>Change name ({{actualHardware?.name}})</h5>
+    <br>
+    <app-form [form]="form" (onSubmit)="onSubmit($event)">
+
+        <app-form-input type="text" label="Name" [name]="formFields.newName.name" [form]="form"
+                        [formField]="formFields"/>
+        
+    <nav class="right-align no-space">
+        <div class="cancel" (click)="closeModal()">Cancel  </div>
+        <button class="transparent link" >Confirm</button>
+    </nav>
+    </app-form>
+</dialog>
+<dialog class="modal" id="addToRoom">
+    <h5>Change name ({{actualHardware?.name}})</h5>
+    <br>
+    <app-form [form]="form" (onSubmit)="onSubmit($event)">
+
+        <app-form-input type="text" label="Name" [name]="formFields.newName.name" [form]="form"
+                        [formField]="formFields"/>
+
+        <nav class="right-align no-space">
+            <div class="cancel" (click)="closeModal()">Cancel  </div>
+            <button class="transparent link" >Confirm</button>
+        </nav>
+    </app-form>
+</dialog>

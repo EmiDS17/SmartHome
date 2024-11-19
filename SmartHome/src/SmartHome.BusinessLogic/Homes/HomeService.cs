@@ -222,9 +222,9 @@ public class HomeService :
         ItsTheOwner(home, loggedUser);
 
         return (from member in home.Members
-                let user = _userRepository.GetById(member.UserId)
-                let permits = member.Permits
-                select new MemberInfoDto(user, permits)).ToList();
+            let user = _userRepository.GetById(member.UserId)
+            let permits = member.Permits
+            select new MemberInfoDto(user, permits)).ToList();
     }
 
     public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token, string roomName = "")
@@ -264,7 +264,7 @@ public class HomeService :
                 devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, device.HardwareId.ToString(),
                     deviceEntity.Model.Value, device.Alias,
                     deviceEntity.Photos!.Count > 0 ? deviceEntity.Photos[0] : "null",
-                    device.IsConnected, device.State));
+                    device.IsConnected, device.State, room.Name));
             }
 
             return devices;
@@ -276,7 +276,7 @@ public class HomeService :
             devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, device.HardwareId.ToString(),
                 deviceEntity.Model.Value, device.Alias,
                 deviceEntity.Photos![0],
-                device.IsConnected, device.State));
+                device.IsConnected, device.State, device.RoomName));
         }
 
         return devices;
@@ -342,6 +342,8 @@ public class HomeService :
             var room = new Room(roomName, homeGuid, device);
             home.Rooms.Add(room);
         }
+
+        device.RoomName = roomName;
 
         _homeRepository.Update(home);
     }

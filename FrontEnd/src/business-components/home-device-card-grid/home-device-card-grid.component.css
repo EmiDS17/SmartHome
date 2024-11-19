@@ -4,9 +4,17 @@
     margin: auto;
 }
 .card{
+    height: 300px;
     width: 25%;
     margin: auto;
     margin-top: 20px;
-    background-color: gray;
+    overflow: auto ;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    background-color: #E7E0EB;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
 
+}
+.card::-webkit-scrollbar {
+    display: none;
 }

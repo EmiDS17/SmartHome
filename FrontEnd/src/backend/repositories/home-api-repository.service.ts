@@ -58,6 +58,10 @@ export class HomeApiRepositoryService extends ApiRepository {
     public getNotifications() : Observable<NotificationModel[]> {
         return this.get("user/notifications");
     }
+    
+    public changeName(hardwareId: string, alias: string){
+        return this.putById(hardwareId,alias,"home/"+hardwareId+"/changeAlias");
+    }
 
     protected override handleError(error: HttpErrorResponse) {
         console.error(error);

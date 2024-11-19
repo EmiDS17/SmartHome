@@ -2,11 +2,14 @@ import {Component, OnInit} from '@angular/core';
 import {HomeService} from "../../../../../backend/services/home/home.service";
 import {HomeDeviceModel} from "../../../../../backend/services/home/models/home-device-model";
 import {ActivatedRoute} from "@angular/router";
+import {ui} from "beercss";
+import {FormControl, FormGroup, Validators} from "@angular/forms";
+import {HomeCreateModel} from "../../../../../backend/services/home/models/home-create-model";
 
 @Component({
     selector: 'app-home-devices',
     templateUrl: './home-devices.component.html',
-    styles: ``
+    styleUrl: `home-devices.component.css`
 })
 export class HomeDevicesComponent implements OnInit {
     homeDevices: HomeDeviceModel[] | null = [];
@@ -16,6 +19,17 @@ export class HomeDevicesComponent implements OnInit {
         error?: string;
     } | null = null;
     homeId: string | null = '';
+    actualHardware: HomeDeviceModel | null = null;
+    public readonly formFields: any = {
+        newName: {
+            name: "newName",
+            required: "Name is required",
+        },
+    };
+
+    form = new FormGroup({
+        [this.formFields.newName.name]: new FormControl('', [Validators.required]),
+    });
     constructor(private readonly _homeService: HomeService,
                 private readonly _activatedRoute: ActivatedRoute) {
     }
@@ -40,6 +54,7 @@ export class HomeDevicesComponent implements OnInit {
         //         this.creatingStatus = {error};
         //     },
         // });
+        
         this.homeDevices = [
             {
                 name: "Camera A",
@@ -80,4 +95,27 @@ export class HomeDevicesComponent implements OnInit {
         ];    }
 
 
+    openModal(hardware: HomeDeviceModel): void {
+        this.actualHardware = hardware;
+        ui("#modal")
+    }
+    
+    closeModal():void{
+        ui("#modal")
+        this.form.markAsUntouched();
+    }
+
+    public onSubmit(newName:string) {
+        console.log(newName);
+
+        this._homeService.changeAlias(this.actualHardware!.hardwareId,newName).subscribe({
+            next: (response) => {
+                this.getDevices();
+            },
+            error: (error) => {
+            },
+        });
+    }
+
+    protected readonly ui = ui;
 }

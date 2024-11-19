@@ -626,12 +626,7 @@ public class HomeControllerTests
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
 
-        var args = new AddMemberArgs
-        {
-            Notifications = false,
-            AddDevices = true,
-            ListDevices = false
-        };
+        var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), user.Id.ToString(),
             token, args.Notifications, args.AddDevices, args.ListDevices));
 
@@ -663,12 +658,7 @@ public class HomeControllerTests
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
 
-        var args = new AddMemberArgs
-        {
-            Notifications = false,
-            AddDevices = true,
-            ListDevices = false
-        };
+        var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), user.Id.ToString(),
             token, args.Notifications, args.AddDevices, args.ListDevices));
 
@@ -897,7 +887,7 @@ public class HomeControllerTests
         var deviceDto =
             new DeviceHomeItemDto(device.Name!, associatedDevice.HardwareId.ToString(), device.Model.Value,
                 device.Name!, device.Photos![0],
-                associatedDevice.IsConnected, associatedDevice.State);
+                associatedDevice.IsConnected, associatedDevice.State, associatedDevice.RoomName);
 
         _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token, string.Empty))
             .Returns([deviceDto]);
