@@ -260,19 +260,11 @@ namespace SmartHome.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid?>("AssociatedHomeHomeId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("AssociatedHomeUserId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("AssociatedHomeUserId", "AssociatedHomeHomeId");
 
                     b.ToTable("HomePermits", (string)null);
 
@@ -297,6 +289,24 @@ namespace SmartHome.Persistence.Migrations
                             Id = new Guid("6e2a6110-046a-405b-8a34-70c6542a29fe"),
                             Name = "CreateRoom"
                         });
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.HomePermitAssociation", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("HomeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("HomePermitId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("UserId", "HomeId", "HomePermitId");
+
+                    b.HasIndex("HomePermitId");
+
+                    b.ToTable("HomePermitAssociation");
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.Room", b =>
@@ -773,11 +783,21 @@ namespace SmartHome.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.HomePermit", b =>
+            modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.HomePermitAssociation", b =>
                 {
-                    b.HasOne("SmartHome.BusinessLogic.Homes.Entities.AssociatedHome", null)
+                    b.HasOne("SmartHome.BusinessLogic.Homes.Entities.HomePermit", "Permit")
+                        .WithMany()
+                        .HasForeignKey("HomePermitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SmartHome.BusinessLogic.Homes.Entities.AssociatedHome", "AssociatedHome")
                         .WithMany("Permits")
-                        .HasForeignKey("AssociatedHomeUserId", "AssociatedHomeHomeId");
+                        .HasForeignKey("UserId", "HomeId");
+
+                    b.Navigation("AssociatedHome");
+
+                    b.Navigation("Permit");
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.Room", b =>

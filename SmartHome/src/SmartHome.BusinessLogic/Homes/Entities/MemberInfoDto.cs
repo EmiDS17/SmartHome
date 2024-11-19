@@ -10,12 +10,12 @@ public class MemberInfoDto
     public string Photo { get; set; } = null!;
     public List<string> Permits { get; set; } = null!;
 
-    public MemberInfoDto(User? user, List<HomePermit?> permits)
+    public MemberInfoDto(User? user, List<HomePermitAssociation?> permits)
     {
         Id = user.Id.ToString();
         Name = user.FirstName;
         Email = user.Email;
         Photo = user.Photo;
-        Permits = permits.Select(x => x.Name).ToList();
+        Permits = permits.Select(x => x.Permit.Name).ToList();
     }
 }
