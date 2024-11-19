@@ -9,7 +9,7 @@ import { GetDevicesResponse } from '../services/devices/models/get-devices-respo
 @Injectable({
   providedIn: 'root'
 })
-export class DeviceApiRepositoryService extends ApiRepository{
+export class DeviceCatalogApiRepositoryService extends ApiRepository{
 
   constructor(http: HttpClient) {
     super(environments.smartHomeApi, 'api', http);

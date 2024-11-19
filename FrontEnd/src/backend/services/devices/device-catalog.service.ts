@@ -2,15 +2,15 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { GetDevicesResponse } from './models/get-devices-response';
 import { GetDevicesQueryParams } from './models/get-devices-query-params';
-import { DeviceApiRepositoryService } from '../../repositories/device-api-repository.service';
+import { DeviceCatalogApiRepositoryService } from '../../repositories/device-catalog-api-repository.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class DeviceService {
+export class DeviceCatalogService {
 
   constructor(
-    private readonly _repository: DeviceApiRepositoryService
+    private readonly _repository: DeviceCatalogApiRepositoryService
   ) { }
 
   public getDevices(

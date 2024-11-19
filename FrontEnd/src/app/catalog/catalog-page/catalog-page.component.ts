@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { DeviceInfoResponse } from '../../../backend/services/devices/models/device-info-response';
 import { Router, ActivatedRoute } from '@angular/router';
 import { debounceTime, Subject, takeUntil } from 'rxjs';
-import { DeviceService } from '../../../backend/services/devices/device.service';
+import { DeviceCatalogService } from '../../../backend/services/devices/device-catalog.service';
 import { GetDevicesQueryParams } from '../../../backend/services/devices/models/get-devices-query-params';
 import { DeviceTypeStatus } from './models/device-type-status';
 
@@ -42,7 +42,7 @@ export class CatalogPageComponent {
   private pageSizeInput$ = new Subject<number>();
 
   constructor(
-    private readonly _devicesService: DeviceService,
+    private readonly _devicesService: DeviceCatalogService,
     private readonly _router: Router,
     private readonly _activatedRoute: ActivatedRoute
   ) { }
