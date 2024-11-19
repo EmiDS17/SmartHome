@@ -1,0 +1,39 @@
+<form [formGroup]="cameraForm" (ngSubmit)="onSubmit()">
+    <!-- Input para Name -->
+    <app-form-input type="text" label="Name" [name]="formField.name.name" [form]="cameraForm"
+        [formField]="formField">
+    </app-form-input>
+
+    <!-- Input para Model Value -->
+    <app-form-input type="text" label="Model" [name]="formField.model.value.name" [form]="cameraForm"
+        [formField]="formField">
+    </app-form-input>
+
+    <!-- Input para Description -->
+    <app-form-input type="text" label="Description" [name]="formField.description.name" [form]="cameraForm"
+        [formField]="formField">
+    </app-form-input>
+
+    <app-form-checkbox label="Supports Motion Detection" [name]="formField.supportsMotionDetection.name"
+        [form]="cameraForm"></app-form-checkbox>
+
+    <app-form-checkbox label="Supports Person Detection" [name]="formField.supportsPersonDetection.name"
+        [form]="cameraForm"></app-form-checkbox>
+
+    <!-- FormArray para Photos -->
+    <div formArrayName="photos">
+        <div *ngFor="let photo of photos.controls; let i = index" [formGroupName]="i" class="photo-input">
+            <app-form-input type="text" [label]="'Photo URL #' + (i+1)" [name]="formField.photos.url.name" [form]="photo"
+                [formField]="formField">
+            </app-form-input>
+            <button *ngIf="i > 0" type="button" (click)="removePhoto(i)">Remove</button>
+        </div>
+        <button type="button" (click)="addPhoto()">Add Photo</button>
+    </div>
+    <!-- Botón de Envío -->
+     <div class="space"></div>
+     <div *ngIf="registerStatus?.loading"><progress class="circle"></progress></div>
+    <app-form-button title="Submit"></app-form-button>
+</form>
+<app-error-modal [id]="'error'" [message]="registerStatus?.error || 'Unexpected error'"></app-error-modal>
+<app-success-modal [id]="'success'" [message]="'Camera registered!'"></app-success-modal>
