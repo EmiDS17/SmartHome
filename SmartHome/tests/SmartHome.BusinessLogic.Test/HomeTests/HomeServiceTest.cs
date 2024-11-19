@@ -604,7 +604,7 @@ public class HomeServiceTest
         var notMemberToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000,"validador");
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var model = new Modelo("C320");
@@ -647,7 +647,7 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000,"validador");
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var model = new Modelo("C320");
@@ -713,7 +713,7 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000,"validador");
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var model = new Modelo("C320");
@@ -757,7 +757,7 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000,"validador");
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var model = new Modelo("C320");
@@ -1388,7 +1388,7 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000,"validador");
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
@@ -1433,7 +1433,7 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000,"validador");
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var modelo = new Modelo("C320");
@@ -1481,7 +1481,7 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000,"validador");
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
@@ -1653,7 +1653,7 @@ public class HomeServiceTest
             ]);
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000,"validador");
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
@@ -1821,7 +1821,7 @@ public class HomeServiceTest
 
         var company = new Company("Company",
             new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000,"validador");
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var model = new Modelo("C320");
@@ -1916,7 +1916,7 @@ public class HomeServiceTest
 
         var company = new Company("Company",
             new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000,"validador");
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var model = new Modelo("C320");
@@ -2003,7 +2003,7 @@ public class HomeServiceTest
 
         var company = new Company("Company",
             new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000,"validador");
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
@@ -2053,7 +2053,7 @@ public class HomeServiceTest
 
         var company = new Company("Company",
             new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000,"validador");
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
@@ -2099,7 +2099,7 @@ public class HomeServiceTest
             ]);
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000,"validador");
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
@@ -2144,7 +2144,7 @@ public class HomeServiceTest
             ]);
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000,"validador");
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);

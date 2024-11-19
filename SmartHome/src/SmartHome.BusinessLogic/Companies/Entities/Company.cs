@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using ModeloValidador.Abstracciones;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
 
