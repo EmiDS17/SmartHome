@@ -1,11 +1,11 @@
 import {Injectable} from '@angular/core';
 import {BehaviorSubject, Observable, tap} from 'rxjs';
-import {HomeApiRepositoryService} from "../../repositories/home-api-repository-service";
 import {HomeCreateModel} from "./models/home-create-model";
 import {HomeDataModel} from "./models/home-data-model";
 import {HomeDeviceModel} from "./models/home-device-model";
 import {HomeMemberModel} from "./models/home-member-model";
 import {HomePermitsModel} from "./models/home-permits-model";
+import { HomeApiRepositoryService } from '../../repositories/home-api-repository.service';
 
 @Injectable({
     providedIn: 'root'
