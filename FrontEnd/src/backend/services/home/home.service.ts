@@ -42,7 +42,7 @@ export class HomeService {
             .getHome(homeId)
     }
 
-    public addMember(homeId: string, userId: string, permits: HomePermitsModel){
+    public addMember(homeId: string, userId: string, permits: HomePermitsModel) {
         return this._repository
             .addMember(homeId, userId, permits)
     }
@@ -52,5 +52,14 @@ export class HomeService {
             .receiveNotification(homeId, userId)
     }
 
+    public markNotificationAsRead(notificationId: string) {
+        return this._repository
+            .markNotificationAsRead(notificationId)
+    }
+    
+    public getNotifications() {
+        return this._repository
+            .getNotifications()
+    }
 
 }

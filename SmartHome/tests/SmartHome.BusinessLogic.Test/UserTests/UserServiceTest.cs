@@ -643,7 +643,7 @@ public class UserServiceTest
             new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias"));
         user.Notifications.Add(notification);
         _sessionRepositoryMock.Setup(x => x.GetSessionByToken("token")).Returns(new Session("token", user));
-        _userRepositoryMock.Setup(x=>x.UpdateUser(user)).Verifiable();
+        _userRepositoryMock.Setup(x => x.UpdateUser(user)).Verifiable();
 
         // Act
         _userService.MarkNotificationAsRead("token", notification.Id.ToString());

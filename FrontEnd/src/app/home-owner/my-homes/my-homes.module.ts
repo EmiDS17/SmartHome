@@ -4,6 +4,7 @@ import {MyHomesRoutingModule} from "./my-homes-routing.module";
 import { HomeDisplayComponent } from './home-display/home-display.component';
 import {HomeCardGridComponent} from "../../../business-components/home-card-grid/home-card-grid.component";
 import { MyNotificationsComponent } from './my-notifications/my-notifications.component';
+import {NotificationListComponent} from "../../../business-components/notification-list/notification-list.component";
 
 @NgModule({
     declarations: [
@@ -13,7 +14,8 @@ import { MyNotificationsComponent } from './my-notifications/my-notifications.co
     imports: [
         MyHomesRoutingModule,
         CommonModule,
-        HomeCardGridComponent
+        HomeCardGridComponent,
+        NotificationListComponent
     ]
 })
 export class MyHomesModule {
