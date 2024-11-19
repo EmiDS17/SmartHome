@@ -136,7 +136,8 @@ public class UserServiceTest
             .Returns((Session?)null);
 
         // Act
-        var act = () => _userService.CreateAdminAccount("token", new CreateAdminOrCompOwnerArgs(" ", " ", " ", " ", false));
+        var act = () =>
+            _userService.CreateAdminAccount("token", new CreateAdminOrCompOwnerArgs(" ", " ", " ", " ", false));
 
         // Assert
         act.Should().Throw<AuthenticationException>()
@@ -590,7 +591,8 @@ public class UserServiceTest
     {
         // Arrange
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
-        user.Notifications.Add(new Notification(new Home(), NotificationTypes.MovementDetected, new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias")));
+        user.Notifications.Add(new Notification(new Home(), NotificationTypes.MovementDetected,
+            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias")));
         _sessionRepositoryMock.Setup(x => x.GetSessionByToken("token")).Returns(new Session("token", user));
         var result = _userService.GetNotifications("token");
 

@@ -117,7 +117,7 @@ public class HomeController : ControllerBase
     }
 
     [HttpGet("userHomes")]
-    public IActionResult GetUserHomes([FromHeader] string token)
+    public IActionResult GetUserHomes([FromHeader(Name = "Authorization")] string token)
     {
         var homes = _homeService.GetUserHomes(token);
         return Ok(homes);

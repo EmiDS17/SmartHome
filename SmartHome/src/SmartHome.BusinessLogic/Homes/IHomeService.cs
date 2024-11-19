@@ -1,4 +1,5 @@
 using SmartHome.BusinessLogic.Homes.Entities;
+using SmartHome.BusinessLogic.Users.DTOs;
 
 namespace SmartHome.BusinessLogic.Homes;
 
