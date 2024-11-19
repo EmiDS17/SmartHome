@@ -14,6 +14,8 @@ import { DeviceTypeStatus } from './models/device-type-status';
 })
 export class CatalogPageComponent {
 
+  //#api request status
+
   deviceTypeStatus: DeviceTypeStatus = {
     loading: true,
     deviceTypes: []
@@ -24,8 +26,12 @@ export class CatalogPageComponent {
     error?: string;
   } | null = null;
 
+  //#endregion
+
   currentTotalPages = 1;
   currentDevices: DeviceInfoResponse[] = [];
+
+  //#region query params
 
   pageNumber: number = 1;
   pageSize: number = 10;
@@ -34,6 +40,10 @@ export class CatalogPageComponent {
   companyName?: string;
   deviceType?: string;
 
+  //#endregion
+
+  //#region input events
+
   private destroy$ = new Subject<void>();
   private nameInput$ = new Subject<string>();
   private modelInput$ = new Subject<string>();
@@ -41,11 +51,15 @@ export class CatalogPageComponent {
   private deviceTypeInput$ = new Subject<string>();
   private pageSizeInput$ = new Subject<number>();
 
+  //#endregion
+
   constructor(
     private readonly _devicesService: DeviceCatalogService,
     private readonly _router: Router,
     private readonly _activatedRoute: ActivatedRoute
   ) { }
+
+  //#region lifecycle hooks
 
   ngOnInit(): void {
     this._devicesService.getDeviceTypes()
@@ -113,6 +127,10 @@ export class CatalogPageComponent {
     this.destroy$.complete();
   }
 
+  //#endregion
+
+  //#region event handlers
+
   onPageChange(page: number) {
     this.pageNumber = page;
     this.loadDevices();
@@ -137,6 +155,8 @@ export class CatalogPageComponent {
   onDeviceTypeChange(deviceType: string) {
     this.deviceTypeInput$.next(deviceType);
   }
+
+  //#endregion
 
   loadDevices() {
     this.loadDevicesStatus = { loading: true };
