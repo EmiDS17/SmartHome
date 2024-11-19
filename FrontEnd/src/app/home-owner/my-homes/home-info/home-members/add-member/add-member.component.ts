@@ -33,10 +33,10 @@ export class AddMemberComponent {
             };
             console.log(permits);
             this._homeService.addMember(this.homeId, this.memberForm.value.userId,permits).subscribe({
-                next: (response) => {
+                next: (response: any) => {
                     console.log(response);
                 },
-                error: (error) => {
+                error: (error: any) => {
                     console.log(error);
                 },
 

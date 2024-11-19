@@ -28,10 +28,10 @@ export class DisplayMembersComponent {
 
     receiveNotification(userId: string) {
         this._homeService.receiveNotification(this.home, userId).subscribe({
-            next: (response) => {
+            next: (response: any) => {
                 console.log(response);
             },
-            error: (error) => {
+            error: (error: any) => {
                 console.log(error);
             },
         });
