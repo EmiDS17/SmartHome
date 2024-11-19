@@ -1,0 +1,22 @@
+<article class="center-align middle-align">
+    <div class="padding fill medium-width" bis_skin_checked="1">
+        <h2 class="primary">Register Device</h2>
+        <div *ngIf="deviceTypeStatus.loading; else finishLoading" class="field label border">
+            <input type="text" disabled>
+            <label>Loading Types</label>
+            <progress class="circle"></progress>
+        </div>
+        
+        <ng-template #finishLoading>
+        <app-dropdown [options]="deviceTypeStatus.deviceTypes" (change)="onDeviceTypeChange($event)" label="Type"
+        placeholder="Select type"></app-dropdown>
+        </ng-template>
+        <ng-container [ngSwitch]="(currentDeviceType$ | async)">
+            <app-register-window-sensor-form *ngSwitchCase="'WindowSensor'"></app-register-window-sensor-form>
+            <app-register-camera-form *ngSwitchCase="'Camera'"></app-register-camera-form>
+            <app-register-lamp-form *ngSwitchCase="'Lamp'"></app-register-lamp-form>
+            <app-register-movement-sensor-form *ngSwitchCase="'MovementSensor'"></app-register-movement-sensor-form>
+        </ng-container>
+
+    </div>
+</article>

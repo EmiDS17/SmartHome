@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { InputComponent } from '../../input/input.component';
 
 @Component({
@@ -13,20 +13,25 @@ export class FormInputComponent {
   @Input() type: "text" | "password" | "number" = "text";
   @Input() label: string = "";
   @Input({ required: true}) name!: string;
-  @Input({ required: true}) form!: FormGroup;
+  @Input({ required: true}) form!: AbstractControl;
   @Input({ required: true}) formField!: any;
 
-  get error(){
+  get error() {
     const control = this.form.get(this.name);
-
+  
     if (!control?.errors || !control?.touched) {
       return null;
     }
-
+  
     const errorKey = Object.keys(control.errors)[0];
-
-    return this.formField[this.name][errorKey];
+  
+    if (!this.formField[this.name]) {
+      return errorKey;
+    }
+  
+    return this.formField[this.name][errorKey] || `Unknown error: ${errorKey}`;
   }
+  
 
   get value() {
     return this.form.get(this.name)!.value;

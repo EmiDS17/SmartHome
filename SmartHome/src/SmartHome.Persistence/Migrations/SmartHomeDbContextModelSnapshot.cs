@@ -35,6 +35,10 @@ namespace SmartHome.Persistence.Migrations
                         .HasMaxLength(75)
                         .HasColumnType("nvarchar(75)");
 
+                    b.Property<string>("ModelValidatorName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Name")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -117,7 +121,17 @@ namespace SmartHome.Persistence.Migrations
                         new
                         {
                             Id = new Guid("8ba9f38b-93d8-4abd-a9e6-021b4eab33e2"),
-                            Type = "Sensor"
+                            Type = "WindowSensor"
+                        },
+                        new
+                        {
+                            Id = new Guid("bf03b7c9-bbce-4970-aae3-078918d44b8e"),
+                            Type = "Lamp"
+                        },
+                        new
+                        {
+                            Id = new Guid("4618e3de-9acd-42b5-96d7-83ef7ce37fbf"),
+                            Type = "MovementSensor"
                         });
                 });
 

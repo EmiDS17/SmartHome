@@ -362,6 +362,8 @@ public sealed class SmartHomeDbContext : DbContext
     {
         modelBuilder.Entity<DeviceType>().HasData(
             new DeviceType("Camera") { Id = DeviceType.Camera },
-            new DeviceType("Sensor") { Id = DeviceType.WindowSensor });
+            new DeviceType("WindowSensor") { Id = DeviceType.WindowSensor },
+            new DeviceType("Lamp") { Id = DeviceType.Lamp },
+            new DeviceType("MovementSensor") { Id = DeviceType.MovementSensor });
     }
 }
