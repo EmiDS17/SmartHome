@@ -435,4 +435,24 @@ public class UserControllerTests
         Assert.IsNotNull(returnedNotifications);
         Assert.AreEqual(2, returnedNotifications.Count);
     }
+
+    [TestMethod]
+    public void MarkNotificationAsRead_WhenCalled_ReturnsOk()
+    {
+        // Arrange
+        var token = "valid_token";
+        var notificationId = Guid.NewGuid().ToString();
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var notification = new Notification(new Home(), NotificationTypes.MovementDetected,
+            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias"));
+        user.Notifications.Add(notification);
+        _userService.Setup(i => i.MarkNotificationAsRead(token, notificationId));
+
+        // Act
+        var result = _userController.MarkNotificationAsRead(token, notificationId) as OkResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.IsInstanceOfType(result, typeof(OkResult));
+    }
 }

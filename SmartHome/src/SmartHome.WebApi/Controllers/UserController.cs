@@ -68,4 +68,12 @@ public class UserController : ControllerBase
         var notifications = _userService.GetNotifications(token);
         return Ok(notifications);
     }
+
+    [HttpPut("notifications/{notificationId}")]
+    public IActionResult MarkNotificationAsRead([FromHeader(Name = "Authorization")] string token,
+        string notificationId)
+    {
+        _userService.MarkNotificationAsRead(token, notificationId);
+        return Ok();
+    }
 }
