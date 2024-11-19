@@ -282,7 +282,7 @@ public class DeviceControllerTests
         ];
 
         var devicesToReturn = devices.Select(d => new DeviceItemDto(
-            d.Name!, d.Model.Modelo, d.Photos![0], d.Company!.Name!)).ToList();
+            d.Name!, d.Model.Value, d.Photos![0], d.Company!.Name!)).ToList();
 
         var paginatedDevices = new PaginatedResult<DeviceItemDto>
         {
@@ -302,26 +302,6 @@ public class DeviceControllerTests
         Assert.AreEqual(200, result.StatusCode);
         var returnedDevices = result.Value as PaginatedResult<DeviceItemDto>;
         Assert.AreEqual(2, returnedDevices!.Records.Count);
-    }
-
-    [TestMethod]
-    public void GetPaginatedFilteredDevices_ShouldReturnNotFound_WhenNoDevicesFound()
-    {
-        // Arrange
-        var token = "valid_token";
-        var filters = new DeviceFilters();
-        var page = 1;
-        var pageSize = 10;
-        _deviceService.Setup(i => i.GetPaginatedDevices(token, filters, page, pageSize))
-            .Returns(new PaginatedResult<DeviceItemDto> { Records = [] });
-
-        // Act
-        var result = _controller.GetPaginatedFilteredDevices(token, filters, page, pageSize) as NotFoundObjectResult;
-
-        // Assert
-        Assert.IsNotNull(result);
-        Assert.AreEqual(404, result.StatusCode);
-        Assert.AreEqual("No devices found for the given filters and pagination.", result.Value);
     }
 
     [TestMethod]

@@ -144,7 +144,7 @@ public class CompanyRepositoryTest
         companySaved!.Devices.Should().HaveCount(1);
         companySaved.Devices.Count.Should().Be(numberOfOwnedDevices + 1);
         companySaved.Devices[0].Name.Should().Be(deviceToAdd.Name);
-        companySaved.Devices[0].Model.Should().BeEquivalentTo(deviceToAdd.Model);
+        companySaved.Devices[0].Model.Value.Should().BeEquivalentTo(deviceToAdd.Model.Value);
         companySaved.Devices[0].Description.Should().Be(deviceToAdd.Description);
     }
 }

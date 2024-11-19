@@ -80,10 +80,10 @@ public class DeviceService : IDeviceService
     private List<Device> GetFilteredPaginatedDevices(int pageNumber, int pageSize, DeviceFilters filters)
     {
         return _deviceRepository.GetFilteredPaginatedDevices(pageNumber, pageSize, d =>
-            (string.IsNullOrEmpty(filters.Name) || d.Name!.Contains(filters.Name)) &&
-            (string.IsNullOrEmpty(filters.Model) || d.Model.Modelo.Value.Contains(filters.Model)) &&
-            (string.IsNullOrEmpty(filters.CompanyName) || d.Company!.Name!.Contains(filters.CompanyName)) &&
-            (string.IsNullOrEmpty(filters.DeviceType) || d.Type.Type.Contains(filters.DeviceType)));
+            (filters.Name == null || d.Name!.Contains(filters.Name)) &&
+            (filters.Model == null || d.Model.Value.Contains(filters.Model)) &&
+            (filters.CompanyName == null || d.Company!.Name!.Contains(filters.CompanyName)) &&
+            (filters.DeviceType == null || d.Type.Type.Contains(filters.DeviceType)));
     }
 
     public PaginatedResult<DeviceItemDto> GetPaginatedDevices(string token, DeviceFilters filters, int page = 1,
@@ -92,7 +92,6 @@ public class DeviceService : IDeviceService
         var totalRecords = GetTotalRecords(filters);
 
         var filteredPaginatedDevices = GetFilteredPaginatedDevices(page, pageSize, filters);
-
         var parsedDevices = filteredPaginatedDevices
             .Select(d => new DeviceItemDto(d)).ToList();
 
@@ -213,10 +212,10 @@ public class DeviceService : IDeviceService
     private int GetTotalRecords(DeviceFilters filters)
     {
         return _deviceRepository.GetFilteredDevicesCount(d =>
-            (string.IsNullOrEmpty(filters.Name) || d.Name!.Contains(filters.Name)) &&
-            (string.IsNullOrEmpty(filters.Model) || d.Model.Modelo.Value.Contains(filters.Model)) &&
-            (string.IsNullOrEmpty(filters.CompanyName) || d.Company!.Name!.Contains(filters.CompanyName)) &&
-            (string.IsNullOrEmpty(filters.DeviceType) || d.Type.Type.Contains(filters.DeviceType)));
+            (filters.Name == null || d.Name!.Contains(filters.Name)) &&
+            (filters.Model == null || d.Model.Value.Contains(filters.Model)) &&
+            (filters.CompanyName == null || d.Company!.Name!.Contains(filters.CompanyName)) &&
+            (filters.DeviceType == null || d.Type.Type.Contains(filters.DeviceType)));
     }
 
     #endregion

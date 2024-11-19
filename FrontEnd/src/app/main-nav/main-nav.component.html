@@ -5,13 +5,18 @@
 
     <div class="max">Smart Home</div>
 
+    <button class="chip fill" (click)="navigateToCatalog()">
+        <i>inventory_2</i>
+        Catalog
+    </button>
+
     <app-button text="Log Out" className="red-text" [onClick]="onLogout">
         <i>logout</i>
     </app-button>
 
-    <button class="circle transparent">
+    <app-button className="circle transparent">
         <img class="responsive" src="/favicon.ico">
-    </button>
+    </app-button>
 </nav>
 
 <ng-template #loggedOut>

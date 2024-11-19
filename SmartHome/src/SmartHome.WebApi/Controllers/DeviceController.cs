@@ -23,14 +23,16 @@ public class DeviceController : ControllerBase
     }
 
     [HttpPost("camera")]
-    public IActionResult RegisterCamera([FromHeader(Name = "Authorization")] string token, [FromBody] CreateCameraArgs deviceArgs)
+    public IActionResult RegisterCamera([FromHeader(Name = "Authorization")] string token,
+        [FromBody] CreateCameraArgs deviceArgs)
     {
         _deviceService.RegisterCamera(token, deviceArgs);
         return Ok();
     }
 
     [HttpPost("sensor")]
-    public IActionResult RegisterSensor([FromHeader(Name = "Authorization")] string token, [FromBody] CreateWindowSensorArgs deviceArgs)
+    public IActionResult RegisterSensor([FromHeader(Name = "Authorization")] string token,
+        [FromBody] CreateWindowSensorArgs deviceArgs)
     {
         _deviceService.RegisterSensor(token, deviceArgs);
         return Ok();
@@ -44,16 +46,14 @@ public class DeviceController : ControllerBase
     }
 
     [HttpGet("pdevices")]
-    public IActionResult GetPaginatedFilteredDevices([FromHeader(Name = "Authorization")] string token, [FromQuery] DeviceFilters filters,
+    public IActionResult GetPaginatedFilteredDevices([FromHeader(Name = "Authorization")] string token,
+        [FromQuery] DeviceFilters filters,
         [FromQuery] int page, [FromQuery] int pageSize)
     {
+        // var str = filters.Name + " " + filters.Model + " " + filters.CompanyName + " " + filters.DeviceType + " " + page + " " + pageSize;
+        // throw new ArgumentException(str);
+
         var result = _deviceService.GetPaginatedDevices(token, filters, page, pageSize);
-
-        if (result == null || result.Records.Count == 0)
-        {
-            return NotFound("No devices found for the given filters and pagination.");
-        }
-
         return Ok(result);
     }
 

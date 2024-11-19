@@ -145,11 +145,11 @@ public sealed class SmartHomeDbContext : DbContext
             .WithOne()
             .HasForeignKey(ad => ad.HomeId);
 
-        modelBuilder.Entity<Device>()
-            .OwnsOne(d => d.Model, mw =>
-            {
-                mw.Property(m => m.ModeloValue).HasColumnName("Modelo");
-            });
+        modelBuilder.Entity<Device>().OwnsOne(d => d.Model, model =>
+        {
+            model.Property(m => m.Value).HasColumnName("ModelValue");
+        });
+
         modelBuilder.Entity<AssociatedDevice>()
             .HasOne<Device>()
             .WithMany()

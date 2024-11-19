@@ -262,7 +262,7 @@ public class HomeService :
             {
                 var deviceEntity = _deviceRepository.GetById(device.DeviceId);
                 devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, device.HardwareId.ToString(),
-                    deviceEntity.Model.ModeloValue!, device.Alias,
+                    deviceEntity.Model.Value, device.Alias,
                     deviceEntity.Photos!.Count > 0 ? deviceEntity.Photos[0] : "null",
                     device.IsConnected, device.State));
             }
@@ -274,7 +274,7 @@ public class HomeService :
         {
             var deviceEntity = _deviceRepository.GetById(device.DeviceId);
             devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, device.HardwareId.ToString(),
-                deviceEntity.Model.ModeloValue!, device.Alias,
+                deviceEntity.Model.Value, device.Alias,
                 deviceEntity.Photos![0],
                 device.IsConnected, device.State));
         }

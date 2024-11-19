@@ -1,0 +1,30 @@
+<div class="padding">
+    <app-dropdown
+    label="Types"
+    placeholder="Device Type"
+    [options]="deviceTypes"
+    emptyMessage="No device types available"
+    (valueChange)="onDeviceTypeChange($event)" />
+
+    <app-input
+    label="Device Name"
+    type="text"
+    (valueChange)="onDeviceNameChange($event)" />
+
+    <app-input
+    label="Company Name"
+    type="text"
+    (valueChange)="onCompanyNameChange($event)" />
+
+    <app-input
+    label="Model"
+    type="text"
+    (valueChange)="onModelChange($event)" />
+
+    <app-slider
+        label="Page Size"
+        [min]="1"
+        [max]="30"
+        (valueChange)="onPageSizeChange($event)" />
+
+</div>

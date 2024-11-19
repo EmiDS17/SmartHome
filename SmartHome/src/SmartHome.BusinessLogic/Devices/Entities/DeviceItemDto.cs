@@ -1,18 +1,14 @@
-using ModeloValidador.Abstracciones;
-
 namespace SmartHome.BusinessLogic.Devices.Entities;
 
-public class DeviceItemDto
+public sealed record DeviceItemDto
 {
-    public readonly string Name;
+    public string Name { get; set; }
 
-    public Modelo Model;
+    public string Model { get; set; }
+    public string Photo { get; set; }
+    public string CompanyName { get; set; }
 
-    public readonly string Photo;
-
-    public readonly string CompanyName;
-
-    public DeviceItemDto(string name, Modelo model, string photo, string companyName)
+    public DeviceItemDto(string name, string model, string photo, string companyName)
     {
         Name = name;
         Model = model;
@@ -23,8 +19,8 @@ public class DeviceItemDto
     public DeviceItemDto(Device device)
     {
         Name = device.Name!;
-        Model = device.Model.Modelo;
+        Model = device.Model.Value;
         Photo = device.Photos!.First();
-        CompanyName = device.Company!.Name!;
+        CompanyName = device.Company?.Name!;
     }
 }

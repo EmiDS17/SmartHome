@@ -706,10 +706,10 @@ namespace SmartHome.Persistence.Migrations
                             b1.Property<Guid>("DeviceId")
                                 .HasColumnType("uniqueidentifier");
 
-                            b1.Property<string>("ModeloValue")
+                            b1.Property<string>("Value")
                                 .IsRequired()
                                 .HasColumnType("nvarchar(max)")
-                                .HasColumnName("Modelo");
+                                .HasColumnName("ModelValue");
 
                             b1.HasKey("DeviceId");
 

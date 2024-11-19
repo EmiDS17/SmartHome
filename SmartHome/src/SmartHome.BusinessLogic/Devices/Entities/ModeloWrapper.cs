@@ -4,13 +4,14 @@ namespace SmartHome.BusinessLogic.Devices.Entities;
 
 public class ModeloWrapper()
 {
-    public string ModeloValue { get; set; } = null!;
-
     public ModeloWrapper(Modelo modelo)
         : this()
     {
-        ModeloValue = modelo.Value;
+        Modelo = modelo;
+        Value = modelo.Value;
     }
 
-    public Modelo Modelo => new(ModeloValue);
+    public Modelo Modelo { get; }
+
+    public string Value { get; private set; } = null!;
 }

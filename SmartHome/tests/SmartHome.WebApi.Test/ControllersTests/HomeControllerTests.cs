@@ -895,7 +895,7 @@ public class HomeControllerTests
         home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
 
         var deviceDto =
-            new DeviceHomeItemDto(device.Name!, associatedDevice.HardwareId.ToString(), device.Model.ModeloValue!,
+            new DeviceHomeItemDto(device.Name!, associatedDevice.HardwareId.ToString(), device.Model.Value,
                 device.Name!, device.Photos![0],
                 associatedDevice.IsConnected, associatedDevice.State);
 

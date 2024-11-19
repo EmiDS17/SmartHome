@@ -1,11 +1,14 @@
 <article class="center-align middle-align padding">
     <div class="header-div padding fill" bis_skin_checked="1">
         <h1 class="primary small-round">Accounts</h1>
+        <details>
+            <summary>Filters</summary>
         <app-accounts-table-filters
          (roleChange)="onRoleInputChange($event)" 
          (fullNameChange)="onFullNameInputChange($event)" 
          (pageSizeChange)="onPageSizeInputChange($event)">
         </app-accounts-table-filters>
+        </details>
     </div>
     <div class="body-div padding fill" bis_skin_checked="1">
         <div *ngIf="loadAccountsStatus?.loading; else notLoading"><progress class="circle"></progress></div>
