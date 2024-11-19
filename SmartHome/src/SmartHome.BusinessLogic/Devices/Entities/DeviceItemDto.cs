@@ -1,5 +1,3 @@
-using ModeloValidador.Abstracciones;
-
 namespace SmartHome.BusinessLogic.Devices.Entities;
 
 public sealed record DeviceItemDto
@@ -23,6 +21,6 @@ public sealed record DeviceItemDto
         Name = device.Name!;
         Model = device.Model.Value;
         Photo = device.Photos!.First();
-        CompanyName = device.Company!.Name!;
+        CompanyName = device.Company?.Name!;
     }
 }
