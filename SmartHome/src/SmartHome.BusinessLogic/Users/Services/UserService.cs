@@ -164,6 +164,18 @@ public sealed class UserService : IUserService
         return notifications;
     }
 
+    public void MarkNotificationAsRead(string token, string notificationId)
+    {
+        var session = _sessionRepository.GetSessionByToken(token);
+
+        var user = session.User;
+
+        var notification = user.Notifications.FirstOrDefault(n => n.Id == Guid.Parse(notificationId));
+
+        notification.IsRead = true;
+        _userRepository.UpdateUser(user);
+    }
+
     #endregion
 
     #region auxiliary methods

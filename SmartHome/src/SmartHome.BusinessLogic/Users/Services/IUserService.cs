@@ -13,4 +13,6 @@ public interface IUserService
     public void CreateCompanyOwnerAccount(string token, CreateAdminOrCompOwnerArgs userArgs);
     public List<NotificationDTO> GetNotifications(string token);
     public PaginatedResult<UserListingDto> GetPaginatedAccounts(string token, PaginatedAccountsArgs args);
+
+    public void MarkNotificationAsRead(string token, string notificationId);
 }
