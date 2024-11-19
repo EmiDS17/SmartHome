@@ -100,7 +100,7 @@ export class ViewCompaniesPageComponent {
         next: (response: GetCompaniesResponse) => {
           this.loadCompaniesStatus = null;
           this.currentCompanies = response.records;
-          this.currentTotalPages = response.totalPages;
+          this.currentTotalPages = Math.max(response.totalPages, 1);
         },
         error: (error) => {
           this.loadCompaniesStatus = { error: error };

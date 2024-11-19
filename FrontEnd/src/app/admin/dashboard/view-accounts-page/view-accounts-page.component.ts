@@ -103,7 +103,7 @@ export class ViewAccountsPageComponent {
         next: (response: GetAccountsResponse) => {
           this.loadAccountsStatus = null;
           this.currentAccounts = response.records;
-          this.currentTotalPages = response.totalPages;
+          this.currentTotalPages = Math.max(response.totalPages, 1);
         },
         error: (error) => {
           this.loadAccountsStatus = { error };
