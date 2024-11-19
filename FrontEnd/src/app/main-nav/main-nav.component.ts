@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { SessionService } from '../../backend/services/session/session.service';
-import ui from 'beercss';
 
 @Component({
   selector: 'app-main-nav',
@@ -24,6 +23,11 @@ export class MainNavComponent {
   navigateToRegister = () => {
     this._router.navigate(['register']);
     console.log('Navigating to register');
+  }
+
+  navigateToCatalog = () => {
+    this._router.navigate(['catalog']);
+    console.log('Navigating to catalog');
   }
 
   onLogout = () => {
