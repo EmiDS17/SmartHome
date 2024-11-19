@@ -62,7 +62,7 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, _modelValidator.Object);
+            "logoPath", 123456789,"validador");
 
         _homeService.Setup(i => i.Create(null, token));
 
@@ -86,7 +86,7 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, _modelValidator.Object);
+            "logoPath", 123456789,"validador");
 
         // Act
         var result = _homeController.Create(token, homeArgs) as BadRequestObjectResult;
@@ -110,7 +110,7 @@ public class HomeControllerTests
         var home = new Home();
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, _modelValidator.Object);
+            "logoPath", 123456789,"validador");
 
         _homeService.Setup(i => i.Create(homeArgs, token)).Returns(new HomeDataDto());
 
@@ -139,7 +139,7 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, _modelValidator.Object);
+            "logoPath", 123456789,"validador");
 
         _homeService.Setup(i => i.Create(homeArgs, token))
             .Returns(new HomeDataDto());
@@ -168,7 +168,7 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, _modelValidator.Object);
+            "logoPath", 123456789,"validador");
 
         _homeService.Setup(i => i.Create(homeArgs, token))
             .Returns(new HomeDataDto());
@@ -198,7 +198,7 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, _modelValidator.Object);
+            "logoPath", 123456789,"validador");
 
         _homeService.Setup(i => i.Create(homeArgs, token))
             .Returns(new HomeDataDto());
@@ -228,7 +228,7 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, _modelValidator.Object);
+            "logoPath", 123456789,"validador");
 
         _homeService.Setup(i => i.Create(homeArgs, token))
             .Returns(new HomeDataDto());
@@ -257,7 +257,7 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, _modelValidator.Object);
+            "logoPath", 123456789,"validador");
 
         _homeService.Setup(i => i.Create(homeArgs, token))
             .Returns(new HomeDataDto());
@@ -501,7 +501,7 @@ public class HomeControllerTests
 
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, _modelValidator.Object);
+            "logoPath", 123456789,"validador");
         var model = new Modelo("Modelo");
         var device = new Camera(new CreateCameraArgs("camara", model, "prueba", ["path"], true, true),
             new DeviceType("camera"), loggedUser.OwnedCompany);
@@ -567,7 +567,7 @@ public class HomeControllerTests
             new Role("HomeOwner") { Id = Role.HomeOwner });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, _modelValidator.Object);
+            "logoPath", 123456789,"validador");
         var model = new Modelo("Modelo");
         var device = new Camera(new CreateCameraArgs("camara", model, "prueba", ["path"], true, true),
             new DeviceType("camera"), loggedUser.OwnedCompany);
@@ -854,7 +854,7 @@ public class HomeControllerTests
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, _modelValidator.Object);
+            "logoPath", 123456789,"validador");
         _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token, string.Empty))
             .Returns([]);
 
@@ -883,7 +883,7 @@ public class HomeControllerTests
 
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, _modelValidator.Object);
+            "logoPath", 123456789,"validador");
         var model = new Modelo("Modelo");
         var device = new Camera(new CreateCameraArgs("camara", model, "prueba", ["path"], true, true),
             new DeviceType("camera"), loggedUser.OwnedCompany);
@@ -924,7 +924,7 @@ public class HomeControllerTests
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, _modelValidator.Object);
+            "logoPath", 123456789,"validador");
         var model = new Modelo("Modelo");
         var device = new Camera(new CreateCameraArgs("camara", model, "prueba", ["path"], true, true),
             new DeviceType("camera"), loggedUser.OwnedCompany);

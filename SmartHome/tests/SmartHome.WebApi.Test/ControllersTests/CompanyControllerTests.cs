@@ -149,9 +149,9 @@ public class CompanyControllerTests
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
         var company1 = new Company("Company 1", loggedUser,
-            "logo_path", 1234, _modelValidator.Object);
+            "logo_path", 1234,"validador");
         var company2 = new Company("Company 2", loggedUser,
-            "logo_path", 4321, _modelValidator.Object);
+            "logo_path", 4321,"validador");
 
         var companyDto1 = new CompanyListingDto(company1);
         var companyDto2 = new CompanyListingDto(company2);
@@ -190,9 +190,9 @@ public class CompanyControllerTests
         var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
         var company1 = new Company("Company 1", loggedUser,
-            "logo_path", 1234, _modelValidator.Object);
+            "logo_path", 1234,"validador");
         var company2 = new Company("Company 2", loggedUser,
-            "logo_path", 4321, _modelValidator.Object);
+            "logo_path", 4321,"validador");
 
         var companyDto1 = new CompanyListingDto(company1);
         var companyDto2 = new CompanyListingDto(company2);

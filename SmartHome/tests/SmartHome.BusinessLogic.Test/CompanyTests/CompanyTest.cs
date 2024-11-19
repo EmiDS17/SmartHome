@@ -1,5 +1,3 @@
-using ModeloValidador.Abstracciones;
-using Moq;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
 
@@ -10,7 +8,6 @@ public class CompanyTest
 {
     private User _user = null!;
     private int _rut;
-    private Mock<IModeloValidador> _modelValidator = null!;
 
     [TestInitialize]
     public void TestInitialize()
@@ -22,7 +19,6 @@ public class CompanyTest
         _user.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
 
         _rut = 123456789;
-        _modelValidator = new Mock<IModeloValidador>(MockBehavior.Strict);
     }
 
     #region error cases
@@ -37,7 +33,7 @@ public class CompanyTest
         var logoAddress = "./logoAddress";
 
         // Act
-        _ = new Company(name, _user, logoAddress, _rut, _modelValidator.Object);
+        _ = new Company(name, _user, logoAddress, _rut, "modeloValidador");
     }
 
     [TestMethod]
@@ -50,7 +46,7 @@ public class CompanyTest
         var name = "name";
 
         // Act
-        _ = new Company(name, _user, logoAddress, _rut, _modelValidator.Object);
+        _ = new Company(name, _user, logoAddress, _rut, "modeloValidador");
     }
 
     [TestMethod]
@@ -62,7 +58,7 @@ public class CompanyTest
         var logoAddress = "./logoAddress";
 
         // Act
-        _ = new Company(name, _user, logoAddress, _rut, _modelValidator.Object);
+        _ = new Company(name, _user, logoAddress, _rut, "modeloValidador");
     }
 
     [TestMethod]
@@ -74,7 +70,7 @@ public class CompanyTest
         var logoAddress = new string('a', 76);
 
         // Act
-        _ = new Company(name, _user, logoAddress, _rut, _modelValidator.Object);
+        _ = new Company(name, _user, logoAddress, _rut, "modeloValidador");
     }
 
     #endregion
@@ -87,7 +83,7 @@ public class CompanyTest
         var logoPath = "./logoAddress";
 
         // Act
-        var company = new Company(name, _user, logoPath, _rut, _modelValidator.Object);
+        var company = new Company(name, _user, logoPath, _rut, "modeloValidador");
 
         // Assert
         Assert.AreEqual(name, company.Name);

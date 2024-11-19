@@ -41,7 +41,7 @@ public class DeviceRepositoryTest
             new Role("CompanyOwner") { Id = Role.CompanyOwner });
 
         var company = new Company("Dummy Company", owner,
-            "testPath", 1234, _modelValidator.Object);
+            "testPath", 1234, "validador");
         var model = new Modelo("Model");
         var cameraArgs = new CreateCameraArgs
         {
@@ -87,7 +87,7 @@ public class DeviceRepositoryTest
             new Role("CompanyOwner") { Id = Role.CompanyOwner });
 
         var company = new Company("Dummy Company", owner,
-            "testPath", 1234, _modelValidator.Object);
+            "testPath", 1234, "validador");
 
         var model = new Modelo("Model");
         var sensorArgs = new CreateWindowSensorArgs("Sensor", model,
@@ -121,7 +121,7 @@ public class DeviceRepositoryTest
             new Role("CompanyOwner") { Id = Role.CompanyOwner });
 
         var company = new Company("Dummy Company", owner,
-            "testPath", 1234, _modelValidator.Object);
+            "testPath", 1234, "validador");
 
         var model = new Modelo("Model");
         var cameraArgs = new CreateCameraArgs
@@ -205,13 +205,13 @@ public class DeviceRepositoryTest
             "dummy@email.com", "password",
             role);
         var company1 = new Company("Dummy Company", owner1,
-            "path", 1234, _modelValidator.Object);
+            "path", 1234, "validador");
 
         var owner2 = new User("Dummy", "Dummy",
             "email2@dummy.com", "password",
             role);
         var company2 = new Company("Dummy Company 2", owner2,
-            "path", 4321, _modelValidator.Object);
+            "path", 4321, "validador");
 
         var model = new Modelo("Model");
         var cameraArgs = new CreateCameraArgs
@@ -258,13 +258,13 @@ public class DeviceRepositoryTest
             "dummy@email.com", "password",
             role);
         var company1 = new Company("Dummy Company", owner1,
-            "path", 1234, _modelValidator.Object);
+            "path", 1234, "validador");
 
         var owner2 = new User("Dummy", "Dummy",
             "email2@dummy.com", "password",
             role);
         var company2 = new Company("Dummy Company 2", owner2,
-            "path", 4321, _modelValidator.Object);
+            "path", 4321, "validador");
 
         var model = new Modelo("Model");
         var cameraArgs = new CreateCameraArgs
