@@ -11,6 +11,6 @@ import { MenuComponent } from '../../components/menu/menu.component';
 export class HomeOwnerMenuComponent {
   homeOwnerItems = [
     { label: 'Create Home', route: '/homeOwner/createHome' },
-    { label: 'Manage Homes', route: '/homeOwner/manageHomes' },
+    { label: 'Manage Homes', route: '/homeOwner/myHomes' },
   ];
 }

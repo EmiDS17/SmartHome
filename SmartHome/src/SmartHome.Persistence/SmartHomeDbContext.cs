@@ -75,6 +75,7 @@ public sealed class SmartHomeDbContext : DbContext
         modelBuilder.Entity<AssociatedDevice>().HasKey(ad => new { ad.DeviceId, ad.HomeId });
         modelBuilder.Entity<Notification>().HasKey(nt => nt.Id);
         modelBuilder.Entity<Room>().HasKey(r => new { r.Name, r.HomeId });
+        modelBuilder.Entity<HomePermitAssociation>().HasKey(hpa => new { hpa.UserId, hpa.HomeId, hpa.HomePermitId });
     }
 
     private static void NavigationConfigs(ModelBuilder modelBuilder)
@@ -170,6 +171,16 @@ public sealed class SmartHomeDbContext : DbContext
             .HasMany(r => r.Rooms)
             .WithOne()
             .HasForeignKey(r => r.HomeId);
+
+        modelBuilder.Entity<HomePermitAssociation>()
+            .HasOne(hpa => hpa.Permit)
+            .WithMany()
+            .HasForeignKey(hpa => hpa.HomePermitId);
+
+        modelBuilder.Entity<HomePermitAssociation>()
+            .HasOne(hpa => hpa.AssociatedHome)
+            .WithMany(hp => hp.Permits)
+            .HasForeignKey(hpa => new { hpa.UserId, hpa.HomeId });
     }
 
     private static void RoleAndPermitSeedData(ModelBuilder modelBuilder)
