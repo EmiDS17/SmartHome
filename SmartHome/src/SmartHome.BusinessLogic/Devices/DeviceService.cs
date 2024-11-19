@@ -1,4 +1,5 @@
 using System.Security.Authentication;
+using ModeloValidador.Abstracciones;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
@@ -7,6 +8,7 @@ using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility;
+using SmartHome.BusinessLogic.Utility.AssemblyLoaders;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Devices;
@@ -18,15 +20,18 @@ public class DeviceService : IDeviceService
     private readonly ICompanyRepository _companyRepository;
     private readonly IHomeRepository _homeRepository;
     private readonly IUserRepository _userRepository;
+    private readonly IAssemblyLoader<IModeloValidador> _assemblyLoader;
 
     public DeviceService(IDeviceRepository deviceRepository, ISessionRepository sessionRepository,
-        ICompanyRepository companyRepository, IHomeRepository homeRepository, IUserRepository userRepository)
+        ICompanyRepository companyRepository, IHomeRepository homeRepository, IUserRepository userRepository,
+        IAssemblyLoader<IModeloValidador> assemblyLoader)
     {
         _deviceRepository = deviceRepository;
         _sessionRepository = sessionRepository;
         _companyRepository = companyRepository;
         _homeRepository = homeRepository;
         _userRepository = userRepository;
+        _assemblyLoader = assemblyLoader;
     }
 
     public void RegisterCamera(string token, CreateCameraArgs args)
@@ -41,6 +46,12 @@ public class DeviceService : IDeviceService
         if (loggedUser.IsIncomplete is true)
         {
             throw new InvalidOperationException("You need to complete your account in order to register a camera");
+        }
+
+        var validator = _assemblyLoader.GetImplementation(loggedUser.OwnedCompany!.ModelValidatorName);
+        if (!validator.EsValido(args.Model))
+        {
+            throw new ArgumentException("Device model does not meet the required validation.");
         }
 
         var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.Camera);
@@ -67,10 +78,17 @@ public class DeviceService : IDeviceService
             throw new InvalidOperationException("You need to complete your account in order to register a sensor");
         }
 
+        var validator = _assemblyLoader.GetImplementation(loggedUser.OwnedCompany!.ModelValidatorName);
+        if (!validator.EsValido(args.Model))
+        {
+            throw new ArgumentException("Device model does not meet the required validation.");
+        }
+
         var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.WindowSensor);
 
         var sensor = new WindowSensor(args, deviceType!, loggedUser.OwnedCompany!);
-        loggedUser.OwnedCompany?.AddDevice(sensor);
+
+        loggedUser.OwnedCompany!.AddDevice(sensor);
 
         _deviceRepository.AddDevice(sensor);
 
@@ -80,10 +98,10 @@ public class DeviceService : IDeviceService
     private List<Device> GetFilteredPaginatedDevices(int pageNumber, int pageSize, DeviceFilters filters)
     {
         return _deviceRepository.GetFilteredPaginatedDevices(pageNumber, pageSize, d =>
-            (string.IsNullOrEmpty(filters.Name) || d.Name!.Contains(filters.Name)) &&
-            (string.IsNullOrEmpty(filters.Model) || d.Model.Modelo.Value.Contains(filters.Model)) &&
-            (string.IsNullOrEmpty(filters.CompanyName) || d.Company!.Name!.Contains(filters.CompanyName)) &&
-            (string.IsNullOrEmpty(filters.DeviceType) || d.Type.Type.Contains(filters.DeviceType)));
+            (filters.Name == null || d.Name!.Contains(filters.Name)) &&
+            (filters.Model == null || d.Model.Value.Contains(filters.Model)) &&
+            (filters.CompanyName == null || d.Company!.Name!.Contains(filters.CompanyName)) &&
+            (filters.DeviceType == null || d.Type.Type.Contains(filters.DeviceType)));
     }
 
     public PaginatedResult<DeviceItemDto> GetPaginatedDevices(string token, DeviceFilters filters, int page = 1,
@@ -92,7 +110,6 @@ public class DeviceService : IDeviceService
         var totalRecords = GetTotalRecords(filters);
 
         var filteredPaginatedDevices = GetFilteredPaginatedDevices(page, pageSize, filters);
-
         var parsedDevices = filteredPaginatedDevices
             .Select(d => new DeviceItemDto(d)).ToList();
 
@@ -213,10 +230,10 @@ public class DeviceService : IDeviceService
     private int GetTotalRecords(DeviceFilters filters)
     {
         return _deviceRepository.GetFilteredDevicesCount(d =>
-            (string.IsNullOrEmpty(filters.Name) || d.Name!.Contains(filters.Name)) &&
-            (string.IsNullOrEmpty(filters.Model) || d.Model.Modelo.Value.Contains(filters.Model)) &&
-            (string.IsNullOrEmpty(filters.CompanyName) || d.Company!.Name!.Contains(filters.CompanyName)) &&
-            (string.IsNullOrEmpty(filters.DeviceType) || d.Type.Type.Contains(filters.DeviceType)));
+            (filters.Name == null || d.Name!.Contains(filters.Name)) &&
+            (filters.Model == null || d.Model.Value.Contains(filters.Model)) &&
+            (filters.CompanyName == null || d.Company!.Name!.Contains(filters.CompanyName)) &&
+            (filters.DeviceType == null || d.Type.Type.Contains(filters.DeviceType)));
     }
 
     #endregion

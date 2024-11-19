@@ -1,0 +1,34 @@
+<article class="center-align middle-align padding">
+    <div class="header-div padding fill">
+        <h1 class="primary small-round">Catalog</h1>
+        <details>
+            <summary>Filters</summary>
+            <div *ngIf="deviceTypeStatus.loading; else finishLoading" class="small-width field label border">
+                <input type="text" disabled>
+                <label>Loading Types</label>
+                <progress class="circle"></progress>
+            </div>
+            <ng-template #finishLoading>
+            <app-device-card-gallery-filters
+             [deviceTypes]="deviceTypeStatus.deviceTypes"
+             (nameChange)="onNameChange($event)"
+             (modelChange)="onModelChange($event)"
+             (companyNameChange)="onCompanyNameChange($event)"
+             (deviceTypeChange)="onDeviceTypeChange($event)"
+             (pageSizeChange)="onPageSizeChange($event)">
+            </app-device-card-gallery-filters>
+            </ng-template>
+        </details>
+    </div>
+    <div class="body-div padding fill" bis_skin_checked="1">
+        <div *ngIf="loadDevicesStatus?.loading; else notLoading"><progress class="circle"></progress></div>
+        <ng-template #notLoading>
+            <app-device-card-gallery [devices]="currentDevices"></app-device-card-gallery>
+        </ng-template>
+    </div>
+    <div class="footer-div padding fill" bis_skin_checked="1">
+        <app-table-pagination [totalPages]="currentTotalPages" (pageChange)="onPageChange($event)"></app-table-pagination>
+    </div>
+    <app-error-modal [id]="'error'" [message]="loadDevicesStatus?.error || 'Unexpected error'"></app-error-modal>
+    <app-error-modal [id]="'types-error'" [message]="deviceTypeStatus.error || 'Unexpected error'"></app-error-modal>
+</article>

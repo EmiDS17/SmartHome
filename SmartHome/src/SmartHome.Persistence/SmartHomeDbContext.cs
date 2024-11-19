@@ -145,11 +145,11 @@ public sealed class SmartHomeDbContext : DbContext
             .WithOne()
             .HasForeignKey(ad => ad.HomeId);
 
-        modelBuilder.Entity<Device>()
-            .OwnsOne(d => d.Model, mw =>
-            {
-                mw.Property(m => m.ModeloValue).HasColumnName("Modelo");
-            });
+        modelBuilder.Entity<Device>().OwnsOne(d => d.Model, model =>
+        {
+            model.Property(m => m.Value).HasColumnName("ModelValue");
+        });
+
         modelBuilder.Entity<AssociatedDevice>()
             .HasOne<Device>()
             .WithMany()
@@ -362,6 +362,8 @@ public sealed class SmartHomeDbContext : DbContext
     {
         modelBuilder.Entity<DeviceType>().HasData(
             new DeviceType("Camera") { Id = DeviceType.Camera },
-            new DeviceType("Sensor") { Id = DeviceType.WindowSensor });
+            new DeviceType("WindowSensor") { Id = DeviceType.WindowSensor },
+            new DeviceType("Lamp") { Id = DeviceType.Lamp },
+            new DeviceType("MovementSensor") { Id = DeviceType.MovementSensor });
     }
 }

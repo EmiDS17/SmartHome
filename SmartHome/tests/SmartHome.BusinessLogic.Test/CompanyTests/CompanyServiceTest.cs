@@ -74,7 +74,7 @@ public class CompanyServiceTest
             "password",
             new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
-        loggedUser.OwnedCompany = new Company("Company2", loggedUser, "path2", 2000, _modelValidatorMock.Object);
+        loggedUser.OwnedCompany = new Company("Company2", loggedUser, "path2", 2000, "validador");
         loggedUser.IsIncomplete = false;
 
         _sessionRepositoryMock
@@ -214,7 +214,7 @@ public class CompanyServiceTest
             new Role("CompanyOwner"));
 
         var company = new Company("Company1", companyOwner, "path",
-            1000, _modelValidatorMock.Object);
+            1000, "validador");
 
         var paginatedArgs = new PaginatedCompaniesArgs(1, 10, company.Name, company.Owner.FullName);
 

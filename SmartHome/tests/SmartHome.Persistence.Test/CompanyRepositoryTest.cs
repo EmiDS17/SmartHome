@@ -40,7 +40,7 @@ public class CompanyRepositoryTest
             new Role("CompanyOwner") { Id = Role.CompanyOwner });
 
         var company = new Company("TestCompany",
-            owner, "TestPath", 1234, _modelValidator.Object);
+            owner, "TestPath", 1234, "validador");
 
         // Act
         _companyRepository.AddCompany(company);
@@ -74,10 +74,10 @@ public class CompanyRepositoryTest
             "email@dummy.com", "password", role);
 
         var company1 = new Company("TestCompany",
-            owner1, "TestPath", 1234, _modelValidator.Object);
+            owner1, "TestPath", 1234, "validador");
 
         var company2 = new Company("TestCompany2",
-            owner2, "TestPath2", 12345, _modelValidator.Object);
+            owner2, "TestPath2", 12345, "validador");
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.Companies.Add(company1);
@@ -112,7 +112,7 @@ public class CompanyRepositoryTest
             "email@email.com", "password", role);
 
         var company = new Company("TestCompany",
-            owner, "TestPath", 1234, _modelValidator.Object);
+            owner, "TestPath", 1234, "validator");
 
         var deviceType = new DeviceType("Sensor") { Id = DeviceType.WindowSensor };
         var model = new Modelo("TestModel");
@@ -144,7 +144,7 @@ public class CompanyRepositoryTest
         companySaved!.Devices.Should().HaveCount(1);
         companySaved.Devices.Count.Should().Be(numberOfOwnedDevices + 1);
         companySaved.Devices[0].Name.Should().Be(deviceToAdd.Name);
-        companySaved.Devices[0].Model.Should().BeEquivalentTo(deviceToAdd.Model);
+        companySaved.Devices[0].Model.Value.Should().BeEquivalentTo(deviceToAdd.Model.Value);
         companySaved.Devices[0].Description.Should().Be(deviceToAdd.Description);
     }
 }

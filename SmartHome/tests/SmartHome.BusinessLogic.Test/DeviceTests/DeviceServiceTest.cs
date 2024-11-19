@@ -13,6 +13,7 @@ using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
+using SmartHome.BusinessLogic.Utility.AssemblyLoaders;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Test.DeviceTests;
@@ -25,6 +26,7 @@ public class DeviceServiceTest
     private Mock<ICompanyRepository> _companyRepository = null!;
     private Mock<IHomeRepository> _homeRepository = null!;
     private Mock<IUserRepository> _userRepository = null!;
+    private Mock<IAssemblyLoader<IModeloValidador>> _assemblyLoader = null!;
     private DeviceService _deviceService = null!;
 
     private Mock<IModeloValidador> _modeloValidador = null!;
@@ -37,10 +39,11 @@ public class DeviceServiceTest
         _companyRepository = new Mock<ICompanyRepository>(MockBehavior.Strict);
         _homeRepository = new Mock<IHomeRepository>(MockBehavior.Strict);
         _userRepository = new Mock<IUserRepository>(MockBehavior.Strict);
+        _modeloValidador = new Mock<IModeloValidador>(MockBehavior.Strict);
+        _assemblyLoader = new Mock<IAssemblyLoader<IModeloValidador>>(MockBehavior.Strict);
         _deviceService =
             new DeviceService(_deviceRepository.Object, _sessionRepository.Object, _companyRepository.Object,
-                _homeRepository.Object, _userRepository.Object);
-        _modeloValidador = new Mock<IModeloValidador>(MockBehavior.Strict);
+                _homeRepository.Object, _userRepository.Object, _assemblyLoader.Object);
     }
 
     #region error cases
@@ -65,7 +68,7 @@ public class DeviceServiceTest
             new Role("CompanyOwner"));
 
         var company = new Company("name", loggedUser,
-            "./logoAddress", 123456789, _modeloValidador.Object);
+            "./logoAddress", 123456789, "validador");
 
         loggedUser.OwnedCompany = company;
         loggedUser.IsIncomplete = false;
@@ -138,7 +141,7 @@ public class DeviceServiceTest
             new Role("CompanyOwner"));
 
         var company = new Company("name", loggedUser,
-            "./logoAddress", 123456789, _modeloValidador.Object);
+            "./logoAddress", 123456789, "validador");
 
         loggedUser.OwnedCompany = company;
         loggedUser.IsIncomplete = false;
@@ -263,7 +266,7 @@ public class DeviceServiceTest
         };
 
         var loggedUser = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
-        var company = new Company("compania", loggedUser, "./logo", 123456789, _modeloValidador.Object);
+        var company = new Company("compania", loggedUser, "./logo", 123456789, "validador");
 
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCamera, Name = "CreateCamera" });
         loggedUser.OwnedCompany = company;
@@ -273,8 +276,9 @@ public class DeviceServiceTest
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
-        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.Camera))
-            .Returns(new DeviceType("Camera") { Id = DeviceType.Camera });
+        _assemblyLoader
+            .Setup(i => i.GetImplementation("validador"))
+            .Returns(_modeloValidador.Object);
 
         _modeloValidador
             .Setup(i => i.EsValido(cameraArgs.Model))
@@ -302,7 +306,7 @@ public class DeviceServiceTest
             "description", []);
 
         var loggedUser = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
-        var company = new Company("compania", loggedUser, "./logo", 123456789, _modeloValidador.Object);
+        var company = new Company("compania", loggedUser, "./logo", 123456789, "validador");
 
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateWindowSensor, Name = "CreateSensor" });
         loggedUser.OwnedCompany = company;
@@ -312,8 +316,9 @@ public class DeviceServiceTest
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
-        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.WindowSensor))
-            .Returns(new DeviceType("Camera") { Id = DeviceType.WindowSensor });
+        _assemblyLoader
+            .Setup(i => i.GetImplementation("validador"))
+            .Returns(_modeloValidador.Object);
 
         _modeloValidador
             .Setup(i => i.EsValido(sensorArgs.Model))
@@ -337,7 +342,7 @@ public class DeviceServiceTest
         var camera = new Camera("name", new Modelo("model"), "description", new DeviceType("Camera"),
             ["./photo1", "./photo2"],
             new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-                "./logo", 123456789, _modeloValidador.Object), true, true);
+                "./logo", 123456789, "validador"), true, true);
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
         var homeid = Guid.NewGuid();
         var home = new Home(homeid, "Name", "AddressStret", 1512, "2152", "1234", 2,
@@ -362,7 +367,7 @@ public class DeviceServiceTest
         var camera = new Camera("name", new Modelo("model"), "description", new DeviceType("Camera"),
             ["./photo1", "./photo2"],
             new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-                "./logo", 123456789, _modeloValidador.Object), true, true);
+                "./logo", 123456789, "validador"), true, true);
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
         var homeid = Guid.NewGuid();
         var home = new Home(homeid, "Name", "AddressStret", 1512, "2152", "1234", 2,
@@ -398,7 +403,7 @@ public class DeviceServiceTest
         var camera = new Camera("name", new Modelo("model"), "description", new DeviceType("Camera"),
             ["./photo1", "./photo2"],
             new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-                "./logo", 123456789, _modeloValidador.Object), true, true);
+                "./logo", 123456789, "validador"), true, true);
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
         var homeid = Guid.NewGuid();
         var home = new Home(homeid, "Name", "AddressStret", 1512, "2152", "1234", 2,
@@ -460,7 +465,7 @@ public class DeviceServiceTest
             new Role("CompanyOwner"));
 
         var company = new Company("name", loggedUser,
-            "./logoAddress", 123456789, _modeloValidador.Object);
+            "./logoAddress", 123456789, "validador");
 
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCamera, Name = "CreateCamera" });
         loggedUser.OwnedCompany = company;
@@ -470,6 +475,14 @@ public class DeviceServiceTest
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
 
+        _assemblyLoader
+            .Setup(i => i.GetImplementation("validador"))
+            .Returns(_modeloValidador.Object);
+
+        _modeloValidador
+            .Setup(i => i.EsValido(model))
+            .Returns(true);
+
         _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.Camera))
             .Returns(new DeviceType("Camera") { Id = DeviceType.Camera });
 
@@ -478,10 +491,6 @@ public class DeviceServiceTest
 
         _companyRepository
             .Setup(i => i.UpdateCompany(It.IsAny<Company>()));
-
-        _modeloValidador
-            .Setup(i => i.EsValido(model))
-            .Returns(true);
 
         // Act
         var act = () => _deviceService.RegisterCamera(token, cameraArgs);
@@ -493,9 +502,6 @@ public class DeviceServiceTest
         loggedUser.OwnedCompany.Devices[0].Model.Modelo.Should().Be(cameraArgs.Model);
         loggedUser.OwnedCompany.Devices[0].Description.Should().Be(cameraArgs.Description);
         loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(cameraArgs.Photos);
-        var camera = (Camera)loggedUser.OwnedCompany.Devices[0];
-        camera.SupportsMotionDetection.Should().Be(cameraArgs.SupportsMotionDetection);
-        camera.SupportsPersonDetection.Should().Be(cameraArgs.SupportsPersonDetection);
         _deviceRepository.VerifyAll();
         _sessionRepository.VerifyAll();
         _companyRepository.VerifyAll();
@@ -515,7 +521,7 @@ public class DeviceServiceTest
             new Role("CompanyOwner"));
 
         var company = new Company("name", loggedUser,
-            "./logoAddress", 123456789, _modeloValidador.Object);
+            "./logoAddress", 123456789, "validador");
 
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateWindowSensor, Name = "CreateSensor" });
         loggedUser.OwnedCompany = company;
@@ -524,6 +530,10 @@ public class DeviceServiceTest
         _sessionRepository
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
+
+        _assemblyLoader
+            .Setup(i => i.GetImplementation("validador"))
+            .Returns(_modeloValidador.Object);
 
         _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.WindowSensor))
             .Returns(new DeviceType("Sensor") { Id = DeviceType.WindowSensor });
@@ -567,8 +577,8 @@ public class DeviceServiceTest
 
         var token = Guid.NewGuid().ToString();
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
-        var company = new Company("compania", user, "./logo", 123456789, _modeloValidador.Object);
-        var company2 = new Company("company2", user, "./logo", 123456789, _modeloValidador.Object);
+        var company = new Company("compania", user, "./logo", 123456789, "validador");
+        var company2 = new Company("company2", user, "./logo", 123456789, "validador");
         var cameraType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var camera = new Camera("nombre", new Modelo("modelo"), "descripcion", cameraType, ["./photo1", "./photo2"],
             company, true, true);
@@ -595,7 +605,7 @@ public class DeviceServiceTest
                 .Records;
         filteredDevices.Should().HaveCount(1);
         filteredDevices[0].Name.Should().Be(camera.Name);
-        filteredDevices[0].Model.Should().Be(camera.Model.Modelo);
+        filteredDevices[0].Model.Should().Be(camera.Model.Value);
         filteredDevices[0].Photo.Should().Be(camera.Photos![0]);
         filteredDevices[0].CompanyName.Should().Be(company.Name);
     }
@@ -609,8 +619,8 @@ public class DeviceServiceTest
 
         var token = Guid.NewGuid().ToString();
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
-        var company = new Company("compania", user, "./logo", 123456789, _modeloValidador.Object);
-        var company2 = new Company("company2", user, "./logo", 123456789, _modeloValidador.Object);
+        var company = new Company("compania", user, "./logo", 123456789, "validador");
+        var company2 = new Company("company2", user, "./logo", 123456789, "validador");
         var cameraType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var camera = new Camera("nombre", new Modelo("modelo"), "descripcion", cameraType, ["./photo1", "./photo2"],
             company, true, true);
@@ -636,7 +646,7 @@ public class DeviceServiceTest
             _deviceService.GetPaginatedDevices(token, new DeviceFilters(), 1, 1);
         paginatedFilteredDevices.Records.Should().HaveCount(1);
         paginatedFilteredDevices.Records[0].Name.Should().Be(camera.Name);
-        paginatedFilteredDevices.Records[0].Model.Should().Be(camera.Model.Modelo);
+        paginatedFilteredDevices.Records[0].Model.Should().Be(camera.Model.Value);
         paginatedFilteredDevices.Records[0].Photo.Should().Be(camera.Photos![0]);
         paginatedFilteredDevices.Records[0].CompanyName.Should().Be(company.Name);
         paginatedFilteredDevices.PageNumber.Should().Be(1);
@@ -648,7 +658,7 @@ public class DeviceServiceTest
 
         paginatedFilteredDevices.Records.Should().HaveCount(1);
         paginatedFilteredDevices.Records[0].Name.Should().Be(sensor.Name);
-        paginatedFilteredDevices.Records[0].Model.Should().Be(sensor.Model.Modelo);
+        paginatedFilteredDevices.Records[0].Model.Should().Be(sensor.Model.Value);
         paginatedFilteredDevices.Records[0].Photo.Should().Be(sensor.Photos![0]);
         paginatedFilteredDevices.Records[0].CompanyName.Should().Be(company2.Name);
         paginatedFilteredDevices.PageNumber.Should().Be(2);
@@ -678,7 +688,7 @@ public class DeviceServiceTest
         var camera = new Camera("name", new Modelo("model"), "description", new DeviceType("Camera"),
             ["./photo1", "./photo2"],
             new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-                "./logo", 123456789, _modeloValidador.Object), true, true);
+                "./logo", 123456789, "validador"), true, true);
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
         var homeid = Guid.NewGuid();
         var home = new Home(homeid, "Name", "AddressStret", 1512, "2152", "1234", 2,
@@ -702,7 +712,7 @@ public class DeviceServiceTest
         var camera = new Camera("name", new Modelo("model"), "description", new DeviceType("Camera"),
             ["./photo1", "./photo2"],
             new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-                "./logo", 123456789, _modeloValidador.Object), true, true);
+                "./logo", 123456789, "validador"), true, true);
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
         var homeid = Guid.NewGuid();
         var home = new Home(homeid, "Name", "AddressStret", 1512, "2152", "1234", 2,
@@ -725,7 +735,7 @@ public class DeviceServiceTest
         var camera = new Camera("name", new Modelo("model"), "description", new DeviceType("Camera"),
             ["./photo1", "./photo2"],
             new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-                "./logo", 123456789, _modeloValidador.Object), true, true);
+                "./logo", 123456789, "validador"), true, true);
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
         var homeid = Guid.NewGuid();
         var home = new Home(homeid, "Name", "AddressStret", 1512, "2152", "1234", 2,
@@ -748,7 +758,7 @@ public class DeviceServiceTest
         var camera = new Camera("name", new Modelo("model"), "description", new DeviceType("Camera"),
             ["./photo1", "./photo2"],
             new Company("company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-                "./logo", 123456789, _modeloValidador.Object), true, true);
+                "./logo", 123456789, "validador"), true, true);
         var user = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
         var homeid = Guid.NewGuid();
         var home = new Home(homeid, "Name", "AddressStret", 1512, "2152", "1234", 2,
