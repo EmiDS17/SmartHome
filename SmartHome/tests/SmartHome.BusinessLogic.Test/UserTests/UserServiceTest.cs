@@ -634,5 +634,24 @@ public class UserServiceTest
         result.Should().HaveCount(1);
     }
 
+    [TestMethod]
+    public void MarkNotificationAsRead_WithValidSession_ShouldMarkNotificationAsRead()
+    {
+        // Arrange
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var notification = new Notification(new Home(), NotificationTypes.MovementDetected,
+            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias"));
+        user.Notifications.Add(notification);
+        _sessionRepositoryMock.Setup(x => x.GetSessionByToken("token")).Returns(new Session("token", user));
+        _userRepositoryMock.Setup(x=>x.UpdateUser(user)).Verifiable();
+
+        // Act
+        _userService.MarkNotificationAsRead("token", notification.Id.ToString());
+
+        // Assert
+        notification.IsRead.Should().BeTrue();
+        _sessionRepositoryMock.VerifyAll();
+    }
+
     #endregion
 }
