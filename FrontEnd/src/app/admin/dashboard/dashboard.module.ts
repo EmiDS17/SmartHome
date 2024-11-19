@@ -6,6 +6,9 @@ import { DashboardRoutingModule } from './dashboard-routing.module';
 import { TablePaginationComponent } from "../../../components/table-pagination/table-pagination.component";
 import { ViewCompaniesPageComponent } from './view-companies-page/view-companies-page.component';
 import { CompaniesTableComponent } from '../../../business-components/companies-table/companies-table.component';
+import { AccountsTableFiltersComponent } from "../../../business-components/accounts-table-filters/accounts-table-filters.component";
+import { ErrorModalComponent } from "../../../components/error-modal/error-modal.component";
+import { CompaniesTableFiltersComponent } from "../../../business-components/companies-table-filters/companies-table-filters.component";
 
 
 
@@ -16,7 +19,10 @@ import { CompaniesTableComponent } from '../../../business-components/companies-
     DashboardRoutingModule,
     AccountsTableComponent,
     TablePaginationComponent,
-    CompaniesTableComponent
+    CompaniesTableComponent,
+    AccountsTableFiltersComponent,
+    ErrorModalComponent,
+    CompaniesTableFiltersComponent
 ]
 })
 export class DashboardModule { }

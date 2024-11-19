@@ -8,8 +8,7 @@ import { CreateUserModel } from '../../../backend/services/register/models/creat
 @Component({
   selector: 'app-register-form',
   templateUrl: './register-form.component.html',
-  styles: `.error-div { color: #ba1a1a; }
-  div { padding-bottom: 1.5rem; }`
+  styles: `div { padding-bottom: 1.5rem; }`
 })
 export class RegisterFormComponent {
   public readonly formField: any = {
@@ -70,6 +69,7 @@ export class RegisterFormComponent {
       },
       error: (error) => {
         this.registerStatus = { error };
+        ui("#error");
       },
     });
   }

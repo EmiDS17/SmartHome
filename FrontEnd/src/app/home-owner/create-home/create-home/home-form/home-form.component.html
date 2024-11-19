@@ -17,12 +17,9 @@
     <app-form-input type="number" label="NumberOfResidents" [name]="formFields.numberOfResidents.name" [form]="form"
                     [formField]="formFields"/>
 
-    <div *ngIf="creatingStatus?.loading; else notLoading"><progress class="circle"></progress></div>
+    <div *ngIf="creatingStatus?.loading"><progress class="circle"></progress></div>
 
-    <ng-template #notLoading>
-        <div class="error-div" *ngIf="creatingStatus?.error">
-            {{ creatingStatus?.error }}
-        </div>
-    </ng-template>
     <app-form-button title="Create Home"/>
 </app-form>
+<app-error-modal [id]="'error'" [message]="creatingStatus?.error || 'Unexpected error'"></app-error-modal>
+<app-success-modal [id]="'success'" message="Home Created!"></app-success-modal>

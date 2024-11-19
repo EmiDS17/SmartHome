@@ -19,7 +19,7 @@ public class CompanyController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult CreateCompany([FromHeader] string token, [FromBody] CreateCompanyArgs company)
+    public IActionResult CreateCompany([FromHeader(Name = "Authorization")] string token, [FromBody] CreateCompanyArgs company)
     {
         if (company == null)
         {
@@ -36,7 +36,7 @@ public class CompanyController : ControllerBase
     }
 
     [HttpGet("paginated")]
-    public IActionResult GetPaginatedCompanies([FromHeader] string token, [FromQuery] PaginatedCompaniesArgs args)
+    public IActionResult GetPaginatedCompanies([FromHeader(Name = "Authorization")] string token, [FromQuery] PaginatedCompaniesArgs args)
     {
         if (token.IsNullOrEmpty())
         {

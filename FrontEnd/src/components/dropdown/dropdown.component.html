@@ -1,0 +1,21 @@
+<div *ngIf="options && options.length > 0; else noOptions" class="field label suffix border">
+    <select class="form-select" [value]="value"
+        (change)="onChange($event)">
+        <option *ngIf="placeholder" value="null" [selected]="value === null">
+            {{ placeholder }}
+        </option>
+        <option *ngFor="let option of options" [value]="option" [selected]="value === option">
+            {{ option }}
+        </option>
+    </select>
+    <label>{{ label }}</label>
+    <i>arrow_drop_down</i>
+    <span class="error" *ngIf="error">{{error}}</span>
+</div>
+<ng-template #noOptions>
+    <div class="field label border">
+        <input type="text" disabled>
+        <label>{{ emptyMessage }}</label>
+        <span class="error" *ngIf="error">{{error}}</span>
+    </div>
+</ng-template>

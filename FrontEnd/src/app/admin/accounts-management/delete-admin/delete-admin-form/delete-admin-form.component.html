@@ -1,0 +1,14 @@
+<app-form [form]="deleteAdminForm" (onSubmit)="onSubmit($event)">
+    <app-form-input
+    type="text"
+    label="Email"
+    [name]="formField.email.name"
+    [form]="deleteAdminForm"
+    [formField]="formField" />
+
+    <div *ngIf="deleteAdminStatus?.loading"><progress class="circle"></progress></div>
+    
+    <app-form-button title="Delete Account" />
+</app-form>
+<app-error-modal [id]="'error'" [message]="deleteAdminStatus?.error || 'Unexpected error'"></app-error-modal>
+<app-success-modal [id]="'success'" [message]="'Admin account deleted!'"></app-success-modal>

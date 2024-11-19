@@ -3,6 +3,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { UserCredentialsModel } from '../../../backend/services/session/models/user-credentials-model';
 import { SessionService } from '../../../backend/services/session/session.service';
+import { ui } from 'beercss';
 
 @Component({
   selector: 'app-login-form',
@@ -39,7 +40,9 @@ export class LoginFormComponent {
 
   constructor(private _router: Router,
     private readonly _sessionService: SessionService
-  ) {}
+  ) {
+    ui('mode', 'light');
+  }
 
   public onSubmit(values: UserCredentialsModel) {
     this.loginStatus = { loading: true };
@@ -52,6 +55,7 @@ export class LoginFormComponent {
       },
       error: (error) => {
         this.loginStatus = { error };
+        ui("#error");
       },
     });
   }

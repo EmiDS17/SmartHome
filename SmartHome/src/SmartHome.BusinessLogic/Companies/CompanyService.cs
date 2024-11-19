@@ -39,7 +39,7 @@ public class CompanyService : ICompanyService
 
         if (loggedUser.IsIncomplete is false)
         {
-            throw new InvalidOperationException("You already own a company");
+            throw new InvalidOperationException("You already own a company: " + loggedUser.OwnedCompany?.Name);
         }
 
         var modelValidator = _assemblyLoader.GetImplementation(args.ModelValidatorImplementationName);
@@ -55,12 +55,11 @@ public class CompanyService : ICompanyService
     public PaginatedResult<CompanyListingDto> GetPaginatedCompanies(string token, PaginatedCompaniesArgs args)
     {
         var companies = GetAllCompanies(token).AsQueryable();
+        var totalRecords = companies.Count();
 
         companies = FilterByCompanyName(args.CompanyName, companies);
 
         companies = FilterByCompanyOwner(args.OwnerFullName, companies);
-
-        var totalRecords = companies.Count();
 
         var totalPages = (int)Math.Ceiling((double)totalRecords / args.PageSize);
 
@@ -83,10 +82,6 @@ public class CompanyService : ICompanyService
     public ModelValidatorListDto GetModelValidators()
     {
         var modelValidators = _assemblyLoader.GetImplementations();
-        if (modelValidators.Count == 0)
-        {
-            throw new InvalidOperationException("There are no model validators available");
-        }
 
         return new ModelValidatorListDto(modelValidators);
     }

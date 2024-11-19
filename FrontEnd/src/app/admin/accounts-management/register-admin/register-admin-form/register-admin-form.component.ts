@@ -6,7 +6,8 @@ import { CreateOthersModel } from '../../../../../backend/services/admin/Models/
   selector: 'app-register-admin-form',
   templateUrl: './register-admin-form.component.html',
   styles: `.error-div { color: #ba1a1a; }
-  div { padding-bottom: 1.5rem; }`
+  div { padding-bottom: 1.5rem; }
+  .success { background-color: #d4edda; border-color: #c3e6cb; color: #155724; padding: 0.75rem 1.25rem; margin-bottom: 1rem; border: 1px solid transparent; border-radius: 0.25rem; }`
 })
 export class RegisterAdminFormComponent {
 
@@ -26,9 +27,11 @@ export class RegisterAdminFormComponent {
       .subscribe({
         next: (response) => {
           this.registerAdminStatus = null;
+          ui("#success");
         },
         error: (error) => {
           this.registerAdminStatus = { error };
+          ui("#error");
         }
       });
   }

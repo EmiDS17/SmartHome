@@ -1,9 +1,21 @@
-<article class="center-align middle-align no-padding">
-    <div class="body-div padding fill" bis_skin_checked="1">
+<article class="center-align middle-align padding">
+    <div class="header-div padding fill" bis_skin_checked="1">
         <h1 class="primary small-round">Accounts</h1>
-        <app-accounts-table [rows]="currentAccounts"></app-accounts-table>
+        <app-accounts-table-filters
+         (roleChange)="onRoleInputChange($event)" 
+         (fullNameChange)="onFullNameInputChange($event)" 
+         (pageSizeChange)="onPageSizeInputChange($event)">
+        </app-accounts-table-filters>
+    </div>
+    <div class="body-div padding fill" bis_skin_checked="1">
+        <div *ngIf="loadAccountsStatus?.loading; else notLoading"><progress class="circle"></progress></div>
+        <ng-template #notLoading>
+            <app-accounts-table [rows]="currentAccounts"></app-accounts-table>
+        </ng-template>
     </div>
     <div class="footer-div padding fill" bis_skin_checked="1">
-        <app-table-pagination [totalPages]="totalPages" (pageChange)="onPageChange($event)"></app-table-pagination>
+        <app-table-pagination [totalPages]="currentTotalPages" (pageChange)="onPageChange($event)"></app-table-pagination>
     </div>
+    <app-error-modal [id]="'error'" [message]="loadAccountsStatus?.error || 'Unexpected error'"></app-error-modal>
 </article>
+

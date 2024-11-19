@@ -101,6 +101,17 @@ public sealed class UserService : IUserService
             throw new ArgumentException("User not found");
         }
 
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session!.User.Id == user.Id)
+        {
+            throw new ArgumentException("You cannot delete your own account");
+        }
+
+        if (user.RoleId == Role.AdminAndHomeOwner)
+        {
+            throw new ArgumentException("Admins with HomeOwner features cannot be deleted");
+        }
+
         if (user.RoleId != Role.Admin)
         {
             throw new ArgumentException("This user is not an admin");
@@ -159,7 +170,7 @@ public sealed class UserService : IUserService
 
     private int GetTotalRecords(PaginatedAccountsArgs args)
     {
-        return _userRepository.GetFilteredUsersCount(u => (args.Role == null || u.Role.Name == args.Role)
+        return _userRepository.GetFilteredUsersCount(u => (args.Role == null || u.Role.Name!.Contains(args.Role))
                                                           && (args.FullName == null ||
                                                               u.FullName.Contains(args.FullName)));
     }
@@ -167,7 +178,7 @@ public sealed class UserService : IUserService
     private List<User> GetFilteredPaginatedUsers(PaginatedAccountsArgs args)
     {
         return _userRepository.GetFilteredPaginatedUsers(args.PageNumber, args.PageSize,
-            u => (args.Role == null || u.Role.Name == args.Role)
+            u => (args.Role == null || u.Role.Name!.Contains(args.Role))
                  && (args.FullName == null || u.FullName.Contains(args.FullName)));
     }
 

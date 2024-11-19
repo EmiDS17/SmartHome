@@ -1,7 +1,7 @@
-import {NgModule} from '@angular/core';
-import {RouterModule, Routes} from "@angular/router";
-import {CommonModule} from '@angular/common';
-import {CreateHomeComponent} from "./create-home/create-home.component";
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from "@angular/router";
+import { CommonModule } from '@angular/common';
+import { CreateHomeComponent } from "./create-home/create-home.component";
 
 
 const routes: Routes = [
@@ -18,5 +18,5 @@ const routes: Routes = [
     ]
 })
 export class CreateHomeRoutingModule {
-    
+
 }

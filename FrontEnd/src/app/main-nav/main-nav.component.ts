@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { SessionService } from '../../backend/services/session/session.service';
+import ui from 'beercss';
 
 @Component({
   selector: 'app-main-nav',
@@ -11,7 +12,9 @@ export class MainNavComponent {
   constructor(private _router: Router,
     public sessionService: SessionService,
     private cd: ChangeDetectorRef
-  ) {}
+  ) {
+    document.body.classList.remove('dark');
+  }
 
   navigateToLogin = () => {
     this._router.navigate(['login']);

@@ -3,7 +3,6 @@ import {Injectable} from '@angular/core';
 import {Observable, throwError} from 'rxjs';
 import ApiRepository from './api-repository';
 import environments from '../../environments';
-import {UserLoggedModel} from "../services/session/models/user-logged-model";
 import {HomeDataModel} from "../services/home/models/home-data-model";
 import {HomeCreateModel} from "../services/home/models/home-create-model";
 import {HomeDeviceModel} from "../services/home/models/home-device-model";

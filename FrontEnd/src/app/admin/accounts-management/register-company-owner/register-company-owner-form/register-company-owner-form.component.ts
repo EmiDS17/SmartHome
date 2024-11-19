@@ -19,16 +19,17 @@ export class RegisterCompanyOwnerFormComponent {
   ) { }
 
   public onSubmit(value: any) {
-    console.log(value);
     this.registerCompanyOwnerStatus = { loading: true };
 
     this._adminManagementService.registerCompanyOwner(value)
       .subscribe({
         next: (response) => {
           this.registerCompanyOwnerStatus = null;
+          ui("#success")
         },
         error: (error) => {
           this.registerCompanyOwnerStatus = { error };
+          ui("#error")
         }
       });
   }
