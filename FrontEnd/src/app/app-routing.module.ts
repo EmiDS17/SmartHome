@@ -19,6 +19,20 @@ const routes: Routes = [
     canActivate: [authGuard, companyOwnerGuard],
     loadChildren: () => import('./company-owner/company-owner.module').then(m => m.CompanyOwnerModule)
   },
+  {
+    path: 'catalog',
+    canActivate: [authGuard],
+    loadChildren: () => import('./catalog/catalog.module').then(m => m.CatalogModule)
+  },
+  {
+    path: '',
+    redirectTo: 'catalog',
+    pathMatch: 'full'
+  },
+  {
+    path: '**',
+    redirectTo: 'catalog'
+  }
 ];
 
 @NgModule({
