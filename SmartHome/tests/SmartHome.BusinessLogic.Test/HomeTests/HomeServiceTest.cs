@@ -322,7 +322,7 @@ public class HomeServiceTest
 
     [TestMethod]
     [DataRow(null)]
-    [ExpectedException(typeof(ArgumentNullException))]
+    [ExpectedException(typeof(ArgumentException))]
     public void AddMember_WhenUserGuidIsNull_ShouldThrowException(string userGuid)
     {
         var owner = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
@@ -342,14 +342,13 @@ public class HomeServiceTest
                 new(
                     Guid.Parse(ownerGuid),
                     Guid.NewGuid(),
-                    [],
                     true)
             ]);
 
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session(token, owner));
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(home);
-
+        _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(() => null);
         _homeRepository.Setup(x => x.Exists(It.IsAny<Guid>()))
             .Returns(true);
 
@@ -391,7 +390,6 @@ public class HomeServiceTest
                 new(
                     Guid.Parse(ownerGuid),
                     Guid.NewGuid(),
-                    [],
                     true)
             ]);
 
@@ -422,7 +420,6 @@ public class HomeServiceTest
                 new(
                     Guid.Parse(ownerGuid),
                     Guid.NewGuid(),
-                    [],
                     true)
             ]);
 
@@ -459,7 +456,6 @@ public class HomeServiceTest
                 new(
                     Guid.Parse(ownerGuid),
                     Guid.NewGuid(),
-                    [],
                     true)
             ]);
 
@@ -494,7 +490,6 @@ public class HomeServiceTest
                 new(
                     Guid.Parse(ownerGuid),
                     Guid.NewGuid(),
-                    [],
                     true)
             ]);
 
@@ -531,7 +526,6 @@ public class HomeServiceTest
                 new(
                     Guid.Parse(ownerGuid),
                     Guid.NewGuid(),
-                    [],
                     false)
             ]);
 
@@ -569,7 +563,6 @@ public class HomeServiceTest
                 new(
                     Guid.NewGuid(),
                     Guid.NewGuid(),
-                    [],
                     true)
             ]);
 
@@ -577,7 +570,7 @@ public class HomeServiceTest
             .Returns(new Session(token, loggedUser));
 
         // Act
-        var act = () => _homeService.AddMember(homeGuid, token, userGuid);
+        var act = () => _homeService.AddMember(homeGuid, userGuid, token);
 
         // Assert
         act.Should().Throw<PermissionDeniedException>("You do not have permission to add members to homes");
@@ -608,11 +601,9 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    [
-                        new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")
-                    ],
                     true)
             ]);
+        home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
 
         var notMemberToken = Guid.NewGuid().ToString();
 
@@ -655,8 +646,6 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    [
-                    ],
                     true)
             ]);
         var userToken = Guid.NewGuid().ToString();
@@ -700,11 +689,10 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    [
-                        new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevices")
-                    ],
                     true)
             ]);
+
+        home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
         var userToken = Guid.NewGuid().ToString();
 
         var deviceGuid = Guid.NewGuid().ToString();
@@ -766,11 +754,10 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    [
-                        new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")
-                    ],
                     true)
             ]);
+        home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
+
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
@@ -816,7 +803,6 @@ public class HomeServiceTest
                 new AssociatedHome(
                     Guid.NewGuid(),
                     Guid.NewGuid(),
-                    [],
                     true)
             ]);
 
@@ -870,7 +856,6 @@ public class HomeServiceTest
                 new(
                     Guid.NewGuid(),
                     Guid.Parse(homeGuid),
-                    [],
                     true)
             ]);
 
@@ -906,7 +891,6 @@ public class HomeServiceTest
                 new(
                     user1Guid,
                     Guid.Parse(homeGuid),
-                    [],
                     true)
             ]);
 
@@ -946,12 +930,10 @@ public class HomeServiceTest
                 new(
                     user1Guid,
                     Guid.Parse(homeGuid),
-                    [],
                     true),
                 new(
                     user2Guid,
                     Guid.Parse(homeGuid),
-                    [],
                     false)
             ]);
 
@@ -990,7 +972,6 @@ public class HomeServiceTest
                 new AssociatedHome(
                     Guid.NewGuid(),
                     Guid.NewGuid(),
-                    [],
                     true)
             ]);
 
@@ -1028,7 +1009,6 @@ public class HomeServiceTest
                 new(
                     user1Guid,
                     Guid.Parse(homeGuid),
-                    [],
                     true),
             ]);
 
@@ -1084,7 +1064,6 @@ public class HomeServiceTest
                 new(
                     user1Guid,
                     Guid.Parse(homeGuid),
-                    [],
                     true)
             ]);
 
@@ -1123,12 +1102,10 @@ public class HomeServiceTest
                 new(
                     user1Guid,
                     Guid.Parse(homeGuid),
-                    [],
                     true),
                 new(
                     user2Guid,
                     Guid.Parse(homeGuid),
-                    [],
                     false)
             ]);
 
@@ -1167,7 +1144,6 @@ public class HomeServiceTest
                 new AssociatedHome(
                     Guid.NewGuid(),
                     Guid.NewGuid(),
-                    [],
                     true)
             ]);
 
@@ -1202,7 +1178,6 @@ public class HomeServiceTest
                 new(
                     user1Guid,
                     Guid.Parse(homeGuid),
-                    [],
                     true)
             ]);
 
@@ -1261,12 +1236,10 @@ public class HomeServiceTest
                 new(
                     user1Guid,
                     Guid.Parse(homeGuid),
-                    [],
                     true),
                 new(
                     user2Guid,
                     Guid.Parse(homeGuid),
-                    [],
                     false)
             ]);
 
@@ -1302,7 +1275,6 @@ public class HomeServiceTest
                 new(
                     user1Guid,
                     Guid.Parse(homeGuid),
-                    [],
                     true),
             ]);
 
@@ -1341,12 +1313,10 @@ public class HomeServiceTest
                 new(
                     user1Guid,
                     Guid.Parse(homeGuid),
-                    [],
                     true),
                 new(
                     user2Guid,
                     Guid.Parse(homeGuid),
-                    [],
                     false)
             ]);
 
@@ -1383,7 +1353,6 @@ public class HomeServiceTest
                 new AssociatedHome(
                     Guid.NewGuid(),
                     Guid.NewGuid(),
-                    [],
                     true)
             ]);
 
@@ -1463,7 +1432,6 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    [],
                     true)
             ]);
         var userToken = Guid.NewGuid().ToString();
@@ -1510,11 +1478,10 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    [
-                        new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevices")
-                    ],
                     true)
             ]);
+        home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
+
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
@@ -1620,7 +1587,6 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    [],
                     false)
             ]);
 
@@ -1654,7 +1620,6 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    [],
                     true)
             ]);
 
@@ -1688,7 +1653,6 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    [],
                     true)
             ]);
 
@@ -1709,6 +1673,21 @@ public class HomeServiceTest
         _homeService.AddDeviceToRoom(homeGuid, "Living Room", hardwareId.ToString(), userToken);
         var resp = () => _homeService.AddDeviceToRoom(homeGuid, "Living Room", hardwareId.ToString(), userToken);
         resp.Should().Throw<ArgumentException>();
+    }
+
+    #endregion
+
+    #region GetUserHomes
+
+    [TestMethod]
+    public void GetUserHomes_WithInvalidSession_ShouldThrowException()
+    {
+        var token = Guid.NewGuid().ToString();
+        _sessionRepository.Setup(x => x.GetSessionByToken(token)).Returns(() => null!);
+
+        var act = () => _homeService.GetUserHomes(token);
+
+        act.Should().Throw<AuthenticationException>().WithMessage("You are not logged in or your token have expired");
     }
 
     #endregion
@@ -1806,7 +1785,6 @@ public class HomeServiceTest
                 new(
                     Guid.Parse(ownerGuid),
                     Guid.NewGuid(),
-                    [],
                     true)
             ]);
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
@@ -1841,9 +1819,6 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    [
-                        new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevices")
-                    ],
                     true)
             ]);
         var userToken = Guid.NewGuid().ToString();
@@ -1855,6 +1830,7 @@ public class HomeServiceTest
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var model = new Modelo("C320");
         var device = new Camera("Camera", model, "Camera360", deviceType, [], company, true, true);
+        home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
 
         var deviceGuid = Guid.NewGuid().ToString();
 
@@ -1894,12 +1870,10 @@ public class HomeServiceTest
                 new(
                     user1Guid,
                     Guid.Parse(homeGuid),
-                    [],
                     true),
                 new(
                     user2Guid,
                     Guid.Parse(homeGuid),
-                    [],
                     false)
             ]);
 
@@ -1941,7 +1915,6 @@ public class HomeServiceTest
                 new(
                     user1Guid,
                     Guid.Parse(homeGuid),
-                    [],
                     true),
             ]);
 
@@ -1988,8 +1961,8 @@ public class HomeServiceTest
             "16.245",
             1,
             [
-                new(user1Guid, Guid.Parse(homeGuid), [], true),
-                new(user2Guid, Guid.Parse(homeGuid), [], false)
+                new(user1Guid, Guid.Parse(homeGuid), true),
+                new(user2Guid, Guid.Parse(homeGuid), false)
             ]);
 
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
@@ -1999,10 +1972,12 @@ public class HomeServiceTest
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
             .Returns(home);
         _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user2);
+        _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
 
         _homeService.ReceivesNotifications(homeGuid, token, user2Guid.ToString());
 
-        home.Members[1].Permits.Exists(x => x.Name == "ReceiveNotifications").Should().BeTrue();
+        home.Members[1].Permits.Exists(x => x.HomePermitId.ToString() == "3aed758a-a421-40a0-8d99-58b6abb385a5")
+            .Should().BeTrue();
     }
 
     [TestMethod]
@@ -2024,11 +1999,10 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    [
-                        new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevices")
-                    ],
                     true)
             ]);
+        home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
+
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company",
@@ -2075,11 +2049,10 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    [
-                        new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevices")
-                    ],
                     true)
             ]);
+        home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
+
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company",
@@ -2126,7 +2099,6 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    [],
                     true)
             ]);
 
@@ -2172,7 +2144,6 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    [],
                     true)
             ]);
 
@@ -2197,6 +2168,43 @@ public class HomeServiceTest
 
         result.Should().NotBeNull();
         result.Should().HaveCount(2);
+    }
+
+    [TestMethod]
+    public void GetUserHomes_WhenDataIsValid_ShouldReturnHomes()
+    {
+        var token = Guid.NewGuid().ToString();
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var userGuid = user.Id;
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "Name",
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+            ]);
+        var associatedHome = new AssociatedHome(userGuid, Guid.Parse(homeGuid), true);
+        user.AssociatedHomes.Add(associatedHome);
+        home.Members.Add(associatedHome);
+
+        _sessionRepository.Setup(x => x.GetSessionByToken(token))
+            .Returns(new Session(token, user));
+        _homeRepository.Setup(x => x.GetById(Guid.Parse(homeGuid))).Returns(home);
+
+        var result = _homeService.GetUserHomes(token);
+
+        result.Should().NotBeNull();
+        result.Should().HaveCount(1);
+        result[0].Id.Should().Be(home.Id.ToString());
+        result[0].AddressStreet.Should().Be(home.AddressStreet);
+        result[0].AddressNumber.Should().Be(home.AddressNumber);
+        result[0].Latitude.Should().Be(home.Latitude);
+        result[0].Longitude.Should().Be(home.Longitude);
+        result[0].NumberOfResidents.Should().Be(home.NumberOfResidents);
     }
 
     #endregion

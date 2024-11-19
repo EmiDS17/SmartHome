@@ -5,6 +5,8 @@ namespace SmartHome.BusinessLogic.Homes.Entities;
 public class DeviceHomeItemDto
 {
     public string Name { get; set; } = null!;
+
+    public string HardwareId { get; set; } = null!;
     public string Model { get; set; } = null!;
     public string Photo { get; set; } = null!;
 
@@ -13,9 +15,11 @@ public class DeviceHomeItemDto
 
     public DeviceState State { get; set; }
 
-    public DeviceHomeItemDto(string name, string model, string alias, string photo, bool isConnected, DeviceState state)
+    public DeviceHomeItemDto(string name, string hardwareId, string model, string alias, string photo, bool isConnected,
+        DeviceState state)
     {
         Name = name;
+        HardwareId = hardwareId;
         Model = model;
         Photo = photo;
         IsConnected = isConnected;

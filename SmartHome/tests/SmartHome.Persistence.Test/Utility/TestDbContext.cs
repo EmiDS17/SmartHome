@@ -44,6 +44,7 @@ internal sealed class TestDbContext(DbContextOptions options)
         modelBuilder.Entity<HomePermit>().HasKey(hp => hp.Id);
         modelBuilder.Entity<Room>().HasKey(r => new { r.Name, r.HomeId });
         modelBuilder.Entity<AssociatedDevice>().HasKey(ad => new { ad.DeviceId, ad.HomeId });
+        modelBuilder.Entity<HomePermitAssociation>().HasKey(hpa => new { hpa.UserId, hpa.HomeId, hpa.HomePermitId });
     }
 
     private static void NavigationConfigs(ModelBuilder modelBuilder)
@@ -122,5 +123,15 @@ internal sealed class TestDbContext(DbContextOptions options)
             .HasMany(r => r.Rooms)
             .WithOne()
             .HasForeignKey(r => r.HomeId);
+
+        modelBuilder.Entity<HomePermitAssociation>()
+            .HasOne(hpa => hpa.Permit)
+            .WithMany()
+            .HasForeignKey(hpa => hpa.HomePermitId);
+
+        modelBuilder.Entity<HomePermitAssociation>()
+            .HasOne(hpa => hpa.AssociatedHome)
+            .WithMany(hp => hp.Permits)
+            .HasForeignKey(hpa => new { hpa.UserId, hpa.HomeId });
     }
 }

@@ -439,7 +439,7 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
 
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [], false);
+        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, false);
         home.Members = [associatedHome];
         _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token, string.Empty));
 
@@ -469,9 +469,9 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.Role.AddPermission(new Permit("ManageDevices") { Id = Permit.ManageDevices });
         var associatedHome =
-            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+            new AssociatedHome(loggedUser.Id, homeGuid, true);
         home.Members = [associatedHome];
-
+        home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
         _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), deviceGuid.ToString(), token, string.Empty));
 
         try
@@ -506,8 +506,10 @@ public class HomeControllerTests
         var device = new Camera(new CreateCameraArgs("camara", model, "prueba", ["path"], true, true),
             new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome =
-            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+            new AssociatedHome(loggedUser.Id, homeGuid, true);
         home.Members = [associatedHome];
+        home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
+
         _homeService.Setup(i => i.AddDevice(homeGuid.ToString(), device.Id.ToString(), token, string.Empty));
 
         // Act
@@ -530,18 +532,13 @@ public class HomeControllerTests
             new Role("HomeOwner"));
         loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var associatedHome =
-            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+            new AssociatedHome(loggedUser.Id, homeGuid, true);
         home.Members = [associatedHome];
+        home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
 
-        var args = new AddMemberArgs
-        {
-            Notifications = false,
-            AddDevices = true,
-            ListDevices = false,
-            CreateRoom = false
-        };
+        var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false, };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), loggedUser.Id.ToString(),
-            token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
+            token, args.Notifications, args.AddDevices, args.ListDevices));
 
         try
         {
@@ -622,8 +619,9 @@ public class HomeControllerTests
             new Role("HomeOwner") { Id = Role.HomeOwner });
         loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var associatedHome =
-            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+            new AssociatedHome(loggedUser.Id, homeGuid, true);
         home.Members = [associatedHome];
+        home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
 
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
@@ -632,11 +630,10 @@ public class HomeControllerTests
         {
             Notifications = false,
             AddDevices = true,
-            ListDevices = false,
-            CreateRoom = false
+            ListDevices = false
         };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), user.Id.ToString(),
-            token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
+            token, args.Notifications, args.AddDevices, args.ListDevices));
 
         // Act
         var result =
@@ -659,8 +656,9 @@ public class HomeControllerTests
             new Role("HomeOwner") { Id = Role.HomeOwner });
         loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
         var associatedHome =
-            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+            new AssociatedHome(loggedUser.Id, homeGuid, true);
         home.Members = [associatedHome];
+        home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
 
         var user = new User("Pedro", "Sanchez",
             "pedro@test.com", "4321", new Role("Member"));
@@ -669,11 +667,10 @@ public class HomeControllerTests
         {
             Notifications = false,
             AddDevices = true,
-            ListDevices = false,
-            CreateRoom = false
+            ListDevices = false
         };
         _homeService.Setup(i => i.AddMember(homeGuid.ToString(), user.Id.ToString(),
-            token, args.Notifications, args.AddDevices, args.ListDevices, args.CreateRoom));
+            token, args.Notifications, args.AddDevices, args.ListDevices));
 
         try
         {
@@ -776,14 +773,14 @@ public class HomeControllerTests
         loggedUser.Role.AddPermission(new Permit("ManageMembers") { Id = Permit.ManageMembers });
 
         var associatedHome =
-            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "ownwe")], true);
+            new AssociatedHome(loggedUser.Id, homeGuid, true);
 
         var associatedHome2 =
-            new AssociatedHome(otherUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "member")], false);
+            new AssociatedHome(otherUser.Id, homeGuid, false);
         home.Members = [associatedHome, associatedHome2];
 
-        var memberDto1 = new MemberInfoDto(loggedUser, associatedHome.Permits);
-        var memberDto2 = new MemberInfoDto(otherUser, associatedHome2.Permits);
+        var memberDto1 = new MemberInfoDto(loggedUser, associatedHome.Permits!);
+        var memberDto2 = new MemberInfoDto(otherUser, associatedHome2.Permits!);
 
         _homeService.Setup(i => i.GetMembers(homeGuid.ToString(), token))
             .Returns([memberDto1, memberDto2]);
@@ -891,13 +888,15 @@ public class HomeControllerTests
         var device = new Camera(new CreateCameraArgs("camara", model, "prueba", ["path"], true, true),
             new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome =
-            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+            new AssociatedHome(loggedUser.Id, homeGuid, true);
         var associatedDevice = new AssociatedDevice(device.Id, homeGuid, device.Name!);
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
+        home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
 
         var deviceDto =
-            new DeviceHomeItemDto(device.Name!, device.Model.ModeloValue!, device.Name!, device.Photos![0],
+            new DeviceHomeItemDto(device.Name!, associatedDevice.HardwareId.ToString(), device.Model.ModeloValue!,
+                device.Name!, device.Photos![0],
                 associatedDevice.IsConnected, associatedDevice.State);
 
         _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token, string.Empty))
@@ -929,7 +928,7 @@ public class HomeControllerTests
         var model = new Modelo("Modelo");
         var device = new Camera(new CreateCameraArgs("camara", model, "prueba", ["path"], true, true),
             new DeviceType("camera"), loggedUser.OwnedCompany);
-        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, [], false);
+        var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, false);
         var associatedDevice = new AssociatedDevice(device.Id, homeGuid, device.Name!);
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
@@ -960,8 +959,9 @@ public class HomeControllerTests
         var userGuid = Guid.NewGuid().ToString();
         var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var associatedHome =
-            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+            new AssociatedHome(loggedUser.Id, homeGuid, true);
         home.Members = [associatedHome];
+        home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
         _homeService.Setup(i => i.ReceivesNotifications(homeGuid.ToString(), token, userGuid));
 
         try
@@ -989,11 +989,13 @@ public class HomeControllerTests
             "pedro@test.com", "4321", new Role("Member"));
         var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var associatedHome =
-            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+            new AssociatedHome(loggedUser.Id, homeGuid, true);
         var associateHomeUser =
-            new AssociatedHome(user.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], false);
+            new AssociatedHome(user.Id, homeGuid, false);
         home.Members = [associateHomeUser, associatedHome];
         _homeService.Setup(i => i.ReceivesNotifications(homeGuid.ToString(), token, user.Id.ToString()));
+        home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
+        home.Members[1].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
 
         // Act
         var result = _homeController.ReceivesNotifications(homeGuid.ToString(), token, user.Id.ToString()) as OkResult;
@@ -1016,8 +1018,9 @@ public class HomeControllerTests
             "pedro@test.com", "4321", new Role("Member"));
         var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
         var associatedHome =
-            new AssociatedHome(loggedUser.Id, homeGuid, [new HomePermit(Guid.NewGuid(), "AddDevices")], true);
+            new AssociatedHome(loggedUser.Id, homeGuid, true);
         home.Members = [associatedHome];
+        home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
 
         _homeService.Setup(i => i.ReceivesNotifications(homeGuid.ToString(), token, user.Id.ToString()));
 
@@ -1065,6 +1068,35 @@ public class HomeControllerTests
         var result =
             _homeController.AddDeviceToRoom(homeGuid.ToString(), "Living Room", token.ToString(), deviceId.ToString())
                 as OkResult;
+
+        Assert.AreEqual(200, result!.StatusCode);
+    }
+
+    [TestMethod]
+    public void GetUserHomes_ReturnOk_WhenDataIsCorrect()
+    {
+        var token = Guid.NewGuid().ToString();
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var userGuid = user.Id;
+        var homeGuid = Guid.NewGuid().ToString();
+        var home = new Home(
+            Guid.Parse(homeGuid),
+            "Name",
+            "street",
+            1,
+            "17.566",
+            "16.245",
+            1,
+            [
+            ]);
+        var associatedHome = new AssociatedHome(userGuid, Guid.Parse(homeGuid), true);
+        user.AssociatedHomes.Add(associatedHome);
+        home.Members.Add(associatedHome);
+        var homedata = new HomeDataDto(home);
+
+        _homeService.Setup(x => x.GetUserHomes(token)).Returns([homedata]);
+
+        var result = _homeController.GetUserHomes(token) as OkObjectResult;
 
         Assert.AreEqual(200, result!.StatusCode);
     }

@@ -135,7 +135,7 @@ public class HomeRepositoryTest
         var userGuid = user.Id;
 
         // Act
-        var associatedHome = new AssociatedHome(userGuid, home.Id, [], false);
+        var associatedHome = new AssociatedHome(userGuid, home.Id, false);
         _context.Add(user);
         _context.Add(associatedHome);
         _context.SaveChanges();

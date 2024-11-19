@@ -1,0 +1,26 @@
+<fieldset style="width: 50%;margin: auto;margin-top: 20px">
+    <legend>Add members {{currentMembers}}/{{maxMembers}}</legend>
+    <form [formGroup]="memberForm" (ngSubmit)="onSubmit()">
+        <div class="field border label">
+            <input placeholder=" " formControlName="userId" required>
+            <label>User ID</label>
+        </div>
+        <nav class="vertical">
+            <label class="checkbox">
+                <input type="checkbox" formControlName="addDevices">
+                <span>Add devices</span>
+            </label>
+            <label class="checkbox">
+                <input type="checkbox" formControlName="listDevices">
+                <span>List devices</span>
+            </label>
+            <label class="checkbox">
+                <input type="checkbox" formControlName="receiveNotifications">
+                <span>Receive notifications</span>
+            </label>
+            <div class="center" style="margin: auto;margin-top: 20px;width: fit-content">
+                <button class="button" type="submit">Add member</button>
+            </div>
+        </nav>
+    </form>
+</fieldset>

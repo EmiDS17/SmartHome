@@ -1,0 +1,12 @@
+.card-grid{
+    display: grid;
+    width: 70%;
+    margin: auto;
+}
+.card{
+    width: 25%;
+    margin: auto;
+    margin-top: 20px;
+    background-color: gray;
+
+}
