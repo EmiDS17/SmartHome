@@ -1,5 +1,6 @@
 import {Injectable} from '@angular/core';
 import {BehaviorSubject, Observable, tap} from 'rxjs';
+import {HomeApiRepositoryService} from "../../repositories/home-api-repository.service";
 import {HomeCreateModel} from "./models/home-create-model";
 import {HomeDataModel} from "./models/home-data-model";
 import {HomeDeviceModel} from "./models/home-device-model";
@@ -42,7 +43,7 @@ export class HomeService {
             .getHome(homeId)
     }
 
-    public addMember(homeId: string, userId: string, permits: HomePermitsModel){
+    public addMember(homeId: string, userId: string, permits: HomePermitsModel) {
         return this._repository
             .addMember(homeId, userId, permits)
     }
@@ -52,5 +53,14 @@ export class HomeService {
             .receiveNotification(homeId, userId)
     }
 
+    public markNotificationAsRead(notificationId: string) {
+        return this._repository
+            .markNotificationAsRead(notificationId)
+    }
+    
+    public getNotifications() {
+        return this._repository
+            .getNotifications()
+    }
 
 }

@@ -136,7 +136,8 @@ public class UserServiceTest
             .Returns((Session?)null);
 
         // Act
-        var act = () => _userService.CreateAdminAccount("token", new CreateAdminOrCompOwnerArgs(" ", " ", " ", " ", false));
+        var act = () =>
+            _userService.CreateAdminAccount("token", new CreateAdminOrCompOwnerArgs(" ", " ", " ", " ", false));
 
         // Assert
         act.Should().Throw<AuthenticationException>()
@@ -361,6 +362,40 @@ public class UserServiceTest
         // Assert
         act.Should().Throw<ArgumentException>()
             .WithMessage("You cannot delete your own account");
+    }
+
+    [TestMethod]
+    public void MarkNotificationAsRead_WithInvalidSession_ShouldThrowException()
+    {
+        // Arrange
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns((Session?)null);
+
+        // Act
+        var act = () => _userService.MarkNotificationAsRead("token", "notificationId");
+
+        // Assert
+        act.Should().Throw<AuthenticationException>()
+            .WithMessage("Invalid session or token.");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void MarkNotificationAsRead_WithInvalidNotificationId_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe", "email@email.com", "password", new Role("HomeOwner"));
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        // Act
+        var act = () => _userService.MarkNotificationAsRead("token", "invalidNotificationId");
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithMessage("Notification not found");
+        _sessionRepositoryMock.VerifyAll();
     }
 
     #endregion
@@ -590,12 +625,32 @@ public class UserServiceTest
     {
         // Arrange
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
-        user.Notifications.Add(new Notification(new Home(), NotificationTypes.MovementDetected, new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias")));
+        user.Notifications.Add(new Notification(new Home(), NotificationTypes.MovementDetected,
+            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias")));
         _sessionRepositoryMock.Setup(x => x.GetSessionByToken("token")).Returns(new Session("token", user));
         var result = _userService.GetNotifications("token");
 
         result.Should().NotBeNull();
         result.Should().HaveCount(1);
+    }
+
+    [TestMethod]
+    public void MarkNotificationAsRead_WithValidSession_ShouldMarkNotificationAsRead()
+    {
+        // Arrange
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var notification = new Notification(new Home(), NotificationTypes.MovementDetected,
+            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias"));
+        user.Notifications.Add(notification);
+        _sessionRepositoryMock.Setup(x => x.GetSessionByToken("token")).Returns(new Session("token", user));
+        _userRepositoryMock.Setup(x => x.UpdateUser(user)).Verifiable();
+
+        // Act
+        _userService.MarkNotificationAsRead("token", notification.Id.ToString());
+
+        // Assert
+        notification.IsRead.Should().BeTrue();
+        _sessionRepositoryMock.VerifyAll();
     }
 
     #endregion

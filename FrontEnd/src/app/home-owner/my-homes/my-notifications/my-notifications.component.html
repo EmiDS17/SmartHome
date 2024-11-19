@@ -1,0 +1,7 @@
+<div style="margin: auto;width: fit-content;margin-top: 20px" *ngIf="creatingStatus?.loading; else notLoading"><progress  class="circle"></progress></div>
+<ng-template #notLoading>
+    <div class="error-div" *ngIf="creatingStatus?.error">
+        {{ creatingStatus?.error }}
+    </div>
+</ng-template>
+<app-notification-list (onNotificationClick)="markAsRead($event)" [notifications]="notifications" ></app-notification-list>

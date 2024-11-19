@@ -1,6 +1,8 @@
 ﻿using System.Security.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using SmartHome.BusinessLogic.Devices.Entities;
+using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions.DTOs;
 using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Users.Entities;
@@ -408,5 +410,49 @@ public class UserControllerTests
             // Assert
             Assert.AreEqual("This user is not an admin", err.Message);
         }
+    }
+
+    [TestMethod]
+    public void GetNotifications_WhenCalled_ReturnsOk()
+    {
+        // Arrange
+        var token = "valid_token";
+        var notifications = new List<NotificationDTO>
+        {
+            new NotificationDTO(new Notification(new Home(), NotificationTypes.Close, new AssociatedDevice())),
+            new NotificationDTO(new Notification(new Home(), NotificationTypes.Close, new AssociatedDevice()))
+        };
+
+        _userService.Setup(i => i.GetNotifications(token)).Returns(notifications);
+
+        // Act
+        var result = _userController.GetNotifications(token) as OkObjectResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.IsNotNull(result.Value);
+        var returnedNotifications = result.Value as List<NotificationDTO>;
+        Assert.IsNotNull(returnedNotifications);
+        Assert.AreEqual(2, returnedNotifications.Count);
+    }
+
+    [TestMethod]
+    public void MarkNotificationAsRead_WhenCalled_ReturnsOk()
+    {
+        // Arrange
+        var token = "valid_token";
+        var notificationId = Guid.NewGuid().ToString();
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var notification = new Notification(new Home(), NotificationTypes.MovementDetected,
+            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias"));
+        user.Notifications.Add(notification);
+        _userService.Setup(i => i.MarkNotificationAsRead(token, notificationId));
+
+        // Act
+        var result = _userController.MarkNotificationAsRead(token, notificationId) as OkResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.IsInstanceOfType(result, typeof(OkResult));
     }
 }

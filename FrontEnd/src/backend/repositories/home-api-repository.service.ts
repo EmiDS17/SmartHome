@@ -8,6 +8,7 @@ import {HomeCreateModel} from "../services/home/models/home-create-model";
 import {HomeDeviceModel} from "../services/home/models/home-device-model";
 import {HomeMemberModel} from "../services/home/models/home-member-model";
 import {HomePermitsModel} from "../services/home/models/home-permits-model";
+import {NotificationModel} from "../services/models/notification-model";
 
 @Injectable({
     providedIn: 'root'
@@ -50,6 +51,13 @@ export class HomeApiRepositoryService extends ApiRepository {
         return this.post(userId,"home/"+homeId + "/notifications/" + userId);
     }
     
+    public markNotificationAsRead(notificationId: string) {
+        return this.putById(notificationId,null,"user/notification/" + notificationId + "/read");
+    }
+    
+    public getNotifications() : Observable<NotificationModel[]> {
+        return this.get("user/notifications");
+    }
 
     protected override handleError(error: HttpErrorResponse) {
         console.error(error);
