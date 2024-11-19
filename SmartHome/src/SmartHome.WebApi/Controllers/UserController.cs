@@ -32,21 +32,24 @@ public class UserController : ControllerBase
     }
 
     [HttpPost("adminAccount")]
-    public IActionResult CreateAdminAccount([FromHeader(Name = "Authorization")] string token, [FromBody] CreateAdminOrCompOwnerArgs userArgs)
+    public IActionResult CreateAdminAccount([FromHeader(Name = "Authorization")] string token,
+        [FromBody] CreateAdminOrCompOwnerArgs userArgs)
     {
         _userService.CreateAdminAccount(token, userArgs);
         return Ok();
     }
 
     [HttpPost("companyOwner")]
-    public IActionResult CreateCompanyOwnerAccount([FromHeader(Name = "Authorization")] string token, [FromBody] CreateAdminOrCompOwnerArgs userArgs)
+    public IActionResult CreateCompanyOwnerAccount([FromHeader(Name = "Authorization")] string token,
+        [FromBody] CreateAdminOrCompOwnerArgs userArgs)
     {
         _userService.CreateCompanyOwnerAccount(token, userArgs);
         return Ok();
     }
 
     [HttpGet("paginated")]
-    public IActionResult GetPaginatedAccounts([FromHeader(Name = "Authorization")] string token, [FromQuery] PaginatedAccountsArgs args)
+    public IActionResult GetPaginatedAccounts([FromHeader(Name = "Authorization")] string token,
+        [FromQuery] PaginatedAccountsArgs args)
     {
         var users = _userService.GetPaginatedAccounts(token, args);
         return Ok(users);
@@ -57,5 +60,12 @@ public class UserController : ControllerBase
     {
         _userService.DeleteAdminAccount(token, email);
         return Ok();
+    }
+
+    [HttpGet("notifications")]
+    public IActionResult GetNotifications([FromHeader(Name = "Authorization")] string token)
+    {
+        var notifications = _userService.GetNotifications(token);
+        return Ok(notifications);
     }
 }

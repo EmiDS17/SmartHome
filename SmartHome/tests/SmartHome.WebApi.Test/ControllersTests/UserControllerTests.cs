@@ -1,6 +1,8 @@
 ﻿using System.Security.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using SmartHome.BusinessLogic.Devices.Entities;
+using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions.DTOs;
 using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Users.Entities;
@@ -408,5 +410,29 @@ public class UserControllerTests
             // Assert
             Assert.AreEqual("This user is not an admin", err.Message);
         }
+    }
+
+    [TestMethod]
+    public void GetNotifications_WhenCalled_ReturnsOk()
+    {
+        // Arrange
+        var token = "valid_token";
+        var notifications = new List<NotificationDTO>
+        {
+            new NotificationDTO(new Notification(new Home(), NotificationTypes.Close, new AssociatedDevice())),
+            new NotificationDTO(new Notification(new Home(), NotificationTypes.Close, new AssociatedDevice()))
+        };
+
+        _userService.Setup(i => i.GetNotifications(token)).Returns(notifications);
+
+        // Act
+        var result = _userController.GetNotifications(token) as OkObjectResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.IsNotNull(result.Value);
+        var returnedNotifications = result.Value as List<NotificationDTO>;
+        Assert.IsNotNull(returnedNotifications);
+        Assert.AreEqual(2, returnedNotifications.Count);
     }
 }
