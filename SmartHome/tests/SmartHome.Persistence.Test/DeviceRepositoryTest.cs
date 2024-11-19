@@ -72,7 +72,7 @@ public class DeviceRepositoryTest
         var deviceSaved = (Camera)devices[0];
         deviceSaved.Id.Should().Be(deviceToAdd.Id);
         deviceSaved.Name.Should().Be(deviceToAdd.Name);
-        deviceSaved.Model.Should().BeEquivalentTo(deviceToAdd.Model);
+        deviceSaved.Model.Value.Should().BeEquivalentTo(deviceToAdd.Model.Value);
         deviceSaved.Description.Should().Be(deviceToAdd.Description);
         deviceSaved.Photos.Should().BeEmpty();
         deviceSaved.SupportsMotionDetection.Should().BeTrue();
@@ -107,7 +107,7 @@ public class DeviceRepositoryTest
         device.Should().NotBeNull();
         device.Id.Should().Be(deviceToAdd.Id);
         device.Name.Should().Be(deviceToAdd.Name);
-        device.Model.Should().BeEquivalentTo(deviceToAdd.Model);
+        device.Model.Value.Should().BeEquivalentTo(deviceToAdd.Model.Value);
         device.Description.Should().Be(deviceToAdd.Description);
         device.Photos.Should().BeEmpty();
     }

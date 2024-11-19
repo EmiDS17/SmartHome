@@ -258,7 +258,7 @@ public class HomeService :
             foreach (var device in room.Devices)
             {
                 var deviceEntity = _deviceRepository.GetById(device.DeviceId);
-                devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.ModeloValue!, device.Alias,
+                devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.Value, device.Alias,
                     deviceEntity.Photos!.Count > 0 ? deviceEntity.Photos[0] : "null",
                     device.IsConnected, device.State));
             }
@@ -269,7 +269,7 @@ public class HomeService :
         foreach (var device in home.AssociatedDevices)
         {
             var deviceEntity = _deviceRepository.GetById(device.DeviceId);
-            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.ModeloValue!, device.Alias,
+            devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, deviceEntity.Model.Value, device.Alias,
                 deviceEntity.Photos![0],
                 device.IsConnected, device.State));
         }
