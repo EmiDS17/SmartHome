@@ -381,6 +381,23 @@ public class UserServiceTest
         _sessionRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void MarkNotificationAsRead_WithInvalidNotificationId_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe", "email@email.com", "password", new Role("HomeOwner"));
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        // Act
+        var act = () => _userService.MarkNotificationAsRead("token", "invalidNotificationId");
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithMessage("Notification not found");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
     #endregion
 
     #region success cases

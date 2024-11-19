@@ -175,6 +175,10 @@ public sealed class UserService : IUserService
         var user = session.User;
 
         var notification = user.Notifications.FirstOrDefault(n => n.Id == Guid.Parse(notificationId));
+        if (notification is null)
+        {
+            throw new ArgumentException("Notification not found");
+        }
 
         notification.IsRead = true;
         _userRepository.UpdateUser(user);
