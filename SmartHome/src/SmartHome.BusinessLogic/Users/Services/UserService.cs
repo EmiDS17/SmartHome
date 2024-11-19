@@ -167,6 +167,10 @@ public sealed class UserService : IUserService
     public void MarkNotificationAsRead(string token, string notificationId)
     {
         var session = _sessionRepository.GetSessionByToken(token);
+        if (session is null)
+        {
+            throw new AuthenticationException("Invalid session or token.");
+        }
 
         var user = session.User;
 
