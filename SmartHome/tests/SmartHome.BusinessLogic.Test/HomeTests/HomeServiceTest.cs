@@ -1972,10 +1972,12 @@ public class HomeServiceTest
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
             .Returns(home);
         _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user2);
+        _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
 
         _homeService.ReceivesNotifications(homeGuid, token, user2Guid.ToString());
 
-        home.Members[1].Permits.Exists(x => x.HomePermitId.ToString() == "3aed758a-a421-40a0-8d99-58b6abb385a5").Should().BeTrue();
+        home.Members[1].Permits.Exists(x => x.HomePermitId.ToString() == "3aed758a-a421-40a0-8d99-58b6abb385a5")
+            .Should().BeTrue();
     }
 
     [TestMethod]
