@@ -109,6 +109,12 @@ public class DeviceService : IDeviceService
             throw new InvalidOperationException("You need to complete your account in order to register a lamp");
         }
 
+        var validator = _assemblyLoader.GetImplementation(loggedUser.OwnedCompany!.ModelValidatorName);
+        if (!validator.EsValido(args.Model))
+        {
+            throw new ArgumentException("Device model does not meet the required validation.");
+        }
+
         throw new NotImplementedException();
     }
 
