@@ -642,7 +642,7 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    true)
+                    false)
             ]);
         var userToken = Guid.NewGuid().ToString();
 
@@ -1836,6 +1836,7 @@ public class HomeServiceTest
         _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
             .Returns(home);
+        _homeRepository.Setup(x => x.AddAssociatedDevice(It.IsAny<AssociatedDevice>()));
 
         _homeService.AddDevice(homeGuid, deviceGuid, userToken);
         _homeRepository.VerifyAll();

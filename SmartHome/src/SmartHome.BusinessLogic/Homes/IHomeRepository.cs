@@ -5,6 +5,8 @@ namespace SmartHome.BusinessLogic.Homes;
 public interface IHomeRepository
 {
     void Add(Home home);
+
+    void AddAssociatedDevice(AssociatedDevice associatedDevice);
     Home? GetById(Guid homeGuid);
     bool Exists(Guid homeGuid);
     void Delete(Guid home);

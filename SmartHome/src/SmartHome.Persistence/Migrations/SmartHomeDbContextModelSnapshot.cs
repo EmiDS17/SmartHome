@@ -150,10 +150,7 @@ namespace SmartHome.Persistence.Migrations
                     b.Property<DateTime>("CreateAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid?>("DeviceHomeId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("DeviceId")
+                    b.Property<Guid?>("DeviceHardwareId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("HomeId")
@@ -170,30 +167,31 @@ namespace SmartHome.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DeviceHardwareId");
+
                     b.HasIndex("HomeId");
 
                     b.HasIndex("UserId");
 
                     b.HasIndex("AssociatedHomeUserId", "AssociatedHomeHomeId");
 
-                    b.HasIndex("DeviceId", "DeviceHomeId");
-
                     b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.AssociatedDevice", b =>
                 {
-                    b.Property<Guid>("DeviceId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("HomeId")
+                    b.Property<Guid>("HardwareId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Alias")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("HardwareId")
+                    b.Property<Guid>("DeviceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("HomeId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("IsConnected")
@@ -208,13 +206,15 @@ namespace SmartHome.Persistence.Migrations
                     b.Property<int>("State")
                         .HasColumnType("int");
 
-                    b.HasKey("DeviceId", "HomeId");
+                    b.HasKey("HardwareId");
+
+                    b.HasIndex("DeviceId");
 
                     b.HasIndex("HomeId");
 
                     b.HasIndex("RoomName", "RoomHomeId");
 
-                    b.ToTable("AssociatedDevice");
+                    b.ToTable("AssociatedDevices");
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Homes.Entities.AssociatedHome", b =>
@@ -743,6 +743,10 @@ namespace SmartHome.Persistence.Migrations
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.Notification", b =>
                 {
+                    b.HasOne("SmartHome.BusinessLogic.Homes.Entities.AssociatedDevice", "Device")
+                        .WithMany()
+                        .HasForeignKey("DeviceHardwareId");
+
                     b.HasOne("SmartHome.BusinessLogic.Homes.Entities.Home", "Home")
                         .WithMany()
                         .HasForeignKey("HomeId")
@@ -756,10 +760,6 @@ namespace SmartHome.Persistence.Migrations
                     b.HasOne("SmartHome.BusinessLogic.Homes.Entities.AssociatedHome", null)
                         .WithMany("Notifications")
                         .HasForeignKey("AssociatedHomeUserId", "AssociatedHomeHomeId");
-
-                    b.HasOne("SmartHome.BusinessLogic.Homes.Entities.AssociatedDevice", "Device")
-                        .WithMany()
-                        .HasForeignKey("DeviceId", "DeviceHomeId");
 
                     b.Navigation("Device");
 
