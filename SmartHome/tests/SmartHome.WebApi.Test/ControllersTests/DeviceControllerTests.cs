@@ -165,6 +165,31 @@ public class DeviceControllerTests
     }
 
     [TestMethod]
+    public void RegisterLamp_ShouldReturnOk_WhenRegistrationIsSuccessful()
+    {
+        // Arrange
+        var model = new Modelo("Modelo");
+        var lampArgs = new CreateLampArgs("Nombre", model, "descripción", ["foto1", "foto2"]);
+        var token = "valid_token";
+        var loggedUser = new User("Juan", "Perez",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateLamp, Name = "CreateLamp" });
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
+        loggedUser.IsIncomplete = false;
+        loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
+            "logoPath", 123456789, "validador");
+        _deviceService.Setup(i => i.RegisterLamp(token, lampArgs));
+
+        // Act
+        var result = _controller.RegisterLamp(token, lampArgs) as OkResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+    }
+
+    [TestMethod]
     public void RegisterSensor_ShouldReturnError_WhenUserNotHaveCompanyOwned()
     {
         // Arrange
@@ -286,9 +311,7 @@ public class DeviceControllerTests
 
         var paginatedDevices = new PaginatedResult<DeviceItemDto>
         {
-            PageNumber = page,
-            PageSize = pageSize,
-            Records = devicesToReturn
+            PageNumber = page, PageSize = pageSize, Records = devicesToReturn
         };
 
         _deviceService.Setup(i => i.GetPaginatedDevices(token, filters, page, pageSize))

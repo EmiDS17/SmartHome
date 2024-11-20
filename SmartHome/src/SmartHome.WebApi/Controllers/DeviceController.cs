@@ -38,6 +38,13 @@ public class DeviceController : ControllerBase
         return Ok();
     }
 
+    [HttpPost("lamp")]
+    public IActionResult RegisterLamp([FromHeader(Name = "Authorization")] string token,
+        [FromBody] CreateLampArgs deviceArgs)
+    {
+        throw new NotImplementedException();
+    }
+
     [HttpPost("sendNotification/{hardwareId}")]
     public IActionResult SendNotification(string hardwareId, [FromBody] NotificationTypes notificationType)
     {
