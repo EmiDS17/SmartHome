@@ -4,6 +4,6 @@
       <h5>{{ device.name }}</h5>
       <p>Company: {{ device.companyName }} </p>
       <p>Model: {{ device.model }}</p>
-        <button (click)="deviceClick(device)" >Add to home</button>
+        <button (click)="deviceClick(device)" *ngIf="canAddToHome">Add to home</button>
     </div>
 </article>

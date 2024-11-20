@@ -7,6 +7,7 @@ import {GetDevicesQueryParams} from '../../../backend/services/devices/models/ge
 import {DeviceTypeStatus} from './models/device-type-status';
 import {HomeDataModel} from "../../../backend/services/home/models/home-data-model";
 import {HomeService} from "../../../backend/services/home/home.service";
+import { SessionService } from '../../../backend/services/session/session.service';
 
 @Component({
     selector: 'app-catalog-page',
@@ -60,6 +61,7 @@ export class CatalogPageComponent {
     //#endregion
 
     constructor(
+        public readonly _sessionService: SessionService,
         private readonly _homeService: HomeService,
         private readonly _devicesService: DeviceCatalogService,
         private readonly _router: Router,
@@ -213,7 +215,6 @@ export class CatalogPageComponent {
 
     getUserHomes() {
         this._homeService.getUserHomes().subscribe({
-
             next: (response) => {
                 this.userHomes = response;
                 console.log("casas");
