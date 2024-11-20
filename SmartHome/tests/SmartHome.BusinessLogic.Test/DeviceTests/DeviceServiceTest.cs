@@ -278,7 +278,7 @@ public class DeviceServiceTest
             new Role("CompanyOwner"));
 
         var company = new Company("name", loggedUser,
-            "./logoAddress", 123456789, _modeloValidador.Object);
+            "./logoAddress", 123456789, "validador");
 
         loggedUser.OwnedCompany = company;
         loggedUser.IsIncomplete = false;
@@ -296,6 +296,35 @@ public class DeviceServiceTest
         // Assert
         act.Should().Throw<PermissionDeniedException>()
             .WithMessage("You do not have permission to register a lamp");
+        _sessionRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void RegisterLamp_WithIncompleteAccount_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var model = new Modelo("modelo");
+        var lampArgs = new CreateLampArgs("name", model,
+            "description", []);
+
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateLamp, Name = "CreateLamp" });
+        loggedUser.IsIncomplete = true;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _deviceService.RegisterLamp(token, lampArgs);
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("You need to complete your account in order to register a lamp");
         _sessionRepository.VerifyAll();
     }
 
