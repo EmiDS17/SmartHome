@@ -42,7 +42,8 @@ public class DeviceController : ControllerBase
     public IActionResult RegisterLamp([FromHeader(Name = "Authorization")] string token,
         [FromBody] CreateLampArgs deviceArgs)
     {
-        throw new NotImplementedException();
+        _deviceService.RegisterLamp(token, deviceArgs);
+        return Ok();
     }
 
     [HttpPost("sendNotification/{hardwareId}")]
