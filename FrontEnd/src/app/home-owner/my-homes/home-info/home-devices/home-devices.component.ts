@@ -16,6 +16,7 @@ export class HomeDevicesComponent implements OnInit {
         error?: string;
     } | null = null;
     homeId: string | null = '';
+
     constructor(private readonly _homeService: HomeService,
                 private readonly _activatedRoute: ActivatedRoute) {
     }
@@ -29,55 +30,20 @@ export class HomeDevicesComponent implements OnInit {
 
     private getDevices() {
 
-        // this.creatingStatus = {loading: true};
-        // this._homeService.getHomeDevices(this.homeId!).subscribe({
-        //
-        //     next: (response) => {
-        //         this.homeDevices = response;
-        //         this.creatingStatus = null;
-        //     },
-        //     error: (error) => {
-        //         this.creatingStatus = {error};
-        //     },
-        // });
-        this.homeDevices = [
-            {
-                name: "Camera A",
-                hardwareId: "HW1234",
-                model: "Model X",
-                photo: "https://http2.mlstatic.com/D_NQ_NP_2X_787853-MLU71131483530_082023-F.webp",
-                alias: "Front Door",
-                isConnected: true,
-                deviceState: "Active",
+        this.creatingStatus = {loading: true};
+        this._homeService.getHomeDevices(this.homeId!).subscribe({
+
+            next: (response) => {
+                this.homeDevices = response;
+                this.creatingStatus = null;
             },
-            {
-                name: "Camera B",
-                hardwareId: "HW5678",
-                model: "Model Y",
-                photo: "https://http2.mlstatic.com/D_NQ_NP_2X_737708-MLU75995534252_052024-F.webp",
-                alias: "Backyard",
-                isConnected: false,
-                deviceState: "Inactive",
+            error: (error) => {
+                this.creatingStatus = {error};
             },
-            {
-                name: "Thermostat 1",
-                hardwareId: "HW91011",
-                model: "ThermoZ",
-                photo: "https://http2.mlstatic.com/D_NQ_NP_2X_710567-MLU74978946520_032024-F.webp",
-                alias: "Living Room",
-                isConnected: true,
-                deviceState: "Active",
-            },
-            {
-                name: "Light Bulb",
-                hardwareId: "HW121314",
-                model: "LightX",
-                photo: "https://http2.mlstatic.com/D_NQ_NP_2X_737708-MLU75995534252_052024-F.webp",
-                alias: "Kitchen",
-                isConnected: true,
-                deviceState: "Active",
-            }
-        ];    }
+        });
+
+
+    }
 
 
 }

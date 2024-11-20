@@ -6,7 +6,6 @@ import {HomeDataModel} from "./models/home-data-model";
 import {HomeDeviceModel} from "./models/home-device-model";
 import {HomeMemberModel} from "./models/home-member-model";
 import {HomePermitsModel} from "./models/home-permits-model";
-import { HomeApiRepositoryService } from '../../repositories/home-api-repository.service';
 
 @Injectable({
     providedIn: 'root'
@@ -61,6 +60,11 @@ export class HomeService {
     public getNotifications() {
         return this._repository
             .getNotifications()
+    }
+    
+    public addDevice(homeId: string, deviceId: string, alias: string) {
+        return this._repository
+            .addDevice(homeId, deviceId, alias)
     }
 
 }

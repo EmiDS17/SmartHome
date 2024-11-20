@@ -281,7 +281,7 @@ public class DeviceControllerTests
                 true, true),
         ];
 
-        var devicesToReturn = devices.Select(d => new DeviceItemDto(
+        var devicesToReturn = devices.Select(d => new DeviceItemDto(d.Id.ToString(),
             d.Name!, d.Model.Value, d.Photos![0], d.Company!.Name!)).ToList();
 
         var paginatedDevices = new PaginatedResult<DeviceItemDto>
