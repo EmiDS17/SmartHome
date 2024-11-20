@@ -128,6 +128,12 @@ public class DeviceService : IDeviceService
     public void RegisterMovementSensor(string token, CreateMovementSensorArgs args)
     {
         var loggedUser = GetUserFromSession(token);
+        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateMovementSensor);
+        if (!hasPermission)
+        {
+            throw new PermissionDeniedException("You do not have permission to register a movement sensor");
+        }
+
         throw new NotImplementedException();
     }
 
