@@ -7,6 +7,7 @@ import { DeviceCardGalleryFiltersComponent } from "../../business-components/dev
 import { TablePaginationComponent } from "../../components/table-pagination/table-pagination.component";
 import { ErrorModalComponent } from "../../components/error-modal/error-modal.component";
 import {FormsModule} from "@angular/forms";
+import { SuccessModalComponent } from "../../components/success-modal/success-modal.component";
 
 
 
@@ -15,13 +16,14 @@ import {FormsModule} from "@angular/forms";
     CatalogPageComponent
   ],
     imports: [
-        CommonModule,
-        CatalogRoutingModule,
-        DeviceCardGalleryComponent,
-        DeviceCardGalleryFiltersComponent,
-        TablePaginationComponent,
-        ErrorModalComponent,
-        FormsModule
-    ]
+    CommonModule,
+    CatalogRoutingModule,
+    DeviceCardGalleryComponent,
+    DeviceCardGalleryFiltersComponent,
+    TablePaginationComponent,
+    ErrorModalComponent,
+    FormsModule,
+    SuccessModalComponent
+]
 })
 export class CatalogModule { }
