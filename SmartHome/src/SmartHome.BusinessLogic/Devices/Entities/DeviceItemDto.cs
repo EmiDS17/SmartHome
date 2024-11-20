@@ -2,7 +2,7 @@ namespace SmartHome.BusinessLogic.Devices.Entities;
 
 public sealed record DeviceItemDto
 {
-    public string Id { get; init; } = null!;
+    public string Id { get; set; }
     public string Name { get; set; }
 
     public string Model { get; set; }

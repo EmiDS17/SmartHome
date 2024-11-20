@@ -58,9 +58,6 @@ public class DeviceController : ControllerBase
         [FromQuery] DeviceFilters filters,
         [FromQuery] int page, [FromQuery] int pageSize)
     {
-        // var str = filters.Name + " " + filters.Model + " " + filters.CompanyName + " " + filters.DeviceType + " " + page + " " + pageSize;
-        // throw new ArgumentException(str);
-
         var result = _deviceService.GetPaginatedDevices(token, filters, page, pageSize);
         return Ok(result);
     }
