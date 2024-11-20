@@ -23,8 +23,6 @@ public class HomeServiceTest
     private Mock<ISessionRepository> _sessionRepository = null!;
     private HomeService _homeService = null!;
 
-    private Mock<IModeloValidador> _modelValidator = null!;
-
     [TestInitialize]
     public void TestInitialize()
     {
@@ -34,8 +32,6 @@ public class HomeServiceTest
         _sessionRepository = new Mock<ISessionRepository>(MockBehavior.Strict);
         _homeService = new HomeService(_homeRepository.Object, _userRepository.Object,
             _deviceRepository.Object, _sessionRepository.Object);
-
-        _modelValidator = new Mock<IModeloValidador>(MockBehavior.Strict);
     }
 
     #region Error
@@ -608,7 +604,7 @@ public class HomeServiceTest
         var notMemberToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000, _modelValidator.Object);
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var model = new Modelo("C320");
@@ -646,12 +642,12 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    true)
+                    false)
             ]);
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000, _modelValidator.Object);
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var model = new Modelo("C320");
@@ -717,7 +713,7 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000, _modelValidator.Object);
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var model = new Modelo("C320");
@@ -761,7 +757,7 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000, _modelValidator.Object);
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var model = new Modelo("C320");
@@ -1392,7 +1388,7 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000, _modelValidator.Object);
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
@@ -1437,7 +1433,7 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000, _modelValidator.Object);
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var modelo = new Modelo("C320");
@@ -1485,7 +1481,7 @@ public class HomeServiceTest
         var userToken = Guid.NewGuid().ToString();
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000, _modelValidator.Object);
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
@@ -1657,7 +1653,7 @@ public class HomeServiceTest
             ]);
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000, _modelValidator.Object);
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
@@ -1825,7 +1821,7 @@ public class HomeServiceTest
 
         var company = new Company("Company",
             new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000, _modelValidator.Object);
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var model = new Modelo("C320");
@@ -1840,6 +1836,7 @@ public class HomeServiceTest
         _homeRepository.Setup(x => x.Update(It.IsAny<Home>()));
         _homeRepository.Setup(x => x.GetById(It.IsAny<Guid>()))
             .Returns(home);
+        _homeRepository.Setup(x => x.AddAssociatedDevice(It.IsAny<AssociatedDevice>()));
 
         _homeService.AddDevice(homeGuid, deviceGuid, userToken);
         _homeRepository.VerifyAll();
@@ -1920,7 +1917,7 @@ public class HomeServiceTest
 
         var company = new Company("Company",
             new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000, _modelValidator.Object);
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var model = new Modelo("C320");
@@ -2007,7 +2004,7 @@ public class HomeServiceTest
 
         var company = new Company("Company",
             new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000, _modelValidator.Object);
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
@@ -2057,7 +2054,7 @@ public class HomeServiceTest
 
         var company = new Company("Company",
             new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000, _modelValidator.Object);
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
@@ -2103,7 +2100,7 @@ public class HomeServiceTest
             ]);
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000, _modelValidator.Object);
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
@@ -2148,7 +2145,7 @@ public class HomeServiceTest
             ]);
 
         var company = new Company("Company", new User("John", "Doe", "email@a", "password", new Role("CompanyOwner")),
-            "path", 1000, _modelValidator.Object);
+            "path", 1000, "validador");
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);

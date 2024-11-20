@@ -21,6 +21,7 @@ public sealed class SmartHomeDbContext : DbContext
     public DbSet<Notification> Notifications { get; init; }
     public DbSet<Room> Rooms { get; init; }
     public DbSet<HomePermit> HomePermits { get; init; }
+    public DbSet<AssociatedDevice> AssociatedDevices { get; init; }
 
     public SmartHomeDbContext(DbContextOptions<SmartHomeDbContext> options)
         : base(options)
@@ -72,7 +73,7 @@ public sealed class SmartHomeDbContext : DbContext
         modelBuilder.Entity<Home>().HasKey(h => h.Id);
         modelBuilder.Entity<AssociatedHome>().HasKey(ah => new { ah.UserId, ah.HomeId });
         modelBuilder.Entity<HomePermit>().HasKey(hp => hp.Id);
-        modelBuilder.Entity<AssociatedDevice>().HasKey(ad => new { ad.DeviceId, ad.HomeId });
+        modelBuilder.Entity<AssociatedDevice>().HasKey(ad => ad.HardwareId);
         modelBuilder.Entity<Notification>().HasKey(nt => nt.Id);
         modelBuilder.Entity<Room>().HasKey(r => new { r.Name, r.HomeId });
         modelBuilder.Entity<HomePermitAssociation>().HasKey(hpa => new { hpa.UserId, hpa.HomeId, hpa.HomePermitId });
@@ -362,6 +363,8 @@ public sealed class SmartHomeDbContext : DbContext
     {
         modelBuilder.Entity<DeviceType>().HasData(
             new DeviceType("Camera") { Id = DeviceType.Camera },
-            new DeviceType("Sensor") { Id = DeviceType.WindowSensor });
+            new DeviceType("WindowSensor") { Id = DeviceType.WindowSensor },
+            new DeviceType("Lamp") { Id = DeviceType.Lamp },
+            new DeviceType("MovementSensor") { Id = DeviceType.MovementSensor });
     }
 }

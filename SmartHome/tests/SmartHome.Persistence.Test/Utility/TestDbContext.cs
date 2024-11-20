@@ -18,7 +18,8 @@ internal sealed class TestDbContext(DbContextOptions options)
     public DbSet<Permit> Permits { get; set; }
     public DbSet<Session> Sessions { get; set; }
     public DbSet<RolePermit> RolePermits { get; set; }
-    public DbSet<Room> Rooms { get; init; }
+    public DbSet<Room> Rooms { get; set; }
+    public DbSet<AssociatedDevice> AssociatedDevices { get; set; }
 
     public DbSet<Home> Homes { get; set; }
 
@@ -43,7 +44,7 @@ internal sealed class TestDbContext(DbContextOptions options)
         modelBuilder.Entity<AssociatedHome>().HasKey(ah => new { ah.UserId, ah.HomeId });
         modelBuilder.Entity<HomePermit>().HasKey(hp => hp.Id);
         modelBuilder.Entity<Room>().HasKey(r => new { r.Name, r.HomeId });
-        modelBuilder.Entity<AssociatedDevice>().HasKey(ad => new { ad.DeviceId, ad.HomeId });
+        modelBuilder.Entity<AssociatedDevice>().HasKey(ad => ad.HardwareId);
         modelBuilder.Entity<HomePermitAssociation>().HasKey(hpa => new { hpa.UserId, hpa.HomeId, hpa.HomePermitId });
     }
 
@@ -118,6 +119,23 @@ internal sealed class TestDbContext(DbContextOptions options)
         {
             model.Property(m => m.Value).HasColumnName("ModelValue");
         });
+
+        modelBuilder.Entity<AssociatedDevice>()
+            .HasOne<Device>()
+            .WithMany()
+            .HasForeignKey(ad => ad.DeviceId);
+
+        modelBuilder.Entity<User>()
+            .HasMany(u => u.Notifications)
+            .WithOne();
+
+        modelBuilder.Entity<Notification>()
+            .HasOne(nt => nt.Home)
+            .WithMany();
+
+        modelBuilder.Entity<Notification>()
+            .HasOne(nt => nt.Device)
+            .WithMany();
 
         modelBuilder.Entity<Home>()
             .HasMany(r => r.Rooms)

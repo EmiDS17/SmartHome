@@ -3,6 +3,8 @@ import {CommonModule} from '@angular/common';
 import {Routes, RouterModule} from "@angular/router";
 import {HomeOwnerHomeTabsComponent} from "../../../layouts/homeOwner-home-tabs/home-owner-home-tabs.component";
 import {HomeDisplayComponent} from "./home-display/home-display.component";
+import {ButtonComponent} from "../../../components/button/button.component";
+import {MyNotificationsComponent} from "./my-notifications/my-notifications.component";
 
 
 const routes: Routes = [
@@ -13,6 +15,10 @@ const routes: Routes = [
             {
                 path: 'display',
                 component: HomeDisplayComponent
+            },
+            {
+                path: 'notifications',
+                component: MyNotificationsComponent
             }
 
         ]

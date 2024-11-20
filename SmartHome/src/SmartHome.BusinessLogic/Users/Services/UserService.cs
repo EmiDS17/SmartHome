@@ -53,22 +53,6 @@ public sealed class UserService : IUserService
         return new LoginResponse(token, roleName);
     }
 
-    public List<NotificationDTO> GetNotifications(string token)
-    {
-        var session = _sessionRepository.GetSessionByToken(token);
-        if (session is null)
-        {
-            throw new AuthenticationException("Invalid session or token.");
-        }
-
-        var user = session.User;
-
-        var notifications = user.Notifications
-            .Select(n => new NotificationDTO(n)).ToList();
-
-        return notifications;
-    }
-
     #region Admin Methods
 
     public void CreateAdminAccount(string token, CreateAdminOrCompOwnerArgs userArgs)
@@ -162,6 +146,42 @@ public sealed class UserService : IUserService
             PageSize = args.PageSize,
             TotalPages = totalPages
         };
+    }
+
+    public List<NotificationDTO> GetNotifications(string token)
+    {
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session is null)
+        {
+            throw new AuthenticationException("Invalid session or token.");
+        }
+
+        var user = session.User;
+
+        var notifications = user.Notifications
+            .Select(n => new NotificationDTO(n)).ToList();
+
+        return notifications;
+    }
+
+    public void MarkNotificationAsRead(string token, string notificationId)
+    {
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session is null)
+        {
+            throw new AuthenticationException("Invalid session or token.");
+        }
+
+        var user = session.User;
+
+        var notification = user.Notifications.FirstOrDefault(n => n.Id == Guid.Parse(notificationId));
+        if (notification is null)
+        {
+            throw new ArgumentException("Notification not found");
+        }
+
+        notification.IsRead = true;
+        _userRepository.UpdateUser(user);
     }
 
     #endregion

@@ -45,7 +45,7 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, _modelValidator.Object);
+            "logoPath", 123456789, "validador");
         _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs));
 
         // Act
@@ -154,7 +154,7 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, _modelValidator.Object);
+            "logoPath", 123456789, "validador");
         _deviceService.Setup(i => i.RegisterSensor(token, createSensorArgs));
 
         // Act
@@ -274,14 +274,14 @@ public class DeviceControllerTests
         List<Device> devices =
         [
             new Camera("Camera 1", model, "Description 1", new DeviceType("camera"), ["photo1"],
-                new Company("company", loggedUser, "path", 123, _modelValidator.Object),
+                new Company("company", loggedUser, "path", 123, "validador"),
                 true, true),
             new Camera("Camera 2", model, "Description 1", new DeviceType("camera"), ["photo2"],
-                new Company("company", loggedUser, "path", 123, _modelValidator.Object),
+                new Company("company", loggedUser, "path", 123, "validador"),
                 true, true),
         ];
 
-        var devicesToReturn = devices.Select(d => new DeviceItemDto(
+        var devicesToReturn = devices.Select(d => new DeviceItemDto(d.Id.ToString(),
             d.Name!, d.Model.Value, d.Photos![0], d.Company!.Name!)).ToList();
 
         var paginatedDevices = new PaginatedResult<DeviceItemDto>

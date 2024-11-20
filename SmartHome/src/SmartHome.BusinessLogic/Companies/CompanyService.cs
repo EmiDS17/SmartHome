@@ -42,9 +42,8 @@ public class CompanyService : ICompanyService
             throw new InvalidOperationException("You already own a company: " + loggedUser.OwnedCompany?.Name);
         }
 
-        var modelValidator = _assemblyLoader.GetImplementation(args.ModelValidatorImplementationName);
-
-        var company = new Company(args.CompanyName, loggedUser, args.LogoPath, args.Rut, modelValidator);
+        var company = new Company(args.CompanyName, loggedUser, args.LogoPath, args.Rut,
+            args.ModelValidatorImplementationName);
         loggedUser.OwnedCompany = company;
         loggedUser.IsIncomplete = false;
 

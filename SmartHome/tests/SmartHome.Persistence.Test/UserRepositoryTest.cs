@@ -115,7 +115,7 @@ public class UserRepositoryTest
         var modelValidator = new Mock<IModeloValidador>();
 
         var company = new Company("Dummy Company", user,
-            "testPath", 1234, modelValidator.Object);
+            "testPath", 1234, "validador");
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.Users.Add(user);

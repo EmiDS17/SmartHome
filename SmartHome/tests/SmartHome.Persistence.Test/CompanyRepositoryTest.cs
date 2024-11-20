@@ -40,7 +40,7 @@ public class CompanyRepositoryTest
             new Role("CompanyOwner") { Id = Role.CompanyOwner });
 
         var company = new Company("TestCompany",
-            owner, "TestPath", 1234, _modelValidator.Object);
+            owner, "TestPath", 1234, "validador");
 
         // Act
         _companyRepository.AddCompany(company);
@@ -74,10 +74,10 @@ public class CompanyRepositoryTest
             "email@dummy.com", "password", role);
 
         var company1 = new Company("TestCompany",
-            owner1, "TestPath", 1234, _modelValidator.Object);
+            owner1, "TestPath", 1234, "validador");
 
         var company2 = new Company("TestCompany2",
-            owner2, "TestPath2", 12345, _modelValidator.Object);
+            owner2, "TestPath2", 12345, "validador");
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.Companies.Add(company1);
@@ -112,7 +112,7 @@ public class CompanyRepositoryTest
             "email@email.com", "password", role);
 
         var company = new Company("TestCompany",
-            owner, "TestPath", 1234, _modelValidator.Object);
+            owner, "TestPath", 1234, "validator");
 
         var deviceType = new DeviceType("Sensor") { Id = DeviceType.WindowSensor };
         var model = new Modelo("TestModel");

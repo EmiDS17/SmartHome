@@ -21,7 +21,7 @@ public class DeviceTest
             "email@email.com", "password",
             new Role("CompanyOwner"));
         _company = new Company("name", _companyOwner,
-            "./logoAddress", 123456789, _modelValidator.Object);
+            "./logoAddress", 123456789, "validator");
     }
 
     #region error cases

@@ -66,7 +66,7 @@ public class HomeController : ControllerBase
         return Ok();
     }
 
-    [HttpPost("{homeGuid}/devices/{deviceGuid}")]
+    [HttpPost("{homeGuid}/device/{deviceGuid}")]
     public IActionResult AddDevice(string homeGuid, string deviceGuid, [FromHeader(Name = "Authorization")] string token, string alias = "")
     {
         _homeService.AddDevice(homeGuid, deviceGuid, token, alias);
@@ -117,7 +117,7 @@ public class HomeController : ControllerBase
     }
 
     [HttpGet("userHomes")]
-    public IActionResult GetUserHomes([FromHeader] string token)
+    public IActionResult GetUserHomes([FromHeader(Name = "Authorization")] string token)
     {
         var homes = _homeService.GetUserHomes(token);
         return Ok(homes);
