@@ -165,6 +165,31 @@ public class DeviceControllerTests
     }
 
     [TestMethod]
+    public void RegisterMovementSensor_ShouldReturnOk_WhenRegistrationIsSuccessful()
+    {
+        // Arrange
+        var model = new Modelo("Modelo");
+        var createMovementSensorArgs = new CreateMovementSensorArgs("Nombre", model, "descripción", ["foto1", "foto2"]);
+        var token = "valid_token";
+        var loggedUser = new User("Juan", "Perez",
+            "email@email.com",
+            "password",
+            new Role("CompanyOwner"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateMovementSensor, Name = "CreateMovementSensor" });
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
+        loggedUser.IsIncomplete = false;
+        loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
+            "logoPath", 123456789, "validador");
+        _deviceService.Setup(i => i.RegisterMovementSensor(token, createMovementSensorArgs));
+
+        // Act
+        var result = _controller.RegisterMovementSensor(token, createMovementSensorArgs) as OkResult;
+
+        // Assert
+        Assert.IsNotNull(result);
+    }
+
+    [TestMethod]
     public void RegisterLamp_ShouldReturnOk_WhenRegistrationIsSuccessful()
     {
         // Arrange
