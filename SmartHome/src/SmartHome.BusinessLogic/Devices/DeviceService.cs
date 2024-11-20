@@ -134,6 +134,12 @@ public class DeviceService : IDeviceService
             throw new PermissionDeniedException("You do not have permission to register a movement sensor");
         }
 
+        if (loggedUser.IsIncomplete is true)
+        {
+            throw new InvalidOperationException(
+                "You need to complete your account in order to register a movement sensor");
+        }
+
         throw new NotImplementedException();
     }
 
