@@ -30,11 +30,11 @@ public class DeviceController : ControllerBase
         return Ok();
     }
 
-    [HttpPost("sensor")]
-    public IActionResult RegisterSensor([FromHeader(Name = "Authorization")] string token,
+    [HttpPost("windowSensor")]
+    public IActionResult RegisterWindowSensor([FromHeader(Name = "Authorization")] string token,
         [FromBody] CreateWindowSensorArgs deviceArgs)
     {
-        _deviceService.RegisterSensor(token, deviceArgs);
+        _deviceService.RegisterWindowSensor(token, deviceArgs);
         return Ok();
     }
 

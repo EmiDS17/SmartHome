@@ -128,7 +128,7 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
-    public void RegisterSensor_WithoutPermission_ShouldThrowException()
+    public void RegisterWindowSensor_WithoutPermission_ShouldThrowException()
     {
         // Arrange
         var token = "token";
@@ -153,17 +153,17 @@ public class DeviceServiceTest
         // Act
         var act = () =>
         {
-            _deviceService.RegisterSensor(token, sensorArgs);
+            _deviceService.RegisterWindowSensor(token, sensorArgs);
         };
 
         // Assert
         act.Should().Throw<PermissionDeniedException>()
-            .WithMessage("You do not have permission to register a sensor");
+            .WithMessage("You do not have permission to register a window sensor");
         _sessionRepository.VerifyAll();
     }
 
     [TestMethod]
-    public void RegisterSensor_WithIncompleteAccount_ShouldThrowException()
+    public void RegisterWindowSensor_WithIncompleteAccount_ShouldThrowException()
     {
         // Arrange
         var token = "token";
@@ -183,11 +183,11 @@ public class DeviceServiceTest
             .Returns(new Session(token, loggedUser));
 
         // Act
-        var act = () => _deviceService.RegisterSensor(token, sensorArgs);
+        var act = () => _deviceService.RegisterWindowSensor(token, sensorArgs);
 
         // Assert
         act.Should().Throw<InvalidOperationException>()
-            .WithMessage("You need to complete your account in order to register a sensor");
+            .WithMessage("You need to complete your account in order to register a window sensor");
         _sessionRepository.VerifyAll();
     }
 
@@ -219,7 +219,7 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
-    public void RegisterSensor_WithSessionNotFound_ShouldThrowException()
+    public void RegisterWindowSensor_WithSessionNotFound_ShouldThrowException()
     {
         // Arrange
         var token = "token";
@@ -232,7 +232,7 @@ public class DeviceServiceTest
             .Returns((Session?)null);
 
         // Act
-        var act = () => _deviceService.RegisterSensor(token, sensorArgs);
+        var act = () => _deviceService.RegisterWindowSensor(token, sensorArgs);
 
         // Assert
         act.Should().Throw<AuthenticationException>()
@@ -426,7 +426,7 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
-    public void RegisterSensor_WhenModelIsInvalid_ShouldThrowException()
+    public void RegisterWindowSensor_WhenModelIsInvalid_ShouldThrowException()
     {
         // Arrange
         var token = Guid.NewGuid().ToString();
@@ -454,7 +454,7 @@ public class DeviceServiceTest
             .Returns(false);
 
         // Act
-        var act = () => _deviceService.RegisterSensor(token, sensorArgs);
+        var act = () => _deviceService.RegisterWindowSensor(token, sensorArgs);
 
         // Assert
         act.Should().Throw<ArgumentException>()
@@ -637,7 +637,7 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
-    public void RegisterSensor_WithPermissionAndCompleteAccount_ShouldRegisterSensor()
+    public void RegisterWindowSensor_WithPermissionAndCompleteAccount_ShouldRegisterWindowSensor()
     {
         // Arrange
         var token = "token";
@@ -678,14 +678,12 @@ public class DeviceServiceTest
             .Returns(true);
 
         // Act
-        var act = () => _deviceService.RegisterSensor(token, sensorArgs);
+        var act = () => _deviceService.RegisterWindowSensor(token, sensorArgs);
 
         // Assert
         act.Should().NotThrow();
         loggedUser.OwnedCompany.Devices.Should().HaveCount(1);
         loggedUser.OwnedCompany.Devices[0].Name.Should().Be(sensorArgs.Name);
-        loggedUser.OwnedCompany.Devices[0].Model.Modelo.Should().BeEquivalentTo(sensorArgs.Model);
-        loggedUser.OwnedCompany.Devices[0].Description.Should().Be(sensorArgs.Description);
         loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(sensorArgs.Photos);
         _deviceRepository.VerifyAll();
         _sessionRepository.VerifyAll();

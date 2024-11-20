@@ -140,7 +140,7 @@ public class DeviceControllerTests
     }
 
     [TestMethod]
-    public void RegisterSensor_ShouldReturnOk_WhenRegistrationIsSuccessful()
+    public void RegisterWindowSensor_ShouldReturnOk_WhenRegistrationIsSuccessful()
     {
         // Arrange
         var model = new Modelo("Modelo");
@@ -155,10 +155,10 @@ public class DeviceControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
             "logoPath", 123456789, "validador");
-        _deviceService.Setup(i => i.RegisterSensor(token, createSensorArgs));
+        _deviceService.Setup(i => i.RegisterWindowSensor(token, createSensorArgs));
 
         // Act
-        var result = _controller.RegisterSensor(token, createSensorArgs) as OkResult;
+        var result = _controller.RegisterWindowSensor(token, createSensorArgs) as OkResult;
 
         // Assert
         Assert.IsNotNull(result);
@@ -190,7 +190,7 @@ public class DeviceControllerTests
     }
 
     [TestMethod]
-    public void RegisterSensor_ShouldReturnError_WhenUserNotHaveCompanyOwned()
+    public void RegisterWindowSensor_ShouldReturnError_WhenUserNotHaveCompanyOwned()
     {
         // Arrange
         var model = new Modelo("Modelo");
@@ -203,12 +203,12 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateWindowSensor, Name = "CreateCamera" });
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
-        _deviceService.Setup(i => i.RegisterSensor(token, createSensorArgs));
+        _deviceService.Setup(i => i.RegisterWindowSensor(token, createSensorArgs));
 
         try
         {
             // Act
-            var result = _controller.RegisterSensor(token, createSensorArgs) as OkResult;
+            var result = _controller.RegisterWindowSensor(token, createSensorArgs) as OkResult;
         }
         catch (ArgumentException err)
         {
@@ -218,7 +218,7 @@ public class DeviceControllerTests
     }
 
     [TestMethod]
-    public void RegisterSensor_ShouldReturnError_WhenUserNotHavePermissions()
+    public void RegisterWindowSensor_ShouldReturnError_WhenUserNotHavePermissions()
     {
         // Arrange
         var model = new Modelo("Modelo");
@@ -230,22 +230,22 @@ public class DeviceControllerTests
             new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
-        _deviceService.Setup(i => i.RegisterSensor(token, createSensorArgs));
+        _deviceService.Setup(i => i.RegisterWindowSensor(token, createSensorArgs));
 
         try
         {
             // Act
-            var result = _controller.RegisterSensor(token, createSensorArgs) as OkResult;
+            var result = _controller.RegisterWindowSensor(token, createSensorArgs) as OkResult;
         }
         catch (PermissionDeniedException err)
         {
             // Assert
-            Assert.AreEqual("You do not have permission to register a sensor", err.Message);
+            Assert.AreEqual("You do not have permission to register a window sensor", err.Message);
         }
     }
 
     [TestMethod]
-    public void RegisterSensor_ShouldReturnError_WhenUserIsIncomplete()
+    public void RegisterWindowSensor_ShouldReturnError_WhenUserIsIncomplete()
     {
         // Arrange
         var model = new Modelo("Modelo");
@@ -257,17 +257,17 @@ public class DeviceControllerTests
             new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateWindowSensor, Name = "CreateSensor" });
         loggedUser.IsIncomplete = true;
-        _deviceService.Setup(i => i.RegisterSensor(token, createSensorArgs));
+        _deviceService.Setup(i => i.RegisterWindowSensor(token, createSensorArgs));
 
         try
         {
             // Act
-            var result = _controller.RegisterSensor(token, createSensorArgs) as OkResult;
+            var result = _controller.RegisterWindowSensor(token, createSensorArgs) as OkResult;
         }
         catch (InvalidOperationException err)
         {
             // Assert
-            Assert.AreEqual("You need to complete your account in order to register a sensor", err.Message);
+            Assert.AreEqual("You need to complete your account in order to register a window sensor", err.Message);
         }
     }
 

@@ -64,18 +64,18 @@ public class DeviceService : IDeviceService
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
-    public void RegisterSensor(string token, CreateWindowSensorArgs args)
+    public void RegisterWindowSensor(string token, CreateWindowSensorArgs args)
     {
         var loggedUser = GetUserFromSession(token);
         var hasPermission = loggedUser.Role.HasPermission(Permit.CreateWindowSensor);
         if (!hasPermission)
         {
-            throw new PermissionDeniedException("You do not have permission to register a sensor");
+            throw new PermissionDeniedException("You do not have permission to register a window sensor");
         }
 
         if (loggedUser.IsIncomplete is true)
         {
-            throw new InvalidOperationException("You need to complete your account in order to register a sensor");
+            throw new InvalidOperationException("You need to complete your account in order to register a window sensor");
         }
 
         var validator = _assemblyLoader.GetImplementation(loggedUser.OwnedCompany!.ModelValidatorName);
