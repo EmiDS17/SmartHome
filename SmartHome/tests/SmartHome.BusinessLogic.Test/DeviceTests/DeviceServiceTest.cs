@@ -248,6 +248,35 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
+    public void RegisterMovementSensor_WithIncompleteAccount_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var model = new Modelo("modelo");
+        var movementSensorArgs = new CreateMovementSensorArgs("name", model,
+            "description", []);
+
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateMovementSensor, Name = "CreateMovementSensor" });
+        loggedUser.IsIncomplete = true;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _deviceService.RegisterMovementSensor(token, movementSensorArgs);
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("You need to complete your account in order to register a movement sensor");
+        _sessionRepository.VerifyAll();
+    }
+
+    [TestMethod]
     public void RegisterCamera_WithSessionNotFound_ShouldThrowException()
     {
         // Arrange
