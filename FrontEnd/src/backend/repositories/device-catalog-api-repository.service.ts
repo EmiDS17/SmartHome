@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import ApiRepository from './api-repository';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
 import environments from '../../environments';
 import { GetDevicesQueryParams } from '../services/devices/models/get-devices-query-params';
 import { GetDevicesResponse } from '../services/devices/models/get-devices-response';
@@ -45,5 +45,15 @@ export class DeviceCatalogApiRepositoryService extends ApiRepository{
 
   public getDeviceTypes(): Observable<string[]> {
     return this.get<any>('device/deviceTypes');
+  }
+
+  protected override handleError(error: HttpErrorResponse) {
+    console.error(error);
+    if(!(error.error instanceof ErrorEvent)) {
+      if(error.status === 400){
+        return throwError(error.error.details || 'Unauthorized access');
+      }
+    }
+    return super.handleError(error);
   }
 }

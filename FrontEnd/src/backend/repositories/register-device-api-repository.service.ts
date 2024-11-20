@@ -18,7 +18,7 @@ export class RegisterDeviceApiRepositoryService extends ApiRepository {
   public registerWindowSensor(
     args: CreateGenericDeviceModel
   ): Observable<void> {
-    return this.post(args, 'device/sensor');
+    return this.post(args, 'device/windowSensor');
   }
 
   public registerCamera(

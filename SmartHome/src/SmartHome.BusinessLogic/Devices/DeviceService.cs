@@ -64,18 +64,19 @@ public class DeviceService : IDeviceService
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
-    public void RegisterSensor(string token, CreateWindowSensorArgs args)
+    public void RegisterWindowSensor(string token, CreateWindowSensorArgs args)
     {
         var loggedUser = GetUserFromSession(token);
         var hasPermission = loggedUser.Role.HasPermission(Permit.CreateWindowSensor);
         if (!hasPermission)
         {
-            throw new PermissionDeniedException("You do not have permission to register a sensor");
+            throw new PermissionDeniedException("You do not have permission to register a window sensor");
         }
 
         if (loggedUser.IsIncomplete is true)
         {
-            throw new InvalidOperationException("You need to complete your account in order to register a sensor");
+            throw new InvalidOperationException(
+                "You need to complete your account in order to register a window sensor");
         }
 
         var validator = _assemblyLoader.GetImplementation(loggedUser.OwnedCompany!.ModelValidatorName);
@@ -89,6 +90,65 @@ public class DeviceService : IDeviceService
         var sensor = new WindowSensor(args, deviceType!, loggedUser.OwnedCompany!);
 
         loggedUser.OwnedCompany!.AddDevice(sensor);
+
+        _deviceRepository.AddDevice(sensor);
+
+        _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
+    }
+
+    public void RegisterLamp(string token, CreateLampArgs args)
+    {
+        var loggedUser = GetUserFromSession(token);
+        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateLamp);
+        if (!hasPermission)
+        {
+            throw new PermissionDeniedException("You do not have permission to register a lamp");
+        }
+
+        if (loggedUser.IsIncomplete is true)
+        {
+            throw new InvalidOperationException("You need to complete your account in order to register a lamp");
+        }
+
+        var validator = _assemblyLoader.GetImplementation(loggedUser.OwnedCompany!.ModelValidatorName);
+        if (!validator.EsValido(args.Model))
+        {
+            throw new ArgumentException("Device model does not meet the required validation.");
+        }
+
+        var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.Lamp);
+        var lamp = new Lamp(args, deviceType!, loggedUser.OwnedCompany!);
+        loggedUser.OwnedCompany?.AddDevice(lamp);
+
+        _deviceRepository.AddDevice(lamp);
+
+        _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
+    }
+
+    public void RegisterMovementSensor(string token, CreateMovementSensorArgs args)
+    {
+        var loggedUser = GetUserFromSession(token);
+        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateMovementSensor);
+        if (!hasPermission)
+        {
+            throw new PermissionDeniedException("You do not have permission to register a movement sensor");
+        }
+
+        if (loggedUser.IsIncomplete is true)
+        {
+            throw new InvalidOperationException(
+                "You need to complete your account in order to register a movement sensor");
+        }
+
+        var validator = _assemblyLoader.GetImplementation(loggedUser.OwnedCompany!.ModelValidatorName);
+        if (!validator.EsValido(args.Model))
+        {
+            throw new ArgumentException("Device model does not meet the required validation.");
+        }
+
+        var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.MovementSensor);
+        var sensor = new MovementSensor(args, deviceType!, loggedUser.OwnedCompany!);
+        loggedUser.OwnedCompany?.AddDevice(sensor);
 
         _deviceRepository.AddDevice(sensor);
 

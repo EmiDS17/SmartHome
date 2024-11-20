@@ -1,12 +1,13 @@
-import {Component} from '@angular/core';
-import {DeviceInfoResponse} from '../../../backend/services/devices/models/device-info-response';
-import {Router, ActivatedRoute} from '@angular/router';
-import {debounceTime, Subject, takeUntil} from 'rxjs';
-import {DeviceCatalogService} from '../../../backend/services/devices/device-catalog.service';
-import {GetDevicesQueryParams} from '../../../backend/services/devices/models/get-devices-query-params';
-import {DeviceTypeStatus} from './models/device-type-status';
-import {HomeDataModel} from "../../../backend/services/home/models/home-data-model";
-import {HomeService} from "../../../backend/services/home/home.service";
+import { Component } from '@angular/core';
+import { DeviceInfoResponse } from '../../../backend/services/devices/models/device-info-response';
+import { Router, ActivatedRoute } from '@angular/router';
+import { debounceTime, Subject, takeUntil } from 'rxjs';
+import { DeviceCatalogService } from '../../../backend/services/devices/device-catalog.service';
+import { GetDevicesQueryParams } from '../../../backend/services/devices/models/get-devices-query-params';
+import { DeviceTypeStatus } from './models/device-type-status';
+import { HomeDataModel } from "../../../backend/services/home/models/home-data-model";
+import { HomeService } from "../../../backend/services/home/home.service";
+import { SessionService } from '../../../backend/services/session/session.service';
 
 @Component({
     selector: 'app-catalog-page',
@@ -15,7 +16,7 @@ import {HomeService} from "../../../backend/services/home/home.service";
     styles: ``
 })
 export class CatalogPageComponent {
-    alias : string = "";
+    alias: string = "";
     userHomes: HomeDataModel[] | null = null;
     selectedDevice: DeviceInfoResponse | null = null;
     selectedHome: string | null = null;
@@ -60,6 +61,7 @@ export class CatalogPageComponent {
     //#endregion
 
     constructor(
+        public readonly _sessionService: SessionService,
         private readonly _homeService: HomeService,
         private readonly _devicesService: DeviceCatalogService,
         private readonly _router: Router,
@@ -76,10 +78,10 @@ export class CatalogPageComponent {
             .subscribe({
                 next: (response) => {
                     console.log(response);
-                    this.deviceTypeStatus = {deviceTypes: response};
+                    this.deviceTypeStatus = { deviceTypes: response };
                 },
                 error: (error) => {
-                    this.deviceTypeStatus = {deviceTypes: [], error};
+                    this.deviceTypeStatus = { deviceTypes: [], error };
                     ui("#types-error");
                 }
             });
@@ -168,7 +170,7 @@ export class CatalogPageComponent {
     //#endregion
 
     loadDevices() {
-        this.loadDevicesStatus = {loading: true};
+        this.loadDevicesStatus = { loading: true };
         let queryParams = this.updateQueryParams();
 
         this._devicesService.getDevices(queryParams)
@@ -180,7 +182,7 @@ export class CatalogPageComponent {
                     this.currentTotalPages = Math.max(response.totalPages, 1);
                 },
                 error: (error) => {
-                    this.loadDevicesStatus = {error};
+                    this.loadDevicesStatus = { error };
                     ui("#error");
                 }
             });
@@ -205,6 +207,8 @@ export class CatalogPageComponent {
         return params;
     }
 
+    //#region home features
+
     openHomeModal(device: DeviceInfoResponse) {
         this.selectedDevice = device;
         ui("#modal")
@@ -213,7 +217,6 @@ export class CatalogPageComponent {
 
     getUserHomes() {
         this._homeService.getUserHomes().subscribe({
-
             next: (response) => {
                 this.userHomes = response;
                 console.log("casas");
@@ -223,27 +226,28 @@ export class CatalogPageComponent {
             },
         });
     }
-    
-    closeModal(){
+
+    closeModal() {
         ui("#modal");
         this.selectedDevice = null;
     }
-    
-    addDeviceToHome(){
-            console.log(this.selectedHome!);
-            console.log(this.selectedDevice!.id);
-            console.log(this.alias);
-            this._homeService.addDevice(this.selectedHome!, this.selectedDevice!.id, this.alias)
-                .subscribe({
-                    next: (response) => {
-                        console.log(response);
-                        this.closeModal();
-                    },
-                    error: (error) => {
-                        console.log(error);
-                    }
-                });
+
+    addDeviceToHome() {
+        console.log(this.selectedHome!);
+        console.log(this.selectedDevice!.id);
+        console.log(this.alias);
+        this._homeService.addDevice(this.selectedHome!, this.selectedDevice!.id, this.alias)
+            .subscribe({
+                next: (response) => {
+                    console.log(response);
+                    this.closeModal();
+                    ui("#success", 2000);
+                },
+                error: (error) => {
+                    console.log(error);
+                }
+            });
     }
 
-
+    //#endregion
 }

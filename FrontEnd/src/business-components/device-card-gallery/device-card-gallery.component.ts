@@ -14,6 +14,7 @@ import {NgFor, NgIf} from '@angular/common';
 })
 export class DeviceCardGalleryComponent {
     @Input({required: true}) devices!: DeviceInfoResponse[];
+    @Input({required: true}) canAddToHome!: boolean;
     @Output() onDeviceClick = new EventEmitter<DeviceInfoResponse>();
         
     deviceClick(device: DeviceInfoResponse) {

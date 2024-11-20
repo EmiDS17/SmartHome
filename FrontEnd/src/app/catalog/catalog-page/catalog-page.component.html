@@ -9,13 +9,10 @@
                 <progress class="circle"></progress>
             </div>
             <ng-template #finishLoading>
-                <app-device-card-gallery-filters
-                        [deviceTypes]="deviceTypeStatus.deviceTypes"
-                        (nameChange)="onNameChange($event)"
-                        (modelChange)="onModelChange($event)"
-                        (companyNameChange)="onCompanyNameChange($event)"
-                        (deviceTypeChange)="onDeviceTypeChange($event)"
-                        (pageSizeChange)="onPageSizeChange($event)">
+                <app-device-card-gallery-filters [deviceTypes]="deviceTypeStatus.deviceTypes"
+                    (nameChange)="onNameChange($event)" (modelChange)="onModelChange($event)"
+                    (companyNameChange)="onCompanyNameChange($event)" (deviceTypeChange)="onDeviceTypeChange($event)"
+                    (pageSizeChange)="onPageSizeChange($event)">
                 </app-device-card-gallery-filters>
             </ng-template>
         </details>
@@ -26,35 +23,38 @@
         </div>
         <ng-template #notLoading>
             <app-device-card-gallery (onDeviceClick)="openHomeModal($event)"
-                                     [devices]="currentDevices"></app-device-card-gallery>
+                [devices]="currentDevices" [canAddToHome]="(_sessionService.userLogged | async)?.role?.includes('HomeOwner') || false"></app-device-card-gallery>
         </ng-template>
     </div>
     <div class="footer-div padding fill" bis_skin_checked="1">
         <app-table-pagination [totalPages]="currentTotalPages"
-                              (pageChange)="onPageChange($event)"></app-table-pagination>
+            (pageChange)="onPageChange($event)"></app-table-pagination>
     </div>
     <app-error-modal [id]="'error'" [message]="loadDevicesStatus?.error || 'Unexpected error'"></app-error-modal>
     <app-error-modal [id]="'types-error'" [message]="deviceTypeStatus.error || 'Unexpected error'"></app-error-modal>
 </article>
 
-<dialog class="modal" id="modal">
-    <h5>Select a home</h5>
+<ng-container *ngIf="(_sessionService.userLogged | async)?.role?.includes('HomeOwner')">
+    <dialog class="modal" id="modal">
+        <h5>Select a home</h5>
 
-    <div class="field border" bis_skin_checked="1">
-        <input [(ngModel)]="alias" type="text">
-    </div>
-    <div class="field suffix border" bis_skin_checked="1">
+        <div class="field border" bis_skin_checked="1">
+            <input [(ngModel)]="alias" type="text">
+        </div>
+        <div class="field suffix border" bis_skin_checked="1">
 
-        <select required [(ngModel)]="selectedHome">
-            <option value="" *ngIf="userHomes!.length>0" disabled selected>Add device</option>
-            <option *ngFor="let home of userHomes" [value]="home.id">{{ home.name }}</option>
-            <option *ngIf="userHomes==null||userHomes!.length==0">No homes available</option>
-        </select>
-        <i>arrow_drop_down</i>
-    </div>
-    <nav class="right-align no-space">
-        <button (click)="addDeviceToHome()">add
-        </button>
-        <button (click)="closeModal()">Cancel</button>
-    </nav>
-</dialog>
+            <select required [(ngModel)]="selectedHome">
+                <option value="" *ngIf="(userHomes?.length! > 0)" disabled selected>Add device</option>
+                <option *ngFor="let home of userHomes" [value]="home.id">{{ home.name }}</option>
+                <option *ngIf="userHomes==null||userHomes!.length==0">No homes available</option>
+            </select>
+            <i>arrow_drop_down</i>
+        </div>
+        <nav class="right-align no-space">
+            <button (click)="addDeviceToHome()">add
+            </button>
+            <button (click)="closeModal()">Cancel</button>
+        </nav>
+    </dialog>
+    <app-success-modal [id]="'success'" [message]="'Device added to home'"></app-success-modal>
+</ng-container>
