@@ -42,7 +42,8 @@ public class DeviceController : ControllerBase
     public IActionResult RegisterMovementSensor([FromHeader(Name = "Authorization")] string token,
         [FromBody] CreateMovementSensorArgs deviceArgs)
     {
-        throw new NotImplementedException();
+        _deviceService.RegisterMovementSensor(token, deviceArgs);
+        return Ok();
     }
 
     [HttpPost("lamp")]
