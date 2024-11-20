@@ -207,6 +207,8 @@ export class CatalogPageComponent {
         return params;
     }
 
+    //#region home features
+
     openHomeModal(device: DeviceInfoResponse) {
         this.selectedDevice = device;
         ui("#modal")
@@ -246,4 +248,6 @@ export class CatalogPageComponent {
                 }
             });
     }
+
+    //#endregion
 }
