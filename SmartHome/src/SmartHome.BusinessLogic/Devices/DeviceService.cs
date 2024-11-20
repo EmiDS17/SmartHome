@@ -146,7 +146,13 @@ public class DeviceService : IDeviceService
             throw new ArgumentException("Device model does not meet the required validation.");
         }
 
-        throw new NotImplementedException();
+        var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.MovementSensor);
+        var sensor = new MovementSensor(args, deviceType!, loggedUser.OwnedCompany!);
+        loggedUser.OwnedCompany?.AddDevice(sensor);
+
+        _deviceRepository.AddDevice(sensor);
+
+        _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
     private List<Device> GetFilteredPaginatedDevices(int pageNumber, int pageSize, DeviceFilters filters)
