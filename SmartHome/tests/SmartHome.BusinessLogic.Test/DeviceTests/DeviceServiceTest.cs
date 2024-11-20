@@ -237,6 +237,31 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
+    public void RegisterLamp_WithSessionNotFound_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var lampArgs = new CreateLampArgs
+        {
+            Name = "name",
+            Model = new Modelo("modelo"),
+            Description = "description",
+            Photos = ["./photo1", "./photo2"]
+        };
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns((Session?)null);
+
+        // Act
+        var act = () => _deviceService.RegisterLamp(token, lampArgs);
+
+        // Assert
+        act.Should().Throw<AuthenticationException>()
+            .WithMessage("Invalid session or token.");
+    }
+
+    [TestMethod]
     public void GetDeviceTypes_WhenThereAreNoDeviceTypes_ShouldReturnEmptyList()
     {
         _deviceRepository

@@ -77,6 +77,11 @@ public class DeviceService : IDeviceService
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
+    public void RegisterLamp(string token, CreateLampArgs args)
+    {
+        throw new NotImplementedException();
+    }
+
     private List<Device> GetFilteredPaginatedDevices(int pageNumber, int pageSize, DeviceFilters filters)
     {
         return _deviceRepository.GetFilteredPaginatedDevices(pageNumber, pageSize, d =>

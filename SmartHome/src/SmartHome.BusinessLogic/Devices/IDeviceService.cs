@@ -8,6 +8,7 @@ public interface IDeviceService
 {
     public void RegisterCamera(string token, CreateCameraArgs args);
     public void RegisterSensor(string token, CreateWindowSensorArgs args);
+    public void RegisterLamp(string token, CreateLampArgs args);
 
     public PaginatedResult<DeviceItemDto> GetPaginatedDevices(string token, DeviceFilters filters, int page = 1,
         int pageSize = 10);
