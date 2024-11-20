@@ -30,11 +30,27 @@ public class DeviceController : ControllerBase
         return Ok();
     }
 
-    [HttpPost("sensor")]
-    public IActionResult RegisterSensor([FromHeader(Name = "Authorization")] string token,
+    [HttpPost("windowSensor")]
+    public IActionResult RegisterWindowSensor([FromHeader(Name = "Authorization")] string token,
         [FromBody] CreateWindowSensorArgs deviceArgs)
     {
-        _deviceService.RegisterSensor(token, deviceArgs);
+        _deviceService.RegisterWindowSensor(token, deviceArgs);
+        return Ok();
+    }
+
+    [HttpPost("movementSensor")]
+    public IActionResult RegisterMovementSensor([FromHeader(Name = "Authorization")] string token,
+        [FromBody] CreateMovementSensorArgs deviceArgs)
+    {
+        _deviceService.RegisterMovementSensor(token, deviceArgs);
+        return Ok();
+    }
+
+    [HttpPost("lamp")]
+    public IActionResult RegisterLamp([FromHeader(Name = "Authorization")] string token,
+        [FromBody] CreateLampArgs deviceArgs)
+    {
+        _deviceService.RegisterLamp(token, deviceArgs);
         return Ok();
     }
 
@@ -50,9 +66,6 @@ public class DeviceController : ControllerBase
         [FromQuery] DeviceFilters filters,
         [FromQuery] int page, [FromQuery] int pageSize)
     {
-        // var str = filters.Name + " " + filters.Model + " " + filters.CompanyName + " " + filters.DeviceType + " " + page + " " + pageSize;
-        // throw new ArgumentException(str);
-
         var result = _deviceService.GetPaginatedDevices(token, filters, page, pageSize);
         return Ok(result);
     }

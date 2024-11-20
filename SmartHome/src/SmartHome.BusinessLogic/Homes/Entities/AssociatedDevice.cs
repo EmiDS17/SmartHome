@@ -6,7 +6,7 @@ public class AssociatedDevice
 {
     public Guid HomeId { get; init; }
     public Guid DeviceId { get; init; }
-    public Guid HardwareId { get; init; }
+    public Guid HardwareId { get; init; } = Guid.NewGuid();
 
     public string Alias { get; set; } = null!;
     public bool IsConnected { get; set; }
@@ -22,7 +22,6 @@ public class AssociatedDevice
     {
         HomeId = homeId;
         DeviceId = deviceId;
-        HardwareId = Guid.NewGuid();
         Alias = alias;
         IsConnected = false;
         State = state;

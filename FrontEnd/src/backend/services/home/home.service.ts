@@ -61,9 +61,15 @@ export class HomeService {
         return this._repository
             .getNotifications()
     }
+
     public changeAlias(hardwareId: string, alias: string) {
         return this._repository
             .changeName(hardwareId, alias)
+    }
+    
+    public addDevice(homeId: string, deviceId: string, alias: string) {
+        return this._repository
+            .addDevice(homeId, deviceId, alias)
     }
 
 }

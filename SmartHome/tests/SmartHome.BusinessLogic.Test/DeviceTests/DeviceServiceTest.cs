@@ -128,7 +128,7 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
-    public void RegisterSensor_WithoutPermission_ShouldThrowException()
+    public void RegisterWindowSensor_WithoutPermission_ShouldThrowException()
     {
         // Arrange
         var token = "token";
@@ -153,17 +153,17 @@ public class DeviceServiceTest
         // Act
         var act = () =>
         {
-            _deviceService.RegisterSensor(token, sensorArgs);
+            _deviceService.RegisterWindowSensor(token, sensorArgs);
         };
 
         // Assert
         act.Should().Throw<PermissionDeniedException>()
-            .WithMessage("You do not have permission to register a sensor");
+            .WithMessage("You do not have permission to register a window sensor");
         _sessionRepository.VerifyAll();
     }
 
     [TestMethod]
-    public void RegisterSensor_WithIncompleteAccount_ShouldThrowException()
+    public void RegisterWindowSensor_WithIncompleteAccount_ShouldThrowException()
     {
         // Arrange
         var token = "token";
@@ -183,12 +183,137 @@ public class DeviceServiceTest
             .Returns(new Session(token, loggedUser));
 
         // Act
-        var act = () => _deviceService.RegisterSensor(token, sensorArgs);
+        var act = () => _deviceService.RegisterWindowSensor(token, sensorArgs);
 
         // Assert
         act.Should().Throw<InvalidOperationException>()
-            .WithMessage("You need to complete your account in order to register a sensor");
+            .WithMessage("You need to complete your account in order to register a window sensor");
         _sessionRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void RegisterMovementSensor_WithSessionNotFound_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var model = new Modelo("modelo");
+        var movementSensorArgs = new CreateMovementSensorArgs("name", model,
+            "description", []);
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns((Session?)null);
+
+        // Act
+        var act = () => _deviceService.RegisterMovementSensor(token, movementSensorArgs);
+
+        // Assert
+        act.Should().Throw<AuthenticationException>()
+            .WithMessage("Invalid session or token.");
+    }
+
+    [TestMethod]
+    public void RegisterMovementSensor_WithoutPermission_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var model = new Modelo("modelo");
+        var movementSensorArgs = new CreateMovementSensorArgs("name", model,
+            "description", []);
+
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+
+        var company = new Company("name", loggedUser,
+            "./logoAddress", 123456789, "validador");
+
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () =>
+        {
+            _deviceService.RegisterMovementSensor(token, movementSensorArgs);
+        };
+
+        // Assert
+        act.Should().Throw<PermissionDeniedException>()
+            .WithMessage("You do not have permission to register a movement sensor");
+        _sessionRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void RegisterMovementSensor_WithIncompleteAccount_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var model = new Modelo("modelo");
+        var movementSensorArgs = new CreateMovementSensorArgs("name", model,
+            "description", []);
+
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateMovementSensor, Name = "CreateMovementSensor" });
+        loggedUser.IsIncomplete = true;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _deviceService.RegisterMovementSensor(token, movementSensorArgs);
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("You need to complete your account in order to register a movement sensor");
+        _sessionRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void RegisterMovementSensor_WhenModelIsInvalid_ShouldThrowException()
+    {
+        // Arrange
+        var token = Guid.NewGuid().ToString();
+        var model = new Modelo("modelo");
+        var movementSensorArgs = new CreateMovementSensorArgs("name", model,
+            "description", []);
+
+        var loggedUser = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var company = new Company("compania", loggedUser, "./logo", 123456789, "validador");
+
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateMovementSensor, Name = "CreateMovementSensor" });
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _assemblyLoader
+            .Setup(i => i.GetImplementation("validador"))
+            .Returns(_modeloValidador.Object);
+
+        _modeloValidador
+            .Setup(i => i.EsValido(movementSensorArgs.Model))
+            .Returns(false);
+
+        // Act
+        var act = () => _deviceService.RegisterMovementSensor(token, movementSensorArgs);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Device model does not meet the required validation.");
+        _deviceRepository.VerifyAll();
+        _sessionRepository.VerifyAll();
+        _companyRepository.VerifyAll();
+        _modeloValidador.VerifyAll();
     }
 
     [TestMethod]
@@ -219,7 +344,7 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
-    public void RegisterSensor_WithSessionNotFound_ShouldThrowException()
+    public void RegisterWindowSensor_WithSessionNotFound_ShouldThrowException()
     {
         // Arrange
         var token = "token";
@@ -232,11 +357,140 @@ public class DeviceServiceTest
             .Returns((Session?)null);
 
         // Act
-        var act = () => _deviceService.RegisterSensor(token, sensorArgs);
+        var act = () => _deviceService.RegisterWindowSensor(token, sensorArgs);
 
         // Assert
         act.Should().Throw<AuthenticationException>()
             .WithMessage("Invalid session or token.");
+    }
+
+    [TestMethod]
+    public void RegisterLamp_WithSessionNotFound_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var lampArgs = new CreateLampArgs
+        {
+            Name = "name",
+            Model = new Modelo("modelo"),
+            Description = "description",
+            Photos = ["./photo1", "./photo2"]
+        };
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns((Session?)null);
+
+        // Act
+        var act = () => _deviceService.RegisterLamp(token, lampArgs);
+
+        // Assert
+        act.Should().Throw<AuthenticationException>()
+            .WithMessage("Invalid session or token.");
+    }
+
+    [TestMethod]
+    public void RegisterLamp_WithoutPermission_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var model = new Modelo("modelo");
+        var lampArgs = new CreateLampArgs("name", model,
+            "description", []);
+
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+
+        var company = new Company("name", loggedUser,
+            "./logoAddress", 123456789, "validador");
+
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () =>
+        {
+            _deviceService.RegisterLamp(token, lampArgs);
+        };
+
+        // Assert
+        act.Should().Throw<PermissionDeniedException>()
+            .WithMessage("You do not have permission to register a lamp");
+        _sessionRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void RegisterLamp_WithIncompleteAccount_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var model = new Modelo("modelo");
+        var lampArgs = new CreateLampArgs("name", model,
+            "description", []);
+
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateLamp, Name = "CreateLamp" });
+        loggedUser.IsIncomplete = true;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () => _deviceService.RegisterLamp(token, lampArgs);
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("You need to complete your account in order to register a lamp");
+        _sessionRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void RegisterLamp_WhenModelIsInvalid_ShouldThrowException()
+    {
+        // Arrange
+        var token = Guid.NewGuid().ToString();
+        var model = new Modelo("modelo");
+        var lampArgs = new CreateLampArgs("name", model,
+            "description", []);
+
+        var loggedUser = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var company = new Company("compania", loggedUser, "./logo", 123456789, "validador");
+
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateLamp, Name = "CreateLamp" });
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _assemblyLoader
+            .Setup(i => i.GetImplementation("validador"))
+            .Returns(_modeloValidador.Object);
+
+        _modeloValidador
+            .Setup(i => i.EsValido(lampArgs.Model))
+            .Returns(false);
+
+        // Act
+        var act = () => _deviceService.RegisterLamp(token, lampArgs);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Device model does not meet the required validation.");
+        _deviceRepository.VerifyAll();
+        _sessionRepository.VerifyAll();
+        _companyRepository.VerifyAll();
+        _modeloValidador.VerifyAll();
     }
 
     [TestMethod]
@@ -297,7 +551,7 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
-    public void RegisterSensor_WhenModelIsInvalid_ShouldThrowException()
+    public void RegisterWindowSensor_WhenModelIsInvalid_ShouldThrowException()
     {
         // Arrange
         var token = Guid.NewGuid().ToString();
@@ -325,7 +579,7 @@ public class DeviceServiceTest
             .Returns(false);
 
         // Act
-        var act = () => _deviceService.RegisterSensor(token, sensorArgs);
+        var act = () => _deviceService.RegisterWindowSensor(token, sensorArgs);
 
         // Assert
         act.Should().Throw<ArgumentException>()
@@ -508,7 +762,7 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
-    public void RegisterSensor_WithPermissionAndCompleteAccount_ShouldRegisterSensor()
+    public void RegisterWindowSensor_WithPermissionAndCompleteAccount_ShouldRegisterWindowSensor()
     {
         // Arrange
         var token = "token";
@@ -549,15 +803,123 @@ public class DeviceServiceTest
             .Returns(true);
 
         // Act
-        var act = () => _deviceService.RegisterSensor(token, sensorArgs);
+        var act = () => _deviceService.RegisterWindowSensor(token, sensorArgs);
 
         // Assert
         act.Should().NotThrow();
         loggedUser.OwnedCompany.Devices.Should().HaveCount(1);
         loggedUser.OwnedCompany.Devices[0].Name.Should().Be(sensorArgs.Name);
-        loggedUser.OwnedCompany.Devices[0].Model.Modelo.Should().BeEquivalentTo(sensorArgs.Model);
-        loggedUser.OwnedCompany.Devices[0].Description.Should().Be(sensorArgs.Description);
         loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(sensorArgs.Photos);
+        _deviceRepository.VerifyAll();
+        _sessionRepository.VerifyAll();
+        _companyRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void RegisterLamp_WithPermissionAndCompleteAccount_ShouldRegisterLamp()
+    {
+        // Arrange
+        var token = "token";
+        var model = new Modelo("modelo");
+        var lampArgs = new CreateLampArgs("name", model,
+            "description", []);
+
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+
+        var company = new Company("name", loggedUser,
+            "./logoAddress", 123456789, "validador");
+
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateLamp, Name = "CreateLamp" });
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _assemblyLoader
+            .Setup(i => i.GetImplementation("validador"))
+            .Returns(_modeloValidador.Object);
+
+        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.Lamp))
+            .Returns(new DeviceType("Lamp") { Id = DeviceType.Lamp });
+
+        _deviceRepository
+            .Setup(i => i.AddDevice(It.IsAny<Lamp>()));
+
+        _companyRepository
+            .Setup(i => i.UpdateCompany(It.IsAny<Company>()));
+
+        _modeloValidador
+            .Setup(i => i.EsValido(model))
+            .Returns(true);
+
+        // Act
+        var act = () => _deviceService.RegisterLamp(token, lampArgs);
+
+        // Assert
+        act.Should().NotThrow();
+        loggedUser.OwnedCompany.Devices.Should().HaveCount(1);
+        loggedUser.OwnedCompany.Devices[0].Name.Should().Be(lampArgs.Name);
+        loggedUser.OwnedCompany.Devices[0].Model.Modelo.Should().BeEquivalentTo(lampArgs.Model);
+        loggedUser.OwnedCompany.Devices[0].Description.Should().Be(lampArgs.Description);
+        loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(lampArgs.Photos);
+        _deviceRepository.VerifyAll();
+        _sessionRepository.VerifyAll();
+        _companyRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void RegisterMovementSensor_WithPermissionAndCompleteAccount_ShouldRegisterMovementSensor()
+    {
+        // Arrange
+        var token = "token";
+        var model = new Modelo("modelo");
+        var movementSensorArgs = new CreateMovementSensorArgs("name", model,
+            "description", []);
+
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+
+        var company = new Company("name", loggedUser,
+            "./logoAddress", 123456789, "validador");
+
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateMovementSensor, Name = "CreateMovementSensor" });
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _assemblyLoader
+            .Setup(i => i.GetImplementation("validador"))
+            .Returns(_modeloValidador.Object);
+
+        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.MovementSensor))
+            .Returns(new DeviceType("MovementSensor") { Id = DeviceType.MovementSensor });
+
+        _deviceRepository
+            .Setup(i => i.AddDevice(It.IsAny<MovementSensor>()));
+
+        _companyRepository
+            .Setup(i => i.UpdateCompany(It.IsAny<Company>()));
+
+        _modeloValidador
+            .Setup(i => i.EsValido(model))
+            .Returns(true);
+
+        // Act
+        var act = () => _deviceService.RegisterMovementSensor(token, movementSensorArgs);
+
+        // Assert
+        act.Should().NotThrow();
+        loggedUser.OwnedCompany.Devices.Should().HaveCount(1);
+        loggedUser.OwnedCompany.Devices[0].Name.Should().Be(movementSensorArgs.Name);
+        loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(movementSensorArgs.Photos);
         _deviceRepository.VerifyAll();
         _sessionRepository.VerifyAll();
         _companyRepository.VerifyAll();

@@ -20,6 +20,13 @@ public class HomeRepository : IHomeRepository
         _context.SaveChanges();
     }
 
+    public void AddAssociatedDevice(AssociatedDevice associatedDevice)
+    {
+        _context.Add(associatedDevice);
+
+        _context.SaveChanges();
+    }
+
     public Home? GetById(Guid homeGuid)
     {
         return _context.Set<Home>()

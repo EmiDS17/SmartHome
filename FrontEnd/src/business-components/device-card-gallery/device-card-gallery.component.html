@@ -1,6 +1,6 @@
 <div class="row scroll">
     <ng-container *ngFor="let device of devices">
-        <app-device-card [device]="device"></app-device-card>
+        <app-device-card (onDeviceClick)="deviceClick($event)" [device]="device" [canAddToHome]="canAddToHome"></app-device-card>
     </ng-container>
 </div>
 <ng-container *ngIf="devices.length === 0">

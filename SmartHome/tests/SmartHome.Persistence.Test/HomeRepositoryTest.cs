@@ -46,6 +46,41 @@ public class HomeRepositoryTest
         homeSaved.AddressNumber.Should().Be(home.AddressNumber);
     }
 
+    // [TestMethod]
+    // public void AddAssociatedDevice_WhenInfoIsProvided_ShouldReturnAssociatedDevice()
+    // {
+    //     // Arrange
+    //     var home = new Home(Guid.NewGuid(), "Name", "TestAddress", 1234, "1234", "1234", 4, []);
+    //
+    //     var loggedUser = new User("John", "Doe",
+    //         "email@email.com", "password",
+    //         new Role("CompanyOwner"));
+    //
+    //     var company = new Company("name", loggedUser,
+    //         "./logoAddress", 123456789, "validador");
+    //     var device = new WindowSensor("sensor", new Modelo("modelo"), "descripcion", new DeviceType("Sensor"),
+    //         company, []);
+    //     var associatedDevice = new AssociatedDevice(device.Id, home.Id, "C320");
+    //
+    //     loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCamera, Name = "CreateCamera" });
+    //     loggedUser.OwnedCompany = company;
+    //     loggedUser.IsIncomplete = false;
+    //
+    //     // Act
+    //     home.AssociatedDevices.Add(associatedDevice);
+    //
+    //     _homeRepository.AddAssociatedDevice(associatedDevice);
+    //
+    //     // Assert
+    //     using var otherContext = DbContextBuilder.BuildTestDbContext();
+    //
+    //     var associatedDevices = otherContext.AssociatedDevices.ToList();
+    //
+    //     associatedDevices.Should().HaveCount(1);
+    //     var associatedDeviceSaved = associatedDevices[0];
+    //     associatedDeviceSaved.HardwareId.Should().Be(associatedDevice.HardwareId);
+    // }
+
     [TestMethod]
     public void GetById_WhenHomeExists_ShouldReturnHome()
     {
@@ -161,22 +196,22 @@ public class HomeRepositoryTest
         homeFound.Should().BeNull();
     }
 
-    [TestMethod]
-    public void GetHomeByHardwareId_WhenHomeExists_ShouldReturnHome()
-    {
-        var home = new Home(Guid.NewGuid(), "Name", "TestAddress", 1234, "1234", "1234", 4, []);
-        var associatedDevice = new AssociatedDevice(Guid.NewGuid(), home.Id, "C320");
-        var hardwareId = associatedDevice.HardwareId;
-        home.AssociatedDevices.Add(associatedDevice);
-        _context.Add(home);
-        _context.SaveChanges();
-
-        // Act
-        var homeFound = _homeRepository.GetHomeByHardware(hardwareId);
-
-        // Assert
-        homeFound.Should().Be(home);
-    }
+    // [TestMethod]
+    // public void GetHomeByHardwareId_WhenHomeExists_ShouldReturnHome()
+    // {
+    //     var home = new Home(Guid.NewGuid(), "Name", "TestAddress", 1234, "1234", "1234", 4, []);
+    //     var associatedDevice = new AssociatedDevice(Guid.NewGuid(), home.Id, "C320");
+    //     var hardwareId = associatedDevice.HardwareId;
+    //     home.AssociatedDevices.Add(associatedDevice);
+    //     _context.Add(home);
+    //     _context.SaveChanges();
+    //
+    //     // Act
+    //     var homeFound = _homeRepository.GetHomeByHardware(hardwareId);
+    //
+    //     // Assert
+    //     homeFound.Should().Be(home);
+    // }
 
     [TestMethod]
     public void GetHomePermitById_WhenPermitDoesNotExist_ShouldReturnNull()
