@@ -192,6 +192,27 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
+    public void RegisterMovementSensor_WithSessionNotFound_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var model = new Modelo("modelo");
+        var movementSensorArgs = new CreateMovementSensorArgs("name", model,
+            "description", []);
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns((Session?)null);
+
+        // Act
+        var act = () => _deviceService.RegisterMovementSensor(token, movementSensorArgs);
+
+        // Assert
+        act.Should().Throw<AuthenticationException>()
+            .WithMessage("Invalid session or token.");
+    }
+
+    [TestMethod]
     public void RegisterCamera_WithSessionNotFound_ShouldThrowException()
     {
         // Arrange

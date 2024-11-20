@@ -75,7 +75,8 @@ public class DeviceService : IDeviceService
 
         if (loggedUser.IsIncomplete is true)
         {
-            throw new InvalidOperationException("You need to complete your account in order to register a window sensor");
+            throw new InvalidOperationException(
+                "You need to complete your account in order to register a window sensor");
         }
 
         var validator = _assemblyLoader.GetImplementation(loggedUser.OwnedCompany!.ModelValidatorName);
@@ -122,6 +123,11 @@ public class DeviceService : IDeviceService
         _deviceRepository.AddDevice(lamp);
 
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
+    }
+
+    public void RegisterMovementSensor(string token, CreateMovementSensorArgs args)
+    {
+        throw new NotImplementedException();
     }
 
     private List<Device> GetFilteredPaginatedDevices(int pageNumber, int pageSize, DeviceFilters filters)
