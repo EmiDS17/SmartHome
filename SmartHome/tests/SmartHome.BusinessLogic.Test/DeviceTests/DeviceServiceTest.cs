@@ -693,6 +693,62 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
+    public void RegisterLamp_WithPermissionAndCompleteAccount_ShouldRegisterLamp()
+    {
+        // Arrange
+        var token = "token";
+        var model = new Modelo("modelo");
+        var lampArgs = new CreateLampArgs("name", model,
+            "description", []);
+
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+
+        var company = new Company("name", loggedUser,
+            "./logoAddress", 123456789, "validador");
+
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateLamp, Name = "CreateLamp" });
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _assemblyLoader
+            .Setup(i => i.GetImplementation("validador"))
+            .Returns(_modeloValidador.Object);
+
+        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.Lamp))
+            .Returns(new DeviceType("Lamp") { Id = DeviceType.Lamp });
+
+        _deviceRepository
+            .Setup(i => i.AddDevice(It.IsAny<Lamp>()));
+
+        _companyRepository
+            .Setup(i => i.UpdateCompany(It.IsAny<Company>()));
+
+        _modeloValidador
+            .Setup(i => i.EsValido(model))
+            .Returns(true);
+
+        // Act
+        var act = () => _deviceService.RegisterLamp(token, lampArgs);
+
+        // Assert
+        act.Should().NotThrow();
+        loggedUser.OwnedCompany.Devices.Should().HaveCount(1);
+        loggedUser.OwnedCompany.Devices[0].Name.Should().Be(lampArgs.Name);
+        loggedUser.OwnedCompany.Devices[0].Model.Modelo.Should().BeEquivalentTo(lampArgs.Model);
+        loggedUser.OwnedCompany.Devices[0].Description.Should().Be(lampArgs.Description);
+        loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(lampArgs.Photos);
+        _deviceRepository.VerifyAll();
+        _sessionRepository.VerifyAll();
+        _companyRepository.VerifyAll();
+    }
+
+    [TestMethod]
     [DataRow("nombre", "", "", "")]
     [DataRow("", "modelo", "", "")]
     [DataRow("", "", "compania", "")]
