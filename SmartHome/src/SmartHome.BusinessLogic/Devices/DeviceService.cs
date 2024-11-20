@@ -80,6 +80,11 @@ public class DeviceService : IDeviceService
     public void RegisterLamp(string token, CreateLampArgs args)
     {
         var loggedUser = GetUserFromSession(token);
+        var hasPermission = loggedUser.Role.HasPermission(Permit.CreateLamp);
+        if (!hasPermission)
+        {
+            throw new PermissionDeniedException("You do not have permission to register a lamp");
+        }
 
         throw new NotImplementedException();
     }
