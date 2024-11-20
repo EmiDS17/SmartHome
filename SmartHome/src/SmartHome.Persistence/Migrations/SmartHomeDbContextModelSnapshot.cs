@@ -72,8 +72,8 @@ namespace SmartHome.Persistence.Migrations
 
                     b.Property<string>("DeviceType")
                         .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)");
+                        .HasMaxLength(21)
+                        .HasColumnType("nvarchar(21)");
 
                     b.Property<string>("Name")
                         .HasMaxLength(50)
@@ -406,7 +406,17 @@ namespace SmartHome.Persistence.Migrations
                         new
                         {
                             Id = new Guid("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b"),
-                            Name = "CreateSensor"
+                            Name = "CreateWindowSensor"
+                        },
+                        new
+                        {
+                            Id = new Guid("05c4f922-2d8a-40e6-8931-4b6ea0ea7021"),
+                            Name = "CreateLamp"
+                        },
+                        new
+                        {
+                            Id = new Guid("6701dcd6-e077-4c77-bf52-dbbaf5e24e64"),
+                            Name = "CreateMovementSensor"
                         },
                         new
                         {
@@ -528,6 +538,16 @@ namespace SmartHome.Persistence.Migrations
                         },
                         new
                         {
+                            RoleId = new Guid("05f7d0ea-6983-43e5-868f-2d210cc6830b"),
+                            PermitId = new Guid("05c4f922-2d8a-40e6-8931-4b6ea0ea7021")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("05f7d0ea-6983-43e5-868f-2d210cc6830b"),
+                            PermitId = new Guid("6701dcd6-e077-4c77-bf52-dbbaf5e24e64")
+                        },
+                        new
+                        {
                             RoleId = new Guid("c0fb97d8-e445-42df-8add-16fd240e8b53"),
                             PermitId = new Guid("9e02de83-de1b-436f-821c-b85f666bb519")
                         },
@@ -609,6 +629,16 @@ namespace SmartHome.Persistence.Migrations
                         new
                         {
                             RoleId = new Guid("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                            PermitId = new Guid("05c4f922-2d8a-40e6-8931-4b6ea0ea7021")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                            PermitId = new Guid("6701dcd6-e077-4c77-bf52-dbbaf5e24e64")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
                             PermitId = new Guid("9e02de83-de1b-436f-821c-b85f666bb519")
                         },
                         new
@@ -683,11 +713,25 @@ namespace SmartHome.Persistence.Migrations
                     b.HasDiscriminator().HasValue("Camera");
                 });
 
+            modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.Lamp", b =>
+                {
+                    b.HasBaseType("SmartHome.BusinessLogic.Devices.Entities.Device");
+
+                    b.HasDiscriminator().HasValue("Lamp");
+                });
+
+            modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.MovementSensor", b =>
+                {
+                    b.HasBaseType("SmartHome.BusinessLogic.Devices.Entities.Device");
+
+                    b.HasDiscriminator().HasValue("MovementSensor");
+                });
+
             modelBuilder.Entity("SmartHome.BusinessLogic.Devices.Entities.WindowSensor", b =>
                 {
                     b.HasBaseType("SmartHome.BusinessLogic.Devices.Entities.Device");
 
-                    b.HasDiscriminator().HasValue("Sensor");
+                    b.HasDiscriminator().HasValue("WindowSensor");
                 });
 
             modelBuilder.Entity("SmartHome.BusinessLogic.Companies.Entities.Company", b =>
