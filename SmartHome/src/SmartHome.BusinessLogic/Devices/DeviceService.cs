@@ -127,6 +127,7 @@ public class DeviceService : IDeviceService
 
     public void RegisterMovementSensor(string token, CreateMovementSensorArgs args)
     {
+        var loggedUser = GetUserFromSession(token);
         throw new NotImplementedException();
     }
 
