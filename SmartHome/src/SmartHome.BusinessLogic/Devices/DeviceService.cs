@@ -104,6 +104,11 @@ public class DeviceService : IDeviceService
             throw new PermissionDeniedException("You do not have permission to register a lamp");
         }
 
+        if (loggedUser.IsIncomplete is true)
+        {
+            throw new InvalidOperationException("You need to complete your account in order to register a lamp");
+        }
+
         throw new NotImplementedException();
     }
 
