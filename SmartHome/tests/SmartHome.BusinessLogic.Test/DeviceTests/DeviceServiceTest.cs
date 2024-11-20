@@ -329,6 +329,46 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
+    public void RegisterLamp_WhenModelIsInvalid_ShouldThrowException()
+    {
+        // Arrange
+        var token = Guid.NewGuid().ToString();
+        var model = new Modelo("modelo");
+        var lampArgs = new CreateLampArgs("name", model,
+            "description", []);
+
+        var loggedUser = new User("John", "Doe", "email@a", "password", new Role("CompanyOwner"));
+        var company = new Company("compania", loggedUser, "./logo", 123456789, "validador");
+
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateLamp, Name = "CreateLamp" });
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _assemblyLoader
+            .Setup(i => i.GetImplementation("validador"))
+            .Returns(_modeloValidador.Object);
+
+        _modeloValidador
+            .Setup(i => i.EsValido(lampArgs.Model))
+            .Returns(false);
+
+        // Act
+        var act = () => _deviceService.RegisterLamp(token, lampArgs);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Device model does not meet the required validation.");
+        _deviceRepository.VerifyAll();
+        _sessionRepository.VerifyAll();
+        _companyRepository.VerifyAll();
+        _modeloValidador.VerifyAll();
+    }
+
+    [TestMethod]
     public void GetDeviceTypes_WhenThereAreNoDeviceTypes_ShouldReturnEmptyList()
     {
         _deviceRepository
