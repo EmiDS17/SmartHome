@@ -115,7 +115,13 @@ public class DeviceService : IDeviceService
             throw new ArgumentException("Device model does not meet the required validation.");
         }
 
-        throw new NotImplementedException();
+        var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.Lamp);
+        var lamp = new Lamp(args, deviceType!, loggedUser.OwnedCompany!);
+        loggedUser.OwnedCompany?.AddDevice(lamp);
+
+        _deviceRepository.AddDevice(lamp);
+
+        _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
     private List<Device> GetFilteredPaginatedDevices(int pageNumber, int pageSize, DeviceFilters filters)
