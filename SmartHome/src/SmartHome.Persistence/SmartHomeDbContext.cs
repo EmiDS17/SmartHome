@@ -114,7 +114,9 @@ public sealed class SmartHomeDbContext : DbContext
         modelBuilder.Entity<Device>()
             .HasDiscriminator<string>("DeviceType")
             .HasValue<Camera>("Camera")
-            .HasValue<WindowSensor>("Sensor");
+            .HasValue<WindowSensor>("WindowSensor")
+            .HasValue<Lamp>("Lamp")
+            .HasValue<MovementSensor>("MovementSensor");
 
         modelBuilder.Entity<Session>()
             .HasOne(s => s.User)
@@ -194,7 +196,9 @@ public sealed class SmartHomeDbContext : DbContext
             new Permit { Id = Guid.Parse("a115b085-47dd-417c-b622-ac65cf852348"), Name = "ViewAllCompanies" },
             new Permit { Id = Guid.Parse("b08e0347-1085-4e10-a4a6-c5c2618dc0ce"), Name = "CreateCompany" },
             new Permit { Id = Guid.Parse("bed646c9-53d9-4141-84a5-046edb70c11c"), Name = "CreateCamera" },
-            new Permit { Id = Guid.Parse("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b"), Name = "CreateSensor" },
+            new Permit { Id = Guid.Parse("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b"), Name = "CreateWindowSensor" },
+            new Permit { Id = Guid.Parse("05c4f922-2d8a-40e6-8931-4b6ea0ea7021"), Name = "CreateLamp" },
+            new Permit { Id = Guid.Parse("6701dcd6-e077-4c77-bf52-dbbaf5e24e64"), Name = "CreateMovementSensor" },
             new Permit { Id = Guid.Parse("9e02de83-de1b-436f-821c-b85f666bb519"), Name = "CreateHome" },
             new Permit { Id = Guid.Parse("a701ee33-558c-449d-b284-fde151084bb7"), Name = "ManageMembers" },
             new Permit { Id = Guid.Parse("474ea71e-0be6-4d1d-85c7-6439345ef41c"), Name = "ManageDevices" },
@@ -243,10 +247,20 @@ public sealed class SmartHomeDbContext : DbContext
                 RoleId = Guid.Parse("05f7d0ea-6983-43e5-868f-2d210cc6830b"),
                 PermitId = Guid.Parse("bed646c9-53d9-4141-84a5-046edb70c11c")
             },
-            new RolePermit // CompanyOwner has CreateSensor permit
+            new RolePermit // CompanyOwner has CreateWindowSensor permit
             {
                 RoleId = Guid.Parse("05f7d0ea-6983-43e5-868f-2d210cc6830b"),
                 PermitId = Guid.Parse("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b")
+            },
+            new RolePermit // CompanyOwner has CreateLamp permit
+            {
+                RoleId = Guid.Parse("05f7d0ea-6983-43e5-868f-2d210cc6830b"),
+                PermitId = Guid.Parse("05c4f922-2d8a-40e6-8931-4b6ea0ea7021")
+            },
+            new RolePermit // CompanyOwner has CreateMovementSensor permit
+            {
+                RoleId = Guid.Parse("05f7d0ea-6983-43e5-868f-2d210cc6830b"),
+                PermitId = Guid.Parse("6701dcd6-e077-4c77-bf52-dbbaf5e24e64")
             },
             new RolePermit // HomeOwner has CreateHome permit
             {
@@ -323,10 +337,20 @@ public sealed class SmartHomeDbContext : DbContext
                 RoleId = Guid.Parse("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
                 PermitId = Guid.Parse("bed646c9-53d9-4141-84a5-046edb70c11c")
             },
-            new RolePermit // CompanyAndHomeOwner has CreateSensor permit
+            new RolePermit // CompanyAndHomeOwner has CreateWindowSensor permit
             {
                 RoleId = Guid.Parse("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
                 PermitId = Guid.Parse("b1d63ed8-35e9-42a1-b96f-b7cbfbde477b")
+            },
+            new RolePermit // CompanyAndHomeOwner has CreateLamp permit
+            {
+                RoleId = Guid.Parse("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                PermitId = Guid.Parse("05c4f922-2d8a-40e6-8931-4b6ea0ea7021")
+            },
+            new RolePermit // CompanyAndHomeOwner has CreateMovementSensor permit
+            {
+                RoleId = Guid.Parse("f2ccdda8-929b-4ba6-abcc-53d061b5246c"),
+                PermitId = Guid.Parse("6701dcd6-e077-4c77-bf52-dbbaf5e24e64")
             },
             new RolePermit // CompanyAndHomeOwner has CreateHome permit
             {
