@@ -872,6 +872,60 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
+    public void RegisterMovementSensor_WithPermissionAndCompleteAccount_ShouldRegisterMovementSensor()
+    {
+        // Arrange
+        var token = "token";
+        var model = new Modelo("modelo");
+        var movementSensorArgs = new CreateMovementSensorArgs("name", model,
+            "description", []);
+
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+
+        var company = new Company("name", loggedUser,
+            "./logoAddress", 123456789, "validador");
+
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateMovementSensor, Name = "CreateMovementSensor" });
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        _assemblyLoader
+            .Setup(i => i.GetImplementation("validador"))
+            .Returns(_modeloValidador.Object);
+
+        _deviceRepository.Setup(i => i.GetDeviceTypeById(DeviceType.MovementSensor))
+            .Returns(new DeviceType("MovementSensor") { Id = DeviceType.MovementSensor });
+
+        _deviceRepository
+            .Setup(i => i.AddDevice(It.IsAny<MovementSensor>()));
+
+        _companyRepository
+            .Setup(i => i.UpdateCompany(It.IsAny<Company>()));
+
+        _modeloValidador
+            .Setup(i => i.EsValido(model))
+            .Returns(true);
+
+        // Act
+        var act = () => _deviceService.RegisterMovementSensor(token, movementSensorArgs);
+
+        // Assert
+        act.Should().NotThrow();
+        loggedUser.OwnedCompany.Devices.Should().HaveCount(1);
+        loggedUser.OwnedCompany.Devices[0].Name.Should().Be(movementSensorArgs.Name);
+        loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(movementSensorArgs.Photos);
+        _deviceRepository.VerifyAll();
+        _sessionRepository.VerifyAll();
+        _companyRepository.VerifyAll();
+    }
+
+    [TestMethod]
     [DataRow("nombre", "", "", "")]
     [DataRow("", "modelo", "", "")]
     [DataRow("", "", "compania", "")]
