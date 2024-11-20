@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Diagnostics.CodeAnalysis;
+using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes.Entities;
@@ -7,6 +8,7 @@ using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.Persistence;
 
+[ExcludeFromCodeCoverage]
 public sealed class SmartHomeDbContext : DbContext
 {
     public DbSet<Permit> Permits { get; init; }
