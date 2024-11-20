@@ -8,10 +8,11 @@ import {
 import { HomeMembersComponent } from './home-members/home-members.component';
 import { AddMemberComponent } from './home-members/add-member/add-member.component';
 import { DisplayMembersComponent } from './home-members/display-members/display-members.component';
-import {ReactiveFormsModule} from "@angular/forms";
+import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {FormButtonComponent} from "../../../../components/form-elements/form-button/form-button.component";
 import {FormComponent} from "../../../../components/form-elements/form/form.component";
 import {FormInputComponent} from "../../../../components/form-elements/form-input/form-input.component";
+import {InputComponent} from "../../../../components/input/input.component";
 
 
 @NgModule({
@@ -28,7 +29,9 @@ import {FormInputComponent} from "../../../../components/form-elements/form-inpu
         ReactiveFormsModule,
         FormButtonComponent,
         FormComponent,
-        FormInputComponent
+        FormInputComponent,
+        InputComponent,
+        FormsModule
     ]
 })
 export class HomeInfoModule {

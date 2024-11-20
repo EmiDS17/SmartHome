@@ -1,4 +1,6 @@
-<div style="margin: auto;width: fit-content;margin-top: 20px" *ngIf="creatingStatus?.loading; else notLoading"><progress  class="circle"></progress></div>
+<div style="margin: auto;width: fit-content;margin-top: 20px" *ngIf="creatingStatus?.loading; else notLoading">
+    <progress class="circle"></progress>
+</div>
 
 <ng-template #notLoading>
     <div class="error-div" *ngIf="creatingStatus?.error">
@@ -7,24 +9,12 @@
 </ng-template>
 
 
-<app-home-device-card-grid (editNameEvent)="openModal($event)" [items]="homeDevices"></app-home-device-card-grid>
+<app-home-device-card-grid (editNameEvent)="openModal($event)" (addToRoomEvent)="openRoomModal($event)"
+                           [items]="homeDevices"></app-home-device-card-grid>
+
 <div class="overlay" bis_skin_checked="1"></div>
 <dialog class="modal" id="modal">
-    <h5>Change name ({{actualHardware?.name}})</h5>
-    <br>
-    <app-form [form]="form" (onSubmit)="onSubmit($event)">
-
-        <app-form-input type="text" label="Name" [name]="formFields.newName.name" [form]="form"
-                        [formField]="formFields"/>
-        
-    <nav class="right-align no-space">
-        <div class="cancel" (click)="closeModal()">Cancel  </div>
-        <button class="transparent link" >Confirm</button>
-    </nav>
-    </app-form>
-</dialog>
-<dialog class="modal" id="addToRoom">
-    <h5>Change name ({{actualHardware?.name}})</h5>
+    <h5>Change name ({{ actualHardware?.name }})</h5>
     <br>
     <app-form [form]="form" (onSubmit)="onSubmit($event)">
 
@@ -32,8 +22,49 @@
                         [formField]="formFields"/>
 
         <nav class="right-align no-space">
-            <div class="cancel" (click)="closeModal()">Cancel  </div>
-            <button class="transparent link" >Confirm</button>
+            <div class="cancel" (click)="closeModal()">Cancel</div>
+            <button class="transparent link">Confirm</button>
         </nav>
     </app-form>
+</dialog>
+
+<dialog class="modal" id="roomModal">
+    <h5>Select a room or create one</h5>
+    <br>
+
+    <div bis_skin_checked="1">
+
+        <div class="tabs" bis_skin_checked="1">
+            <a data-ui="#selectPage">Existing Room</a>
+            <a data-ui="#createPage">New Room</a>
+        </div>
+
+        <div class="page" id="selectPage" bis_skin_checked="1">
+            <br>
+            <div class="field suffix border" bis_skin_checked="1">
+                <select [(ngModel)]="selectedRoom">
+                    <option value="" *ngIf="home!.rooms!.length>0" a disabled selected>Select a Room</option>
+                    <option *ngFor="let room of home?.rooms" [value]="room">Item 1</option>
+                    <option *ngIf="home?.rooms?.length==0">No rooms available</option>
+
+                </select>
+                <i>arrow_drop_down</i>
+            </div>
+
+            <nav class="right-align no-space">
+                <button class="transparent link" *ngIf="home!.rooms!.length<0" (click)="addToExistingRoom()">add
+                </button>
+            </nav>
+        </div>
+        <div class="page" id="createPage" bis_skin_checked="1">
+            <br>
+            <app-input type="text" label="Room name" (valueChange)="getRoomName($event)"></app-input>
+            <nav class="right-align no-space">
+                <button class="transparent link" (click)="addToNewRoom()">create</button>
+            </nav>
+        </div>
+
+        <div class="cancel" (click)="closeRoomModal()">Cancel</div>
+    </div>
+
 </dialog>

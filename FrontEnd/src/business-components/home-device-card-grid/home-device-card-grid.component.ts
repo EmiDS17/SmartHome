@@ -17,6 +17,7 @@ export class HomeDeviceCardGridComponent {
     @Input() items!: HomeDeviceModel[] | null;
     @Input() columns: number = 3;
     @Output() editNameEvent: EventEmitter<HomeDeviceModel> = new EventEmitter<HomeDeviceModel>();
+    @Output() addToRoomEvent: EventEmitter<HomeDeviceModel> = new EventEmitter<HomeDeviceModel>();
     getRows(): HomeDeviceModel[][] {
 
         const rows: HomeDeviceModel[][] = [];
@@ -30,4 +31,10 @@ export class HomeDeviceCardGridComponent {
     editName(hardware: HomeDeviceModel): void {
         this.editNameEvent.emit(hardware);
     }
+    
+    changeRoom(hardware: HomeDeviceModel): void {
+        this.addToRoomEvent.emit(hardware);
+    }
+
+    protected readonly String = String;
 }
