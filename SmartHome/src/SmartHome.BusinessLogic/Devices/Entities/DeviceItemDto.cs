@@ -9,7 +9,7 @@ public sealed record DeviceItemDto
     public string Photo { get; set; }
     public string CompanyName { get; set; }
 
-    public DeviceItemDto(string id,string name, string model, string photo, string companyName)
+    public DeviceItemDto(string id, string name, string model, string photo, string companyName)
     {
         Id = id;
         Name = name;
