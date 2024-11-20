@@ -213,6 +213,41 @@ public class DeviceServiceTest
     }
 
     [TestMethod]
+    public void RegisterMovementSensor_WithoutPermission_ShouldThrowException()
+    {
+        // Arrange
+        var token = "token";
+        var model = new Modelo("modelo");
+        var movementSensorArgs = new CreateMovementSensorArgs("name", model,
+            "description", []);
+
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("CompanyOwner"));
+
+        var company = new Company("name", loggedUser,
+            "./logoAddress", 123456789, "validador");
+
+        loggedUser.OwnedCompany = company;
+        loggedUser.IsIncomplete = false;
+
+        _sessionRepository
+            .Setup(i => i.GetSessionByToken(token))
+            .Returns(new Session(token, loggedUser));
+
+        // Act
+        var act = () =>
+        {
+            _deviceService.RegisterMovementSensor(token, movementSensorArgs);
+        };
+
+        // Assert
+        act.Should().Throw<PermissionDeniedException>()
+            .WithMessage("You do not have permission to register a movement sensor");
+        _sessionRepository.VerifyAll();
+    }
+
+    [TestMethod]
     public void RegisterCamera_WithSessionNotFound_ShouldThrowException()
     {
         // Arrange
