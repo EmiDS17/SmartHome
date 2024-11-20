@@ -79,6 +79,8 @@ public class DeviceService : IDeviceService
 
     public void RegisterLamp(string token, CreateLampArgs args)
     {
+        var loggedUser = GetUserFromSession(token);
+
         throw new NotImplementedException();
     }
 
