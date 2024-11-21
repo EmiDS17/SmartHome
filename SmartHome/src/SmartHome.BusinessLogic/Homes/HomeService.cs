@@ -1,7 +1,6 @@
 using System.Security.Authentication;
 using Microsoft.IdentityModel.Tokens;
 using SmartHome.BusinessLogic.Devices;
-using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
@@ -227,9 +226,9 @@ public class HomeService :
         ItsTheOwner(home, loggedUser);
 
         return (from member in home.Members
-            let user = _userRepository.GetById(member.UserId)
-            let permits = member.Permits
-            select new MemberInfoDto(user, permits)).ToList();
+                let user = _userRepository.GetById(member.UserId)
+                let permits = member.Permits
+                select new MemberInfoDto(user, permits)).ToList();
     }
 
     public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token, string roomName = "")
