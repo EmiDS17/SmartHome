@@ -52,42 +52,6 @@ public class CompanyControllerTests
     }
 
     [TestMethod]
-    public void CreateCompany_Fail_CompanyNameRequired_WhenValidTokenIsProvidedAndNotCompanyData()
-    {
-        // Arrange
-        var token = "valid_token";
-        var loggedUser = new User("Juan", "Perez",
-            "email@email.com",
-            "password",
-            new Role("CompanyOwner"));
-        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
-        loggedUser.IsIncomplete = true;
-
-        // Act
-        var result = _controller.CreateCompany(token, null!) as BadRequestObjectResult;
-
-        // Assert
-        Assert.IsNotNull(result);
-        Assert.AreEqual("Company data is required.", result.Value);
-    }
-
-    [TestMethod]
-    public void CreateCompany_ShouldReturnUnauthorized_WhenInvalidTokenIsProvided()
-    {
-        // Arrange
-        var newCompany = new CreateCompanyArgs("Test Company", "logo_path",
-            123456789, "ModelValidatorImplementationName");
-        var invalidToken = string.Empty;
-
-        // Act
-        var result = _controller.CreateCompany(invalidToken, newCompany) as BadRequestObjectResult;
-
-        // Assert
-        Assert.IsNotNull(result);
-        Assert.AreEqual("Token is required.", result.Value);
-    }
-
-    [TestMethod]
     public void CreateCompany_ShouldReturnBadRequest_WhenUserAlreadyOwnsCompany()
     {
         // Arrange
@@ -218,23 +182,6 @@ public class CompanyControllerTests
         Assert.AreEqual(1, returnedCompanies.TotalRecords);
         Assert.AreEqual(2, returnedCompanies.TotalPages);
         Assert.AreEqual("Company 1", returnedCompanies.Records.First().CompanyName);
-    }
-
-    [TestMethod]
-    public void GetPaginatedCompanies_ShouldReturnErrorUnauthorized_WhenInvalidToke()
-    {
-        // Arrange
-        var paginatedArgs = new PaginatedCompaniesArgs(1, 1);
-
-        var token = string.Empty;
-        var loggedUser = new User("Juan", "Perez", "email@email.com", "password", new Role("CompanyOwner"));
-        loggedUser.Role.AddPermission(new Permit { Id = Permit.ViewAllCompanies, Name = "ViewAllCompanies" });
-
-        // Act
-        var result = _controller.GetPaginatedCompanies(token, paginatedArgs) as UnauthorizedResult;
-
-        // Assert
-        Assert.IsNotNull(result);
     }
 
     [TestMethod]

@@ -21,16 +21,6 @@ public class HomeController : ControllerBase
     [HttpPost("create")]
     public IActionResult Create([FromHeader(Name = "Authorization")] string token, [FromBody] CreateHomeArgs homeArgs)
     {
-        if (homeArgs == null)
-        {
-            return BadRequest("Home data is required.");
-        }
-
-        if (string.IsNullOrEmpty(token))
-        {
-            return BadRequest("Token is required.");
-        }
-
         var result = _homeService.Create(homeArgs, token);
         return Ok(result);
     }
@@ -39,16 +29,6 @@ public class HomeController : ControllerBase
     public IActionResult AddMember(string homeGuid, [FromHeader(Name = "Authorization")] string token, string userGuid,
         [FromBody] AddMemberArgs args)
     {
-        if (string.IsNullOrEmpty(homeGuid))
-        {
-            return BadRequest("Home GUID is required.");
-        }
-
-        if (string.IsNullOrEmpty(token))
-        {
-            return BadRequest("Token is required.");
-        }
-
         _homeService.AddMember(homeGuid, userGuid, token, args.Notifications, args.AddDevices, args.ListDevices);
         return Ok();
     }

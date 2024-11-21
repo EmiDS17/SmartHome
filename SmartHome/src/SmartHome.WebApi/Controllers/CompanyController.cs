@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.Tokens;
 using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.DTOs;
 using SmartHome.WebApi.Filters;
@@ -21,16 +20,6 @@ public class CompanyController : ControllerBase
     [HttpPost]
     public IActionResult CreateCompany([FromHeader(Name = "Authorization")] string token, [FromBody] CreateCompanyArgs company)
     {
-        if (company == null)
-        {
-            return BadRequest("Company data is required.");
-        }
-
-        if (string.IsNullOrEmpty(token))
-        {
-            return BadRequest("Token is required.");
-        }
-
         _companyService.CreateCompany(token, company);
         return Ok();
     }
@@ -38,11 +27,6 @@ public class CompanyController : ControllerBase
     [HttpGet("paginated")]
     public IActionResult GetPaginatedCompanies([FromHeader(Name = "Authorization")] string token, [FromQuery] PaginatedCompaniesArgs args)
     {
-        if (token.IsNullOrEmpty())
-        {
-            return Unauthorized();
-        }
-
         var companies = _companyService.GetPaginatedCompanies(token, args);
         return Ok(companies);
     }
