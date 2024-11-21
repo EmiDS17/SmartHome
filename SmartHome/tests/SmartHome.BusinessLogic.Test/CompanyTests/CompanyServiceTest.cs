@@ -155,6 +155,7 @@ public class CompanyServiceTest
             .WithMessage("Invalid session or token.");
         _sessionRepositoryMock.VerifyAll();
     }
+
     #endregion
 
     #region success cases

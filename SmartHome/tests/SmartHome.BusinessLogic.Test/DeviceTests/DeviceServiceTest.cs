@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using System.Security.Authentication;
+using DeviceImporter.Abstractions;
 using FluentAssertions;
 using ModeloValidador.Abstracciones;
 using Moq;
@@ -29,6 +30,7 @@ public class DeviceServiceTest
     private Mock<IUserRepository> _userRepository = null!;
     private Mock<IAssemblyLoader<IModeloValidador>> _assemblyLoader = null!;
     private DeviceService _deviceService = null!;
+    private Mock<IAssemblyLoader<IDeviceImporter>> _deviceAssemblyLoader = null!;
 
     private Mock<IModeloValidador> _modeloValidador = null!;
 
@@ -42,9 +44,11 @@ public class DeviceServiceTest
         _userRepository = new Mock<IUserRepository>(MockBehavior.Strict);
         _modeloValidador = new Mock<IModeloValidador>(MockBehavior.Strict);
         _assemblyLoader = new Mock<IAssemblyLoader<IModeloValidador>>(MockBehavior.Strict);
+        _deviceAssemblyLoader = new Mock<IAssemblyLoader<IDeviceImporter>>(MockBehavior.Strict);
+
         _deviceService =
             new DeviceService(_deviceRepository.Object, _sessionRepository.Object, _companyRepository.Object,
-                _homeRepository.Object, _userRepository.Object, _assemblyLoader.Object);
+                _homeRepository.Object, _userRepository.Object, _assemblyLoader.Object, _deviceAssemblyLoader.Object);
     }
 
     #region error cases

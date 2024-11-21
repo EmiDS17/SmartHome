@@ -28,6 +28,13 @@ public record Camera : Device
         SupportsPersonDetection = args.SupportsPersonDetection;
     }
 
+    public Camera(CreateCameraArgs args, DeviceType type, Company company, string id)
+        : base(args.Name, args.Model, args.Description, type, company, id, args.Photos)
+    {
+        SupportsMotionDetection = args.SupportsMotionDetection;
+        SupportsPersonDetection = args.SupportsPersonDetection;
+    }
+
     public void DetectMovement()
     {
         // physical implementation

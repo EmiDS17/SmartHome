@@ -1,4 +1,6 @@
 using System.Security.Authentication;
+using DeviceImporter.Abstractions;
+using Microsoft.IdentityModel.Tokens;
 using ModeloValidador.Abstracciones;
 using SmartHome.BusinessLogic.Companies.Repositories;
 using SmartHome.BusinessLogic.Devices.DTOs;
@@ -21,10 +23,11 @@ public class DeviceService : IDeviceService
     private readonly IHomeRepository _homeRepository;
     private readonly IUserRepository _userRepository;
     private readonly IAssemblyLoader<IModeloValidador> _assemblyLoader;
+    private readonly IAssemblyLoader<IDeviceImporter> _deviceImporterLoader;
 
     public DeviceService(IDeviceRepository deviceRepository, ISessionRepository sessionRepository,
         ICompanyRepository companyRepository, IHomeRepository homeRepository, IUserRepository userRepository,
-        IAssemblyLoader<IModeloValidador> assemblyLoader)
+        IAssemblyLoader<IModeloValidador> assemblyLoader, IAssemblyLoader<IDeviceImporter> deviceImporterLoader)
     {
         _deviceRepository = deviceRepository;
         _sessionRepository = sessionRepository;
@@ -32,9 +35,10 @@ public class DeviceService : IDeviceService
         _homeRepository = homeRepository;
         _userRepository = userRepository;
         _assemblyLoader = assemblyLoader;
+        _deviceImporterLoader = deviceImporterLoader;
     }
 
-    public void RegisterCamera(string token, CreateCameraArgs args)
+    public void RegisterCamera(string token, CreateCameraArgs args, string id = "")
     {
         var loggedUser = GetUserFromSession(token);
         var hasPermission = UserHasPermission(token, Permit.CreateCamera);
@@ -56,7 +60,17 @@ public class DeviceService : IDeviceService
 
         var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.Camera);
 
-        var camera = new Camera(args, deviceType!, loggedUser.OwnedCompany!);
+        Camera camera = new Camera();
+
+        if (id.IsNullOrEmpty())
+        {
+            camera = new Camera(args, deviceType!, loggedUser.OwnedCompany!);
+        }
+        else
+        {
+            camera = new Camera(args, deviceType!, loggedUser.OwnedCompany!, id);
+        }
+
         loggedUser.OwnedCompany!.AddDevice(camera);
 
         _deviceRepository.AddDevice(camera);
@@ -64,7 +78,7 @@ public class DeviceService : IDeviceService
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
-    public void RegisterWindowSensor(string token, CreateWindowSensorArgs args)
+    public void RegisterWindowSensor(string token, CreateWindowSensorArgs args, string id = "")
     {
         var loggedUser = GetUserFromSession(token);
         var hasPermission = loggedUser.Role.HasPermission(Permit.CreateWindowSensor);
@@ -87,7 +101,16 @@ public class DeviceService : IDeviceService
 
         var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.WindowSensor);
 
-        var sensor = new WindowSensor(args, deviceType!, loggedUser.OwnedCompany!);
+        WindowSensor? sensor = new WindowSensor();
+
+        if (id.IsNullOrEmpty())
+        {
+            sensor = new WindowSensor(args, deviceType!, loggedUser.OwnedCompany!);
+        }
+        else
+        {
+            sensor = new WindowSensor(args, deviceType!, loggedUser.OwnedCompany!, id);
+        }
 
         loggedUser.OwnedCompany!.AddDevice(sensor);
 
@@ -96,7 +119,7 @@ public class DeviceService : IDeviceService
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
-    public void RegisterLamp(string token, CreateLampArgs args)
+    public void RegisterLamp(string token, CreateLampArgs args, string id = "")
     {
         var loggedUser = GetUserFromSession(token);
         var hasPermission = loggedUser.Role.HasPermission(Permit.CreateLamp);
@@ -117,7 +140,18 @@ public class DeviceService : IDeviceService
         }
 
         var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.Lamp);
-        var lamp = new Lamp(args, deviceType!, loggedUser.OwnedCompany!);
+
+        Lamp lamp = new Lamp();
+
+        if (id.IsNullOrEmpty())
+        {
+            lamp = new Lamp(args, deviceType!, loggedUser.OwnedCompany!);
+        }
+        else
+        {
+            lamp = new Lamp(args, deviceType!, loggedUser.OwnedCompany!, id);
+        }
+
         loggedUser.OwnedCompany?.AddDevice(lamp);
 
         _deviceRepository.AddDevice(lamp);
@@ -125,7 +159,7 @@ public class DeviceService : IDeviceService
         _companyRepository.UpdateCompany(loggedUser.OwnedCompany!);
     }
 
-    public void RegisterMovementSensor(string token, CreateMovementSensorArgs args)
+    public void RegisterMovementSensor(string token, CreateMovementSensorArgs args, string id = "")
     {
         var loggedUser = GetUserFromSession(token);
         var hasPermission = loggedUser.Role.HasPermission(Permit.CreateMovementSensor);
@@ -147,7 +181,18 @@ public class DeviceService : IDeviceService
         }
 
         var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.MovementSensor);
-        var sensor = new MovementSensor(args, deviceType!, loggedUser.OwnedCompany!);
+
+        MovementSensor sensor = new MovementSensor();
+
+        if (id.IsNullOrEmpty())
+        {
+            sensor = new MovementSensor(args, deviceType!, loggedUser.OwnedCompany!);
+        }
+        else
+        {
+            sensor = new MovementSensor(args, deviceType!, loggedUser.OwnedCompany!, id);
+        }
+
         loggedUser.OwnedCompany?.AddDevice(sensor);
 
         _deviceRepository.AddDevice(sensor);
@@ -270,6 +315,62 @@ public class DeviceService : IDeviceService
         _homeRepository.Update(home);
     }
 
+    public List<string> GetDeviceImporters()
+    {
+        return _deviceImporterLoader.GetImplementations();
+    }
+
+    public Dictionary<string, string> GetDeviceImporterParameters(string className)
+    {
+        return _deviceImporterLoader.GetImplementation(className).GetRequiredParameters();
+    }
+
+    public void ImportDevices(string token, Dictionary<string, object> parameters, string className)
+    {
+        _ = GetUserFromSession(token);
+        var hasPermission = UserHasAllPermissions(token);
+
+        if (!hasPermission)
+        {
+            throw new PermissionDeniedException("You do not have permission to import devices");
+        }
+
+        _deviceImporterLoader.GetImplementations();
+        var importer = _deviceImporterLoader.GetImplementation(className);
+
+        importer.SetData(parameters);
+
+        var devices = importer.Import();
+
+        foreach (var device in devices)
+        {
+            if (device.Type.IsNullOrEmpty())
+            {
+                throw new ArgumentException("Invalid device type");
+            }
+
+            // no dio tiempo a factory pero sabemos que se podria implementar
+
+            switch (device.Type)
+            {
+                case "Camera":
+                    RegisterCamera(token, new CreateCameraArgs(device), device.Id);
+                    break;
+                case "Lamp":
+                    RegisterLamp(token, new CreateLampArgs(device), device.Id);
+                    break;
+                case "MovementSensor":
+                    RegisterMovementSensor(token, new CreateMovementSensorArgs(device), device.Id);
+                    break;
+                case "WindowSensor":
+                    RegisterWindowSensor(token, new CreateWindowSensorArgs(device), device.Id);
+                    break;
+                default:
+                    throw new ArgumentException("Invalid device type");
+            }
+        }
+    }
+
     #region auxiliary validation methods
 
     private User GetUserFromSession(string token)
@@ -287,6 +388,15 @@ public class DeviceService : IDeviceService
     {
         var loggedUser = GetUserFromSession(token);
         return loggedUser.Role.HasPermission(permitId);
+    }
+
+    private bool UserHasAllPermissions(string token)
+    {
+        var loggedUser = GetUserFromSession(token);
+        return loggedUser.Role.HasPermission(Permit.CreateCamera) &&
+               loggedUser.Role.HasPermission(Permit.CreateLamp) &&
+               loggedUser.Role.HasPermission(Permit.CreateMovementSensor) &&
+               loggedUser.Role.HasPermission(Permit.CreateWindowSensor);
     }
 
     private int GetTotalRecords(DeviceFilters filters)

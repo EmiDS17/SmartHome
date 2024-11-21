@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using DeviceImporter.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using ModeloValidador.Abstracciones;
@@ -73,6 +74,16 @@ services.AddScoped<IAssemblyLoader<IModeloValidador>, AssemblyLoader<IModeloVali
     }
 
     return new AssemblyLoader<IModeloValidador>(path);
+});
+services.AddScoped<IAssemblyLoader<IDeviceImporter>, AssemblyLoader<IDeviceImporter>>(_ =>
+{
+    var path = configuration["AssembliesPath"];
+    if (string.IsNullOrEmpty(path))
+    {
+        throw new InvalidOperationException("Assemblies path is missing");
+    }
+
+    return new AssemblyLoader<IDeviceImporter>(path);
 });
 
 // Add CORS policy for Angular Frontend
