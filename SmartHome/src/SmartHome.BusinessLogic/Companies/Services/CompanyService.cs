@@ -2,14 +2,15 @@ using System.Security.Authentication;
 using ModeloValidador.Abstracciones;
 using SmartHome.BusinessLogic.Companies.DTOs;
 using SmartHome.BusinessLogic.Companies.Entities;
-using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Companies.Repositories;
+using SmartHome.BusinessLogic.Sessions.Repositories;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility;
 using SmartHome.BusinessLogic.Utility.AssemblyLoaders;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 
-namespace SmartHome.BusinessLogic.Companies;
+namespace SmartHome.BusinessLogic.Companies.Services;
 
 public class CompanyService : ICompanyService
 {

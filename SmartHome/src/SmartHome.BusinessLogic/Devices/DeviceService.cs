@@ -1,10 +1,10 @@
 using System.Security.Authentication;
 using ModeloValidador.Abstracciones;
-using SmartHome.BusinessLogic.Companies;
+using SmartHome.BusinessLogic.Companies.Repositories;
 using SmartHome.BusinessLogic.Devices.DTOs;
 using SmartHome.BusinessLogic.Devices.Entities;
-using SmartHome.BusinessLogic.Homes;
-using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Homes.Repositories;
+using SmartHome.BusinessLogic.Sessions.Repositories;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility;

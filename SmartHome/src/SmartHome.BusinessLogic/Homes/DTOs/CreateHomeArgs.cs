@@ -1,4 +1,4 @@
-namespace SmartHome.BusinessLogic.Homes.Entities;
+namespace SmartHome.BusinessLogic.Homes.DTOs;
 
 public class CreateHomeArgs
 {

@@ -1,13 +1,15 @@
 using System.Security.Authentication;
 using Microsoft.IdentityModel.Tokens;
 using SmartHome.BusinessLogic.Devices;
+using SmartHome.BusinessLogic.Homes.DTOs;
 using SmartHome.BusinessLogic.Homes.Entities;
-using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Homes.Repositories;
+using SmartHome.BusinessLogic.Sessions.Repositories;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 
-namespace SmartHome.BusinessLogic.Homes;
+namespace SmartHome.BusinessLogic.Homes.Services;
 
 public class HomeService :
     IHomeService

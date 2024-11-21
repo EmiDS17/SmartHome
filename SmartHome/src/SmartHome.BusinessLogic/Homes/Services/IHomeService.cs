@@ -1,6 +1,6 @@
-using SmartHome.BusinessLogic.Homes.Entities;
+using SmartHome.BusinessLogic.Homes.DTOs;
 
-namespace SmartHome.BusinessLogic.Homes;
+namespace SmartHome.BusinessLogic.Homes.Services;
 
 public interface IHomeService
 {

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using SmartHome.BusinessLogic.Homes;
 using SmartHome.BusinessLogic.Homes.Entities;
+using SmartHome.BusinessLogic.Homes.Repositories;
 
 namespace SmartHome.Persistence.Repositories;
 

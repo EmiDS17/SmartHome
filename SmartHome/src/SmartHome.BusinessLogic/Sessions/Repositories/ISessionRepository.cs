@@ -1,4 +1,6 @@
-namespace SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Sessions.Entities;
+
+namespace SmartHome.BusinessLogic.Sessions.Repositories;
 
 public interface ISessionRepository
 {
