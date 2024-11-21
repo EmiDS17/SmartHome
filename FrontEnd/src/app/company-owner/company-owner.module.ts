@@ -17,6 +17,7 @@ import { RegisterCameraFormComponent } from './register-device/register-device-f
 import { FormCheckboxComponent } from "../../components/form-elements/form-checkbox/form-checkbox.component";
 import { RegisterLampFormComponent } from './register-device/register-device-forms/register-lamp-form/register-lamp-form.component';
 import { RegisterMovementSensorFormComponent } from './register-device/register-device-forms/register-movement-sensor-form/register-movement-sensor-form.component';
+import { ImportDeviceComponent } from './import-device/import-device.component';
 
 
 
@@ -28,7 +29,8 @@ import { RegisterMovementSensorFormComponent } from './register-device/register-
     RegisterDevicePageComponent,
     RegisterCameraFormComponent,
     RegisterLampFormComponent,
-    RegisterMovementSensorFormComponent
+    RegisterMovementSensorFormComponent,
+    ImportDeviceComponent
   ],
   imports: [
     CommonModule,

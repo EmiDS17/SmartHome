@@ -36,4 +36,20 @@ export class RegisterDeviceService {
   ): Observable<void> {
     return this._repository.registerMovementSensor(args);
   }
+  
+  public getDeviceImporters() : Observable<string[]>{
+    return this._repository.getDeviceImporters() as Observable<string[]>;
+  }
+  
+    public getImporterFields(importerName: string){
+        return this._repository.getImporterFields(importerName);
+    }
+    
+    public importDevices(importerName: string, data: any){
+      const message = {
+        parameters: data
+      };
+        return this._repository.importDevices(importerName, message);
+    }
+  
 }
