@@ -549,7 +549,7 @@ public class UserServiceTest
         result.Records.Should().HaveCount(1);
         result.Records[0].FullName.Should().Be("John Doe");
         result.Records[0].Role.Should().Be("Admin");
-        result.Records[0].CreatedOn.Should().Be(loggedUser.CreatedOn.ToString("yyyy-MM-dd"));
+        result.Records[0].CreatedOn.Should().Be(loggedUser.CreatedOn.ToString("dd-MM-yyyy"));
         result.TotalRecords.Should().Be(1);
         result.PageNumber.Should().Be(1);
         result.PageSize.Should().Be(10);

@@ -177,7 +177,7 @@ public sealed class UserService : IUserService
         var notification = user.Notifications.FirstOrDefault(n => n.Id == Guid.Parse(notificationId));
         if (notification is null)
         {
-            throw new ArgumentException(user.Notifications[0].Id + " is not a valid notification id");
+            throw new ArgumentException("Notification not found");
         }
 
         notification.IsRead = true;

@@ -1063,6 +1063,7 @@ public class DeviceServiceTest
         _homeRepository.Setup(x => x.GetHomeByHardware(It.IsAny<Guid>())).Returns(home);
         _homeRepository.Setup(x => x.Update(It.IsAny<Home>())).Verifiable();
         _userRepository.Setup(x => x.GetById(It.IsAny<Guid>())).Returns(user);
+        _userRepository.Setup(x => x.AddNotification(It.IsAny<Notification>())).Verifiable();
         _userRepository.Setup(x => x.UpdateUser(It.IsAny<User>())).Verifiable();
 
         _deviceService.SendNotification(hardwareId.ToString(), NotificationTypes.MovementDetected);
@@ -1102,7 +1103,7 @@ public class DeviceServiceTest
         var homeid = Guid.NewGuid();
         var home = new Home(homeid, "Name", "AddressStret", 1512, "2152", "1234", 2,
             new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, true)]));
-        var associatedDevice = new AssociatedDevice(camera.Id, homeid, camera.Name!,  camera.Type.Type);
+        var associatedDevice = new AssociatedDevice(camera.Id, homeid, camera.Name!, camera.Type.Type);
         associatedDevice.IsConnected = false;
         var hardwareId = associatedDevice.HardwareId;
         home.AssociatedDevices.Add(associatedDevice);
@@ -1125,7 +1126,7 @@ public class DeviceServiceTest
         var homeid = Guid.NewGuid();
         var home = new Home(homeid, "Name", "AddressStret", 1512, "2152", "1234", 2,
             new List<AssociatedHome>([new AssociatedHome(user.Id, homeid, true)]));
-        var associatedDevice = new AssociatedDevice(camera.Id, homeid, camera.Name!,camera.Type.Type);
+        var associatedDevice = new AssociatedDevice(camera.Id, homeid, camera.Name!, camera.Type.Type);
         associatedDevice.IsConnected = true;
         var hardwareId = associatedDevice.HardwareId;
         home.AssociatedDevices.Add(associatedDevice);

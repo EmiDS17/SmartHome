@@ -44,4 +44,3 @@ public partial class AssociatedDeviceNowHasDeviceType : Migration
             oldType: "nvarchar(450)");
     }
 }
-

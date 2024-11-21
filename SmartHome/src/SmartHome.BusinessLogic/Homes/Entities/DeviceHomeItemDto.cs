@@ -18,7 +18,7 @@ public class DeviceHomeItemDto
     public DeviceState State { get; set; }
 
     public DeviceHomeItemDto(string name, string hardwareId, string model, string alias, string photo, bool isConnected,
-        DeviceState state,string roomName)
+        DeviceState state, string roomName)
     {
         Name = name;
         HardwareId = hardwareId;
