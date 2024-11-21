@@ -6,3 +6,4 @@
     </div>
 </ng-template>
 <app-home-card-grid [items]="homeCardList!" [columns]="cantColumns"></app-home-card-grid>
+<app-error-modal [id]="'error'" [message]="creatingStatus?.error||'Unexpected error'"></app-error-modal>

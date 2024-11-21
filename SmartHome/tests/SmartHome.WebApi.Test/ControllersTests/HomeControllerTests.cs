@@ -887,7 +887,7 @@ public class HomeControllerTests
         var deviceDto =
             new DeviceHomeItemDto(device.Name!, associatedDevice.HardwareId.ToString(), device.Model.Value,
                 device.Name!, device.Photos![0],
-                associatedDevice.IsConnected, associatedDevice.State, associatedDevice.RoomName);
+                associatedDevice.IsConnected, nameof(associatedDevice.State), associatedDevice.RoomName);
 
         _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token, string.Empty))
             .Returns([deviceDto]);

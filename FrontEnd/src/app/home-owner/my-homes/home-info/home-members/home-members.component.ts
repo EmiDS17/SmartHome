@@ -39,10 +39,11 @@ export class HomeMembersComponent implements OnInit {
             next: (response) => {
                 this.members = response;
                 this.creatingStatus = null;
-                console.log(this.members);
+
 
             },
             error: (error) => {
+                ui("#home-member-error",3000);
                 this.creatingStatus = {error};
             },
         });
@@ -56,7 +57,6 @@ export class HomeMembersComponent implements OnInit {
                 this.currentMembers = this.home.members.length
             },
             error: (error) => {
-                console.error(error);
             }
         });
     }

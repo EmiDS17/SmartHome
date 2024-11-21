@@ -7,6 +7,8 @@ import { MyNotificationsComponent } from './my-notifications/my-notifications.co
 import {NotificationListComponent} from "../../../business-components/notification-list/notification-list.component";
 import {FormsModule} from "@angular/forms";
 import {DropdownComponent} from "../../../components/dropdown/dropdown.component";
+import {ErrorModalComponent} from "../../../components/error-modal/error-modal.component";
+import {SuccessModalComponent} from "../../../components/success-modal/success-modal.component";
 
 @NgModule({
     declarations: [
@@ -19,7 +21,9 @@ import {DropdownComponent} from "../../../components/dropdown/dropdown.component
         HomeCardGridComponent,
         NotificationListComponent,
         FormsModule,
-        DropdownComponent
+        DropdownComponent,
+        ErrorModalComponent,
+        SuccessModalComponent
     ]
 })
 export class MyHomesModule {

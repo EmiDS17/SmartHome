@@ -95,7 +95,11 @@ export class HomeApiRepositoryService extends ApiRepository {
     }
 
     protected override handleError(error: HttpErrorResponse) {
-        console.error(error);
+        if(!(error.error instanceof ErrorEvent)) {
+            if(error.status === 400 || error.status === 403){
+                return throwError(error.error.details || 'Unauthorized access');
+            }
+        }
         return super.handleError(error);
     }
 }   

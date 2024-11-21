@@ -13,6 +13,10 @@ export class AddMemberComponent {
     @Input() currentMembers: number = 0;
     memberForm: FormGroup;
     @Input() homeId!: string;
+    public creatingStatus: {
+        loading?: true;
+        error?: string;
+    } | null = null;
 
     constructor(private fb: FormBuilder, private readonly _homeService: HomeService) {
         this.memberForm = this.fb.group({
@@ -34,10 +38,10 @@ export class AddMemberComponent {
             console.log(permits);
             this._homeService.addMember(this.homeId, this.memberForm.value.userId,permits).subscribe({
                 next: (response: any) => {
-                    console.log(response);
+                    ui("#add-member-success",3000)
                 },
                 error: (error: any) => {
-                    console.log(error);
+                    ui("#add-member-error",3000)
                 },
 
             });

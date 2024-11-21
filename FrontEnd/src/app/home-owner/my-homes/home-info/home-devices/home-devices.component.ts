@@ -30,6 +30,8 @@ export class HomeDevicesComponent implements OnInit {
     };
     selectedRoom: string = '';
     newRoomName: string = '';
+    aliasError: string = '';
+    roomError: string = '';
 
     form = new FormGroup({
         [this.formFields.newName.name]: new FormControl('', [Validators.required]),
@@ -56,11 +58,11 @@ export class HomeDevicesComponent implements OnInit {
 
             next: (response) => {
                 this.homeDevices = response;
-                console.log(this.homeDevices);
                 this.creatingStatus = null;
             },
             error: (error) => {
                 this.creatingStatus = {error};
+                ui("#home-device-error")
             },
         });
 
@@ -96,10 +98,12 @@ export class HomeDevicesComponent implements OnInit {
         this._homeService.changeAlias(this.actualHardware!.hardwareId, alias).subscribe({
             next: (response) => {
                 this.getDevices();
+                this.closeModal()
+                ui("#change-alias-success",3000)
             },
             error: (error) => {
-                console.error("error")
-                console.error(error.error.errors)
+                this.aliasError = error;
+                ui("#change-alias-error",3000)
             },
         });
     }
@@ -122,9 +126,13 @@ export class HomeDevicesComponent implements OnInit {
             next: (response) => {
                 this.closeRoomModal();
                 this.getDevices();
+                ui("#room-success",3000)
+                
             },
             error: (error) => {
-                console.error(error);
+                this.roomError = error;
+                this.closeRoomModal();
+                ui("#room-error",3000)
             }
         });
     }
@@ -140,9 +148,12 @@ export class HomeDevicesComponent implements OnInit {
             next: (response) => {
                 this.closeRoomModal();
                 this.getDevices();
+                ui("#room-success",3000)
             },
             error: (error) => {
-                console.error(error);
+                this.roomError = error;
+                this.closeRoomModal();
+                ui("#room-error",3000)
             }
         });
 

@@ -1,6 +1,7 @@
 using System.Security.Authentication;
 using Microsoft.IdentityModel.Tokens;
 using SmartHome.BusinessLogic.Devices;
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Sessions;
 using SmartHome.BusinessLogic.Users.Entities;
@@ -145,7 +146,8 @@ public class HomeService :
 
         if (!home.Members.Exists(x =>
                 x.UserId == user.Id && (x.IsOwner ||
-                x.Permits.Any(y => y.HomePermitId.ToString() == "3410b141-f8f2-494f-b596-ba4dc8e3de10"))))
+                                        x.Permits.Any(y =>
+                                            y.HomePermitId.ToString() == "3410b141-f8f2-494f-b596-ba4dc8e3de10"))))
         {
             throw new PermissionDeniedException("You does not have permission to add devices");
         }
@@ -194,7 +196,8 @@ public class HomeService :
 
         if (!home.Members.Exists(x =>
                 x.UserId == user.Id && (x.IsOwner ||
-                x.Permits.Exists(y => y.HomePermitId.ToString() == "3410b141-f8f2-494f-b596-ba4dc8e3de10"))))
+                                        x.Permits.Exists(y =>
+                                            y.HomePermitId.ToString() == "3410b141-f8f2-494f-b596-ba4dc8e3de10"))))
         {
             throw new PermissionDeniedException("You does not have permission to add devices");
         }
@@ -224,9 +227,9 @@ public class HomeService :
         ItsTheOwner(home, loggedUser);
 
         return (from member in home.Members
-                let user = _userRepository.GetById(member.UserId)
-                let permits = member.Permits
-                select new MemberInfoDto(user, permits)).ToList();
+            let user = _userRepository.GetById(member.UserId)
+            let permits = member.Permits
+            select new MemberInfoDto(user, permits)).ToList();
     }
 
     public List<DeviceHomeItemDto> GetDevices(string homeGuid, string token, string roomName = "")
@@ -266,11 +269,13 @@ public class HomeService :
                 devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, device.HardwareId.ToString(),
                     deviceEntity.Model.Value, device.Alias,
                     deviceEntity.Photos!.Count > 0 ? deviceEntity.Photos[0] : "null",
-                    device.IsConnected, device.State, room.Name));
+                    device.IsConnected, device.State.ToString(), room.Name));
             }
 
             return devices;
         }
+
+        // No usamos nameof porque puede cambiar en tiempo de ejecucion
 
         foreach (var device in home.AssociatedDevices)
         {
@@ -278,7 +283,7 @@ public class HomeService :
             devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, device.HardwareId.ToString(),
                 deviceEntity.Model.Value, device.Alias,
                 deviceEntity.Photos![0],
-                device.IsConnected, device.State, device.RoomName));
+                device.IsConnected, device.State.ToString(), device.RoomName));
         }
 
         return devices;

@@ -1,12 +1,7 @@
-<div style="margin: auto;width: fit-content;margin-top: 20px" *ngIf="creatingStatus?.loading; else notLoading">
+<div style="margin: auto;width: fit-content;margin-top: 20px" *ngIf="creatingStatus?.loading">
     <progress class="circle"></progress>
 </div>
 
-<ng-template #notLoading>
-    <div class="error-div" *ngIf="creatingStatus?.error">
-        {{ creatingStatus?.error }}
-    </div>
-</ng-template>
 
 
 <app-home-device-card-grid (editNameEvent)="openModal($event)" (addToRoomEvent)="openRoomModal($event)"
@@ -68,3 +63,9 @@
     </div>
 
 </dialog>
+
+<app-error-modal [id]="'home-device-error'" [message]="creatingStatus?.error||'Unexpected error'"></app-error-modal>
+<app-success-modal [id]="'change-alias-success'" [message]="'Alias changed successfully'"></app-success-modal>
+<app-error-modal [id]="'change-alias-error'" [message]="aliasError||'Unexpected error'"></app-error-modal>
+<app-success-modal [id]="'room-success'" [message]="'Added to room successfully'"></app-success-modal>
+<app-error-modal [id]="'room-error'" [message]="roomError||'Unexpected error'"></app-error-modal>
