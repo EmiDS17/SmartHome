@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 
@@ -56,6 +57,13 @@ public class UserRepository : IUserRepository
     {
         return _context.Set<User>()
             .Count(predicate);
+    }
+
+    public List<Notification> GetNotificationsForUser(Expression<Func<Notification, bool>> predicate)
+    {
+        return _context.Set<Notification>()
+            .Where(predicate)
+            .ToList();
     }
 
     public User? GetById(Guid id)

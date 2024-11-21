@@ -11,7 +11,7 @@ public interface IUserService
     public void CreateAdminAccount(string token, CreateAdminOrCompOwnerArgs userArgs);
     public void DeleteAdminAccount(string token, string email);
     public void CreateCompanyOwnerAccount(string token, CreateAdminOrCompOwnerArgs userArgs);
-    public List<NotificationDTO> GetNotifications(string token);
+    public List<NotificationDTO> GetNotifications(string token,NotificationFilterParams filterParams);
     public PaginatedResult<UserListingDto> GetPaginatedAccounts(string token, PaginatedAccountsArgs args);
 
     public void MarkNotificationAsRead(string token, string notificationId);
