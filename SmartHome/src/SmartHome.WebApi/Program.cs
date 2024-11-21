@@ -84,9 +84,9 @@ builder.Services.AddCors(options =>
         throw new InvalidOperationException("Frontend URL is missing");
     }
 
-    options.AddPolicy(url, policy =>
+    options.AddPolicy("AllowAngularApp", policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
+        policy.WithOrigins(url)
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();
