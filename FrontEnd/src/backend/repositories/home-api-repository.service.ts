@@ -37,6 +37,10 @@ export class HomeApiRepositoryService extends ApiRepository {
         console.log("home/" + homeId + "/devices")
         return this.get("home/" + homeId + "/devices");
     }
+    
+    public getHomeDevicesByRoom(homeId: string, roomName: string): Observable<HomeDeviceModel[]> {
+        return this.get("home/" + homeId + "/rooms/" + roomName + "/devices");
+    }
 
     public getHomeMembers(homeId: string): Observable<HomeMemberModel[]> {
         return this.get("home/" + homeId + "/members");
@@ -95,7 +99,12 @@ export class HomeApiRepositoryService extends ApiRepository {
     }
 
     protected override handleError(error: HttpErrorResponse) {
-        console.error(error);
+        console.error(error)
+        if(!(error.error instanceof ErrorEvent)) {
+            if(error.status === 400 || error.status === 403){
+                return throwError(error.error.details || 'Unauthorized access');
+            }
+        }
         return super.handleError(error);
     }
 }   

@@ -34,6 +34,11 @@ export class HomeService {
             .getHomeDevices(homeId)
     }
 
+    public getHomeDevicesByRoom(homeId: string, roomName: string): Observable<HomeDeviceModel[] | null> {
+        return this._repository
+            .getHomeDevicesByRoom(homeId, roomName)
+    }
+
     public getHomeMembers(homeId: string): Observable<HomeMemberModel[] | null> {
         return this._repository
             .getHomeMembers(homeId)
@@ -59,7 +64,7 @@ export class HomeService {
             .markNotificationAsRead(notificationId)
     }
 
-    public getNotifications(params : GetNotificationsQueryParams) {
+    public getNotifications(params: GetNotificationsQueryParams) {
         return this._repository
             .getNotifications(params);
     }
