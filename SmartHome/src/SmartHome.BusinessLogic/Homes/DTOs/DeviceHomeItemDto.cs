@@ -1,5 +1,3 @@
-using SmartHome.BusinessLogic.Devices.Entities;
-
 namespace SmartHome.BusinessLogic.Homes.DTOs;
 
 public class DeviceHomeItemDto
