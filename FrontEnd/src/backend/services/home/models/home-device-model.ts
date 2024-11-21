@@ -6,4 +6,5 @@ export interface HomeDeviceModel{
     alias:string,
     isConnected:boolean,
     deviceState:string,
+    roomName:string
 }

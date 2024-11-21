@@ -11,14 +11,17 @@ public record NotificationDTO
 
     public string NotificationType { get; init; } = null!;
 
+    public string CreationTime { get; init; } = null!;
+
     public bool IsRead { get; set; } = false;
 
     public NotificationDTO(Notification notification)
     {
         Id = notification.Id.ToString();
         HomeName = notification.Home.Name;
-        NotificationType = nameof(notification.NotificationType);
+        NotificationType = notification.NotificationType.ToString();
         DeviceAlias = notification.Device.Alias;
         IsRead = notification.IsRead;
+        CreationTime = notification.CreateAt.ToString("dd-MM-yyyy");
     }
 }

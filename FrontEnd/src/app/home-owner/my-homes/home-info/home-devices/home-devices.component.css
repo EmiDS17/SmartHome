@@ -1,0 +1,15 @@
+
+.cancel {
+    background-color: #ECE7EB;
+    color: #6750a4; /* Color del texto */
+    padding: 10px;
+    border: 0px solid #ddd;
+    text-align: center;
+    border-radius: 20px;
+    transition: background-color 0.2s, color 0.2s; /* Suaviza el cambio */
+    cursor: pointer; /* Cambia el cursor a mano */
+}
+
+.cancel:hover {
+    background-color: #E1DCE0; /* Color al pasar el mouse */
+}

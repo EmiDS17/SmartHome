@@ -5,6 +5,8 @@ import { HomeDisplayComponent } from './home-display/home-display.component';
 import {HomeCardGridComponent} from "../../../business-components/home-card-grid/home-card-grid.component";
 import { MyNotificationsComponent } from './my-notifications/my-notifications.component';
 import {NotificationListComponent} from "../../../business-components/notification-list/notification-list.component";
+import {FormsModule} from "@angular/forms";
+import {DropdownComponent} from "../../../components/dropdown/dropdown.component";
 
 @NgModule({
     declarations: [
@@ -15,7 +17,9 @@ import {NotificationListComponent} from "../../../business-components/notificati
         MyHomesRoutingModule,
         CommonModule,
         HomeCardGridComponent,
-        NotificationListComponent
+        NotificationListComponent,
+        FormsModule,
+        DropdownComponent
     ]
 })
 export class MyHomesModule {

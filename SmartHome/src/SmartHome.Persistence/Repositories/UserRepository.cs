@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
 
@@ -58,6 +59,13 @@ public class UserRepository : IUserRepository
             .Count(predicate);
     }
 
+    public List<Notification> GetNotificationsForUser(Expression<Func<Notification, bool>> predicate)
+    {
+        return _context.Set<Notification>()
+            .Where(predicate)
+            .ToList();
+    }
+
     public User? GetById(Guid id)
     {
         return _context.Set<User>()
@@ -68,6 +76,12 @@ public class UserRepository : IUserRepository
     public void DeleteUser(User user)
     {
         _context.Remove(user);
+        _context.SaveChanges();
+    }
+
+    public void AddNotification(Notification notification)
+    {
+        _context.Add(notification);
         _context.SaveChanges();
     }
 }
