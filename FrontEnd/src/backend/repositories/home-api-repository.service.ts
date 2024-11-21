@@ -1,4 +1,4 @@
-import {HttpClient, HttpErrorResponse} from '@angular/common/http';
+import {HttpClient, HttpErrorResponse, HttpParams} from '@angular/common/http';
 import {Injectable} from '@angular/core';
 import {Observable, throwError} from 'rxjs';
 import ApiRepository from './api-repository';
@@ -10,6 +10,9 @@ import {HomeMemberModel} from "../services/home/models/home-member-model";
 import {HomePermitsModel} from "../services/home/models/home-permits-model";
 import {NotificationModel} from "../services/models/notification-model";
 import {HomeAliasModel} from "../services/home/models/home-alias-model";
+import {GetAccountsQueryParams} from "../services/admin/Models/get-accounts-query-params";
+import {GetAccountsResponse} from "../services/admin/Models/get-accounts-response";
+import {GetNotificationsQueryParams} from "../services/models/get-notifications-query-params";
 
 @Injectable({
     providedIn: 'root'
@@ -54,23 +57,39 @@ export class HomeApiRepositoryService extends ApiRepository {
     }
 
     public markNotificationAsRead(notificationId: string) {
-        return this.putById(notificationId, null, "user/notification/" + notificationId + "/read");
+        return this.post(null, "user/notifications/" + notificationId + "/read");
     }
 
-    public getNotifications(): Observable<NotificationModel[]> {
-        return this.get("user/notifications");
+    public getNotifications(params: GetNotificationsQueryParams): Observable<NotificationModel[]> {
+        let queryParams = new HttpParams()
+
+        if (params.DeviceType) {
+            queryParams = queryParams.set('DeviceType', params.DeviceType);
+        }
+
+        if (params.CreationTime) {
+            queryParams = queryParams.set('CreationTime', params.CreationTime);
+        }
+
+        if (params.IsRead) {
+            queryParams = queryParams.set('IsRead', params.IsRead.toString());
+        }
+
+        console.log(queryParams.toString());
+        return this.get("user/notifications", queryParams.toString());
     }
-    
-    public changeName(hardwareId: string, alias: HomeAliasModel){
+
+
+    public changeName(hardwareId: string, alias: HomeAliasModel) {
         console.log(alias)
-        return this.post(alias,"home/homeDevices/"+hardwareId+"/changeAlias");
+        return this.post(alias, "home/homeDevices/" + hardwareId + "/changeAlias");
     }
 
     public addDevice(homeId: string, deviceId: string, alias: string) {
         return this.post(alias, "home/" + homeId + "/device/" + deviceId);
     }
-    
-    public addToRoom(homeId: string, hardwareId: { Id: string}, roomName: string) {
+
+    public addToRoom(homeId: string, hardwareId: { Id: string }, roomName: string) {
         console.log(hardwareId);
         return this.post(hardwareId, "home/" + homeId + "/rooms/" + roomName + "/addDevice");
     }

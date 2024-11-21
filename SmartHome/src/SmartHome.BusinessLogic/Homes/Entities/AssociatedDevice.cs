@@ -8,7 +8,7 @@ public class AssociatedDevice
     public Guid DeviceId { get; init; }
     public Guid HardwareId { get; init; } = Guid.NewGuid();
 
-    public virtual Device Device { get; set; } = null!;
+    public string DeviceType { get; set; } = null!;
     public string Alias { get; set; } = null!;
     public bool IsConnected { get; set; }
 
@@ -20,13 +20,14 @@ public class AssociatedDevice
     {
     }
 
-    public AssociatedDevice(Guid deviceId, Guid homeId, string alias,Device device, DeviceState state = DeviceState.NoState)
+    public AssociatedDevice(Guid deviceId, Guid homeId, string alias, string deviceType,
+        DeviceState state = DeviceState.NoState)
     {
         HomeId = homeId;
         DeviceId = deviceId;
         Alias = alias;
         IsConnected = false;
         State = state;
-        Device = device;
+        DeviceType = deviceType;
     }
 }

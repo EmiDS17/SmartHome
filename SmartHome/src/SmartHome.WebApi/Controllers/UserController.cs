@@ -70,7 +70,7 @@ public class UserController : ControllerBase
         return Ok(notifications);
     }
 
-    [HttpPut("notifications/{notificationId}/read")]
+    [HttpPost("notifications/{notificationId}/read")]
     public IActionResult MarkNotificationAsRead([FromHeader(Name = "Authorization")] string token,
         string notificationId)
     {

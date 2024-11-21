@@ -15,19 +15,15 @@ import {NgForOf, NgIf} from "@angular/common";
     styles: ``
 })
 export class NotificationListComponent implements OnInit {
-    @Input() notifications: NotificationModel[] = [];
+    @Input() readNotifications: NotificationModel[] = [];
+    @Input() unReadNotifications: NotificationModel[] = [];
     @Output() onNotificationClick = new EventEmitter<string>();
     newNotifications: NotificationModel[] = [];
     viewedNotifications: NotificationModel[] = [];
 
     ngOnInit() {
-        for (let notification of this.notifications) {
-            if (notification.isRead) {
-                this.viewedNotifications.push(notification);
-            } else {
-                this.newNotifications.push(notification);
-            }
-        }
+        this.newNotifications = this.unReadNotifications;
+        this.viewedNotifications = this.readNotifications;
     }
 
 

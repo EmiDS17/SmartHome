@@ -78,4 +78,10 @@ public class UserRepository : IUserRepository
         _context.Remove(user);
         _context.SaveChanges();
     }
+
+    public void AddNotification(Notification notification)
+    {
+        _context.Add(notification);
+        _context.SaveChanges();
+    }
 }

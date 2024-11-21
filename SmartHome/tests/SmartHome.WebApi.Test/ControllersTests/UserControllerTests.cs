@@ -445,7 +445,7 @@ public class UserControllerTests
         var notificationId = Guid.NewGuid().ToString();
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var notification = new Notification(new Home(), NotificationTypes.MovementDetected,
-            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias", new Camera()));
+            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias", "Camera"));
         user.Notifications.Add(notification);
         _userService.Setup(i => i.MarkNotificationAsRead(token, notificationId));
 

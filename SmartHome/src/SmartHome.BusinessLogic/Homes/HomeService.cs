@@ -164,7 +164,7 @@ public class HomeService :
             device.Id,
             home.Id,
             alias!,
-            device);
+            device.Type.Type);
 
         home.AssociatedDevices.Add(associatedDevice);
 

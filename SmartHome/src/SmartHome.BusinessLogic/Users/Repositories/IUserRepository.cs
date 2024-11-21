@@ -16,5 +16,7 @@ public interface IUserRepository
     public User? GetById(Guid id);
     public void DeleteUser(User user);
 
+    public void AddNotification(Notification notification);
+
     public List<Notification> GetNotificationsForUser(Expression<Func<Notification, bool>> predicate);
 }

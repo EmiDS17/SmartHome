@@ -7,6 +7,7 @@ import {HomeDeviceModel} from "./models/home-device-model";
 import {HomeMemberModel} from "./models/home-member-model";
 import {HomePermitsModel} from "./models/home-permits-model";
 import {HomeAliasModel} from "./models/home-alias-model";
+import {GetNotificationsQueryParams} from "../models/get-notifications-query-params";
 
 @Injectable({
     providedIn: 'root'
@@ -58,9 +59,9 @@ export class HomeService {
             .markNotificationAsRead(notificationId)
     }
 
-    public getNotifications() {
+    public getNotifications(params : GetNotificationsQueryParams) {
         return this._repository
-            .getNotifications()
+            .getNotifications(params);
     }
 
     public changeAlias(hardwareId: string, alias: HomeAliasModel) {

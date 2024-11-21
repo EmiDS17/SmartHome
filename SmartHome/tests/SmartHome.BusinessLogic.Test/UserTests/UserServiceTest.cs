@@ -626,7 +626,7 @@ public class UserServiceTest
         // Arrange
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         user.Notifications.Add(new Notification(new Home(), NotificationTypes.MovementDetected,
-            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias", new Camera())));
+            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias", "Camera")));
         var notificationFilterParams = new NotificationFilterParams();
         _userRepositoryMock.Setup(x => x.GetNotificationsForUser(It.IsAny<Expression<Func<Notification, bool>>>()))
             .Returns([user.Notifications[0]]);
@@ -643,7 +643,7 @@ public class UserServiceTest
         // Arrange
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var notification = new Notification(new Home(), NotificationTypes.MovementDetected,
-            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias", new Camera()));
+            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias", "Camera"));
         user.Notifications.Add(notification);
         _sessionRepositoryMock.Setup(x => x.GetSessionByToken("token")).Returns(new Session("token", user));
         _userRepositoryMock.Setup(x => x.UpdateUser(user)).Verifiable();

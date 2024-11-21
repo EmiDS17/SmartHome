@@ -66,4 +66,11 @@ public class HomeRepository : IHomeRepository
             .FirstOrDefault(h => h.AssociatedDevices.Any(d => d.HardwareId == hardwareId));
         return home;
     }
+
+    public void UpdateAssociatedDevice(AssociatedDevice associatedDevice)
+    {
+        _context.Update(associatedDevice);
+
+        _context.SaveChanges();
+    }
 }

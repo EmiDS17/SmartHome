@@ -177,7 +177,7 @@ public sealed class UserService : IUserService
         var notification = user.Notifications.FirstOrDefault(n => n.Id == Guid.Parse(notificationId));
         if (notification is null)
         {
-            throw new ArgumentException("Notification not found");
+            throw new ArgumentException(user.Notifications[0].Id + " is not a valid notification id");
         }
 
         notification.IsRead = true;
@@ -206,9 +206,9 @@ public sealed class UserService : IUserService
     {
         return _userRepository.GetNotificationsForUser(n => (args.IsRead == null || n.IsRead == args.IsRead)
                                                             && (args.CreationTime == null ||
-                                                                n.CreateAt.ToString("dd/MM/yyyy") == args.CreationTime)
+                                                                n.CreateAt.ToString().Contains(args.CreationTime))
                                                             && (args.DeviceType == null ||
-                                                                n.Device!.Device.Type.Equals(args.DeviceType)));
+                                                                n.Device.DeviceType.Equals(args.DeviceType)));
     }
 
     private bool LoggedUserHasPermission(string token, Guid permitId)
