@@ -44,7 +44,7 @@
             <div class="field suffix border" bis_skin_checked="1">
                 <select [(ngModel)]="selectedRoom">
                     <option value="" *ngIf="home!.rooms!.length>0" a disabled selected>Select a Room</option>
-                    <option *ngFor="let room of home?.rooms" [value]="room">Item 1</option>
+                    <option *ngFor="let room of home?.rooms" [value]="room">{{room}}</option>
                     <option *ngIf="home?.rooms?.length==0">No rooms available</option>
 
                 </select>
@@ -52,7 +52,7 @@
             </div>
 
             <nav class="right-align no-space">
-                <button class="transparent link" *ngIf="home!.rooms!.length<0" (click)="addToExistingRoom()">add
+                <button class="transparent link" *ngIf="home!.rooms!.length>0" (click)="addToExistingRoom()">add
                 </button>
             </nav>
         </div>

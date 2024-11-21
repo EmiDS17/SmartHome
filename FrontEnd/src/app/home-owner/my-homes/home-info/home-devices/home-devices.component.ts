@@ -5,6 +5,7 @@ import {ActivatedRoute} from "@angular/router";
 import {ui} from "beercss";
 import {FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {HomeDataModel} from "../../../../../backend/services/home/models/home-data-model";
+import {HomeAliasModel} from "../../../../../backend/services/home/models/home-alias-model";
 
 @Component({
     selector: 'app-home-devices',
@@ -33,6 +34,7 @@ export class HomeDevicesComponent implements OnInit {
     form = new FormGroup({
         [this.formFields.newName.name]: new FormControl('', [Validators.required]),
     });
+    
 
     constructor(private readonly _homeService: HomeService,
                 private readonly _activatedRoute: ActivatedRoute) {
@@ -54,6 +56,7 @@ export class HomeDevicesComponent implements OnInit {
 
             next: (response) => {
                 this.homeDevices = response;
+                console.log(this.homeDevices);
                 this.creatingStatus = null;
             },
             error: (error) => {
@@ -76,6 +79,8 @@ export class HomeDevicesComponent implements OnInit {
     }
 
     openRoomModal(hardware: HomeDeviceModel): void {
+        this.actualHardware = hardware;
+        console.log(this.actualHardware)
         ui("#roomModal")
     }
 
@@ -85,13 +90,16 @@ export class HomeDevicesComponent implements OnInit {
 
 
     public onSubmit(newName: string) {
+        const newAlias = this.form.get(this.formFields.newName.name)?.value as string;
         console.log(newName);
-
-        this._homeService.changeAlias(this.actualHardware!.hardwareId, newName).subscribe({
+        const alias: HomeAliasModel = {alias:newAlias};
+        this._homeService.changeAlias(this.actualHardware!.hardwareId, alias).subscribe({
             next: (response) => {
                 this.getDevices();
             },
             error: (error) => {
+                console.error("error")
+                console.error(error.error.errors)
             },
         });
     }
@@ -100,6 +108,7 @@ export class HomeDevicesComponent implements OnInit {
         this._homeService.getHome(this.homeId!).subscribe({
             next: (response) => {
                 this.home = response as HomeDataModel;
+                console.log(this.home);
             },
             error: (error) => {
                 console.error(error);
@@ -108,7 +117,16 @@ export class HomeDevicesComponent implements OnInit {
     }
 
     public addToExistingRoom() {
-        console.log(this.selectedRoom);
+        const Id = {Id: this.actualHardware!.hardwareId}
+        this._homeService.addToRoom(this.homeId!,Id,this.selectedRoom).subscribe({
+            next: (response) => {
+                this.closeRoomModal();
+                this.getDevices();
+            },
+            error: (error) => {
+                console.error(error);
+            }
+        });
     }
 
     getRoomName(roomName: string) {
@@ -117,7 +135,16 @@ export class HomeDevicesComponent implements OnInit {
 
 
     public addToNewRoom() {
-        console.log(this.newRoomName);
+        const Id = {Id: this.actualHardware!.hardwareId}
+        this._homeService.addToRoom(this.homeId!,Id,this.newRoomName).subscribe({
+            next: (response) => {
+                this.closeRoomModal();
+                this.getDevices();
+            },
+            error: (error) => {
+                console.error(error);
+            }
+        });
 
     }
 }

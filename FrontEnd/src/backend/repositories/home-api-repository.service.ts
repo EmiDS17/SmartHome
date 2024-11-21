@@ -9,6 +9,7 @@ import {HomeDeviceModel} from "../services/home/models/home-device-model";
 import {HomeMemberModel} from "../services/home/models/home-member-model";
 import {HomePermitsModel} from "../services/home/models/home-permits-model";
 import {NotificationModel} from "../services/models/notification-model";
+import {HomeAliasModel} from "../services/home/models/home-alias-model";
 
 @Injectable({
     providedIn: 'root'
@@ -30,6 +31,7 @@ export class HomeApiRepositoryService extends ApiRepository {
     }
 
     public getHomeDevices(homeId: string): Observable<HomeDeviceModel[]> {
+        console.log("home/" + homeId + "/devices")
         return this.get("home/" + homeId + "/devices");
     }
 
@@ -59,12 +61,18 @@ export class HomeApiRepositoryService extends ApiRepository {
         return this.get("user/notifications");
     }
     
-    public changeName(hardwareId: string, alias: string){
-        return this.putById(hardwareId,alias,"home/"+hardwareId+"/changeAlias");
+    public changeName(hardwareId: string, alias: HomeAliasModel){
+        console.log(alias)
+        return this.post(alias,"home/homeDevices/"+hardwareId+"/changeAlias");
     }
 
     public addDevice(homeId: string, deviceId: string, alias: string) {
         return this.post(alias, "home/" + homeId + "/device/" + deviceId);
+    }
+    
+    public addToRoom(homeId: string, hardwareId: { Id: string}, roomName: string) {
+        console.log(hardwareId);
+        return this.post(hardwareId, "home/" + homeId + "/rooms/" + roomName + "/addDevice");
     }
 
     protected override handleError(error: HttpErrorResponse) {

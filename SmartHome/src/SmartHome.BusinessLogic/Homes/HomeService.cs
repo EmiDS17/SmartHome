@@ -163,7 +163,8 @@ public class HomeService :
         var associatedDevice = new AssociatedDevice(
             device.Id,
             home.Id,
-            alias!);
+            alias!,
+            device);
 
         home.AssociatedDevices.Add(associatedDevice);
 
@@ -192,8 +193,8 @@ public class HomeService :
         }
 
         if (!home.Members.Exists(x =>
-                x.UserId == user.Id &&
-                x.Permits.Exists(y => y.HomePermitId.ToString() == "3410b141-f8f2-494f-b596-ba4dc8e3de10")))
+                x.UserId == user.Id && (x.IsOwner ||
+                x.Permits.Exists(y => y.HomePermitId.ToString() == "3410b141-f8f2-494f-b596-ba4dc8e3de10"))))
         {
             throw new PermissionDeniedException("You does not have permission to add devices");
         }

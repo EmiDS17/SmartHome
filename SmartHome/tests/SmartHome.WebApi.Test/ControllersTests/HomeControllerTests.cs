@@ -879,7 +879,7 @@ public class HomeControllerTests
             new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome =
             new AssociatedHome(loggedUser.Id, homeGuid, true);
-        var associatedDevice = new AssociatedDevice(device.Id, homeGuid, device.Name!);
+        var associatedDevice = new AssociatedDevice(device.Id, homeGuid, device.Name!, new Camera());
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
         home.Members[0].AddPermit([new HomePermit(Guid.Parse("3410b141-f8f2-494f-b596-ba4dc8e3de10"), "AddDevice")]);
@@ -919,7 +919,7 @@ public class HomeControllerTests
         var device = new Camera(new CreateCameraArgs("camara", model, "prueba", ["path"], true, true),
             new DeviceType("camera"), loggedUser.OwnedCompany);
         var associatedHome = new AssociatedHome(loggedUser.Id, homeGuid, false);
-        var associatedDevice = new AssociatedDevice(device.Id, homeGuid, device.Name!);
+        var associatedDevice = new AssociatedDevice(device.Id, homeGuid, device.Name!, new Camera());
         home.AssociatedDevices = [associatedDevice];
         home.Members = [associatedHome];
         _homeService.Setup(i => i.GetDevices(homeGuid.ToString(), token, string.Empty))
@@ -1039,7 +1039,7 @@ public class HomeControllerTests
 
         var result =
             _homeController.ChangeAlias(token.ToString(), hardwareId.ToString(),
-                alias) as OkResult;
+                new ChangeAliasDto(alias)) as OkResult;
 
         Assert.AreEqual(200, result!.StatusCode);
     }
@@ -1056,7 +1056,8 @@ public class HomeControllerTests
             i.AddDeviceToRoom(homeGuid.ToString(), "Living Room", deviceId.ToString(), token.ToString()));
 
         var result =
-            _homeController.AddDeviceToRoom(homeGuid.ToString(), "Living Room", token.ToString(), deviceId.ToString())
+            _homeController.AddDeviceToRoom(homeGuid.ToString(), "Living Room", token.ToString(),
+                    new DeviceHardwareDto(deviceId.ToString()))
                 as OkResult;
 
         Assert.AreEqual(200, result!.StatusCode);

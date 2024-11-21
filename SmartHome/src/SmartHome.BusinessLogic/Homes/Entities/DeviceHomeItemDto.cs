@@ -27,5 +27,6 @@ public class DeviceHomeItemDto
         IsConnected = isConnected;
         Alias = alias;
         State = state;
+        RoomName = roomName;
     }
 }

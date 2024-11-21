@@ -67,7 +67,8 @@ public class HomeController : ControllerBase
     }
 
     [HttpPost("{homeGuid}/device/{deviceGuid}")]
-    public IActionResult AddDevice(string homeGuid, string deviceGuid, [FromHeader(Name = "Authorization")] string token, string alias = "")
+    public IActionResult AddDevice(string homeGuid, string deviceGuid,
+        [FromHeader(Name = "Authorization")] string token, string alias = "")
     {
         _homeService.AddDevice(homeGuid, deviceGuid, token, alias);
         return Ok();
@@ -95,7 +96,8 @@ public class HomeController : ControllerBase
     }
 
     [HttpPost("{homeGuid}/notifications/{userGuid}")]
-    public IActionResult ReceivesNotifications(string homeGuid, [FromHeader(Name = "Authorization")] string token, string userGuid)
+    public IActionResult ReceivesNotifications(string homeGuid, [FromHeader(Name = "Authorization")] string token,
+        string userGuid)
     {
         _homeService.ReceivesNotifications(homeGuid, token, userGuid);
         return Ok();
@@ -103,16 +105,17 @@ public class HomeController : ControllerBase
 
     [HttpPost("homeDevices/{hardwareId}/changeAlias")]
     public IActionResult ChangeAlias([FromHeader(Name = "Authorization")] string token, string hardwareId,
-        [FromBody] string alias)
+        [FromBody] ChangeAliasDto alias)
     {
-        _homeService.ChangeAlias(hardwareId, token, alias);
+        _homeService.ChangeAlias(hardwareId, token, alias.Alias);
         return Ok();
     }
 
-    [HttpGet("{homeGuid}/rooms/{roomName}/addDevice")]
-    public IActionResult AddDeviceToRoom(string homeGuid, string roomName, [FromHeader(Name = "Authorization")] string token, string hardwareId)
+    [HttpPost("{homeGuid}/rooms/{roomName}/addDevice")]
+    public IActionResult AddDeviceToRoom(string homeGuid, string roomName,
+        [FromHeader(Name = "Authorization")] string token, [FromBody] DeviceHardwareDto hardwareId)
     {
-        _homeService.AddDeviceToRoom(homeGuid, roomName, hardwareId, token);
+        _homeService.AddDeviceToRoom(homeGuid, roomName, hardwareId.Id, token);
         return Ok();
     }
 

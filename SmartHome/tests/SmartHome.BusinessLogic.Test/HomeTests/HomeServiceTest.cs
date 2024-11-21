@@ -1395,7 +1395,7 @@ public class HomeServiceTest
 
         var deviceGuid = Guid.NewGuid().ToString();
 
-        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, "test"));
+        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, "test",device));
 
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session(userToken, user));
@@ -1428,7 +1428,7 @@ public class HomeServiceTest
                 new AssociatedHome(
                     userGuid,
                     Guid.Parse(homeGuid),
-                    true)
+                    false)
             ]);
         var userToken = Guid.NewGuid().ToString();
 
@@ -1441,7 +1441,7 @@ public class HomeServiceTest
 
         var deviceGuid = Guid.NewGuid().ToString();
 
-        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, "test"));
+        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, "test",device));
 
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session(userToken, user));
@@ -1658,7 +1658,7 @@ public class HomeServiceTest
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
 
-        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, "test"));
+        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, "test",device));
         var hardwareId = home.AssociatedDevices[0].HardwareId;
         _sessionRepository.Setup(x => x.GetSessionByToken(userToken))
             .Returns(new Session(userToken, user));
@@ -1922,7 +1922,7 @@ public class HomeServiceTest
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var model = new Modelo("C320");
         var device = new Camera("Camera", model, "Camera360", deviceType, ["photo1"], company, true, true);
-        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, device.Name!));
+        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, device.Name!,device));
 
         _sessionRepository.Setup(x => x.GetSessionByToken(token))
             .Returns(new Session(token, user1));
@@ -2011,7 +2011,7 @@ public class HomeServiceTest
 
         var deviceGuid = Guid.NewGuid().ToString();
 
-        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, "test"));
+        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, "test",device));
 
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session(userToken, user));
@@ -2061,7 +2061,7 @@ public class HomeServiceTest
 
         var deviceGuid = Guid.NewGuid().ToString();
 
-        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, "test"));
+        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, "test",device));
 
         _sessionRepository.Setup(x => x.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session(userToken, user));
@@ -2105,7 +2105,7 @@ public class HomeServiceTest
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
 
-        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, "test"));
+        home.AssociatedDevices.Add(new AssociatedDevice(device.Id, home.Id, "test",device));
         var hardwareId = home.AssociatedDevices[0].HardwareId;
         _sessionRepository.Setup(x => x.GetSessionByToken(userToken))
             .Returns(new Session(userToken, user));
@@ -2149,8 +2149,8 @@ public class HomeServiceTest
 
         var deviceType = new DeviceType("Camera") { Id = DeviceType.Camera };
         var device = new Camera("Camera", new Modelo("C320"), "Camera360", deviceType, [], company, true, true);
-        var camera = new AssociatedDevice(device.Id, home.Id, "nose");
-        var other = new AssociatedDevice(device.Id, home.Id, "other");
+        var camera = new AssociatedDevice(device.Id, home.Id, "nose",device);
+        var other = new AssociatedDevice(device.Id, home.Id, "other",device);
         home.AssociatedDevices.Add(camera);
         home.AssociatedDevices.Add(other);
         home.Rooms.Add(new Room("Living Room", home.Id.ToString(), other));
