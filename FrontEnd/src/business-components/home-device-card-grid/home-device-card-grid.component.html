@@ -6,26 +6,21 @@
             <article class="card" *ngFor="let item of row">
                 <img class="responsive small" src="{{item.photo}}">
                 <div class="padding" bis_skin_checked="1">
-                    <h5>{{ item.alias + "   " + item.hardwareId }}<svg (click)="editName(item.hardwareId)" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/></svg></h5>
-                    <p *ngIf="item.isConnected; else Offline">Online <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#75FB4C"><path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/></svg></p>
-                    <p *ngIf="item.deviceState!='NoState'">{{item.deviceState}}</p>
+                    <h5>{{ item.alias}}<svg (click)="editName(item)" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/></svg></h5>
+                    <p *ngIf="item.isConnected; else Offline">Status: Online <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#75FB4C"><path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/></svg></p>
                     <ng-template #Offline>
-                        <p>Offline <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#EA3323"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/></svg></p>
+                        <p>Status: Offline <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#EA3323"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/></svg></p>
+                    </ng-template>
+                    
+                    <p *ngIf="item.state!='NoState'; else noState">State: {{item.state}}</p>
+                    <ng-template #noState>
+                        <p>&nbsp;</p>
+                    </ng-template>
+                    <p *ngIf="item.roomName!='';else AddToRoom">Room: {{item.roomName}}</p>
+                    <ng-template #AddToRoom>
+                        <button class="responsive border " style="border: none" (click)="changeRoom(item)">Add to a room</button>
                     </ng-template>
                 </div>
-                
-                
-                <div class="overlay" bis_skin_checked="1"></div>
-                <dialog class="modal" id="{{item.hardwareId}}">
-                    <h5>Modal</h5>
-                    <div bis_skin_checked="1">Some text here</div>
-                    <nav class="right-align no-space">
-                        <button class="transparent link">Cancel</button>
-                        <button class="transparent link">Confirm</button>
-                    </nav>
-                </dialog>
-                
-                
             </article>
         </div>
     </div>

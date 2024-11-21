@@ -149,7 +149,7 @@ public sealed class UserService : IUserService
         };
     }
 
-    public List<NotificationDTO> GetNotifications(string token)
+    public List<NotificationDTO> GetNotifications(string token, NotificationFilterParams filterParams)
     {
         var session = _sessionRepository.GetSessionByToken(token);
         if (session is null)
@@ -159,10 +159,9 @@ public sealed class UserService : IUserService
 
         var user = session.User;
 
-        var notifications = user.Notifications
-            .Select(n => new NotificationDTO(n)).ToList();
+        var notifications = GetFilteredNotifications(filterParams);
 
-        return notifications;
+        return notifications.Select(n => new NotificationDTO(n)).ToList();
     }
 
     public void MarkNotificationAsRead(string token, string notificationId)
@@ -201,6 +200,15 @@ public sealed class UserService : IUserService
         return _userRepository.GetFilteredPaginatedUsers(args.PageNumber, args.PageSize,
             u => (args.Role == null || u.Role.Name!.Contains(args.Role))
                  && (args.FullName == null || u.FullName.Contains(args.FullName)));
+    }
+
+    private List<Notification> GetFilteredNotifications(NotificationFilterParams args)
+    {
+        return _userRepository.GetNotificationsForUser(n => (args.IsRead == null || n.IsRead == args.IsRead)
+                                                            && (args.CreationTime == null ||
+                                                                n.CreateAt.ToString().Contains(args.CreationTime))
+                                                            && (args.DeviceType == null ||
+                                                                n.Device.DeviceType.Equals(args.DeviceType)));
     }
 
     private bool LoggedUserHasPermission(string token, Guid permitId)

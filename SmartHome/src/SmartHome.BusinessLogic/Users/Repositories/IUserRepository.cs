@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.BusinessLogic.Users.Repositories;
@@ -14,4 +15,8 @@ public interface IUserRepository
     public int GetFilteredUsersCount(Expression<Func<User, bool>> predicate);
     public User? GetById(Guid id);
     public void DeleteUser(User user);
+
+    public void AddNotification(Notification notification);
+
+    public List<Notification> GetNotificationsForUser(Expression<Func<Notification, bool>> predicate);
 }

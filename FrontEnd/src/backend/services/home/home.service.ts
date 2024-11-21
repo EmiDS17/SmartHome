@@ -6,6 +6,8 @@ import {HomeDataModel} from "./models/home-data-model";
 import {HomeDeviceModel} from "./models/home-device-model";
 import {HomeMemberModel} from "./models/home-member-model";
 import {HomePermitsModel} from "./models/home-permits-model";
+import {HomeAliasModel} from "./models/home-alias-model";
+import {GetNotificationsQueryParams} from "../models/get-notifications-query-params";
 
 @Injectable({
     providedIn: 'root'
@@ -32,6 +34,11 @@ export class HomeService {
             .getHomeDevices(homeId)
     }
 
+    public getHomeDevicesByRoom(homeId: string, roomName: string): Observable<HomeDeviceModel[] | null> {
+        return this._repository
+            .getHomeDevicesByRoom(homeId, roomName)
+    }
+
     public getHomeMembers(homeId: string): Observable<HomeMemberModel[] | null> {
         return this._repository
             .getHomeMembers(homeId)
@@ -56,15 +63,25 @@ export class HomeService {
         return this._repository
             .markNotificationAsRead(notificationId)
     }
-    
-    public getNotifications() {
+
+    public getNotifications(params: GetNotificationsQueryParams) {
         return this._repository
-            .getNotifications()
+            .getNotifications(params);
     }
-    
+
+    public changeAlias(hardwareId: string, alias: HomeAliasModel) {
+        return this._repository
+            .changeName(hardwareId, alias)
+    }
+
     public addDevice(homeId: string, deviceId: string, alias: string) {
         return this._repository
             .addDevice(homeId, deviceId, alias)
+    }
+
+    public addToRoom(homeId: string, hardwareId: { Id: string }, roomName: string) {
+        return this._repository
+            .addToRoom(homeId, hardwareId, roomName)
     }
 
 }

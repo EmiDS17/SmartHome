@@ -13,4 +13,6 @@ public interface IHomeRepository
     void Update(Home home);
     HomePermit? GetHomePermitById(Guid permitGuid);
     Home? GetHomeByHardware(Guid hardwareId);
+
+    void UpdateAssociatedDevice(AssociatedDevice associatedDevice);
 }

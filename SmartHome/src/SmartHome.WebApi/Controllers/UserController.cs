@@ -64,13 +64,14 @@ public class UserController : ControllerBase
     }
 
     [HttpGet("notifications")]
-    public IActionResult GetNotifications([FromHeader(Name = "Authorization")] string token)
+    public IActionResult GetNotifications([FromHeader(Name = "Authorization")] string token,
+        [FromQuery] NotificationFilterParams filterParams)
     {
-        var notifications = _userService.GetNotifications(token);
+        var notifications = _userService.GetNotifications(token, filterParams);
         return Ok(notifications);
     }
 
-    [HttpPut("notifications/{notificationId}/read")]
+    [HttpPost("notifications/{notificationId}/read")]
     public IActionResult MarkNotificationAsRead([FromHeader(Name = "Authorization")] string token,
         string notificationId)
     {

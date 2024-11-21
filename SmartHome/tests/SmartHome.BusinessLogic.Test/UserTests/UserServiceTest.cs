@@ -303,7 +303,7 @@ public class UserServiceTest
             .Returns((Session?)null);
 
         // Act
-        var act = () => _userService.GetNotifications("token");
+        var act = () => _userService.GetNotifications("token", new NotificationFilterParams());
 
         // Assert
         act.Should().Throw<AuthenticationException>()
@@ -550,7 +550,7 @@ public class UserServiceTest
         result.Records.Should().HaveCount(1);
         result.Records[0].FullName.Should().Be("John Doe");
         result.Records[0].Role.Should().Be("Admin");
-        result.Records[0].CreatedOn.Should().Be(loggedUser.CreatedOn.ToString("yyyy-MM-dd"));
+        result.Records[0].CreatedOn.Should().Be(loggedUser.CreatedOn.ToString("dd-MM-yyyy"));
         result.TotalRecords.Should().Be(1);
         result.PageNumber.Should().Be(1);
         result.PageSize.Should().Be(10);
@@ -627,9 +627,12 @@ public class UserServiceTest
         // Arrange
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         user.Notifications.Add(new Notification(new Home(), NotificationTypes.MovementDetected,
-            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias")));
+            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias", "Camera")));
+        var notificationFilterParams = new NotificationFilterParams();
+        _userRepositoryMock.Setup(x => x.GetNotificationsForUser(It.IsAny<Expression<Func<Notification, bool>>>()))
+            .Returns([user.Notifications[0]]);
         _sessionRepositoryMock.Setup(x => x.GetSessionByToken("token")).Returns(new Session("token", user));
-        var result = _userService.GetNotifications("token");
+        var result = _userService.GetNotifications("token", new NotificationFilterParams());
 
         result.Should().NotBeNull();
         result.Should().HaveCount(1);
@@ -641,7 +644,7 @@ public class UserServiceTest
         // Arrange
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var notification = new Notification(new Home(), NotificationTypes.MovementDetected,
-            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias"));
+            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias", "Camera"));
         user.Notifications.Add(notification);
         _sessionRepositoryMock.Setup(x => x.GetSessionByToken("token")).Returns(new Session("token", user));
         _userRepositoryMock.Setup(x => x.UpdateUser(user)).Verifiable();

@@ -147,7 +147,8 @@ public class HomeService :
 
         if (!home.Members.Exists(x =>
                 x.UserId == user.Id && (x.IsOwner ||
-                x.Permits.Any(y => y.HomePermitId.ToString() == "3410b141-f8f2-494f-b596-ba4dc8e3de10"))))
+                                        x.Permits.Any(y =>
+                                            y.HomePermitId.ToString() == "3410b141-f8f2-494f-b596-ba4dc8e3de10"))))
         {
             throw new PermissionDeniedException("You does not have permission to add devices");
         }
@@ -165,7 +166,8 @@ public class HomeService :
         var associatedDevice = new AssociatedDevice(
             device.Id,
             home.Id,
-            alias!);
+            alias!,
+            device.Type.Type);
 
         home.AssociatedDevices.Add(associatedDevice);
 
@@ -194,8 +196,9 @@ public class HomeService :
         }
 
         if (!home.Members.Exists(x =>
-                x.UserId == user.Id &&
-                x.Permits.Exists(y => y.HomePermitId.ToString() == "3410b141-f8f2-494f-b596-ba4dc8e3de10")))
+                x.UserId == user.Id && (x.IsOwner ||
+                                        x.Permits.Exists(y =>
+                                            y.HomePermitId.ToString() == "3410b141-f8f2-494f-b596-ba4dc8e3de10"))))
         {
             throw new PermissionDeniedException("You does not have permission to add devices");
         }
@@ -267,11 +270,13 @@ public class HomeService :
                 devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, device.HardwareId.ToString(),
                     deviceEntity.Model.Value, device.Alias,
                     deviceEntity.Photos!.Count > 0 ? deviceEntity.Photos[0] : "null",
-                    device.IsConnected, device.State));
+                    device.IsConnected, device.State.ToString(), room.Name));
             }
 
             return devices;
         }
+
+        // No usamos nameof porque puede cambiar en tiempo de ejecucion
 
         foreach (var device in home.AssociatedDevices)
         {
@@ -279,7 +284,7 @@ public class HomeService :
             devices.Add(new DeviceHomeItemDto(deviceEntity.Name!, device.HardwareId.ToString(),
                 deviceEntity.Model.Value, device.Alias,
                 deviceEntity.Photos![0],
-                device.IsConnected, device.State));
+                device.IsConnected, device.State.ToString(), device.RoomName));
         }
 
         return devices;
@@ -345,6 +350,8 @@ public class HomeService :
             var room = new Room(roomName, homeGuid, device);
             home.Rooms.Add(room);
         }
+
+        device.RoomName = roomName;
 
         _homeRepository.Update(home);
     }

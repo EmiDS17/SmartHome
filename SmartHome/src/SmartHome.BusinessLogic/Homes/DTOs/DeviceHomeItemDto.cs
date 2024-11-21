@@ -13,10 +13,12 @@ public class DeviceHomeItemDto
     public string Alias { get; init; } = null!;
     public bool IsConnected { get; set; }
 
-    public DeviceState State { get; set; }
+    public string RoomName { get; set; } = string.Empty;
+
+    public string State { get; set; }
 
     public DeviceHomeItemDto(string name, string hardwareId, string model, string alias, string photo, bool isConnected,
-        DeviceState state)
+        string state, string roomName)
     {
         Name = name;
         HardwareId = hardwareId;
@@ -25,5 +27,6 @@ public class DeviceHomeItemDto
         IsConnected = isConnected;
         Alias = alias;
         State = state;
+        RoomName = roomName;
     }
 }

@@ -422,11 +422,12 @@ public class UserControllerTests
             new NotificationDTO(new Notification(new Home(), NotificationTypes.Close, new AssociatedDevice())),
             new NotificationDTO(new Notification(new Home(), NotificationTypes.Close, new AssociatedDevice()))
         };
+        var filterParams = new NotificationFilterParams();
 
-        _userService.Setup(i => i.GetNotifications(token)).Returns(notifications);
+        _userService.Setup(i => i.GetNotifications(token, filterParams)).Returns(notifications);
 
         // Act
-        var result = _userController.GetNotifications(token) as OkObjectResult;
+        var result = _userController.GetNotifications(token, new NotificationFilterParams()) as OkObjectResult;
 
         // Assert
         Assert.IsNotNull(result);
@@ -444,7 +445,7 @@ public class UserControllerTests
         var notificationId = Guid.NewGuid().ToString();
         var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
         var notification = new Notification(new Home(), NotificationTypes.MovementDetected,
-            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias"));
+            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias", "Camera"));
         user.Notifications.Add(notification);
         _userService.Setup(i => i.MarkNotificationAsRead(token, notificationId));
 

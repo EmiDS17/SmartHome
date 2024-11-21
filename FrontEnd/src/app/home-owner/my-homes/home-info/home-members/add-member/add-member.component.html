@@ -24,3 +24,5 @@
         </nav>
     </form>
 </fieldset>
+<app-success-modal [id]="'add-member-success'" [message]="'User added successfully'"></app-success-modal>
+<app-error-modal [id]="'add-member-error'" [message]="creatingStatus?.error||'Unexpected error'"></app-error-modal>
