@@ -1,6 +1,7 @@
+using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
 
-namespace SmartHome.BusinessLogic.Homes.Entities;
+namespace SmartHome.BusinessLogic.Homes.DTOs;
 
 public class MemberInfoDto
 {

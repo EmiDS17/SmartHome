@@ -1,6 +1,6 @@
 using SmartHome.BusinessLogic.Companies.Entities;
 
-namespace SmartHome.BusinessLogic.Companies;
+namespace SmartHome.BusinessLogic.Companies.Repositories;
 
 public interface ICompanyRepository
 {

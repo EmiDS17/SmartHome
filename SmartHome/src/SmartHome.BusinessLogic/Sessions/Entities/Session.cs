@@ -1,6 +1,6 @@
 using SmartHome.BusinessLogic.Users.Entities;
 
-namespace SmartHome.BusinessLogic.Sessions;
+namespace SmartHome.BusinessLogic.Sessions.Entities;
 
 public record Session()
 {

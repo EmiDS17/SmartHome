@@ -21,8 +21,6 @@ export class CatalogPageComponent {
     selectedDevice: DeviceInfoResponse | null = null;
     selectedHome: string | null = null;
 
-    //#api request status
-
     deviceTypeStatus: DeviceTypeStatus = {
         loading: true,
         deviceTypes: []
@@ -33,12 +31,8 @@ export class CatalogPageComponent {
         error?: string;
     } | null = null;
 
-    //#endregion
-
     currentTotalPages = 1;
     currentDevices: DeviceInfoResponse[] = [];
-
-    //#region query params
 
     pageNumber: number = 1;
     pageSize: number = 10;
@@ -47,18 +41,12 @@ export class CatalogPageComponent {
     companyName?: string;
     deviceType?: string;
 
-    //#endregion
-
-    //#region input events
-
     private destroy$ = new Subject<void>();
     private nameInput$ = new Subject<string>();
     private modelInput$ = new Subject<string>();
     private companyNameInput$ = new Subject<string>();
     private deviceTypeInput$ = new Subject<string>();
     private pageSizeInput$ = new Subject<number>();
-
-    //#endregion
 
     constructor(
         public readonly _sessionService: SessionService,
@@ -68,8 +56,6 @@ export class CatalogPageComponent {
         private readonly _activatedRoute: ActivatedRoute
     ) {
     }
-
-    //#region lifecycle hooks
 
     ngOnInit(): void {
         this.getUserHomes();
@@ -138,10 +124,6 @@ export class CatalogPageComponent {
         this.destroy$.complete();
     }
 
-    //#endregion
-
-    //#region event handlers
-
     onPageChange(page: number) {
         this.pageNumber = page;
         this.loadDevices();
@@ -166,8 +148,6 @@ export class CatalogPageComponent {
     onDeviceTypeChange(deviceType: string) {
         this.deviceTypeInput$.next(deviceType);
     }
-
-    //#endregion
 
     loadDevices() {
         this.loadDevicesStatus = { loading: true };
@@ -206,8 +186,6 @@ export class CatalogPageComponent {
 
         return params;
     }
-
-    //#region home features
 
     openHomeModal(device: DeviceInfoResponse) {
         this.selectedDevice = device;
@@ -248,6 +226,4 @@ export class CatalogPageComponent {
                 }
             });
     }
-
-    //#endregion
 }

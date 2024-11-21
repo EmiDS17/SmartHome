@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SmartHome.BusinessLogic.Companies.Entities;
 using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes.Entities;
-using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Sessions.Entities;
 using SmartHome.BusinessLogic.Users.Entities;
 
 namespace SmartHome.Persistence;

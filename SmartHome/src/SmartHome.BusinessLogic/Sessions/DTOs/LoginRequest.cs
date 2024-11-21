@@ -1,4 +1,4 @@
-namespace SmartHome.WebApi.Controllers;
+namespace SmartHome.BusinessLogic.Sessions.DTOs;
 
 public record LoginRequest
 {
