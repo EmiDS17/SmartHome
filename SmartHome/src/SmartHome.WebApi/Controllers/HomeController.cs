@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using SmartHome.BusinessLogic.Homes.DTOs;
+using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Homes.Services;
 using SmartHome.WebApi.Filters;
 

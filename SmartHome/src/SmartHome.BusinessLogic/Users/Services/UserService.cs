@@ -1,4 +1,5 @@
 using System.Security.Authentication;
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Sessions.DTOs;
 using SmartHome.BusinessLogic.Sessions.Entities;
 using SmartHome.BusinessLogic.Sessions.Repositories;

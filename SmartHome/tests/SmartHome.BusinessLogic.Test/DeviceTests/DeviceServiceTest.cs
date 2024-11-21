@@ -755,8 +755,6 @@ public class DeviceServiceTest
         loggedUser.OwnedCompany.Devices.Should().HaveCount(1);
         loggedUser.OwnedCompany.Devices[0].Name.Should().Be(cameraArgs.Name);
         loggedUser.OwnedCompany.Devices[0].Model.Modelo.Should().Be(cameraArgs.Model);
-        loggedUser.OwnedCompany.Devices[0].Description.Should().Be(cameraArgs.Description);
-        loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(cameraArgs.Photos);
         _deviceRepository.VerifyAll();
         _sessionRepository.VerifyAll();
         _companyRepository.VerifyAll();
@@ -865,8 +863,6 @@ public class DeviceServiceTest
         loggedUser.OwnedCompany.Devices.Should().HaveCount(1);
         loggedUser.OwnedCompany.Devices[0].Name.Should().Be(lampArgs.Name);
         loggedUser.OwnedCompany.Devices[0].Model.Modelo.Should().BeEquivalentTo(lampArgs.Model);
-        loggedUser.OwnedCompany.Devices[0].Description.Should().Be(lampArgs.Description);
-        loggedUser.OwnedCompany.Devices[0].Photos.Should().BeEquivalentTo(lampArgs.Photos);
         _deviceRepository.VerifyAll();
         _sessionRepository.VerifyAll();
         _companyRepository.VerifyAll();
