@@ -60,7 +60,7 @@ public class DeviceService : IDeviceService
 
         var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.Camera);
 
-        Camera camera = new Camera();
+        var camera = new Camera();
 
         if (id.IsNullOrEmpty())
         {
@@ -101,7 +101,7 @@ public class DeviceService : IDeviceService
 
         var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.WindowSensor);
 
-        WindowSensor? sensor = new WindowSensor();
+        var sensor = new WindowSensor();
 
         if (id.IsNullOrEmpty())
         {
@@ -141,7 +141,7 @@ public class DeviceService : IDeviceService
 
         var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.Lamp);
 
-        Lamp lamp = new Lamp();
+        var lamp = new Lamp();
 
         if (id.IsNullOrEmpty())
         {
@@ -182,7 +182,7 @@ public class DeviceService : IDeviceService
 
         var deviceType = _deviceRepository.GetDeviceTypeById(DeviceType.MovementSensor);
 
-        MovementSensor sensor = new MovementSensor();
+        var sensor = new MovementSensor();
 
         if (id.IsNullOrEmpty())
         {
