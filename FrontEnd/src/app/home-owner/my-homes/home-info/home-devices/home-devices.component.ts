@@ -140,12 +140,33 @@ export class HomeDevicesComponent implements OnInit {
     getRoomName(roomName: string) {
         this.newRoomName = roomName;
     }
+    
+    selectRoom(roomName: any) {
+        if(roomName.target.value == "null") {
+        this.getDevices();
+        return
+        }
+        this.creatingStatus = {loading: true};
+        this._homeService.getHomeDevicesByRoom(this.homeId!,roomName.target.value).subscribe({
+
+            next: (response) => {
+                this.homeDevices = response;
+                this.creatingStatus = null;
+            },
+            error: (error) => {
+                this.creatingStatus = {error};
+                ui("#home-device-error")
+            },
+        });
+        
+    }
 
 
     public addToNewRoom() {
         const Id = {Id: this.actualHardware!.hardwareId}
         this._homeService.addToRoom(this.homeId!,Id,this.newRoomName).subscribe({
             next: (response) => {
+                this.getHomeData();
                 this.closeRoomModal();
                 this.getDevices();
                 ui("#room-success",3000)

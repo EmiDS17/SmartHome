@@ -15,6 +15,7 @@ import {FormInputComponent} from "../../../../components/form-elements/form-inpu
 import {InputComponent} from "../../../../components/input/input.component";
 import {ErrorModalComponent} from "../../../../components/error-modal/error-modal.component";
 import {SuccessModalComponent} from "../../../../components/success-modal/success-modal.component";
+import {DropdownComponent} from "../../../../components/dropdown/dropdown.component";
 
 
 @NgModule({
@@ -35,7 +36,8 @@ import {SuccessModalComponent} from "../../../../components/success-modal/succes
         InputComponent,
         FormsModule,
         ErrorModalComponent,
-        SuccessModalComponent
+        SuccessModalComponent,
+        DropdownComponent
     ]
 })
 export class HomeInfoModule {

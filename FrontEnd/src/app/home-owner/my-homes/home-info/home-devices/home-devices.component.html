@@ -2,8 +2,10 @@
     <progress class="circle"></progress>
 </div>
 
-
-
+<div style="width: 50%;margin:auto;margin-top: 10px">
+    <app-dropdown [placeholder]="'Filter by room'" (change)="selectRoom($event)"
+                  [options]="home?.rooms!"></app-dropdown>
+</div>
 <app-home-device-card-grid (editNameEvent)="openModal($event)" (addToRoomEvent)="openRoomModal($event)"
                            [items]="homeDevices"></app-home-device-card-grid>
 
@@ -39,7 +41,7 @@
             <div class="field suffix border" bis_skin_checked="1">
                 <select [(ngModel)]="selectedRoom">
                     <option value="" *ngIf="home!.rooms!.length>0" a disabled selected>Select a Room</option>
-                    <option *ngFor="let room of home?.rooms" [value]="room">{{room}}</option>
+                    <option *ngFor="let room of home?.rooms" [value]="room">{{ room }}</option>
                     <option *ngIf="home?.rooms?.length==0">No rooms available</option>
 
                 </select>
