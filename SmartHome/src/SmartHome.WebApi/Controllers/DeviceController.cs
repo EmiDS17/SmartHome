@@ -77,12 +77,6 @@ public class DeviceController : ControllerBase
         if (!_cache.TryGetValue(DeviceTypesCacheKey, out List<string>? deviceTypes))
         {
             deviceTypes = _deviceService.GetDeviceTypes();
-
-            if (deviceTypes == null || deviceTypes.Count == 0)
-            {
-                return NotFound("No device types found.");
-            }
-
             var cacheOptions = new MemoryCacheEntryOptions()
                 .SetAbsoluteExpiration(TimeSpan.FromMinutes(60));
 
