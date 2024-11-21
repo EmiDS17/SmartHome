@@ -13,5 +13,6 @@ export class CompanyOwnerMenuComponent {
   companyOwnerItems: MenuItem[] = [
     { label: 'Create Company', icon: "apartment" , route: '/companyOwner/createCompany' },
     { label: 'Register Devices', icon: "contract_edit" , route: '/companyOwner/registerDevice' },
+    { label: 'ImportDevices', icon: "contract_edit" , route: '/companyOwner/importDevice' },
   ];
 }

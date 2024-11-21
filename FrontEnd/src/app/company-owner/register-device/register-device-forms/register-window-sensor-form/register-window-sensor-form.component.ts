@@ -84,7 +84,6 @@ export class RegisterWindowSensorFormComponent {
 
   onSubmit(): void {
     const isValid = this.windowSensorForm.valid;
-
     if (!isValid) {
       this.windowSensorForm.markAllAsTouched();
       return;
@@ -96,6 +95,7 @@ export class RegisterWindowSensorFormComponent {
 
     this.registerStatus = { loading: true };
 
+    console.log(formValue);
     this._registerDeviceService.registerWindowSensor(formValue).subscribe({
       next: () => {
         this.registerStatus = null;

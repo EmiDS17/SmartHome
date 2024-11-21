@@ -1,0 +1,34 @@
+<article class="center-align middle-align">
+    <div class="padding fill medium-width" bis_skin_checked="1">
+        <h2 class="primary">Register Device</h2>
+
+        <app-dropdown (valueChange)="importerSelected($event)" [placeholder]="'Select an importer'"
+                      [options]="importers!"></app-dropdown>
+
+        <div>
+            <!-- Indicador de carga -->
+            <div *ngIf="creatingStatus2?.loading">
+                <p>Loading...</p>
+            </div>
+
+            <!-- Mensaje de error -->
+            <div *ngIf="creatingStatus2?.error">
+                <p>{{ creatingStatus2!.error }}</p>
+            </div>
+
+            <!-- Formulario dinámico -->
+            <form *ngIf="showForm" [formGroup]="dynamicForm!" (ngSubmit)="onSubmit()">
+                <div *ngFor="let field of importerFields">
+                    <div class="field border" bis_skin_checked="1">
+                        <input [placeholder]="field" [id]="field" [formControlName]="field" type="text">
+                    </div>
+                </div>
+                <button type="submit">Submit</button>
+            </form>
+        </div>
+
+    </div>
+</article>
+
+<app-error-modal [id]="'error'" [message]="importError||'Unexpected error'"></app-error-modal>
+<app-success-modal [id]="'success'" message="Devices were imported successfully!"></app-success-modal>

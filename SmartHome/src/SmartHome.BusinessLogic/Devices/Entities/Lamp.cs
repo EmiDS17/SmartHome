@@ -19,4 +19,9 @@ public record Lamp : Device
         : base(args.Name, args.Model, args.Description, type, company, args.Photos)
     {
     }
+
+    public Lamp(CreateLampArgs args, DeviceType type, Company company, string id)
+        : base(args.Name, args.Model, args.Description, type, company, id, args.Photos)
+    {
+    }
 }

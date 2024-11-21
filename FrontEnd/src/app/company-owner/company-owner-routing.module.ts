@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 import { CreateCompanyPageComponent } from './create-company/create-company-page/create-company-page.component';
 import { RegisterDevicePageComponent } from './register-device/register-device-page/register-device-page.component';
+import {ImportDeviceComponent} from "./import-device/import-device.component";
 
 const routes: Routes = [
   {
@@ -11,6 +12,10 @@ const routes: Routes = [
   {
     path: 'registerDevice',
     component: RegisterDevicePageComponent
+  },
+  {
+    path: 'importDevice',
+    component: ImportDeviceComponent
   }
 ];
 

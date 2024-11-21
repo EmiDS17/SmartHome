@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using SmartHome.BusinessLogic.Devices;
@@ -103,6 +104,32 @@ public class DeviceController : ControllerBase
     public IActionResult ChangeState(string hardwareId, [FromBody] DeviceState state)
     {
         _deviceService.ChangeState(hardwareId, state);
+        return Ok();
+    }
+
+    [HttpGet("importers")]
+    public IActionResult GetDeviceImporters()
+    {
+        var importers = _deviceService.GetDeviceImporters();
+        return Ok(importers);
+    }
+
+    [HttpGet("importers/{className}/getParameters")]
+    public IActionResult GetImporterParameters(string className)
+    {
+        var parameters = _deviceService.GetDeviceImporterParameters(className);
+        return Ok(parameters);
+    }
+
+    [HttpPost("importers/{className}/importDevices")]
+    public IActionResult ImportDevices([FromHeader(Name = "Authorization")] string token,
+        [FromBody] Dictionary<string, object> parameters, string className)
+    {
+        parameters.TryGetValue("parameters", out var path);
+        var json = JsonSerializer.Serialize(path);
+        var deserializedParameters = JsonSerializer.Deserialize<Dictionary<string, object>>(json);
+
+        _deviceService.ImportDevices(token, deserializedParameters!, className);
         return Ok();
     }
 }

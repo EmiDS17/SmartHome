@@ -1,3 +1,4 @@
+using DeviceImporter.Abstractions;
 using ModeloValidador.Abstracciones;
 
 namespace SmartHome.BusinessLogic.Devices.DTOs;
@@ -16,5 +17,22 @@ public record CreateLampArgs()
         Model = model;
         Description = description;
         Photos = photos;
+    }
+
+    public CreateLampArgs(ImportedDevice device)
+        : this()
+    {
+        Name = device.Name;
+        Model = new Modelo(device.Model);
+        Description = device.Description;
+
+        var primaryPhoto = device.Photos.FirstOrDefault(p => p.IsPrimary)?.Path ?? "No primary photo";
+
+        var otherPhotos = device.Photos
+            .Where(p => !p.IsPrimary)
+            .Select(p => p.Path)
+            .ToList();
+
+        Photos = [primaryPhoto, .. otherPhotos];
     }
 }

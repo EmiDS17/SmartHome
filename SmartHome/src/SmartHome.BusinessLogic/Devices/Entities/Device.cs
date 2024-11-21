@@ -6,7 +6,7 @@ namespace SmartHome.BusinessLogic.Devices.Entities;
 
 public abstract record Device()
 {
-    public Guid Id { get; } = Guid.NewGuid();
+    public Guid Id { get; init; } = Guid.NewGuid();
     private readonly string _name = null!;
     public ModeloWrapper Model { get; } = null!;
     private readonly string _description = null!;
@@ -21,6 +21,21 @@ public abstract record Device()
         Company? company, List<string>? photos = null)
         : this()
     {
+        Name = name;
+        Model = new ModeloWrapper(model);
+        Description = description;
+        Type = type;
+        TypeId = type.Id;
+        Company = company;
+        CompanyId = company!.Id;
+        Photos = photos;
+    }
+
+    protected Device(string? name, Modelo model, string? description, DeviceType type,
+        Company? company, string id, List<string>? photos = null)
+        : this()
+    {
+        Id = Guid.Parse(id);
         Name = name;
         Model = new ModeloWrapper(model);
         Description = description;

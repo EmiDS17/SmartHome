@@ -46,7 +46,7 @@ public class DeviceControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
             "logoPath", 123456789, "validador");
-        _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs));
+        _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs, It.IsAny<string>()));
 
         // Act
         var result = _controller.RegisterCamera(token, createCameraArgs) as OkResult;
@@ -70,7 +70,7 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
 
-        _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs));
+        _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs, It.IsAny<string>()));
 
         try
         {
@@ -97,7 +97,7 @@ public class DeviceControllerTests
             new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
-        _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs));
+        _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs, It.IsAny<string>()));
 
         try
         {
@@ -125,7 +125,7 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCamera, Name = "CreateCamera" });
         loggedUser.IsIncomplete = true;
 
-        _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs));
+        _deviceService.Setup(i => i.RegisterCamera(token, createCameraArgs, It.IsAny<string>()));
 
         try
         {
@@ -155,7 +155,7 @@ public class DeviceControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
             "logoPath", 123456789, "validador");
-        _deviceService.Setup(i => i.RegisterWindowSensor(token, createSensorArgs));
+        _deviceService.Setup(i => i.RegisterWindowSensor(token, createSensorArgs, It.IsAny<string>()));
 
         // Act
         var result = _controller.RegisterWindowSensor(token, createSensorArgs) as OkResult;
@@ -180,7 +180,7 @@ public class DeviceControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
             "logoPath", 123456789, "validador");
-        _deviceService.Setup(i => i.RegisterMovementSensor(token, createMovementSensorArgs));
+        _deviceService.Setup(i => i.RegisterMovementSensor(token, createMovementSensorArgs, It.IsAny<string>()));
 
         // Act
         var result = _controller.RegisterMovementSensor(token, createMovementSensorArgs) as OkResult;
@@ -205,7 +205,7 @@ public class DeviceControllerTests
         loggedUser.IsIncomplete = false;
         loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
             "logoPath", 123456789, "validador");
-        _deviceService.Setup(i => i.RegisterLamp(token, lampArgs));
+        _deviceService.Setup(i => i.RegisterLamp(token, lampArgs, It.IsAny<string>()));
 
         // Act
         var result = _controller.RegisterLamp(token, lampArgs) as OkResult;
@@ -228,7 +228,7 @@ public class DeviceControllerTests
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateWindowSensor, Name = "CreateCamera" });
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
-        _deviceService.Setup(i => i.RegisterWindowSensor(token, createSensorArgs));
+        _deviceService.Setup(i => i.RegisterWindowSensor(token, createSensorArgs, It.IsAny<string>()));
 
         try
         {
@@ -255,7 +255,7 @@ public class DeviceControllerTests
             new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
         loggedUser.IsIncomplete = false;
-        _deviceService.Setup(i => i.RegisterWindowSensor(token, createSensorArgs));
+        _deviceService.Setup(i => i.RegisterWindowSensor(token, createSensorArgs, It.IsAny<string>()));
 
         try
         {
@@ -282,7 +282,7 @@ public class DeviceControllerTests
             new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateWindowSensor, Name = "CreateSensor" });
         loggedUser.IsIncomplete = true;
-        _deviceService.Setup(i => i.RegisterWindowSensor(token, createSensorArgs));
+        _deviceService.Setup(i => i.RegisterWindowSensor(token, createSensorArgs, It.IsAny<string>()));
 
         try
         {
