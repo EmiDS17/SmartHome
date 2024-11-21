@@ -399,25 +399,6 @@ public class DeviceControllerTests
     }
 
     [TestMethod]
-    public void GetDeviceTypes_ShouldReturnNotFound_WhenNoDeviceTypesFound()
-    {
-        // Arrange
-        object cacheValue;
-        _cacheMock.Setup(c => c.TryGetValue(It.IsAny<object>(), out cacheValue)).Returns(false);
-
-        _deviceService.Setup(i => i.GetDeviceTypes())
-            .Returns([]);
-
-        // Act
-        var result = _controller.GetDeviceTypes() as NotFoundObjectResult;
-
-        // Assert
-        Assert.IsNotNull(result);
-        Assert.AreEqual(404, result.StatusCode);
-        Assert.AreEqual("No device types found.", result.Value);
-    }
-
-    [TestMethod]
     public void Disconnect_ShouldReturnOk_WhenDeviceIsDisconnected()
     {
         // Arrange

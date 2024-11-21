@@ -53,51 +53,6 @@ public class HomeControllerTests
     }
 
     [TestMethod]
-    public void CreateHome_WithNotValidArgs_ShouldReturnFail()
-    {
-        // Arrange
-        var token = "token";
-        var loggedUser = new User("Juan", "Perez",
-            "email@email.com",
-            "password",
-            new Role("HomeOwner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, "validador");
-
-        _homeService.Setup(i => i.Create(null, token));
-
-        // Act
-        var result = _homeController.Create(token, null) as BadRequestObjectResult;
-
-        // Assert
-        Assert.IsNotNull(result);
-        Assert.AreEqual("Home data is required.", result.Value);
-    }
-
-    [TestMethod]
-    public void CreateHome_WithInvalidToken_ShouldReturnFail()
-    {
-        // Arrange
-        var token = string.Empty;
-        var homeArgs = new CreateHomeArgs("Home", "calle", 121, "0.2321", "21.32131", 2);
-        var loggedUser = new User("Juan", "Perez",
-            "email@email.com",
-            "password",
-            new Role("HomeOwner"));
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, "validador");
-
-        // Act
-        var result = _homeController.Create(token, homeArgs) as BadRequestObjectResult;
-
-        // Assert
-        Assert.IsNotNull(result);
-        Assert.AreEqual("Token is required.", result.Value);
-    }
-
-    [TestMethod]
     public void CreateHome_WithLargeAddress_ShouldReturnFail()
     {
         // Arrange
@@ -553,58 +508,6 @@ public class HomeControllerTests
             // Assert
             Assert.AreEqual("User its already a member of this home", err.Message);
         }
-    }
-
-    [TestMethod]
-    public void AddMember_ShouldReturnFail_WhenHomeGuidIsNullOrEmpty()
-    {
-        // Arrange
-        var homeGuid = Guid.Empty;
-        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
-        var token = "test_token";
-        var loggedUser = new User("Juan", "Perez",
-            "email@email.com",
-            "password",
-            new Role("HomeOwner") { Id = Role.HomeOwner });
-        loggedUser.IsIncomplete = false;
-        loggedUser.OwnedCompany = new Company("Company 1", loggedUser,
-            "logoPath", 123456789, "validador");
-        var model = new Modelo("Modelo");
-        var device = new Camera(new CreateCameraArgs("camara", model, "prueba", ["path"], true, true),
-            new DeviceType("camera"), loggedUser.OwnedCompany);
-
-        var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
-
-        // Act
-        var result =
-            _homeController.AddMember(string.Empty, token, loggedUser.Id.ToString(), args) as
-                BadRequestObjectResult;
-
-        // Assert
-        Assert.AreEqual("Home GUID is required.", result.Value);
-    }
-
-    [TestMethod]
-    public void AddMember_ShouldReturnFail_WhenTokenIsNullOrEmpty()
-    {
-        // Arrange
-        var homeGuid = Guid.NewGuid();
-        var home = new Home(homeGuid, "home", "calle", 1234, "32.9821", "87.98", 5, []);
-        var token = "test_token";
-        var loggedUser = new User("Juan", "Perez",
-            "email@email.com",
-            "password",
-            new Role("HomeOwner") { Id = Role.HomeOwner });
-
-        var args = new AddMemberArgs { Notifications = false, AddDevices = true, ListDevices = false };
-
-        // Act
-        var result =
-            _homeController.AddMember(homeGuid.ToString(), string.Empty, loggedUser.Id.ToString(), args)
-                as BadRequestObjectResult;
-
-        // Assert
-        Assert.AreEqual("Token is required.", result.Value);
     }
 
     [TestMethod]

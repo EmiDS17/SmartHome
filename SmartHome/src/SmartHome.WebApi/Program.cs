@@ -78,7 +78,13 @@ services.AddScoped<IAssemblyLoader<IModeloValidador>, AssemblyLoader<IModeloVali
 // Add CORS policy for Angular Frontend
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAngularApp", policy =>
+    var url = configuration["FrontendUrl"];
+    if (string.IsNullOrEmpty(url))
+    {
+        throw new InvalidOperationException("Frontend URL is missing");
+    }
+
+    options.AddPolicy(url, policy =>
     {
         policy.WithOrigins("http://localhost:4200")
             .AllowAnyHeader()
