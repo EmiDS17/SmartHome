@@ -1,0 +1,9 @@
+<div class="field middle-align">
+    <label class="slider">
+      <input type="range" value="10" [min]="min" [max]="max"
+      (input)="onValueChange($event)">
+      <span></span>
+      <div class="tooltip"></div>
+    </label>
+    <span class="helper">{{ label }}</span>
+  </div>

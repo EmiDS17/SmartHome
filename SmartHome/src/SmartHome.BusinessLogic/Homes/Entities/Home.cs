@@ -4,6 +4,7 @@ public record Home
 {
     public Guid Id { get; init; }
 
+    public string Name { get; init; } = null!;
     public string AddressStreet { get; init; } = null!;
 
     public int AddressNumber { get; init; }
@@ -18,12 +19,15 @@ public record Home
 
     public virtual List<AssociatedDevice> AssociatedDevices { get; set; } = null!;
 
+    public virtual List<Room> Rooms { get; set; } = null!;
+
     public Home()
     {
     }
 
     public Home(
         Guid id,
+        string name,
         string addressStreet,
         int addressNumber,
         string latitude,
@@ -32,6 +36,7 @@ public record Home
         List<AssociatedHome> members)
     {
         Id = id;
+        Name = name;
         AddressStreet = addressStreet;
         AddressNumber = addressNumber;
         Latitude = latitude;
@@ -39,5 +44,6 @@ public record Home
         NumberOfResidents = numberOfResidents;
         Members = members;
         AssociatedDevices = [];
+        Rooms = [];
     }
 }

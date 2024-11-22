@@ -1,0 +1,50 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AlphanumericalModelValidation", "src\AlphanumericalModelValidation\AlphanumericalModelValidation.csproj", "{543CB64B-C790-47A3-93E0-ED73531D017B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AlphanumericalModelValidation.Test", "tests\AlphanumericalModelValidation.Test\AlphanumericalModelValidation.Test.csproj", "{83EFDD5E-7F74-405F-846D-7D7BA053FECF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AlphabeticalModelValidation", "src\AlphabeticalModelValidation\AlphabeticalModelValidation.csproj", "{C6C7A3C5-782C-428B-AE5F-873AD35511FC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AlphabeticalModelValidation.Test", "tests\AlphabeticalModelValidation.Test\AlphabeticalModelValidation.Test.csproj", "{F4B6C410-95A8-4FB5-A49F-3C4B5952F796}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{5F2F8F54-6214-4EA0-A7F1-0187AAEE092B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{95B5E11D-682D-42D9-BEA0-F77391A41395}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{543CB64B-C790-47A3-93E0-ED73531D017B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{543CB64B-C790-47A3-93E0-ED73531D017B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{543CB64B-C790-47A3-93E0-ED73531D017B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{543CB64B-C790-47A3-93E0-ED73531D017B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{83EFDD5E-7F74-405F-846D-7D7BA053FECF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{83EFDD5E-7F74-405F-846D-7D7BA053FECF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{83EFDD5E-7F74-405F-846D-7D7BA053FECF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{83EFDD5E-7F74-405F-846D-7D7BA053FECF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C6C7A3C5-782C-428B-AE5F-873AD35511FC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C6C7A3C5-782C-428B-AE5F-873AD35511FC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C6C7A3C5-782C-428B-AE5F-873AD35511FC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C6C7A3C5-782C-428B-AE5F-873AD35511FC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F4B6C410-95A8-4FB5-A49F-3C4B5952F796}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F4B6C410-95A8-4FB5-A49F-3C4B5952F796}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F4B6C410-95A8-4FB5-A49F-3C4B5952F796}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F4B6C410-95A8-4FB5-A49F-3C4B5952F796}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{C6C7A3C5-782C-428B-AE5F-873AD35511FC} = {5F2F8F54-6214-4EA0-A7F1-0187AAEE092B}
+		{543CB64B-C790-47A3-93E0-ED73531D017B} = {5F2F8F54-6214-4EA0-A7F1-0187AAEE092B}
+		{F4B6C410-95A8-4FB5-A49F-3C4B5952F796} = {95B5E11D-682D-42D9-BEA0-F77391A41395}
+		{83EFDD5E-7F74-405F-846D-7D7BA053FECF} = {95B5E11D-682D-42D9-BEA0-F77391A41395}
+	EndGlobalSection
+EndGlobal

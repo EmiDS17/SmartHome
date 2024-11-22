@@ -1,0 +1,5 @@
+<app-register-others-form (onSubmit)="onSubmit($event)">
+    <div *ngIf="registerAdminStatus?.loading"><progress class="circle"></progress></div>
+</app-register-others-form>
+<app-error-modal [id]="'error'" [message]="registerAdminStatus?.error || 'Unexpected error'"></app-error-modal>
+<app-success-modal [id]="'success'" [message]="'Admin registered!'"></app-success-modal>

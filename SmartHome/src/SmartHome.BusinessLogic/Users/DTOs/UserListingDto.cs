@@ -16,6 +16,6 @@ public sealed record UserListingDto
         LastName = user.LastName;
         FullName = $"{user.FirstName} {user.LastName}";
         Role = user.Role.ToString();
-        CreatedOn = user.CreatedOn.ToString("yyyy-MM-dd");
+        CreatedOn = user.CreatedOn.ToString("dd-MM-yyyy");
     }
 }

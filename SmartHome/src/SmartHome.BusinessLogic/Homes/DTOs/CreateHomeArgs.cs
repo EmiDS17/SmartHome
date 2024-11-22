@@ -1,0 +1,31 @@
+namespace SmartHome.BusinessLogic.Homes.DTOs;
+
+public class CreateHomeArgs
+{
+    public string Name { get; init; } = null!;
+    public string AddressStreet { get; init; } = null!;
+
+    public int AddressNumber { get; init; }
+
+    public string Latitude { get; init; } = null!;
+
+    public string Longitude { get; init; } = null!;
+
+    public int NumberOfResidents { get; init; }
+
+    public CreateHomeArgs(
+        string name,
+        string addressStreet,
+        int addressNumber,
+        string latitude,
+        string longitude,
+        int numberOfResidents)
+    {
+        Name = name;
+        AddressStreet = addressStreet;
+        AddressNumber = addressNumber;
+        Latitude = latitude;
+        Longitude = longitude;
+        NumberOfResidents = numberOfResidents;
+    }
+}

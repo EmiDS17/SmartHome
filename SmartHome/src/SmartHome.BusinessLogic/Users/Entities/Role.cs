@@ -7,6 +7,8 @@ public record Role
     public static readonly Guid Admin = Guid.Parse("9fff7cf5-ae76-4e2a-ade2-6c864937decf");
     public static readonly Guid CompanyOwner = Guid.Parse("05f7d0ea-6983-43e5-868f-2d210cc6830b");
     public static readonly Guid HomeOwner = Guid.Parse("c0fb97d8-e445-42df-8add-16fd240e8b53");
+    public static readonly Guid AdminAndHomeOwner = Guid.Parse("9b3301e3-3d1e-4f92-9eda-df750d93d677");
+    public static readonly Guid CompanyAndHomeOwner = Guid.Parse("f2ccdda8-929b-4ba6-abcc-53d061b5246c");
 
     #endregion
 

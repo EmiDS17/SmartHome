@@ -1,0 +1,12 @@
+<button class="small-round" (click)="toggleMenu()">
+    <i *ngIf="icon">{{icon}}</i>
+    <span>{{title}}</span>
+    <i>arrow_drop_down</i>
+<menu *ngIf="showMenu" class="no-wrap">
+    <ng-container *ngFor="let item of items">
+        <a [routerLink]="item.route">
+            <i *ngIf="item.icon">{{item.icon}}</i>
+            {{item.label}}
+        </a>
+    </ng-container>
+</menu>

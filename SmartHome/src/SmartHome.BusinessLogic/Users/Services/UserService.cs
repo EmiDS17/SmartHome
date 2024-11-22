@@ -1,5 +1,8 @@
 using System.Security.Authentication;
-using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Devices.Entities;
+using SmartHome.BusinessLogic.Sessions.DTOs;
+using SmartHome.BusinessLogic.Sessions.Entities;
+using SmartHome.BusinessLogic.Sessions.Repositories;
 using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
@@ -32,7 +35,7 @@ public sealed class UserService : IUserService
         _userRepository.AddUser(user);
     }
 
-    public string LogInAsHomeOwner(string email, string password)
+    public LoginResponse LogInAsHomeOwner(string email, string password)
     {
         var user = _userRepository
             .GetUserBy(u => u.Email == email
@@ -44,15 +47,17 @@ public sealed class UserService : IUserService
         }
 
         var token = Guid.NewGuid().ToString();
+        var roleName = user.Role.Name!;
+
         var session = new Session(token, user);
         _sessionRepository.AddSession(session);
 
-        return token;
+        return new LoginResponse(token, roleName);
     }
 
     #region Admin Methods
 
-    public void CreateAdminAccount(string token, CreateUserArgs userArgs)
+    public void CreateAdminAccount(string token, CreateAdminOrCompOwnerArgs userArgs)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateAdmin);
         if (!hasPermission)
@@ -62,8 +67,9 @@ public sealed class UserService : IUserService
 
         UserAlreadyExists(userArgs);
 
-        var adminRole = _roleRepository.GetRoleById(Role.Admin);
-        var newUser = new User(userArgs, adminRole);
+        var roleId = userArgs.ActAsHomeOwner ? Role.AdminAndHomeOwner : Role.Admin;
+        var role = _roleRepository.GetRoleById(roleId);
+        var newUser = new User(userArgs, role);
         _userRepository.AddUser(newUser);
     }
 
@@ -81,6 +87,17 @@ public sealed class UserService : IUserService
             throw new ArgumentException("User not found");
         }
 
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session!.User.Id == user.Id)
+        {
+            throw new ArgumentException("You cannot delete your own account");
+        }
+
+        if (user.RoleId == Role.AdminAndHomeOwner)
+        {
+            throw new ArgumentException("Admins with HomeOwner features cannot be deleted");
+        }
+
         if (user.RoleId != Role.Admin)
         {
             throw new ArgumentException("This user is not an admin");
@@ -89,7 +106,7 @@ public sealed class UserService : IUserService
         _userRepository.DeleteUser(user);
     }
 
-    public void CreateCompanyOwnerAccount(string token, CreateUserArgs userArgs)
+    public void CreateCompanyOwnerAccount(string token, CreateAdminOrCompOwnerArgs userArgs)
     {
         var hasPermission = LoggedUserHasPermission(token, Permit.CreateCompanyOwner);
         if (!hasPermission)
@@ -99,43 +116,101 @@ public sealed class UserService : IUserService
 
         UserAlreadyExists(userArgs);
 
-        var companyOwnerRole = _roleRepository.GetRoleById(Role.CompanyOwner);
-        var newUser = new User(userArgs, companyOwnerRole) { IsIncomplete = true };
+        var roleId = userArgs.ActAsHomeOwner ? Role.CompanyAndHomeOwner : Role.CompanyOwner;
+        var role = _roleRepository.GetRoleById(roleId);
+        var newUser = new User(userArgs, role) { IsIncomplete = true };
 
         _userRepository.AddUser(newUser);
     }
 
     public PaginatedResult<UserListingDto> GetPaginatedAccounts(string token, PaginatedAccountsArgs args)
     {
-        var accounts = GetAllAccounts(token).AsQueryable();
+        var hasPermission = LoggedUserHasPermission(token, Permit.ViewAllAccounts);
+        if (!hasPermission)
+        {
+            throw new PermissionDeniedException("You do not have permission to view all accounts");
+        }
 
-        accounts = FilterByRole(args.Role, accounts);
+        var totalRecords = GetTotalRecords(args);
 
-        accounts = FilterByFullName(args.FullName, accounts);
+        var filteredPaginatedUsers = GetFilteredPaginatedUsers(args);
 
-        var totalRecords = accounts.Count();
+        var parsedAccounts = filteredPaginatedUsers
+            .Select(u => new UserListingDto(u)).ToList();
 
         var totalPages = (int)Math.Ceiling((double)totalRecords / args.PageSize);
 
-        var paginatedAccounts = accounts
-            .Skip((args.PageNumber - 1) * args.PageSize)
-            .Take(args.PageSize)
-            .Select(u => new UserListingDto(u))
-            .ToList();
-
         return new PaginatedResult<UserListingDto>
         {
-            Records = paginatedAccounts,
-            TotalRecords = paginatedAccounts.Count,
+            Records = parsedAccounts,
+            TotalRecords = totalRecords,
             PageNumber = args.PageNumber,
             PageSize = args.PageSize,
             TotalPages = totalPages
         };
     }
 
+    public List<NotificationDTO> GetNotifications(string token, NotificationFilterParams filterParams)
+    {
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session is null)
+        {
+            throw new AuthenticationException("Invalid session or token.");
+        }
+
+        var user = session.User;
+
+        var notifications = GetFilteredNotifications(filterParams);
+
+        return notifications.Select(n => new NotificationDTO(n)).ToList();
+    }
+
+    public void MarkNotificationAsRead(string token, string notificationId)
+    {
+        var session = _sessionRepository.GetSessionByToken(token);
+        if (session is null)
+        {
+            throw new AuthenticationException("Invalid session or token.");
+        }
+
+        var user = session.User;
+
+        var notification = user.Notifications.FirstOrDefault(n => n.Id == Guid.Parse(notificationId));
+        if (notification is null)
+        {
+            throw new ArgumentException("Notification not found");
+        }
+
+        notification.IsRead = true;
+        _userRepository.UpdateUser(user);
+    }
+
     #endregion
 
     #region auxiliary methods
+
+    private int GetTotalRecords(PaginatedAccountsArgs args)
+    {
+        return _userRepository.GetFilteredUsersCount(u => (args.Role == null || u.Role.Name!.Contains(args.Role))
+                                                          && (args.FullName == null ||
+                                                              u.FullName.Contains(args.FullName)));
+    }
+
+    private List<User> GetFilteredPaginatedUsers(PaginatedAccountsArgs args)
+    {
+        return _userRepository.GetFilteredPaginatedUsers(args.PageNumber, args.PageSize,
+            u => (args.Role == null || u.Role.Name!.Contains(args.Role))
+                 && (args.FullName == null || u.FullName.Contains(args.FullName)));
+    }
+
+    private List<Notification> GetFilteredNotifications(NotificationFilterParams args)
+    {
+        return _userRepository.GetNotificationsForUser(n => (args.IsRead == null || n.IsRead == args.IsRead)
+                                                            && (args.CreationTime == null ||
+                                                                n.CreateAt.ToString().Contains(args.CreationTime))
+                                                            && (args.DeviceType == null ||
+                                                                n.Device.DeviceType.Equals(args.DeviceType)));
+    }
 
     private bool LoggedUserHasPermission(string token, Guid permitId)
     {
@@ -155,39 +230,6 @@ public sealed class UserService : IUserService
         {
             throw new ArgumentException("A user with this email already exists");
         }
-    }
-
-    private List<User> GetAllAccounts(string token)
-    {
-        var hasPermission = LoggedUserHasPermission(token, Permit.ViewAllAccounts);
-        if (!hasPermission)
-        {
-            throw new PermissionDeniedException("You do not have permission to view all accounts");
-        }
-
-        return _userRepository.GetAllUsers();
-    }
-
-    private static IQueryable<User> FilterByFullName(string? fullName, IQueryable<User> accounts)
-    {
-        if (!string.IsNullOrEmpty(fullName))
-        {
-            accounts = accounts
-                .Where(u => u.FullName.Equals(fullName));
-        }
-
-        return accounts;
-    }
-
-    private static IQueryable<User> FilterByRole(string? role, IQueryable<User> accounts)
-    {
-        if (!string.IsNullOrEmpty(role))
-        {
-            accounts = accounts
-                .Where(u => u.Role.ToString().Equals(role));
-        }
-
-        return accounts;
     }
 
     #endregion

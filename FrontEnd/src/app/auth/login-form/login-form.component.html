@@ -1,0 +1,12 @@
+<app-form [form]="loginForm" (onSubmit)="onSubmit($event)">
+    <app-form-input type="text" label="Email" [name]="formField.email.name" [form]="loginForm"
+        [formField]="formField" />
+
+    <app-form-input type="password" label="Password" [name]="formField.password.name" [form]="loginForm"
+        [formField]="formField" />
+
+    <div *ngIf="loginStatus?.loading"><progress class="circle"></progress></div>
+
+    <app-form-button title="Login" />
+</app-form>
+<app-error-modal [id]="'error'" [message]="loginStatus?.error || ''"></app-error-modal>

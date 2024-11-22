@@ -1,12 +1,16 @@
 using System.Security.Authentication;
 using FluentAssertions;
+using ModeloValidador.Abstracciones;
 using Moq;
-using SmartHome.BusinessLogic.Companies;
 using SmartHome.BusinessLogic.Companies.DTOs;
 using SmartHome.BusinessLogic.Companies.Entities;
-using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Companies.Repositories;
+using SmartHome.BusinessLogic.Companies.Services;
+using SmartHome.BusinessLogic.Sessions.Entities;
+using SmartHome.BusinessLogic.Sessions.Repositories;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
+using SmartHome.BusinessLogic.Utility.AssemblyLoaders;
 using SmartHome.BusinessLogic.Utility.Exceptions;
 
 namespace SmartHome.BusinessLogic.Test.CompanyTests;
@@ -17,7 +21,10 @@ public class CompanyServiceTest
     private Mock<ICompanyRepository> _companyRepositoryMock = null!;
     private Mock<ISessionRepository> _sessionRepositoryMock = null!;
     private Mock<IUserRepository> _userRepositoryMock = null!;
+    private Mock<IAssemblyLoader<IModeloValidador>> _assemblyLoaderMock = null!;
     private CompanyService _companyService = null!;
+
+    private Mock<IModeloValidador> _modelValidatorMock = null!;
 
     [TestInitialize]
     public void TestInitialize()
@@ -25,8 +32,11 @@ public class CompanyServiceTest
         _companyRepositoryMock = new Mock<ICompanyRepository>(MockBehavior.Strict);
         _sessionRepositoryMock = new Mock<ISessionRepository>(MockBehavior.Strict);
         _userRepositoryMock = new Mock<IUserRepository>(MockBehavior.Strict);
+        _assemblyLoaderMock = new Mock<IAssemblyLoader<IModeloValidador>>(MockBehavior.Strict);
         _companyService = new CompanyService(_companyRepositoryMock.Object, _sessionRepositoryMock.Object,
-            _userRepositoryMock.Object);
+            _userRepositoryMock.Object, _assemblyLoaderMock.Object);
+
+        _modelValidatorMock = new Mock<IModeloValidador>(MockBehavior.Strict);
     }
 
     #region error cases
@@ -36,7 +46,7 @@ public class CompanyServiceTest
     {
         // Arrange
         var token = "token";
-        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000);
+        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000, "ModelValidator1");
         var loggedUser = new User("John", "Doe",
             "email@email.com",
             "password",
@@ -56,16 +66,17 @@ public class CompanyServiceTest
     }
 
     [TestMethod]
-    public void CreateCompany_WithNonIncompleteAccount_ShouldThrowException()
+    public void CreateCompany_WhenUserOwnsACompany_ShouldThrowExceptionWithOwnedCompanyInMessage()
     {
         // Arrange
         var token = "token";
-        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000);
+        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000, "ModelValidator1");
         var loggedUser = new User("John", "Doe",
             "email@email.com",
             "password",
             new Role("CompanyOwner"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompany, Name = "CreateCompany" });
+        loggedUser.OwnedCompany = new Company("Company2", loggedUser, "path2", 2000, "validador");
         loggedUser.IsIncomplete = false;
 
         _sessionRepositoryMock
@@ -77,7 +88,7 @@ public class CompanyServiceTest
 
         // Assert
         act.Should().Throw<InvalidOperationException>()
-            .WithMessage("You already own a company");
+            .WithMessage("You already own a company: " + loggedUser.OwnedCompany!.Name);
         _sessionRepositoryMock.VerifyAll();
     }
 
@@ -86,7 +97,7 @@ public class CompanyServiceTest
     {
         // Arrange
         var token = "token";
-        var paginatedArgs = new PaginatedCompaniesArgs(1, 10);
+        var paginatedArgs = new PaginatedCompaniesArgs();
         var loggedUser = new User("John", "Doe",
             "email@email.com",
             "password",
@@ -110,7 +121,7 @@ public class CompanyServiceTest
     {
         // Arrange
         var token = "token";
-        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000);
+        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000, "ModelValidator1");
 
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(token))
@@ -154,7 +165,7 @@ public class CompanyServiceTest
     {
         // Arrange
         var token = "token";
-        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000);
+        var companyArgs = new CreateCompanyArgs("Company1", "path", 1000, "ModelValidator1");
         var loggedUser = new User("John", "Doe",
             "email@email.com",
             "password",
@@ -165,6 +176,9 @@ public class CompanyServiceTest
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(token))
             .Returns(new Session(token, loggedUser));
+
+        _assemblyLoaderMock.Setup(i => i.GetImplementation("ModelValidator1"))
+            .Returns(_modelValidatorMock.Object);
 
         _companyRepositoryMock.Setup(i => i.AddCompany(It.IsAny<Company>()));
 
@@ -202,7 +216,8 @@ public class CompanyServiceTest
             "password",
             new Role("CompanyOwner"));
 
-        var company = new Company("Company1", companyOwner, "path", 1000);
+        var company = new Company("Company1", companyOwner, "path",
+            1000, "validador");
 
         var paginatedArgs = new PaginatedCompaniesArgs(1, 10, company.Name, company.Owner.FullName);
 
@@ -229,6 +244,23 @@ public class CompanyServiceTest
         result.Records[0].Rut.Should().Be(company.Rut);
         _sessionRepositoryMock.VerifyAll();
         _companyRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void GetModelValidators_WhenThereAreImplementations_ShouldReturnModelValidators()
+    {
+        // Arrange
+        _assemblyLoaderMock.Setup(i => i.GetImplementations())
+            .Returns(["ModelValidator1", "ModelValidator2"]);
+
+        // Act
+        var result = _companyService.GetModelValidators().ModelValidators;
+
+        // Assert
+        result.Should().HaveCount(2);
+        result.Should().Contain("ModelValidator1");
+        result.Should().Contain("ModelValidator2");
+        _assemblyLoaderMock.VerifyAll();
     }
 
     #endregion

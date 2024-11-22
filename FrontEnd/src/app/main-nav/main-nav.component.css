@@ -1,0 +1,15 @@
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    height: 60px;
+    padding: 0 16px;
+    background-color: #7c73e6;
+    color: #fff;
+}
+
+div {
+    text-align: center;
+    padding-right: 15px;
+}

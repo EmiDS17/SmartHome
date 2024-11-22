@@ -6,10 +6,13 @@ public record CreateCompanyArgs
     public string LogoPath { get; }
     public int Rut { get; }
 
-    public CreateCompanyArgs(string companyName, string logoPath, int rut)
+    public string ModelValidatorImplementationName { get; }
+
+    public CreateCompanyArgs(string companyName, string logoPath, int rut, string modelValidatorImplementationName)
     {
         CompanyName = companyName;
         LogoPath = logoPath;
         Rut = rut;
+        ModelValidatorImplementationName = modelValidatorImplementationName;
     }
 }

@@ -33,7 +33,7 @@ public class CompanyTest
         var logoAddress = "./logoAddress";
 
         // Act
-        _ = new Company(name, _user, logoAddress, _rut);
+        _ = new Company(name, _user, logoAddress, _rut, "modeloValidador");
     }
 
     [TestMethod]
@@ -46,7 +46,7 @@ public class CompanyTest
         var name = "name";
 
         // Act
-        _ = new Company(name, _user, logoAddress, _rut);
+        _ = new Company(name, _user, logoAddress, _rut, "modeloValidador");
     }
 
     [TestMethod]
@@ -58,7 +58,7 @@ public class CompanyTest
         var logoAddress = "./logoAddress";
 
         // Act
-        _ = new Company(name, _user, logoAddress, _rut);
+        _ = new Company(name, _user, logoAddress, _rut, "modeloValidador");
     }
 
     [TestMethod]
@@ -70,20 +70,20 @@ public class CompanyTest
         var logoAddress = new string('a', 76);
 
         // Act
-        _ = new Company(name, _user, logoAddress, _rut);
+        _ = new Company(name, _user, logoAddress, _rut, "modeloValidador");
     }
 
     #endregion
 
     [TestMethod]
-    public void ValidUserArgs_ShouldCreateCompany()
+    public void ValidCompanyArgs_ShouldCreateCompany()
     {
         // Arrange
         var name = "name";
         var logoPath = "./logoAddress";
 
         // Act
-        var company = new Company(name, _user, logoPath, _rut);
+        var company = new Company(name, _user, logoPath, _rut, "modeloValidador");
 
         // Assert
         Assert.AreEqual(name, company.Name);

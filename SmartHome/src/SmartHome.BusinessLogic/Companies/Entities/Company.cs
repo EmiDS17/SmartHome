@@ -16,8 +16,9 @@ public record Company()
 
     public virtual User Owner { get; init; } = null!;
     public Guid OwnerId { get; init; }
+    public string ModelValidatorName { get; init; } = null!;
 
-    public Company(string? name, User user, string? logoPath, int rut)
+    public Company(string? name, User user, string? logoPath, int rut, string modelValidatorName)
         : this()
     {
         Name = name;
@@ -25,6 +26,7 @@ public record Company()
         OwnerId = user.Id;
         LogoPath = logoPath;
         Rut = rut;
+        ModelValidatorName = modelValidatorName;
     }
 
     [MaxLength(50)]

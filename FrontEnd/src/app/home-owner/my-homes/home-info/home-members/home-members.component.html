@@ -1,0 +1,4 @@
+<app-add-member *ngIf="currentMembers<maxMembers" [currentMembers]="currentMembers" [homeId]="homeId" [maxMembers]="maxMembers"></app-add-member>
+<div style="margin: auto;width: fit-content;margin-top: 20px" *ngIf="creatingStatus?.loading"><progress  class="circle"></progress></div>
+<app-display-members [home]="homeId" [users]="members" [owner]="home!.members!.at(0)!"></app-display-members>
+<app-error-modal [id]="'home-member-error'" [message]="creatingStatus?.error||'Unexpected error'"></app-error-modal>

@@ -1,0 +1,61 @@
+<nav *ngIf="(sessionService.userLogged | async) as user; else loggedOut">
+    <app-admin-menu *ngIf="user.role?.includes('Admin')" />
+    <app-company-owner-menu *ngIf="user.role?.includes('CompanyOwner')" />
+    <app-home-owner-menu *ngIf="user?.role?.includes('HomeOwner')" />
+
+    <div class="max">Smart Home</div>
+
+    <button class="chip fill" (click)="navigateToCatalog()">
+        <i>inventory_2</i>
+        Catalog
+    </button>
+
+    <app-button text="Log Out" className="red-text" [onClick]="onLogout">
+        <i>logout</i>
+    </app-button>
+
+    <app-button className="circle transparent">
+        <img class="responsive" src="/favicon.ico">
+    </app-button>
+</nav>
+
+<ng-template #loggedOut>
+    <nav>
+        <div class="max">Smart Home</div>
+        <app-button text="Log In" className="light-green-text" [onClick]="navigateToLogin">
+            <i>login</i>
+        </app-button>
+
+        <app-button text="Register" className="light-green-text" [onClick]="navigateToRegister">
+            <i>person_add</i>
+        </app-button>
+
+        <app-button className="circle transparent">
+            <img class="responsive" src="/favicon.ico">
+        </app-button>
+    </nav>
+</ng-template>
+
+<!-- <nav>
+    <app-admin-menu />
+    <app-company-owner-menu />
+    <app-home-owner-menu />
+
+    <div class="max" bis_skin_checked="1">Smart Home</div>
+
+    <app-button text="Log In" className="light-green-text" [onClick]="navigateToLogin">
+        <i>login</i>
+    </app-button>
+
+    <app-button text="Register" className="light-green-text" [onClick]="navigateToRegister">
+        <i>person_add</i>
+    </app-button>
+
+    <app-button text="Log Out" className="red-text" [onClick]="sessionService.logout">
+        <i>logout</i>
+    </app-button>
+
+    <app-button className="circle transparent">
+        <img class="responsive" src="/favicon.ico">
+    </app-button>
+</nav> -->

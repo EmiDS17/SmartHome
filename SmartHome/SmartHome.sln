@@ -11,7 +11,13 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SmartHome.Persistence", "sr
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SmartHome.WebApi", "src\SmartHome.WebApi\SmartHome.WebApi.csproj", "{3D0259E7-A0DD-46E2-AD52-CB6A77026420}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.WebApi.Tests", "tests\SmartHome.WebApi.Tests\SmartHome.WebApi.Tests\SmartHome.WebApi.Tests.csproj", "{7ED0744A-959D-4F18-A8D5-45F04EE2E15D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.WebApi.Test", "tests\SmartHome.WebApi.Test\SmartHome.WebApi.Test.csproj", "{46522549-70B9-4DD2-952C-1FB7078200B5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartHome.Persistence.Test", "tests\SmartHome.Persistence.Test\SmartHome.Persistence.Test.csproj", "{52EFD00B-79D3-4CB8-A805-70AB7183C68E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{3D4B20BA-48B9-4F8D-B9B3-87B77A633428}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{03B70DA9-82FA-4CB0-8CD6-17ABE38F71CE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -35,15 +41,27 @@ Global
 		{3D0259E7-A0DD-46E2-AD52-CB6A77026420}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3D0259E7-A0DD-46E2-AD52-CB6A77026420}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3D0259E7-A0DD-46E2-AD52-CB6A77026420}.Release|Any CPU.Build.0 = Release|Any CPU
-		{7ED0744A-959D-4F18-A8D5-45F04EE2E15D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{7ED0744A-959D-4F18-A8D5-45F04EE2E15D}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{7ED0744A-959D-4F18-A8D5-45F04EE2E15D}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{7ED0744A-959D-4F18-A8D5-45F04EE2E15D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{46522549-70B9-4DD2-952C-1FB7078200B5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{46522549-70B9-4DD2-952C-1FB7078200B5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{46522549-70B9-4DD2-952C-1FB7078200B5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{46522549-70B9-4DD2-952C-1FB7078200B5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{52EFD00B-79D3-4CB8-A805-70AB7183C68E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{52EFD00B-79D3-4CB8-A805-70AB7183C68E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{52EFD00B-79D3-4CB8-A805-70AB7183C68E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{52EFD00B-79D3-4CB8-A805-70AB7183C68E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {CF669493-C850-4D42-919D-C0A43AB4A9AC}
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{5BAF031E-8AA1-43F6-92BD-BA1DFA0EFA3C} = {3D4B20BA-48B9-4F8D-B9B3-87B77A633428}
+		{A043BA1C-3F3F-4D7F-A128-029894D050D4} = {3D4B20BA-48B9-4F8D-B9B3-87B77A633428}
+		{3D0259E7-A0DD-46E2-AD52-CB6A77026420} = {3D4B20BA-48B9-4F8D-B9B3-87B77A633428}
+		{46522549-70B9-4DD2-952C-1FB7078200B5} = {03B70DA9-82FA-4CB0-8CD6-17ABE38F71CE}
+		{08EB1DBE-0FCB-4933-AAE1-6D629F6CF73B} = {03B70DA9-82FA-4CB0-8CD6-17ABE38F71CE}
+		{52EFD00B-79D3-4CB8-A805-70AB7183C68E} = {03B70DA9-82FA-4CB0-8CD6-17ABE38F71CE}
 	EndGlobalSection
 EndGlobal

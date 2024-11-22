@@ -1,0 +1,73 @@
+<div style="margin: auto;width: fit-content;margin-top: 20px" *ngIf="creatingStatus?.loading">
+    <progress class="circle"></progress>
+</div>
+
+<div style="width: 50%;margin:auto;margin-top: 10px">
+    <app-dropdown [placeholder]="'Filter by room'" (change)="selectRoom($event)"
+                  [options]="home?.rooms!"></app-dropdown>
+</div>
+<app-home-device-card-grid (editNameEvent)="openModal($event)" (addToRoomEvent)="openRoomModal($event)"
+                           [items]="homeDevices"></app-home-device-card-grid>
+
+<div class="overlay" bis_skin_checked="1"></div>
+<dialog class="modal" id="modal">
+    <h5>Change name ({{ actualHardware?.name }})</h5>
+    <br>
+    <app-form [form]="form" (onSubmit)="onSubmit($event)">
+
+        <app-form-input type="text" label="Name" [name]="formFields.newName.name" [form]="form"
+                        [formField]="formFields"/>
+
+        <nav class="right-align no-space">
+            <div class="cancel" (click)="closeModal()">Cancel</div>
+            <button class="transparent link">Confirm</button>
+        </nav>
+    </app-form>
+</dialog>
+
+<dialog class="modal" id="roomModal">
+    <h5>Select a room or create one</h5>
+    <br>
+
+    <div bis_skin_checked="1">
+
+        <div class="tabs" bis_skin_checked="1">
+            <a data-ui="#selectPage">Existing Room</a>
+            <a data-ui="#createPage">New Room</a>
+        </div>
+
+        <div class="page" id="selectPage" bis_skin_checked="1">
+            <br>
+            <div class="field suffix border" bis_skin_checked="1">
+                <select [(ngModel)]="selectedRoom">
+                    <option value="" *ngIf="home!.rooms!.length>0" a disabled selected>Select a Room</option>
+                    <option *ngFor="let room of home?.rooms" [value]="room">{{ room }}</option>
+                    <option *ngIf="home?.rooms?.length==0">No rooms available</option>
+
+                </select>
+                <i>arrow_drop_down</i>
+            </div>
+
+            <nav class="right-align no-space">
+                <button class="transparent link" *ngIf="home!.rooms!.length>0" (click)="addToExistingRoom()">add
+                </button>
+            </nav>
+        </div>
+        <div class="page" id="createPage" bis_skin_checked="1">
+            <br>
+            <app-input type="text" label="Room name" (valueChange)="getRoomName($event)"></app-input>
+            <nav class="right-align no-space">
+                <button class="transparent link" (click)="addToNewRoom()">create</button>
+            </nav>
+        </div>
+
+        <div class="cancel" (click)="closeRoomModal()">Cancel</div>
+    </div>
+
+</dialog>
+
+<app-error-modal [id]="'home-device-error'" [message]="creatingStatus?.error||'Unexpected error'"></app-error-modal>
+<app-success-modal [id]="'change-alias-success'" [message]="'Alias changed successfully'"></app-success-modal>
+<app-error-modal [id]="'change-alias-error'" [message]="aliasError||'Unexpected error'"></app-error-modal>
+<app-success-modal [id]="'room-success'" [message]="'Added to room successfully'"></app-success-modal>
+<app-error-modal [id]="'room-error'" [message]="roomError||'Unexpected error'"></app-error-modal>

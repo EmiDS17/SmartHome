@@ -1,0 +1,16 @@
+<div class="medium-height scroll">
+<table class="stripes">
+    <thead class="fixed fill">
+        <tr>
+            <th *ngFor="let header of headers">{{ header.label }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr *ngFor="let row of rows">
+            <td *ngFor="let header of headers">
+                {{ row[header.key] }}
+            </td>
+        </tr>
+    </tbody>
+</table>
+</div>

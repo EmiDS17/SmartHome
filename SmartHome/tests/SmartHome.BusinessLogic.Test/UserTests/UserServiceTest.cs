@@ -2,7 +2,11 @@ using System.Linq.Expressions;
 using System.Security.Authentication;
 using FluentAssertions;
 using Moq;
-using SmartHome.BusinessLogic.Sessions;
+using SmartHome.BusinessLogic.Devices.Entities;
+using SmartHome.BusinessLogic.Homes.Entities;
+using SmartHome.BusinessLogic.Sessions.DTOs;
+using SmartHome.BusinessLogic.Sessions.Entities;
+using SmartHome.BusinessLogic.Sessions.Repositories;
 using SmartHome.BusinessLogic.Users.DTOs;
 using SmartHome.BusinessLogic.Users.Entities;
 using SmartHome.BusinessLogic.Users.Repositories;
@@ -59,8 +63,8 @@ public class UserServiceTest
             "password",
             new Role("NonAdmin"));
 
-        var userToRegister = new CreateUserArgs("Jane", "Doe",
-            "email2@email.com", "password");
+        var userToRegister = new CreateAdminOrCompOwnerArgs("Jane", "Doe",
+            "email2@email.com", "password", false);
 
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
@@ -85,8 +89,8 @@ public class UserServiceTest
             "password",
             new Role("NonAdmin"));
 
-        var userToRegister = new CreateUserArgs("Jane", "Doe",
-            "email@email.com", "password");
+        var userToRegister = new CreateAdminOrCompOwnerArgs("Jane", "Doe",
+            "email@email.com", "password", false);
 
         _sessionRepositoryMock
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
@@ -133,7 +137,8 @@ public class UserServiceTest
             .Returns((Session?)null);
 
         // Act
-        var act = () => _userService.CreateAdminAccount("token", new CreateUserArgs(" ", " ", " ", " "));
+        var act = () =>
+            _userService.CreateAdminAccount("token", new CreateAdminOrCompOwnerArgs(" ", " ", " ", " ", false));
 
         // Assert
         act.Should().Throw<AuthenticationException>()
@@ -150,7 +155,8 @@ public class UserServiceTest
             .Returns((Session?)null);
 
         // Act
-        var act = () => _userService.CreateCompanyOwnerAccount("token", new CreateUserArgs(" ", " ", " ", " "));
+        var act = () => _userService.CreateCompanyOwnerAccount("token", new CreateAdminOrCompOwnerArgs(" ", " ", " ",
+            " ", false));
 
         // Assert
         act.Should().Throw<AuthenticationException>()
@@ -288,6 +294,111 @@ public class UserServiceTest
             .WithMessage("This user is not an admin");
     }
 
+    [TestMethod]
+    public void GetNotifications_WithInvalidSession_ShouldThrowException()
+    {
+        // Arrange
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns((Session?)null);
+
+        // Act
+        var act = () => _userService.GetNotifications("token", new NotificationFilterParams());
+
+        // Assert
+        act.Should().Throw<AuthenticationException>()
+            .WithMessage("Invalid session or token.");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void DeleteAdminAccount_WithAdminAndHomeOwnerRole_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("Admin"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
+
+        var userToDelete = new User("Jane", "Doe",
+            "NonAdmin@email.com", "password",
+            new Role("AdminAndHomeOwner") { Id = Role.AdminAndHomeOwner });
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        _userRepositoryMock
+            .Setup(i => i.GetUserBy(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(userToDelete);
+
+        // Act
+        var act = () => _userService.DeleteAdminAccount("token", userToDelete.Email!);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Admins with HomeOwner features cannot be deleted");
+    }
+
+    [TestMethod]
+    public void DeleteAdminAccount_WhenUserIsSelf_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "email@email.com", "password",
+            new Role("Admin") { Id = Role.Admin });
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.DeleteAdmin, Name = "DeleteAdmin" });
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        _userRepositoryMock
+            .Setup(i => i.GetUserBy(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(loggedUser);
+
+        // Act
+        var act = () => _userService.DeleteAdminAccount("token", loggedUser.Email!);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("You cannot delete your own account");
+    }
+
+    [TestMethod]
+    public void MarkNotificationAsRead_WithInvalidSession_ShouldThrowException()
+    {
+        // Arrange
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns((Session?)null);
+
+        // Act
+        var act = () => _userService.MarkNotificationAsRead("token", "notificationId");
+
+        // Assert
+        act.Should().Throw<AuthenticationException>()
+            .WithMessage("Invalid session or token.");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void MarkNotificationAsRead_WithInvalidNotificationId_ShouldThrowException()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe", "email@email.com", "password", new Role("HomeOwner"));
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        // Act
+        var act = () => _userService.MarkNotificationAsRead("token", "invalidNotificationId");
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithMessage("Notification not found");
+        _sessionRepositoryMock.VerifyAll();
+    }
+
     #endregion
 
     #region success cases
@@ -302,8 +413,8 @@ public class UserServiceTest
             new Role("NonAdmin"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateAdmin, Name = "CreateAdmin" });
 
-        var userToRegister = new CreateUserArgs("Jane", "Doe",
-            "email2@email.com", "password");
+        var userToRegister = new CreateAdminOrCompOwnerArgs("Jane", "Doe",
+            "email2@email.com", "password", false);
 
         _userRepositoryMock
             .Setup(i => i.Exists(u => u.Email == userToRegister.Email))
@@ -332,6 +443,45 @@ public class UserServiceTest
     }
 
     [TestMethod]
+    public void RegisterAdminUser_WithPermissionAndActAsHomeOwner_ShouldRegisterUserWithExpectedRole()
+    {
+        // Arrange
+        var loggedUser = new User("John", "Doe",
+            "emai@email.com",
+            "password",
+            new Role("Admin"));
+        loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateAdmin, Name = "CreateAdmin" });
+
+        var userToRegister = new CreateAdminOrCompOwnerArgs("Jane", "Doe",
+            "email2@email.com", "password", true);
+
+        _userRepositoryMock
+            .Setup(i => i.Exists(u => u.Email == userToRegister.Email))
+            .Returns(false);
+
+        _sessionRepositoryMock
+            .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
+            .Returns(new Session("token", loggedUser));
+
+        _roleRepositoryMock
+            .Setup(i => i.GetRoleById(Role.AdminAndHomeOwner))
+            .Returns(new Role("AdminAndHomeOwner") { Id = Role.AdminAndHomeOwner });
+
+        _userRepositoryMock
+            .Setup(i => i.AddUser(It.IsAny<User>()))
+            .Verifiable();
+
+        // Act
+        var act = () => _userService.CreateAdminAccount("token", userToRegister);
+
+        // Assert
+        act.Should().NotThrow();
+        _userRepositoryMock.VerifyAll();
+        _sessionRepositoryMock.VerifyAll();
+        _roleRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
     public void RegisterCompanyOwner_WithPermission_ShouldRegisterUser()
     {
         // Arrange
@@ -341,8 +491,8 @@ public class UserServiceTest
             new Role("Admin"));
         loggedUser.Role.AddPermission(new Permit { Id = Permit.CreateCompanyOwner, Name = "CreateCompanyOwner" });
 
-        var userToRegister = new CreateUserArgs("Jane", "Doe",
-            "email2@email.com", "password");
+        var userToRegister = new CreateAdminOrCompOwnerArgs("Jane", "Doe",
+            "email2@email.com", "password", false);
 
         _userRepositoryMock
             .Setup(i => i.Exists(u => u.Email == userToRegister.Email))
@@ -385,7 +535,12 @@ public class UserServiceTest
             .Setup(i => i.GetSessionByToken(It.IsAny<string>()))
             .Returns(new Session("token", loggedUser));
 
-        _userRepositoryMock.Setup(i => i.GetAllUsers())
+        _userRepositoryMock
+            .Setup(i => i.GetFilteredUsersCount(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(1);
+
+        _userRepositoryMock
+            .Setup(i => i.GetFilteredPaginatedUsers(1, 10, It.IsAny<Expression<Func<User, bool>>>()))
             .Returns([loggedUser]);
 
         // Act
@@ -395,7 +550,7 @@ public class UserServiceTest
         result.Records.Should().HaveCount(1);
         result.Records[0].FullName.Should().Be("John Doe");
         result.Records[0].Role.Should().Be("Admin");
-        result.Records[0].CreatedOn.Should().Be(loggedUser.CreatedOn.ToString("yyyy-MM-dd"));
+        result.Records[0].CreatedOn.Should().Be(loggedUser.CreatedOn.ToString("dd-MM-yyyy"));
         result.TotalRecords.Should().Be(1);
         result.PageNumber.Should().Be(1);
         result.PageSize.Should().Be(10);
@@ -438,13 +593,15 @@ public class UserServiceTest
     }
 
     [TestMethod]
-    public void LogInAsHomeOwner_WithValidCredentials_ShouldCreateSessionAndReturnToken()
+    public void LogInAsHomeOwner_WithValidCredentials_ShouldCreateSessionAndReturnSessionResponse()
     {
         // Arrange
         var user = new User("John", "Doe",
             "email@email.com",
             "password",
             new Role("HomeOwner"));
+
+        var sessionResponse = new LoginResponse("token", user.Role.Name!);
 
         _userRepositoryMock
             .Setup(i => i.GetUserBy(It.IsAny<Expression<Func<User, bool>>>()))
@@ -457,10 +614,46 @@ public class UserServiceTest
         var result = _userService.LogInAsHomeOwner("email", "password");
 
         // Assert
-        result.Should().NotBeNullOrEmpty();
-        Guid.TryParse(result, out _).Should().BeTrue();
-        Guid.Parse(result).Should().NotBeEmpty();
+        Guid.TryParse(result.Token, out _).Should().BeTrue();
+        Guid.Parse(result.Token).Should().NotBeEmpty();
+        result.Role.Should().Be("HomeOwner");
         _userRepositoryMock.VerifyAll();
+        _sessionRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void GetNotifications_WithValidSession_ShouldReturnNotifications()
+    {
+        // Arrange
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        user.Notifications.Add(new Notification(new Home(), NotificationTypes.MovementDetected,
+            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias", "Camera")));
+        var notificationFilterParams = new NotificationFilterParams();
+        _userRepositoryMock.Setup(x => x.GetNotificationsForUser(It.IsAny<Expression<Func<Notification, bool>>>()))
+            .Returns([user.Notifications[0]]);
+        _sessionRepositoryMock.Setup(x => x.GetSessionByToken("token")).Returns(new Session("token", user));
+        var result = _userService.GetNotifications("token", new NotificationFilterParams());
+
+        result.Should().NotBeNull();
+        result.Should().HaveCount(1);
+    }
+
+    [TestMethod]
+    public void MarkNotificationAsRead_WithValidSession_ShouldMarkNotificationAsRead()
+    {
+        // Arrange
+        var user = new User("Carlos", "Silva", "email@a", "password", new Role("HomeOwner"));
+        var notification = new Notification(new Home(), NotificationTypes.MovementDetected,
+            new AssociatedDevice(Guid.NewGuid(), Guid.NewGuid(), "alias", "Camera"));
+        user.Notifications.Add(notification);
+        _sessionRepositoryMock.Setup(x => x.GetSessionByToken("token")).Returns(new Session("token", user));
+        _userRepositoryMock.Setup(x => x.UpdateUser(user)).Verifiable();
+
+        // Act
+        _userService.MarkNotificationAsRead("token", notification.Id.ToString());
+
+        // Assert
+        notification.IsRead.Should().BeTrue();
         _sessionRepositoryMock.VerifyAll();
     }
 

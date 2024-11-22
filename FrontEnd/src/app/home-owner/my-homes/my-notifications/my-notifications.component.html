@@ -1,0 +1,25 @@
+    <article class="center-align middle-align padding">
+        <div class="header-div padding fill">
+<div style="margin: auto;width: fit-content;margin-top: 20px" *ngIf="creatingStatus?.loading; else notLoading"><progress  class="circle"></progress></div>
+
+
+<ng-template #notLoading>
+    <div class="filters ">
+    <button>
+        <i>today</i>
+        <span>Date</span>
+        <input [(ngModel)]="Date" type="date">
+    </button>
+    <div class="select" bis_skin_checked="1">
+        <app-dropdown [placeholder]="'Select a device type'" [options]="DeviceTypes" (change)="getType($event)"></app-dropdown>
+    </div>
+    </div>
+    <button (click)="getFilteredNotifications()">Filter</button>
+    <button (click)="clearFilters()">Clear</button>
+    <app-notification-list (onNotificationClick)="markAsRead($event)" [unReadNotifications]="unReadNotifications"  [readNotifications]="readNotifications" ></app-notification-list>
+    <div class="error-div" *ngIf="creatingStatus?.error">
+        {{ creatingStatus?.error }}
+    </div>
+</ng-template>
+    </div>
+    </article>

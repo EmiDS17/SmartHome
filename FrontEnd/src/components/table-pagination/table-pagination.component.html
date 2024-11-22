@@ -1,0 +1,15 @@
+<div class="pagination-controls">
+    <button (click)="onFirstPage()" [disabled]="currentPage === 1" class="circle no-margin">
+        <i>first_page</i>
+    </button>
+    <button (click)="onPreviousPage()" [disabled]="currentPage === 1" class="circle">
+        <i>arrow_back</i>
+    </button>
+    <span>Page {{ currentPage }} of {{ totalPages }}</span>
+    <button (click)="onNextPage()" [disabled]="currentPage === totalPages" class="circle">
+        <i>arrow_forward</i>
+    </button>
+    <button (click)="onLastPage()" [disabled]="currentPage === totalPages" class="circle no-margin">
+        <i>last_page</i>
+    </button>
+</div>

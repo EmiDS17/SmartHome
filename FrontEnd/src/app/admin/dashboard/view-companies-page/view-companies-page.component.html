@@ -1,0 +1,22 @@
+<article class="center-align middle-align padding">
+    <div class="header-div padding fill" bis_skin_checked="1">
+        <h1 class="primary small-round">Companies</h1>
+        <details>
+            <summary>Filters</summary>
+            <app-companies-table-filters (nameChange)="onCompanyNameInputChange($event)"
+                (fullNameChange)="onOwnerFullNameInputChange($event)" (pageSizeChange)="onPageSizeInputChange($event)">
+            </app-companies-table-filters>
+        </details>
+    </div>
+    <div class="body-div padding fill" bis_skin_checked="1">
+        <div *ngIf="loadCompaniesStatus?.loading; else notLoading"><progress class="circle"></progress></div>
+        <ng-template #notLoading>
+            <app-companies-table [rows]="currentCompanies"></app-companies-table>
+        </ng-template>
+    </div>
+    <div class="footer-div padding fill" bis_skin_checked="1">
+        <app-table-pagination [totalPages]="currentTotalPages"
+            (pageChange)="onPageChange($event)"></app-table-pagination>
+    </div>
+    <app-error-modal [id]="'error'" [message]="loadCompaniesStatus?.error || 'Unexpected error'"></app-error-modal>
+</article>

@@ -1,0 +1,14 @@
+import { Component, Input } from '@angular/core';
+
+@Component({
+  selector: 'app-button',
+  templateUrl: './button.component.html',
+  styleUrl: './button.component.css',
+  standalone: true,
+  imports: [],
+})
+export class ButtonComponent {
+  @Input() text: string = '';
+  @Input() className: string = '';
+  @Input() onClick: () => void = () => {};
+}

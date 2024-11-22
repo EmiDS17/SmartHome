@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using SmartHome.BusinessLogic.Companies.Entities;
+using SmartHome.BusinessLogic.Devices.Entities;
 using SmartHome.BusinessLogic.Homes.Entities;
 using SmartHome.BusinessLogic.Users.DTOs;
 
@@ -13,21 +14,26 @@ public record User()
     private readonly string _email = null!;
     private readonly string _password = null!;
 
+    public string FullName { get; private init; } = null!;
+
     public virtual Role Role { get; private init; } = null!;
     public Guid RoleId { get; private init; }
 
     private string? _photo;
+
     public virtual List<AssociatedHome> AssociatedHomes { get; init; } = [];
 
     public DateTimeOffset CreatedOn { get; } = DateTimeOffset.UtcNow.Date;
+
     public virtual Company? OwnedCompany { get; set; }
-    public bool? IsIncomplete = null;
+    public bool? IsIncomplete { get; set; }
 
     public User(string? firstName, string? lastName, string? email, string? password, Role role)
         : this()
     {
         FirstName = firstName;
         LastName = lastName;
+        FullName = $"{FirstName} {LastName}";
         Email = email;
         Password = password;
         Role = role;
@@ -39,6 +45,7 @@ public record User()
     {
         FirstName = userArgs.FirstName;
         LastName = userArgs.LastName;
+        FullName = $"{FirstName} {LastName}";
         Email = userArgs.Email;
         Password = userArgs.Password;
         Role = role;
@@ -59,8 +66,6 @@ public record User()
         init => _lastName = ValidLastName(value);
     }
 
-    public string FullName => $"{FirstName} {LastName}";
-
     [MaxLength(50)]
     public string? Email
     {
@@ -80,6 +85,8 @@ public record User()
         get => _photo;
         set => _photo = value;
     }
+
+    public virtual List<Notification> Notifications { get; } = [];
 
     #region Auxiliary Validation Methods
 

@@ -1,0 +1,19 @@
+.homeName{
+    width: 20%;
+    overflow: hidden;
+    display: inline-flex;
+}
+.homeNameText{
+    margin: auto;
+}
+.deviceName{
+
+    overflow: hidden;
+    width: 40%;
+}
+.notificationType{
+    width: 40%;
+    text-align: right;
+    padding-right: 5%;
+    overflow: hidden;
+}

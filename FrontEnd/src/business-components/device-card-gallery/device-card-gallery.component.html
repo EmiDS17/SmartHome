@@ -1,0 +1,14 @@
+<div class="row scroll">
+    <ng-container *ngFor="let device of devices">
+        <app-device-card (onDeviceClick)="deviceClick($event)" [device]="device" [canAddToHome]="canAddToHome"></app-device-card>
+    </ng-container>
+</div>
+<ng-container *ngIf="devices.length === 0">
+    <article class="medium middle-align center-align tertiary">
+        <div>
+          <i class="extra">contact_support</i>
+          <h5>No devices found</h5>
+          <div class="space"></div>
+        </div>
+      </article>
+</ng-container>
