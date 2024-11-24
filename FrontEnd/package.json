@@ -27,6 +27,8 @@
     "@angular-devkit/build-angular": "^18.2.9",
     "@angular/cli": "^18.2.9",
     "@angular/compiler-cli": "^18.2.0",
-    "typescript": "~5.5.2"
+    "file-loader": "^6.2.0",
+    "typescript": "~5.5.2",
+    "url-loader": "^4.1.1"
   }
 }
